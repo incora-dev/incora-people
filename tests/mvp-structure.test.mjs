@@ -514,7 +514,7 @@ test("includes editable organization units and cycle-safe reporting lines", asyn
   ] = await Promise.all([
     source("db/schema.ts"),
     source("components/AdminSettings.tsx"),
-    source("components/admin/AdminSettingsEditors.tsx"),
+    source("components/admin/OrgUnitsTable.tsx"),
     source("app/api/admin/org-units/[id]/route.ts"),
     source("app/api/admin/reporting/[id]/route.ts"),
     source("app/org/page.tsx"),
@@ -2113,4 +2113,49 @@ test("reporting lines are a DataTable saved per row", async () => {
   );
   // The settings page shows errors a child marks as errors.
   assert.match(settings, /kind === "error" \|\|/);
+});
+
+test("organization units are a DataTable saved per row", async () => {
+  const [table, editors] = await Promise.all([
+    source("components/admin/OrgUnitsTable.tsx"),
+    source("components/admin/AdminSettingsEditors.tsx"),
+  ]);
+  assert.match(editors, /<OrgUnitsTable/);
+  assert.doesNotMatch(editors, /OrgUnitRow|org-admin-list/);
+  assert.match(table, /className="org-units-table"/);
+  // Each control names its field and unit.
+  assert.match(
+    table,
+    /aria-label=\{`\$\{t\("Parent"\)\} · \$\{unit\.name\}`\}/,
+  );
+  // Only changed rows can be saved; controls lock while a row saves, and a
+  // newer draft survives the save.
+  assert.match(
+    table,
+    /disabled: !isUnsaved\(unit\) \|\| busy\.includes\(unit\.id\)/,
+  );
+  assert.match(table, /!sameDraft\(current\[unit\.id\], draft\)/);
+  // A unit inside a parent must keep one.
+  assert.match(table, /fail\(unit, t\("Choose a parent unit\."\)\)/);
+  // Search uses saved values; errors stay in the row and name the unit.
+  assert.match(table, /item\.id === unit\.parentId/);
+  assert.match(table, /onMessage\(`\$\{unit\.name\}: \$\{error\}`, "error"\)/);
+  assert.match(table, /rowDetails=\{\(unit\) =>\s*errors\[unit\.id\]/);
+  // An unchanged (maybe inactive) parent is not sent; a lead who is no longer
+  // listed stays as an option instead of silently being kept.
+  assert.match(table, /draft\.parentId !== savedDraft\(unit\)\.parentId/);
+  assert.match(table, /t\("Former lead"\)/);
+  const [route, css] = await Promise.all([
+    source("app/api/admin/org-units/[id]/route.ts"),
+    source("app/globals.css"),
+  ]);
+  // A unit with active units inside cannot be deactivated.
+  assert.match(
+    route,
+    /eq\(orgUnits\.parentId, unitId\), eq\(orgUnits\.active, true\)/,
+  );
+  assert.match(
+    css,
+    /\.org-units-table \.data-table-row\.reporting-row-unsaved/,
+  );
 });

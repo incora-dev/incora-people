@@ -1833,6 +1833,32 @@ const uk = {
   "hr admin": "HR-адміністратор",
   "Could not create unit.": "Не вдалося створити підрозділ.",
   "Organization unit updated.": "Організаційну одиницю оновлено.",
+  "Search units or leads": "Пошук одиниці або керівника",
+  "No matching units.": "Одиниць за цим пошуком немає.",
+  "Enter a unit name.": "Вкажіть назву одиниці.",
+  "Choose a parent unit.": "Оберіть батьківський підрозділ.",
+  "Check the organization unit details.":
+    "Перевірте дані організаційної одиниці.",
+  "Organization unit not found.": "Організаційну одиницю не знайдено.",
+  "A department must remain within a division.":
+    "Відділ має лишатися в межах напряму.",
+  "A team must remain within a department.":
+    "Команда має лишатися в межах відділу.",
+  "A division cannot have a parent.":
+    "Напрям не може мати батьківського підрозділу.",
+  "Choose an active division parent.": "Оберіть активний напрям.",
+  "Choose an active department parent.": "Оберіть активний відділ.",
+  "A unit cannot be its own parent.":
+    "Одиниця не може бути власним батьківським підрозділом.",
+  "This parent would create an organization cycle.":
+    "Такий батьківський підрозділ утворить замкнене коло.",
+  "Reassign employees before changing this parent.":
+    "Спершу переведіть працівників, а потім змінюйте батьківський підрозділ.",
+  "Deactivate the units inside this one first.":
+    "Спершу деактивуйте одиниці, що входять до цієї.",
+  "Former lead": "Колишній керівник",
+  "Reassign employees before deactivating this unit.":
+    "Спершу переведіть працівників, а потім деактивуйте одиницю.",
   "Reporting line updated.": "Підпорядкування оновлено.",
   "Organization unit created.": "Організаційну одиницю створено.",
   "My tasks": "Мої завдання",

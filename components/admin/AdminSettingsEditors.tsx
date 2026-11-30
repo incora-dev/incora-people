@@ -1,9 +1,10 @@
 "use client";
 
 import { FormEvent, useState } from "react";
-import { Check, X } from "lucide-react";
+import { X } from "lucide-react";
 import { useI18n } from "@/components/LocaleProvider";
 import { DialogBackdrop } from "@/components/ui/DialogBackdrop";
+import { OrgUnitsTable } from "@/components/admin/OrgUnitsTable";
 import { ReportingLinesTable } from "@/components/admin/ReportingLinesTable";
 import type {
   ExpensePolicyDto,
@@ -354,36 +355,17 @@ export function OrganizationSettings({
   const [addOpen, setAddOpen] = useState(false);
   return (
     <>
-      <section className="panel data-panel">
-        <div className="data-panel-heading">
-          <div>
-            <h2>{t("Organization units")}</h2>
-            <span>{t("Company, divisions, departments and teams")}</span>
-          </div>
-          <button
-            className="button primary-button"
-            onClick={() => setAddOpen(true)}
-          >
-            <span aria-hidden="true">＋</span> {t("Add unit")}
-          </button>
-        </div>
-        <div className="org-admin-list">
-          {units.map((unit) => (
-            <OrgUnitRow
-              key={unit.id}
-              unit={unit}
-              units={units}
-              people={people}
-              onSaved={(saved) => {
-                onUnitsChange((items) =>
-                  items.map((item) => (item.id === saved.id ? saved : item)),
-                );
-                onMessage(t("Organization unit updated."));
-              }}
-            />
-          ))}
-        </div>
-      </section>
+      <OrgUnitsTable
+        units={units}
+        people={people}
+        onMessage={onMessage}
+        onAdd={() => setAddOpen(true)}
+        onSaved={(saved) =>
+          onUnitsChange((items) =>
+            items.map((item) => (item.id === saved.id ? saved : item)),
+          )
+        }
+      />
       <ReportingLinesTable
         people={people}
         units={units}
@@ -409,94 +391,6 @@ export function OrganizationSettings({
         />
       )}
     </>
-  );
-}
-
-function OrgUnitRow({
-  unit,
-  units,
-  people,
-  onSaved,
-}: {
-  unit: OrgUnitDto;
-  units: OrgUnitDto[];
-  people: ReportingPersonDto[];
-  onSaved: (unit: OrgUnitDto) => void;
-}) {
-  const { t } = useI18n();
-  const [error, setError] = useState("");
-  const parentType =
-    unit.type === "department"
-      ? "division"
-      : unit.type === "team"
-        ? "department"
-        : null;
-  async function submit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const data = new FormData(event.currentTarget);
-    const response = await fetch(`/api/admin/org-units/${unit.id}`, {
-      method: "PATCH",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({
-        name: data.get("name"),
-        parentId: data.get("parentId"),
-        leadEmployeeId: data.get("leadEmployeeId"),
-        active: data.get("active") === "on",
-      }),
-    });
-    const result = (await response.json()) as {
-      unit?: OrgUnitDto;
-      error?: string;
-    };
-    if (response.ok && result.unit) onSaved(result.unit);
-    else setError(result.error ?? t("Could not save unit."));
-  }
-  return (
-    <form onSubmit={submit}>
-      <span className="org-unit-type">{t(unit.type)}</span>
-      <input
-        name="name"
-        defaultValue={unit.name}
-        aria-label={`${unit.name} name`}
-      />
-      <select
-        name="parentId"
-        defaultValue={unit.parentId ?? ""}
-        disabled={!parentType}
-        required={unit.parentId !== null && parentType !== null}
-      >
-        <option value="">{t("No parent")}</option>
-        {units
-          .filter((item) => item.id !== unit.id && item.type === parentType)
-          .map((item) => (
-            <option value={item.id} key={item.id}>
-              {item.name}
-            </option>
-          ))}
-      </select>
-      <select name="leadEmployeeId" defaultValue={unit.leadEmployeeId ?? ""}>
-        <option value="">{t("No lead")}</option>
-        {people.map((person) => (
-          <option value={person.id} key={person.id}>
-            {person.firstName} {person.lastName}
-          </option>
-        ))}
-      </select>
-      <label className="compact-switch">
-        <input name="active" type="checkbox" defaultChecked={unit.active} />
-        <span className="compact-switch-box" aria-hidden="true">
-          <Check size={12} />
-        </span>
-        <span>{t("Active")}</span>
-      </label>
-      <button
-        className="button ghost-button"
-        aria-label={`${t("Save")} ${unit.name}`}
-      >
-        {t("Save")}
-      </button>
-      {error && <small className="form-error">{error}</small>}
-    </form>
   );
 }
 

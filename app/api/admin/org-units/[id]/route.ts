@@ -151,6 +151,20 @@ export async function PATCH(
         : current.type === "team"
           ? employees.teamUnitId
           : null;
+  // Units inside this one would be left under an inactive parent, which
+  // can no longer be chosen or saved.
+  if (!active && current.active) {
+    const [activeChild] = await getDb()
+      .select({ id: orgUnits.id })
+      .from(orgUnits)
+      .where(and(eq(orgUnits.parentId, unitId), eq(orgUnits.active, true)))
+      .limit(1);
+    if (activeChild)
+      return Response.json(
+        { error: "Deactivate the units inside this one first." },
+        { status: 409 },
+      );
+  }
   if (!active && referenceColumn) {
     const [inUse] = await getDb()
       .select({ id: employees.id })

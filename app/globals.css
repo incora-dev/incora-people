@@ -9881,10 +9881,6 @@ body {
   padding-top: 2px;
 }
 
-.org-admin-list {
-  overflow-x: auto;
-}
-
 .org-units-overview {
   display: grid;
   grid-template-columns: 170px 1fr;
@@ -9926,30 +9922,6 @@ body {
 
 .org-unit-chip.department {
   border-left: 3px solid var(--incora-yellow);
-}
-
-.org-admin-list > form {
-  display: grid;
-  grid-template-columns:
-    90px minmax(150px, 1fr) minmax(130px, 1fr) minmax(150px, 1fr)
-    80px 64px;
-  align-items: center;
-  gap: 8px;
-  min-width: 810px;
-  min-height: 48px;
-  padding: 0 16px;
-  border-top: 1px solid #f0f0ed;
-}
-
-.org-admin-list input:not([type="checkbox"]),
-.org-admin-list select {
-  width: 100%;
-  min-height: 32px;
-  padding: 0 7px;
-  border: 1px solid var(--line);
-  border-radius: 6px;
-  background: #fff;
-  font-size: 9px;
 }
 
 .org-unit-type {
@@ -9996,11 +9968,6 @@ body {
 .compact-switch input:focus-visible + .compact-switch-box {
   outline: 2px solid rgba(254, 197, 6, 0.35);
   outline-offset: 2px;
-}
-
-.org-admin-list .form-error {
-  grid-column: 1 / -1;
-  padding-bottom: 6px;
 }
 
 .home-content-list,
@@ -13105,7 +13072,6 @@ button.setting-card-link {
 
 .team-calendar,
 .inventory-table-scroll,
-.org-admin-list,
 .org-viewport {
   max-width: 100%;
   overscroll-behavior-inline: contain;
@@ -13346,32 +13312,6 @@ button.setting-card-link {
 
   .reference-value-list form .inline-check {
     justify-self: start;
-  }
-
-  .org-admin-list {
-    display: grid;
-    gap: 10px;
-    padding: 10px;
-    overflow: visible;
-  }
-
-  .org-admin-list > form {
-    grid-template-columns: 1fr 1fr;
-    gap: 9px;
-    min-width: 0;
-    min-height: 0;
-    padding: 13px;
-    border: 1px solid var(--line);
-    border-radius: 10px;
-    background: #fff;
-  }
-
-  .org-admin-list > form > :nth-child(-n + 2) {
-    grid-column: 1 / -1;
-  }
-
-  .org-admin-list > form > button {
-    width: 100%;
   }
 
   .org-units-overview {
@@ -17568,7 +17508,8 @@ button.setting-card-link {
 
 /* A group with unsaved changes: a yellow edge and a note under its name. */
 .access-matrix-table .data-table-row.access-row-unsaved,
-.reporting-table .data-table-row.reporting-row-unsaved {
+.reporting-table .data-table-row.reporting-row-unsaved,
+.org-units-table .data-table-row.reporting-row-unsaved {
   background: #fffdf5;
   box-shadow: inset 3px 0 0 var(--incora-yellow);
 }
@@ -17735,7 +17676,8 @@ button.setting-card-link {
   min-width: 0;
 }
 
-.reporting-field select {
+.reporting-field select,
+.reporting-field input {
   width: 100%;
   min-height: 36px;
   padding: 0 10px;
@@ -17746,31 +17688,94 @@ button.setting-card-link {
   text-overflow: ellipsis;
 }
 
+/* Organization units (DataTable): type, name, parent, lead and active per
+   unit, saved by the row's Save action like reporting lines, and shown as
+   the same cards below 1000px. */
+/* Beats the grid of the heading's title block. */
+.settings-section .data-panel-heading > .org-units-heading-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.org-unit-type-cell {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  padding-block: 10px;
+}
+
+.org-units-table .org-unit-active-label {
+  display: none;
+  font-size: 12px;
+}
+
+.org-units-heading-actions .primary-button {
+  white-space: nowrap;
+}
+
+.org-units-table .org-unit-inactive .org-unit-type,
+.org-units-table .org-unit-inactive .reporting-field :is(input, select) {
+  color: var(--muted);
+}
+
 /* Five selects don't fit the narrow settings panel below 1000px. */
 @media (max-width: 999px) {
-  .reporting-table .data-table-scroll {
+  .org-units-table .data-table-row > span:nth-child(2) {
+    grid-column: 1 / -1;
+  }
+
+  .org-units-table .org-unit-type-cell {
+    padding-block: 0;
+  }
+
+  .org-units-table .org-unit-active-label {
+    display: inline;
+  }
+
+  /* The search and the add button get their own row under the title. */
+  .settings-section .data-panel-heading:has(.org-units-heading-actions) {
+    flex-wrap: wrap;
+  }
+
+  .settings-section .data-panel-heading > .org-units-heading-actions {
+    flex: 1 1 100%;
+    flex-wrap: wrap;
+  }
+
+  .org-units-heading-actions .admin-table-search {
+    flex: 1 1 auto;
+  }
+
+  .reporting-table .data-table-scroll,
+  .org-units-table .data-table-scroll {
     overflow: visible;
   }
 
-  .reporting-table .data-table {
+  .reporting-table .data-table,
+  .org-units-table .data-table {
     display: block;
     width: 100%;
     min-width: 0;
   }
 
   .reporting-table .data-table-head,
-  .reporting-table .data-table-row.data-table-sizer {
+  .reporting-table .data-table-row.data-table-sizer,
+  .org-units-table .data-table-head,
+  .org-units-table .data-table-row.data-table-sizer {
     display: none;
   }
 
-  .reporting-table .data-table-row {
+  .reporting-table .data-table-row,
+  .org-units-table .data-table-row {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 10px;
     padding: 12px var(--data-table-inset, 15px);
   }
 
-  .reporting-table .data-table-row > span {
+  .reporting-table .data-table-row > span,
+  .org-units-table .data-table-row > span {
     position: static;
     justify-content: flex-start;
     padding: 0;
@@ -17778,11 +17783,14 @@ button.setting-card-link {
   }
 
   .reporting-table .data-table-row > span:first-child,
-  .reporting-table .data-table-row > .data-table-actions {
+  .reporting-table .data-table-row > .data-table-actions,
+  .org-units-table .data-table-row > span:first-child,
+  .org-units-table .data-table-row > .data-table-actions {
     grid-column: 1 / -1;
   }
 
-  .reporting-table .data-table-row > .data-table-actions {
+  .reporting-table .data-table-row > .data-table-actions,
+  .org-units-table .data-table-row > .data-table-actions {
     justify-content: flex-end;
   }
 

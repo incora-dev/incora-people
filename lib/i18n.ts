@@ -62,6 +62,15 @@ const uk = {
   "Global search": "Глобальний пошук",
   "Clear search": "Очистити пошук",
   "No matching people.": "Нічого не знайдено.",
+  "Search people or units": "Пошук людини або підрозділу",
+  "Select a division and a department.": "Оберіть підрозділ і департамент.",
+  "A person cannot manage themselves.":
+    "Людина не може бути власним менеджером.",
+  "This reporting line would create a cycle.":
+    "Таке підпорядкування утворить замкнене коло.",
+  "Manager not found.": "Менеджера не знайдено.",
+  "Check the organization and manager details.":
+    "Перевірте підрозділ і менеджера.",
   Add: "Додати",
   "Request leave": "Подати запит на відпустку",
   "Vacation, sick or unpaid": "Відпустка, лікарняний або без оплати",
@@ -1663,8 +1672,23 @@ const uk = {
     "Компанія, підрозділи, відділи та команди",
   "Add unit": "Додати підрозділ",
   "Reporting lines & placement": "Підпорядкування та належність до підрозділів",
-  "Changes immediately update the live org chart":
-    "Зміни одразу з’являться в оргструктурі",
+  "Changes reach the org chart when a row is saved":
+    "Зміни з’являться в оргструктурі після збереження рядка",
+  "Select division from the managed organization structure.":
+    "Оберіть підрозділ з оргструктури.",
+  "Select department from the managed organization structure.":
+    "Оберіть департамент з оргструктури.",
+  "Select team from the managed organization structure.":
+    "Оберіть команду з оргструктури.",
+  "Choose a department within the selected division.":
+    "Оберіть департамент з вибраного підрозділу.",
+  "Choose a team within the selected department.":
+    "Оберіть команду з вибраного департаменту.",
+  "Select position from the managed profile catalogue.":
+    "Оберіть посаду з довідника профілю.",
+  "Select level from the managed profile catalogue.":
+    "Оберіть рівень з довідника профілю.",
+  "Invalid organization reference.": "Неправильне посилання на оргструктуру.",
   "Company non-working days": "Неробочі дні компанії",
   "These dates are excluded automatically from Leave calculations.":
     "Ці дати автоматично виключаються з розрахунку відпусток.",

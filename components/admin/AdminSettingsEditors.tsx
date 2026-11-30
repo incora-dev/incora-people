@@ -4,7 +4,7 @@ import { FormEvent, useState } from "react";
 import { Check, X } from "lucide-react";
 import { useI18n } from "@/components/LocaleProvider";
 import { DialogBackdrop } from "@/components/ui/DialogBackdrop";
-import { OrgPlacementFields } from "@/components/OrgPlacementFields";
+import { ReportingLinesTable } from "@/components/admin/ReportingLinesTable";
 import type {
   ExpensePolicyDto,
   LeaveBalanceDto,
@@ -348,7 +348,7 @@ export function OrganizationSettings({
   people: ReportingPersonDto[];
   onUnitsChange: React.Dispatch<React.SetStateAction<OrgUnitDto[]>>;
   onPeopleChange: React.Dispatch<React.SetStateAction<ReportingPersonDto[]>>;
-  onMessage: (message: string) => void;
+  onMessage: (message: string, kind?: "success" | "error") => void;
 }) {
   const { t } = useI18n();
   const [addOpen, setAddOpen] = useState(false);
@@ -384,32 +384,18 @@ export function OrganizationSettings({
           ))}
         </div>
       </section>
-      <section className="panel data-panel">
-        <div className="data-panel-heading">
-          <div>
-            <h2>{t("Reporting lines & placement")}</h2>
-            <span>{t("Changes immediately update the live org chart")}</span>
-          </div>
-        </div>
-        <div className="reporting-admin-list">
-          {people.map((person) => (
-            <ReportingRow
-              key={person.id}
-              person={person}
-              people={people}
-              units={units}
-              onSaved={(saved) => {
-                onPeopleChange((items) =>
-                  items.map((item) =>
-                    item.id === saved.id ? { ...item, ...saved } : item,
-                  ),
-                );
-                onMessage(t("Reporting line updated."));
-              }}
-            />
-          ))}
-        </div>
-      </section>
+      <ReportingLinesTable
+        people={people}
+        units={units}
+        onMessage={onMessage}
+        onSaved={(saved) =>
+          onPeopleChange((items) =>
+            items.map((item) =>
+              item.id === saved.id ? { ...item, ...saved } : item,
+            ),
+          )
+        }
+      />
       {addOpen && (
         <AddUnitDialog
           units={units}
@@ -506,78 +492,6 @@ function OrgUnitRow({
       <button
         className="button ghost-button"
         aria-label={`${t("Save")} ${unit.name}`}
-      >
-        {t("Save")}
-      </button>
-      {error && <small className="form-error">{error}</small>}
-    </form>
-  );
-}
-
-function ReportingRow({
-  person,
-  people,
-  units,
-  onSaved,
-}: {
-  person: ReportingPersonDto;
-  people: ReportingPersonDto[];
-  units: OrgUnitDto[];
-  onSaved: (person: ReportingPersonDto) => void;
-}) {
-  const { t } = useI18n();
-  const [error, setError] = useState("");
-  async function submit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const data = new FormData(event.currentTarget);
-    const response = await fetch(`/api/admin/reporting/${person.id}`, {
-      method: "PATCH",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify(Object.fromEntries(data.entries())),
-    });
-    const result = (await response.json()) as {
-      employee?: ReportingPersonDto;
-      error?: string;
-    };
-    if (response.ok && result.employee) onSaved(result.employee);
-    else setError(result.error ?? t("Could not update reporting."));
-  }
-  return (
-    <form onSubmit={submit}>
-      <span className="employee-person-cell">
-        <span className="avatar small">
-          {person.firstName[0]}
-          {person.lastName[0]}
-        </span>
-        <span>
-          <strong>
-            {person.firstName} {person.lastName}
-          </strong>
-          <small>{person.jobTitle}</small>
-        </span>
-      </span>
-      <select name="managerId" defaultValue={person.managerId ?? ""}>
-        <option value="">{t("No manager")}</option>
-        {people
-          .filter((item) => item.id !== person.id)
-          .map((item) => (
-            <option value={item.id} key={item.id}>
-              {item.firstName} {item.lastName}
-            </option>
-          ))}
-      </select>
-      <OrgPlacementFields
-        units={units}
-        initialDivisionId={person.divisionUnitId}
-        initialDepartmentId={person.departmentUnitId}
-        initialTeamId={person.teamUnitId}
-        division={person.division}
-        department={person.department}
-        team={person.team ?? ""}
-      />
-      <button
-        className="button ghost-button"
-        aria-label={`${t("Save")} ${person.firstName} ${person.lastName}`}
       >
         {t("Save")}
       </button>

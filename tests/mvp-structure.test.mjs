@@ -2159,3 +2159,25 @@ test("organization units are a DataTable saved per row", async () => {
     /\.org-units-table \.data-table-row\.reporting-row-unsaved/,
   );
 });
+
+test("inventory history is a searchable, paged DataTable", async () => {
+  const workspace = await source("components/inventory/InventoryWorkspace.tsx");
+  assert.match(workspace, /className="inventory-history-table"/);
+  assert.doesNotMatch(workspace, /inventory-history-row/);
+  // Newest first, and another context starts afresh.
+  assert.match(
+    workspace,
+    /defaultSort=\{\{ key: "when", direction: "desc" \}\}/,
+  );
+  assert.match(
+    workspace,
+    /setHistoryScope\(scope\);\s*setHistoryQuery\(""\);\s*setHistoryPage\(1\);/,
+  );
+  // Search resets the page.
+  assert.match(
+    workspace,
+    /setHistoryQuery\(event\.target\.value\);\s*setHistoryPage\(1\);/,
+  );
+  // Only super administrators get the correction action.
+  assert.match(workspace, /rowActions=\{\s*isSuperAdmin\s*\?/);
+});

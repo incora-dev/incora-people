@@ -4778,6 +4778,36 @@ body:has(#history:target) .profile-tabs a[href="#history"]::after {
   gap: 8px;
 }
 
+/* Time projects (DataTable): code and name, status, and an archive or
+   activate action per row. Archived projects are muted. */
+.time-project-cell {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+  padding-block: 10px;
+}
+
+.time-project-cell small {
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+.time-project-table .time-project-archived .time-project-cell {
+  color: var(--muted);
+}
+
+/* On phones the heading search gets its own row, here and on /projects. */
+@media (max-width: 760px) {
+  .time-project-settings .data-panel-heading {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .time-project-settings .data-panel-heading .admin-table-search {
+    flex: 1 1 100%;
+  }
+}
+
 .time-project-create {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 130px auto;
@@ -4785,27 +4815,14 @@ body:has(#history:target) .profile-tabs a[href="#history"]::after {
   padding: 16px;
 }
 
-.time-project-list {
-  border-top: 1px solid var(--line);
-  padding: 4px 16px 16px;
-}
-
-.time-project-list > div {
-  align-items: center;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto auto;
-  gap: 12px;
-  padding: 11px 0;
-  border-bottom: 1px solid var(--line);
-}
-
-.time-project-list > div > span:first-child {
-  display: grid;
-  gap: 3px;
-}
-
-.time-project-list small {
-  color: var(--muted);
+/* The fields look like fields, as in the other settings tables. */
+.time-project-create input {
+  min-height: 36px;
+  padding: 0 10px;
+  border: 1px solid #deded9;
+  border-radius: 8px;
+  background-color: #fff;
+  font-size: 13px;
 }
 
 .clock-button {

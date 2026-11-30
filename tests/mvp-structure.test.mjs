@@ -2181,3 +2181,30 @@ test("inventory history is a searchable, paged DataTable", async () => {
   // Only super administrators get the correction action.
   assert.match(workspace, /rowActions=\{\s*isSuperAdmin\s*\?/);
 });
+
+test("time projects are a DataTable with archive as a row action", async () => {
+  const settings = await source("components/admin/TimeProjectSettings.tsx");
+  assert.match(settings, /className="time-project-table"/);
+  assert.doesNotMatch(settings, /time-project-list/);
+  // Archive or activate is a row action, locked while its request runs.
+  assert.match(settings, /icon: project\.active \? Archive : RotateCcw/);
+  assert.match(settings, /disabled: updating\.includes\(project\.id\)/);
+  // A second click before the row locks sends nothing.
+  assert.match(
+    settings,
+    /if \(inFlight\.current\.has\(project\.id\)\) return;/,
+  );
+  // The form uses the server's limits; the project column sorts by name.
+  assert.match(settings, /pattern="\[A-Za-z0-9\]\[A-Za-z0-9_\\-\]\{1,19\}"/);
+  assert.match(settings, /sortValue: \(project\) => project\.name/);
+  // Search resets the page; failed requests are errors and are translated.
+  assert.match(settings, /setQuery\(event\.target\.value\);\s*setPage\(1\);/);
+  assert.match(
+    settings,
+    /notify\(t\(result\.error \?\? "Could not create project\."\), "error"\)/,
+  );
+  assert.match(
+    settings,
+    /\} catch \{\s*notify\(t\("Could not create project\."\), "error"\);/,
+  );
+});

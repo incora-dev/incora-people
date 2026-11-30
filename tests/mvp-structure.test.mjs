@@ -2006,3 +2006,50 @@ test("HR can set up and record 1:1s for newcomers; managers cannot before the in
     /return employee\?\.managerId === user\.employeeId && employee\.invited;/,
   );
 });
+
+test("access matrix and user access groups are DataTables with named controls", async () => {
+  const admin = await source("components/AdminSettings.tsx");
+  assert.match(admin, /className="access-matrix-table"/);
+  // Each checkbox says which permission and which group it changes.
+  assert.match(
+    admin,
+    /aria-label=\{`\$\{t\(label\)\} · \$\{policy\.label\}`\}/,
+  );
+  // Saving is a row action; super administrators cannot be changed.
+  assert.match(
+    admin,
+    /policy\.role === "super_admin"\s*\?\s*\[\s*\{\s*icon: Lock,\s*label: t\("Protected"\),\s*disabled: true,/,
+  );
+  // Only rows with unsaved changes can be saved, and they are marked.
+  assert.match(
+    admin,
+    /icon: Save,[\s\S]*?disabled: !unsavedPolicyIds\.has\(policy\.id\),\s*onClick: \(\) => savePolicy\(policy\)/,
+  );
+  assert.match(admin, /"access-row-unsaved"/);
+  assert.match(admin, /t\("Unsaved changes"\)/);
+  assert.match(
+    admin,
+    /\} catch \{\s*showMessage\(t\("Could not save permissions\."\), "error"\);/,
+  );
+  // User access groups: searchable, paged, role and project access save on
+  // change, and a failed request shows an error instead of throwing.
+  assert.match(admin, /className="user-access-table"/);
+  assert.match(
+    admin,
+    /setUserQuery\(event\.target\.value\);\s*setUserPage\(1\);/,
+  );
+  assert.match(
+    admin,
+    /changeRole\(\s*person\.userId,\s*event\.target\.value,\s*person\.manageProjects,\s*\)/,
+  );
+  // Columns are memoized, and the role select has a caption on phones.
+  assert.match(
+    admin,
+    /const userColumns = useMemo<DataTableColumn<Person>\[\]>/,
+  );
+  assert.match(admin, /className="user-role-field" data-label=\{t\("Role"\)\}/);
+  assert.match(
+    admin,
+    /\} catch \{\s*showMessage\(t\("Could not update the user\."\), "error"\);/,
+  );
+});

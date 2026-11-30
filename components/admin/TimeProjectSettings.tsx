@@ -129,8 +129,8 @@ export function TimeProjectSettings({
         sortValue: (project) => project.name,
         cell: (project) => (
           <span className="time-project-cell">
-            <strong>{project.code}</strong>
-            <small>{project.name}</small>
+            <strong>{project.name}</strong>
+            <small>{project.code}</small>
           </span>
         ),
       },

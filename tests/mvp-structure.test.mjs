@@ -2069,3 +2069,48 @@ test("audit log is a searchable, paged DataTable", async () => {
   assert.match(audit, /className="audit-actor" data-label=\{t\("Actor"\)\}/);
   assert.match(audit, /className="audit-when" data-label=\{t\("When"\)\}/);
 });
+
+test("reporting lines are a DataTable saved per row", async () => {
+  const [table, editors, settings] = await Promise.all([
+    source("components/admin/ReportingLinesTable.tsx"),
+    source("components/admin/AdminSettingsEditors.tsx"),
+    source("components/AdminSettings.tsx"),
+  ]);
+  assert.match(editors, /<ReportingLinesTable/);
+  assert.doesNotMatch(editors, /ReportingRow|reporting-admin-list/);
+  assert.match(table, /className="reporting-table"/);
+  // Each select names its field and person.
+  assert.match(
+    table,
+    /aria-label=\{`\$\{t\("Division"\)\} · \$\{personName\(person\)\}`\}/,
+  );
+  // Only changed rows can be saved; they are marked.
+  assert.match(
+    table,
+    /disabled: !isUnsaved\(person\) \|\| busy\.includes\(person\.id\)/,
+  );
+  assert.match(table, /"reporting-row-unsaved"/);
+  // A department or team that belongs to another unit is cleared.
+  assert.match(table, /clear \? \{ departmentUnitId: "", teamUnitId: "" \}/);
+  assert.match(table, /clear \? \{ teamUnitId: "" \}/);
+  // Search resets the page and uses saved values, so a row being edited
+  // stays in place.
+  assert.match(table, /setQuery\(event\.target\.value\);\s*setPage\(1\);/);
+  assert.match(table, /item\.id === person\.managerId/);
+  assert.match(table, /sortValue: \(person\) => person\.division,/);
+  // Selects are locked while the row saves; a newer draft survives the save.
+  assert.match(table, /disabled=\{busy\.includes\(person\.id\)\}/);
+  assert.match(table, /!samePlacement\(current\[person\.id\], placement\)/);
+  // Errors stay in their row and the message names the person.
+  assert.match(table, /className="reporting-row-error"/);
+  assert.match(
+    table,
+    /onMessage\(`\$\{personName\(person\)\}: \$\{error\}`, "error"\)/,
+  );
+  assert.match(
+    table,
+    /\} catch \{\s*fail\(person, t\("Could not update reporting\."\)\);/,
+  );
+  // The settings page shows errors a child marks as errors.
+  assert.match(settings, /kind === "error" \|\|/);
+});

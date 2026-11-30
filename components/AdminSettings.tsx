@@ -151,10 +151,13 @@ export function AdminSettings({
     setMessage(text);
   }
 
-  function handleChildMessage(text: string) {
+  // Children may say what kind of message it is; otherwise the text decides.
+  function handleChildMessage(text: string, kind?: "success" | "error") {
     const localized = t(text);
     const isError =
-      /^(Could not|Unable|Failed|Не вдалося|Помилка|Потрібен)/i.test(text);
+      kind === "error" ||
+      (kind === undefined &&
+        /^(Could not|Unable|Failed|Не вдалося|Помилка|Потрібен)/i.test(text));
     showMessage(localized, isError ? "error" : "success");
   }
   const defaults = systemSettings.employee_defaults as

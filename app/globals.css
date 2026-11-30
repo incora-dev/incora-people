@@ -9881,8 +9881,7 @@ body {
   padding-top: 2px;
 }
 
-.org-admin-list,
-.reporting-admin-list {
+.org-admin-list {
   overflow-x: auto;
 }
 
@@ -9942,20 +9941,8 @@ body {
   border-top: 1px solid #f0f0ed;
 }
 
-.reporting-admin-list > form {
-  display: grid;
-  grid-template-columns: minmax(190px, 1.3fr) repeat(4, minmax(125px, 1fr)) 64px;
-  align-items: center;
-  gap: 8px;
-  min-width: 920px;
-  min-height: 58px;
-  padding: 0 16px;
-  border-top: 1px solid #f0f0ed;
-}
-
 .org-admin-list input:not([type="checkbox"]),
-.org-admin-list select,
-.reporting-admin-list select {
+.org-admin-list select {
   width: 100%;
   min-height: 32px;
   padding: 0 7px;
@@ -10011,8 +9998,7 @@ body {
   outline-offset: 2px;
 }
 
-.org-admin-list .form-error,
-.reporting-admin-list .form-error {
+.org-admin-list .form-error {
   grid-column: 1 / -1;
   padding-bottom: 6px;
 }
@@ -13120,7 +13106,6 @@ button.setting-card-link {
 .team-calendar,
 .inventory-table-scroll,
 .org-admin-list,
-.reporting-admin-list,
 .org-viewport {
   max-width: 100%;
   overscroll-behavior-inline: contain;
@@ -13363,16 +13348,14 @@ button.setting-card-link {
     justify-self: start;
   }
 
-  .org-admin-list,
-  .reporting-admin-list {
+  .org-admin-list {
     display: grid;
     gap: 10px;
     padding: 10px;
     overflow: visible;
   }
 
-  .org-admin-list > form,
-  .reporting-admin-list > form {
+  .org-admin-list > form {
     grid-template-columns: 1fr 1fr;
     gap: 9px;
     min-width: 0;
@@ -13383,13 +13366,11 @@ button.setting-card-link {
     background: #fff;
   }
 
-  .org-admin-list > form > :nth-child(-n + 2),
-  .reporting-admin-list > form > :nth-child(-n + 2) {
+  .org-admin-list > form > :nth-child(-n + 2) {
     grid-column: 1 / -1;
   }
 
-  .org-admin-list > form > button,
-  .reporting-admin-list > form > button {
+  .org-admin-list > form > button {
     width: 100%;
   }
 
@@ -16593,7 +16574,7 @@ button.setting-card-link {
 }
 
 .profile-actions-menu-danger {
-  color: var(--danger, #b42318);
+  color: var(--danger);
 }
 
 .profile-actions-menu-separator {
@@ -16604,7 +16585,7 @@ button.setting-card-link {
 
 .profile-actions-menu-error {
   margin: 4px 8px;
-  color: var(--danger, #b42318);
+  color: var(--danger);
   font-size: 0.85rem;
 }
 
@@ -17586,13 +17567,22 @@ button.setting-card-link {
 }
 
 /* A group with unsaved changes: a yellow edge and a note under its name. */
-.access-matrix-table .data-table-row.access-row-unsaved {
+.access-matrix-table .data-table-row.access-row-unsaved,
+.reporting-table .data-table-row.reporting-row-unsaved {
   background: #fffdf5;
   box-shadow: inset 3px 0 0 var(--incora-yellow);
 }
 
-.access-unsaved-note {
+.access-unsaved-note,
+.reporting-unsaved-note {
   color: #9a6700;
+  font-size: 11px;
+  font-style: normal;
+  font-weight: 600;
+}
+
+.reporting-row-error {
+  color: var(--danger);
   font-size: 11px;
   font-style: normal;
   font-weight: 600;
@@ -17721,6 +17711,91 @@ button.setting-card-link {
   }
 
   .user-access-table .user-role-field::before {
+    color: var(--muted);
+    content: attr(data-label);
+    font-size: 12px;
+  }
+}
+
+/* Reporting lines & placement (DataTable): a manager and unit selects per
+   employee, saved by the row's Save action. Phones show a card per person
+   with captioned selects in two columns; so do narrow screens up to 999px. */
+.reporting-table .employee-person-cell {
+  padding-block: 10px;
+}
+
+.reporting-table .employee-person-cell > span:last-child {
+  display: grid;
+  min-width: 0;
+}
+
+.reporting-field {
+  display: block;
+  width: 100%;
+  min-width: 0;
+}
+
+.reporting-field select {
+  width: 100%;
+  min-height: 36px;
+  padding: 0 10px;
+  border: 1px solid #deded9;
+  border-radius: 8px;
+  background-color: #fff;
+  font-size: 12px;
+  text-overflow: ellipsis;
+}
+
+/* Five selects don't fit the narrow settings panel below 1000px. */
+@media (max-width: 999px) {
+  .reporting-table .data-table-scroll {
+    overflow: visible;
+  }
+
+  .reporting-table .data-table {
+    display: block;
+    width: 100%;
+    min-width: 0;
+  }
+
+  .reporting-table .data-table-head,
+  .reporting-table .data-table-row.data-table-sizer {
+    display: none;
+  }
+
+  .reporting-table .data-table-row {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    padding: 12px var(--data-table-inset, 15px);
+  }
+
+  .reporting-table .data-table-row > span {
+    position: static;
+    justify-content: flex-start;
+    padding: 0;
+    box-shadow: none;
+  }
+
+  .reporting-table .data-table-row > span:first-child,
+  .reporting-table .data-table-row > .data-table-actions {
+    grid-column: 1 / -1;
+  }
+
+  .reporting-table .data-table-row > .data-table-actions {
+    justify-content: flex-end;
+  }
+
+  .reporting-table .employee-person-cell {
+    padding-block: 0;
+  }
+
+  .reporting-field {
+    display: grid;
+    gap: 4px;
+  }
+
+  .reporting-field::before {
     color: var(--muted);
     content: attr(data-label);
     font-size: 12px;

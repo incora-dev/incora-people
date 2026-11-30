@@ -1342,6 +1342,9 @@ const uk = {
     "Технології поза керованим корпоративним довідником",
   "Project manager access": "Доступ менеджера проєктів",
   "Role for": "Роль для",
+  Role: "Роль",
+  Yes: "Так",
+  No: "Ні",
   "Project manager access for": "Доступ менеджера проєктів для",
   "Project manager access required": "Потрібен доступ менеджера проєктів",
   "One-on-one access required.": "Потрібен доступ до one-on-one.",
@@ -1750,6 +1753,8 @@ const uk = {
   "Allowance + adjustment − used = available":
     "Нараховано + коригування − використано = доступно",
   "Search employee or policy": "Пошук працівника або політики",
+  "Search people or role": "Пошук людини або ролі",
+  "No matching users.": "Немає користувачів за цим пошуком.",
   Allowance: "Нараховано",
   Adjustment: "Коригування",
   Used: "Використано",
@@ -1951,6 +1956,7 @@ const uk = {
   "Select values maintained in admin profile dictionaries.":
     "Оберіть значення, які HR веде в довідниках профілю.",
   "Discard unsaved changes?": "Відхилити незбережені зміни?",
+  "Unsaved changes": "Незбережені зміни",
   "The information you entered will not be saved.":
     "Введені дані не буде збережено.",
   "Continue editing": "Продовжити редагування",

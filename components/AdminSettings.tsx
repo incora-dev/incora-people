@@ -12,12 +12,14 @@ import {
   Database,
   Download,
   KeyRound,
+  Lock,
   Pencil,
   Search,
   ShieldCheck,
   Network,
   PackageSearch,
   ReceiptText,
+  Save,
   Users,
 } from "lucide-react";
 import { BugTicketSettings } from "@/components/admin/BugTicketSettings";
@@ -62,6 +64,19 @@ const permissionColumns = [
   ["manageSettings", "Admin settings"],
   ["manageInventory", "Manage inventory"],
 ] as const;
+
+function personName(person: Person) {
+  return person.firstName && person.lastName
+    ? `${person.firstName} ${person.lastName}`
+    : person.email;
+}
+
+const roleLabels: Record<string, string> = {
+  employee: "Employee",
+  manager: "Manager",
+  hr_admin: "HR administrator",
+  super_admin: "Super administrator",
+};
 
 export function AdminSettings({
   policies: initialPolicies,
@@ -111,6 +126,8 @@ export function AdminSettings({
 }) {
   const { t } = useI18n();
   const [policies, setPolicies] = useState(initialPolicies);
+  // What the server has: rows that differ from it have unsaved changes.
+  const [savedPolicies, setSavedPolicies] = useState(initialPolicies);
   const [types, setTypes] = useState(initialTypes);
   const [people, setPeople] = useState(initialPeople);
   const [balances, setBalances] = useState(initialBalances);
@@ -186,6 +203,196 @@ export function AdminSettings({
   }
 
   const showSection = (section: string) => activeSection === section;
+
+  // Access matrix: one row per group, one checkbox column per permission.
+  // Changes stay local until the row's Save action sends them, so rows
+  // with unsaved changes are marked and only they can be saved.
+  const unsavedPolicyIds = useMemo(
+    () =>
+      new Set(
+        policies
+          .filter((policy) => {
+            const saved = savedPolicies.find((item) => item.id === policy.id);
+            return (
+              saved !== undefined &&
+              permissionColumns.some(([key]) => saved[key] !== policy[key])
+            );
+          })
+          .map((policy) => policy.id),
+      ),
+    [policies, savedPolicies],
+  );
+  const accessColumns = useMemo<DataTableColumn<Policy>[]>(
+    () => [
+      {
+        key: "group",
+        header: "Group",
+        minWidth: 170,
+        exportValue: (policy) => policy.label,
+        cell: (policy) => (
+          <span className="access-group-cell">
+            <strong>{policy.label}</strong>
+            <small>{policy.role}</small>
+            {unsavedPolicyIds.has(policy.id) && (
+              <em className="access-unsaved-note">{t("Unsaved changes")}</em>
+            )}
+          </span>
+        ),
+      },
+      ...permissionColumns.map(([key, label]): DataTableColumn<Policy> => ({
+        key,
+        header: label,
+        // Equal columns that share the spare width; long headers wrap
+        // instead of widening the table.
+        minWidth: 96,
+        truncate: true,
+        grow: 1,
+        align: "center",
+        cell: (policy) => (
+          <label className="permission-check" data-label={t(label)}>
+            <input
+              type="checkbox"
+              checked={policy[key]}
+              aria-label={`${t(label)} · ${policy.label}`}
+              disabled={
+                policy.role === "super_admin" ||
+                (policy.role === "hr_admin" && key === "manageSettings") ||
+                (key === "manageInventory" && policy.role !== "hr_admin")
+              }
+              onChange={(event) =>
+                setPolicies((items) =>
+                  items.map((item) =>
+                    item.id === policy.id
+                      ? { ...item, [key]: event.target.checked }
+                      : item,
+                  ),
+                )
+              }
+            />
+            <span>
+              <Check size={12} />
+            </span>
+          </label>
+        ),
+      })),
+    ],
+    [t, unsavedPolicyIds],
+  );
+
+  // User access groups: one row per account; role and project access save
+  // as soon as they change. Search returns the table to page 1.
+  const [userQuery, setUserQuery] = useState("");
+  const [userPage, setUserPage] = useState(1);
+  const visiblePeople = useMemo(() => {
+    const term = userQuery.toLocaleLowerCase().trim();
+    return people.filter(
+      (person) =>
+        !term ||
+        `${personName(person)} ${person.email} ${person.jobTitle ?? ""} ${t(roleLabels[person.role] ?? person.role)}`
+          .toLocaleLowerCase()
+          .includes(term),
+    );
+  }, [people, userQuery, t]);
+  // Built once per role and locale: rebuilding it on every render would
+  // make the table sort and measure every account on each keystroke.
+  // changeRole only uses state setters, t and the row it is given.
+  const userColumns = useMemo<DataTableColumn<Person>[]>(
+    () => [
+      {
+        key: "person",
+        header: "Employee",
+        minWidth: 220,
+        truncate: true,
+        grow: 1,
+        sortValue: (person) => personName(person),
+        exportValue: (person) => personName(person),
+        cell: (person) => (
+          <span className="employee-person-cell">
+            <span className="avatar small">
+              {person.firstName?.[0] ?? "?"}
+              {person.lastName?.[0] ?? ""}
+            </span>
+            <span>
+              <strong>{personName(person)}</strong>
+              <small>
+                {person.firstName
+                  ? `${person.email} · ${person.jobTitle}`
+                  : t("SSO account · not linked to an employee profile")}
+              </small>
+            </span>
+          </span>
+        ),
+      },
+      {
+        key: "role",
+        header: "Role",
+        minWidth: 200,
+        // From the least to the most access.
+        sortValue: (person) =>
+          ["employee", "manager", "hr_admin", "super_admin"].indexOf(
+            person.role,
+          ),
+        exportValue: (person) => t(roleLabels[person.role] ?? person.role),
+        cell: (person) => (
+          <span className="user-role-field" data-label={t("Role")}>
+            <select
+              className="user-role-select"
+              value={person.role}
+              aria-label={`${t("Role for")} ${personName(person)}`}
+              disabled={
+                person.role === "super_admin" &&
+                currentUserRole !== "super_admin"
+              }
+              onChange={(event) =>
+                changeRole(
+                  person.userId,
+                  event.target.value,
+                  person.manageProjects,
+                )
+              }
+            >
+              <option value="employee">{t("Employee")}</option>
+              <option value="manager">{t("Manager")}</option>
+              <option value="hr_admin">{t("HR administrator")}</option>
+              <option value="super_admin">{t("Super administrator")}</option>
+            </select>
+          </span>
+        ),
+      },
+      {
+        key: "projects",
+        header: "Project manager access",
+        minWidth: 150,
+        align: "center",
+        sortValue: (person) => (person.manageProjects ? 1 : 0),
+        exportValue: (person) => (person.manageProjects ? t("Yes") : t("No")),
+        cell: (person) => (
+          <label
+            className="project-access-toggle"
+            data-label={t("Project manager access")}
+          >
+            <input
+              type="checkbox"
+              checked={person.manageProjects}
+              disabled={
+                person.role === "super_admin" &&
+                currentUserRole !== "super_admin"
+              }
+              aria-label={`${t("Project manager access for")} ${personName(person)}`}
+              onChange={(event) =>
+                changeRole(person.userId, person.role, event.target.checked)
+              }
+            />
+            <span>
+              <Check size={12} />
+            </span>
+          </label>
+        ),
+      },
+    ],
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [currentUserRole, t],
+  );
 
   // Search narrows the rows; it returns the table to page 1.
   const [balancePage, setBalancePage] = useState(1);
@@ -268,18 +475,27 @@ export function AdminSettings({
   async function savePolicy(policy: Policy) {
     setMessage("");
     setMessageKind("success");
-    const response = await fetch(`/api/admin/access-policies/${policy.id}`, {
-      method: "PATCH",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify(policy),
-    });
-    const result = (await response.json()) as {
-      policy?: Policy;
-      error?: string;
-    };
+    let response: Response;
+    let result: { policy?: Policy; error?: string } = {};
+    try {
+      response = await fetch(`/api/admin/access-policies/${policy.id}`, {
+        method: "PATCH",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify(policy),
+      });
+      // An empty or non-JSON reply becomes the generic error below.
+      result = (await response.json().catch(() => ({}))) as typeof result;
+    } catch {
+      showMessage(t("Could not save permissions."), "error");
+      return;
+    }
     if (response.ok && result.policy) {
+      const saved = result.policy;
       setPolicies((items) =>
-        items.map((item) => (item.id === policy.id ? result.policy! : item)),
+        items.map((item) => (item.id === policy.id ? saved : item)),
+      );
+      setSavedPolicies((items) =>
+        items.map((item) => (item.id === policy.id ? saved : item)),
       );
       showMessage(`${policy.label}: ${t("permissions saved.")}`);
     } else {
@@ -290,18 +506,25 @@ export function AdminSettings({
   async function changeRole(
     userId: number,
     role: string,
-    manageProjects?: boolean,
+    manageProjects: boolean,
   ) {
-    const person = people.find((item) => item.userId === userId);
-    const response = await fetch(`/api/admin/users/${userId}`, {
-      method: "PATCH",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({
-        role,
-        manageProjects: manageProjects ?? person?.manageProjects ?? false,
-      }),
-    });
-    const result = (await response.json()) as { error?: string };
+    let response: Response;
+    let result: { error?: string } = {};
+    try {
+      response = await fetch(`/api/admin/users/${userId}`, {
+        method: "PATCH",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          role,
+          manageProjects,
+        }),
+      });
+      // An empty or non-JSON reply becomes the generic error below.
+      result = (await response.json().catch(() => ({}))) as typeof result;
+    } catch {
+      showMessage(t("Could not update the user."), "error");
+      return;
+    }
     if (response.ok) {
       setPeople((items) =>
         items.map((item) =>
@@ -309,7 +532,7 @@ export function AdminSettings({
             ? {
                 ...item,
                 role,
-                manageProjects: manageProjects ?? item.manageProjects,
+                manageProjects,
               }
             : item,
         ),
@@ -771,64 +994,37 @@ export function AdminSettings({
                     <span>{t("Permissions granted to each user group")}</span>
                   </div>
                 </div>
-                <div className="access-matrix-scroll">
-                  <div className="access-matrix-head">
-                    <span>{t("Group")}</span>
-                    {permissionColumns.map(([, label]) => (
-                      <span key={label}>{t(label)}</span>
-                    ))}
-                    <span />
-                  </div>
-                  {policies.map((policy) => (
-                    <div className="access-matrix-row" key={policy.id}>
-                      <span>
-                        <strong>{policy.label}</strong>
-                        <small>{policy.role}</small>
-                      </span>
-                      {permissionColumns.map(([key, label]) => (
-                        <label
-                          className="permission-check"
-                          data-label={t(label)}
-                          key={key}
-                        >
-                          <input
-                            type="checkbox"
-                            checked={policy[key]}
-                            disabled={
-                              policy.role === "super_admin" ||
-                              (policy.role === "hr_admin" &&
-                                key === "manageSettings") ||
-                              (key === "manageInventory" &&
-                                policy.role !== "hr_admin")
-                            }
-                            onChange={(event) =>
-                              setPolicies((items) =>
-                                items.map((item) =>
-                                  item.id === policy.id
-                                    ? { ...item, [key]: event.target.checked }
-                                    : item,
-                                ),
-                              )
-                            }
-                          />
-                          <span>
-                            <Check size={12} />
-                          </span>
-                        </label>
-                      ))}
-                      <button
-                        className="button ghost-button"
-                        disabled={policy.role === "super_admin"}
-                        onClick={() => savePolicy(policy)}
-                        aria-label={`${t("Save")} ${policy.label}`}
-                      >
-                        {policy.role === "super_admin"
-                          ? t("Protected")
-                          : t("Save")}
-                      </button>
-                    </div>
-                  ))}
-                </div>
+                <DataTable
+                  className="access-matrix-table"
+                  rows={policies}
+                  rowKey={(policy) => policy.id}
+                  columns={accessColumns}
+                  ariaLabel={t("Access matrix")}
+                  pageSize={false}
+                  rowClassName={(policy) =>
+                    unsavedPolicyIds.has(policy.id)
+                      ? "access-row-unsaved"
+                      : undefined
+                  }
+                  rowActions={(policy) =>
+                    policy.role === "super_admin"
+                      ? [
+                          {
+                            icon: Lock,
+                            label: t("Protected"),
+                            disabled: true,
+                          },
+                        ]
+                      : [
+                          {
+                            icon: Save,
+                            label: `${t("Save")} ${policy.label}`,
+                            disabled: !unsavedPolicyIds.has(policy.id),
+                            onClick: () => savePolicy(policy),
+                          },
+                        ]
+                  }
+                />
               </section>
               <section className="panel data-panel">
                 <div className="data-panel-heading">
@@ -838,71 +1034,30 @@ export function AdminSettings({
                       {t("Assign a role to each mapped employee account")}
                     </span>
                   </div>
+                  <label className="admin-table-search">
+                    <Search size={14} />
+                    <input
+                      value={userQuery}
+                      onChange={(event) => {
+                        setUserQuery(event.target.value);
+                        setUserPage(1);
+                      }}
+                      placeholder={t("Search people or role")}
+                      aria-label={t("Search people or role")}
+                    />
+                  </label>
                 </div>
-                <div className="user-role-list">
-                  {people.map((person) => (
-                    <div key={person.userId}>
-                      <span className="employee-person-cell">
-                        <span className="avatar small">
-                          {person.firstName?.[0] ?? "?"}
-                          {person.lastName?.[0] ?? ""}
-                        </span>
-                        <span>
-                          <strong>
-                            {person.firstName && person.lastName
-                              ? `${person.firstName} ${person.lastName}`
-                              : person.email}
-                          </strong>
-                          <small>
-                            {person.firstName
-                              ? `${person.email} · ${person.jobTitle}`
-                              : t(
-                                  "SSO account · not linked to an employee profile",
-                                )}
-                          </small>
-                        </span>
-                      </span>
-                      <select
-                        value={person.role}
-                        aria-label={`${t("Role for")} ${person.firstName && person.lastName ? `${person.firstName} ${person.lastName}` : person.email}`}
-                        disabled={
-                          person.role === "super_admin" &&
-                          currentUserRole !== "super_admin"
-                        }
-                        onChange={(event) =>
-                          changeRole(person.userId, event.target.value)
-                        }
-                      >
-                        <option value="employee">{t("Employee")}</option>
-                        <option value="manager">{t("Manager")}</option>
-                        <option value="hr_admin">
-                          {t("HR administrator")}
-                        </option>
-                        <option value="super_admin">
-                          {t("Super administrator")}
-                        </option>
-                      </select>
-                      <label className="project-access-toggle">
-                        <input
-                          type="checkbox"
-                          checked={person.manageProjects}
-                          aria-label={`${t("Project manager access for")} ${person.firstName && person.lastName ? `${person.firstName} ${person.lastName}` : person.email}`}
-                          onChange={(event) =>
-                            changeRole(
-                              person.userId,
-                              person.role,
-                              event.target.checked,
-                            )
-                          }
-                        />
-                        <span>
-                          <Check size={12} />
-                        </span>
-                        {t("Project manager access")}
-                      </label>
-                    </div>
-                  ))}
-                </div>
+                <DataTable
+                  className="user-access-table"
+                  rows={visiblePeople}
+                  sizeRows={people}
+                  rowKey={(person) => person.userId}
+                  columns={userColumns}
+                  ariaLabel={t("User access groups")}
+                  page={userPage}
+                  onPageChange={setUserPage}
+                  empty={{ icon: Search, text: t("No matching users.") }}
+                />
               </section>
             </>
           ) : (

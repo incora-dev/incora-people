@@ -89,7 +89,7 @@ export function InventoryWorkspace({
   /** Division and department choices for the item form (managers only). */
   orgUnits?: { divisions: string[]; departments: string[] };
 }) {
-  const { t } = useI18n();
+  const { locale, t } = useI18n();
   const [data, setData] = useState(initialData);
   const [categoryId, setCategoryId] = useState<number | null>(
     initialData.categories.find((entry) => entry.active)?.id ?? null,
@@ -117,6 +117,9 @@ export function InventoryWorkspace({
   const [inventorySearch, setInventorySearch] = useState("");
   // Item list page; a new search starts again from the first page.
   const [itemPage, setItemPage] = useState(1);
+  // History search and page; another history context starts afresh.
+  const [historyQuery, setHistoryQuery] = useState("");
+  const [historyPage, setHistoryPage] = useState(1);
   const [showArchived, setShowArchived] = useState(false);
   const [locationsDialogOpen, setLocationsDialogOpen] = useState(false);
   const [countsDialogOpen, setCountsDialogOpen] = useState(false);
@@ -218,6 +221,8 @@ export function InventoryWorkspace({
 
   async function loadHistory(scope: InventoryHistoryScope | null) {
     setHistoryScope(scope);
+    setHistoryQuery("");
+    setHistoryPage(1);
     const suffix = scope
       ? `?historyType=${scope.type}&historyId=${scope.id}${scope.locationId ? `&historyLocationId=${scope.locationId}` : ""}`
       : "";
@@ -593,66 +598,131 @@ export function InventoryWorkspace({
         : (data.categories.find((category) => category.id === historyScope.id)
             ?.name ?? t("Inventory category"))
     : "";
-  const historyRows = historyScope
-    ? [
-        ...data.history.movements.map((entry) => ({
-          key: `movement-${entry.id}`,
-          createdAt: String(entry.createdAt),
-          title: `${String(entry.itemName)} · ${String(entry.locationName)}`,
-          details: `${operationLabel(entry.operationType, t)} · ${String(entry.reason)}`,
-          actor: String(entry.actorName),
-          amount: `${Number(entry.quantityDelta) > 0 ? "+" : ""}${entry.quantityDelta} · ${entry.quantityBefore} → ${entry.quantityAfter}`,
-          correctionType: "movement" as const,
-          correctionId: Number(entry.id),
-          correctionValue: Number(entry.quantityAfter),
-        })),
-        ...data.history.catalogEvents.map((entry) => ({
-          key: `catalog-${entry.id}`,
-          createdAt: String(entry.createdAt),
-          title: `${t(String(entry.entityType))}: ${String(entry.details)}`,
-          details: t(String(entry.action)),
-          actor: String(entry.actorName),
-          amount: "",
-          correctionType: null,
-          correctionId: 0,
-          correctionValue: 0,
-        })),
-        ...data.history.countEvents.map((entry) => {
-          const count = data.counts.find(
-            (candidate) => candidate.id === String(entry.countId),
-          );
-          return {
-            key: `count-event-${entry.id}`,
-            createdAt: String(entry.createdAt),
-            title: `${t("Inventory count")} · ${data.locations.find((location) => location.id === count?.locationId)?.name ?? String(entry.countId)}`,
-            details: `${t(String(entry.action))}${count?.lines.length ? ` · ${count.lines.map((line) => line.itemName).join(", ")}` : ""}`,
-            actor: String(entry.actorName),
-            amount: "",
-            correctionType: null,
-            correctionId: 0,
-            correctionValue: 0,
-          };
-        }),
-        ...data.history.corrections.map((entry) => ({
-          key: `correction-${entry.id}`,
-          createdAt: String(entry.createdAt),
-          title: `${t("Historical correction")}: ${entry.previousValue} → ${entry.correctedValue}`,
-          details: String(entry.reason),
-          actor: String(entry.actorName),
-          amount: "",
-          correctionType:
-            entry.movementId !== null
-              ? ("movement" as const)
-              : ("count_line" as const),
-          correctionId: Number(entry.movementId ?? entry.countLineId),
-          correctionValue: Number(entry.correctedValue),
-        })),
-      ].sort(
-        (left, right) =>
-          right.createdAt.localeCompare(left.createdAt) ||
-          right.key.localeCompare(left.key),
-      )
-    : [];
+  // Up to 500 entries of four kinds, newest first. Memoized so typing
+  // elsewhere on the page does not rebuild and re-sort them.
+  const historyRows = useMemo(
+    () =>
+      historyScope
+        ? [
+            ...data.history.movements.map((entry) => ({
+              key: `movement-${entry.id}`,
+              createdAt: String(entry.createdAt),
+              title: `${String(entry.itemName)} · ${String(entry.locationName)}`,
+              details: `${operationLabel(entry.operationType, t)} · ${String(entry.reason)}`,
+              actor: String(entry.actorName),
+              amount: `${Number(entry.quantityDelta) > 0 ? "+" : ""}${entry.quantityDelta} · ${entry.quantityBefore} → ${entry.quantityAfter}`,
+              delta: Number(entry.quantityDelta) as number | null,
+              correctionType: "movement" as const,
+              correctionId: Number(entry.id),
+              correctionValue: Number(entry.quantityAfter),
+            })),
+            ...data.history.catalogEvents.map((entry) => ({
+              key: `catalog-${entry.id}`,
+              createdAt: String(entry.createdAt),
+              title: `${t(String(entry.entityType))}: ${String(entry.details)}`,
+              details: t(String(entry.action)),
+              actor: String(entry.actorName),
+              amount: "",
+              delta: null,
+              correctionType: null,
+              correctionId: 0,
+              correctionValue: 0,
+            })),
+            ...data.history.countEvents.map((entry) => {
+              const count = data.counts.find(
+                (candidate) => candidate.id === String(entry.countId),
+              );
+              return {
+                key: `count-event-${entry.id}`,
+                createdAt: String(entry.createdAt),
+                title: `${t("Inventory count")} · ${data.locations.find((location) => location.id === count?.locationId)?.name ?? String(entry.countId)}`,
+                details: `${t(String(entry.action))}${count?.lines.length ? ` · ${count.lines.map((line) => line.itemName).join(", ")}` : ""}`,
+                actor: String(entry.actorName),
+                amount: "",
+                delta: null,
+                correctionType: null,
+                correctionId: 0,
+                correctionValue: 0,
+              };
+            }),
+            ...data.history.corrections.map((entry) => ({
+              key: `correction-${entry.id}`,
+              createdAt: String(entry.createdAt),
+              title: `${t("Historical correction")}: ${entry.previousValue} → ${entry.correctedValue}`,
+              details: String(entry.reason),
+              actor: String(entry.actorName),
+              amount: "",
+              delta: null,
+              correctionType:
+                entry.movementId !== null
+                  ? ("movement" as const)
+                  : ("count_line" as const),
+              correctionId: Number(entry.movementId ?? entry.countLineId),
+              correctionValue: Number(entry.correctedValue),
+            })),
+          ].sort(
+            (left, right) =>
+              right.createdAt.localeCompare(left.createdAt) ||
+              right.key.localeCompare(left.key),
+          )
+        : [],
+    [data, historyScope, t],
+  );
+  type HistoryRow = (typeof historyRows)[number];
+  const visibleHistoryRows = useMemo(() => {
+    const term = historyQuery.toLocaleLowerCase().trim();
+    return historyRows.filter(
+      (entry) =>
+        !term ||
+        `${entry.title} ${entry.details} ${entry.actor} ${entry.amount}`
+          .toLocaleLowerCase()
+          .includes(term),
+    );
+  }, [historyRows, historyQuery]);
+  const formatHistoryTime = (value: string) =>
+    new Date(value).toLocaleString(locale === "uk" ? "uk-UA" : "en-GB");
+  const historyColumns: DataTableColumn<HistoryRow>[] = [
+    {
+      key: "event",
+      header: "Event",
+      minWidth: 180,
+      grow: 1,
+      truncate: true,
+      sortValue: (entry) => entry.title,
+      cell: (entry) => (
+        <span className="inventory-history-event">
+          <Clock3 size={14} />
+          <span>
+            <strong>{entry.title}</strong>
+            <small>
+              {entry.details} · {entry.actor}
+            </small>
+          </span>
+        </span>
+      ),
+    },
+    {
+      key: "change",
+      header: "Change",
+      minWidth: 110,
+      sortValue: (entry) => entry.delta,
+      cell: (entry) =>
+        entry.amount ? (
+          <strong className="inventory-history-change">{entry.amount}</strong>
+        ) : null,
+    },
+    {
+      key: "when",
+      header: "When",
+      minWidth: 130,
+      sortValue: (entry) => entry.createdAt,
+      cell: (entry) => (
+        <time className="inventory-history-time" dateTime={entry.createdAt}>
+          {formatHistoryTime(entry.createdAt)}
+        </time>
+      ),
+    },
+  ];
 
   const countItemColumn: DataTableColumn<InventoryCountLineDto> = {
     key: "item",
@@ -1640,41 +1710,69 @@ export function InventoryWorkspace({
                   ×
                 </button>
               </header>
-              {historyRows.map((entry) => (
-                <div className="inventory-history-row" key={entry.key}>
-                  <span>
-                    <Clock3 size={14} />
-                    <strong>{entry.title}</strong>
-                    <small>
-                      {entry.details} · {entry.actor}
-                    </small>
-                  </span>
-                  {entry.amount && <strong>{entry.amount}</strong>}
-                  <time>
-                    {new Date(entry.createdAt).toLocaleString("uk-UA")}
-                  </time>
-                  {isSuperAdmin && entry.correctionType && (
-                    <button
-                      className="button ghost-button"
-                      onClick={() => {
-                        setCorrectionTarget({
-                          type: entry.correctionType!,
-                          id: entry.correctionId,
-                          value: entry.correctionValue,
-                        });
-                        openModal("correction");
-                      }}
-                    >
-                      {t("Correct history")}
-                    </button>
-                  )}
-                </div>
-              ))}
-              {historyRows.length === 0 && (
-                <p className="compact-empty">
-                  {t("No history for this context yet.")}
-                </p>
-              )}
+              <DataTable
+                // Another context starts on its first page with no sort.
+                key={
+                  historyScope
+                    ? `${historyScope.type}-${historyScope.id}-${historyScope.locationId ?? ""}`
+                    : "none"
+                }
+                className="inventory-history-table"
+                rows={visibleHistoryRows}
+                sizeRows={historyRows}
+                rowKey={(entry) => entry.key}
+                columns={historyColumns}
+                ariaLabel={`${t("History for")}: ${historyContextTitle}`}
+                defaultSort={{ key: "when", direction: "desc" }}
+                page={historyPage}
+                onPageChange={setHistoryPage}
+                toolbar={
+                  <div className="inventory-item-table-toolbar">
+                    <label className="field-search inventory-item-search">
+                      <Search size={15} />
+                      <input
+                        type="search"
+                        value={historyQuery}
+                        onChange={(event) => {
+                          setHistoryQuery(event.target.value);
+                          setHistoryPage(1);
+                        }}
+                        placeholder={t("Search history")}
+                        aria-label={t("Search history")}
+                      />
+                    </label>
+                  </div>
+                }
+                // Only super administrators correct history; others get no
+                // actions column.
+                rowActions={
+                  isSuperAdmin
+                    ? (entry) =>
+                        entry.correctionType
+                          ? [
+                              {
+                                icon: Pencil,
+                                label: t("Correct history"),
+                                onClick: () => {
+                                  setCorrectionTarget({
+                                    type: entry.correctionType!,
+                                    id: entry.correctionId,
+                                    value: entry.correctionValue,
+                                  });
+                                  openModal("correction");
+                                },
+                              },
+                            ]
+                          : []
+                    : undefined
+                }
+                empty={{
+                  icon: historyRows.length ? Search : Clock3,
+                  text: historyRows.length
+                    ? t("No matching history.")
+                    : t("No history for this context yet."),
+                }}
+              />
             </section>
           )}
         </main>

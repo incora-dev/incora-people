@@ -1684,6 +1684,8 @@ const uk = {
   "Could not save the default work mode.": "Не вдалося зберегти формат роботи.",
   "INCORA logo": "Логотип INCORA",
   "No audit events.": "Подій аудиту ще немає.",
+  "No matching events.": "Подій за цим пошуком немає.",
+  "Search recent events": "Пошук серед останніх подій",
   "Secret route unlocked": "Таємний маршрут відкрито",
   "Preparing the company race…": "Готуємо корпоративні перегони…",
   "Your mission": "Ваша місія",

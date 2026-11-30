@@ -1595,8 +1595,7 @@
   margin-top: 4px;
 }
 
-.reference-add-row,
-.reference-value-list form {
+.reference-add-row {
   align-items: center;
   display: grid;
   gap: 8px;
@@ -1607,20 +1606,88 @@
   margin: 14px 0;
 }
 
-.reference-value-list {
-  display: grid;
-  gap: 8px;
-}
-
-.reference-value-list form {
-  border-top: 1px solid var(--line);
-  grid-template-columns: minmax(150px, 1fr) 72px minmax(92px, auto) auto;
-  padding: 10px 0 2px;
-}
-
-.reference-value-list input,
 .reference-add-row input {
   min-height: 36px;
+}
+
+/* Reference values (DataTable): each card's table runs edge to edge and
+   lines up with the card's padding. A value's label, order and active flag
+   are saved by the row's Save action. */
+.reference-values-table {
+  --data-table-inset: 18px;
+  margin: 0 -18px -18px;
+  border-top: 1px solid var(--line);
+}
+
+.reference-value-cell {
+  display: grid;
+  width: 100%;
+  gap: 2px;
+  min-width: 0;
+  padding-block: 8px;
+}
+
+.reference-value-input {
+  width: 100%;
+  min-width: 0;
+  min-height: 34px;
+  padding: 0 8px;
+  border: 1px solid #deded9;
+  border-radius: 8px;
+  background-color: #fff;
+  font-size: 13px;
+}
+
+.reference-values-table .reference-value-inactive .reference-value-input {
+  color: var(--muted);
+}
+
+/* Phones: each value is a card, the label on its own row and the order,
+   active switch and save action under it. */
+@media (max-width: 760px) {
+  .reference-values-table {
+    --data-table-inset: 15px;
+    margin: 0 -15px -15px;
+  }
+
+  .reference-values-table .data-table-scroll {
+    overflow: visible;
+  }
+
+  .reference-values-table .data-table {
+    display: block;
+    width: 100%;
+    min-width: 0;
+  }
+
+  .reference-values-table .data-table-head,
+  .reference-values-table .data-table-row.data-table-sizer {
+    display: none;
+  }
+
+  .reference-values-table .data-table-row {
+    display: grid;
+    grid-template-columns: 90px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 8px;
+    padding: 10px var(--data-table-inset);
+  }
+
+  .reference-values-table .data-table-row > span {
+    position: static;
+    justify-content: flex-start;
+    padding: 0;
+    box-shadow: none;
+  }
+
+  .reference-values-table .data-table-row > span:first-child {
+    grid-column: 1 / -1;
+    padding: 0;
+  }
+
+  .reference-values-table .reference-value-cell {
+    padding-block: 0;
+  }
 }
 
 .managed-multi-select {
@@ -13278,19 +13345,6 @@ button.setting-card-link {
     padding: 15px;
   }
 
-  .reference-value-list form {
-    grid-template-columns: minmax(0, 1fr) 64px;
-    gap: 8px;
-  }
-
-  .reference-value-list form > input:first-child {
-    grid-column: 1 / -1;
-  }
-
-  .reference-value-list form .inline-check {
-    justify-self: start;
-  }
-
   .org-units-overview {
     grid-template-columns: 1fr;
     padding: 14px;
@@ -13410,26 +13464,6 @@ button.setting-card-link {
     border: 1px solid var(--line);
     background: #fff;
     text-align: center;
-  }
-
-  .reference-value-list form {
-    grid-template-columns: 70px minmax(0, 1fr) auto;
-    width: 100%;
-  }
-
-  .reference-value-list form > input:first-child {
-    grid-column: 1 / -1;
-    min-width: 0;
-    width: 100%;
-  }
-
-  .reference-value-list form > input[type="number"] {
-    min-width: 0;
-    width: 70px;
-  }
-
-  .reference-value-list form .inline-check {
-    min-width: 0;
   }
 }
 
@@ -17593,6 +17627,7 @@ button.setting-card-link {
 /* A group with unsaved changes: a yellow edge and a note under its name. */
 .access-matrix-table .data-table-row.access-row-unsaved,
 .reporting-table .data-table-row.reporting-row-unsaved,
+.reference-values-table .data-table-row.reporting-row-unsaved,
 .org-units-table .data-table-row.reporting-row-unsaved {
   background: #fffdf5;
   box-shadow: inset 3px 0 0 var(--incora-yellow);

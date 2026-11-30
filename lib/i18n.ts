@@ -2015,8 +2015,28 @@ const uk = {
   "New value": "Нове значення",
   Order: "Порядок",
   "Reference value added.": "Значення додано.",
+  "Legal entities": "Юридичні особи",
   "Reference value saved.": "Значення збережено.",
   "Could not save reference value.": "Не вдалося зберегти значення.",
+  Value: "Значення",
+  "No values yet.": "Значень ще немає.",
+  "Enter a value.": "Вкажіть значення.",
+  "Order must be a whole number from 0 to 10000.":
+    "Порядок має бути цілим числом від 0 до 10000.",
+  "Invalid employment type id.": "Неправильний тип працевлаштування.",
+  "Invalid value id.": "Неправильне значення.",
+  "People administration access required.":
+    "Потрібен доступ до керування працівниками.",
+  "Reassign employees before deactivating this legal entity.":
+    "Спершу переведіть працівників, а потім деактивуйте юрособу.",
+  "Reassign employees before deactivating this value.":
+    "Спершу переведіть працівників, а потім деактивуйте значення.",
+  "Remove this technology from employee profiles first.":
+    "Спершу приберіть цю технологію з профілів працівників.",
+  "This value already exists or is in use.":
+    "Таке значення вже існує або використовується.",
+  "This value already exists.": "Таке значення вже існує.",
+  "Value not found.": "Значення не знайдено.",
   "Select values maintained in admin profile dictionaries.":
     "Оберіть значення, які HR веде в довідниках профілю.",
   "Discard unsaved changes?": "Відхилити незбережені зміни?",

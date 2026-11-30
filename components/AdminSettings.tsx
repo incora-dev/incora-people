@@ -880,7 +880,10 @@ export function AdminSettings({
       {showSection("reference-data") && (
         <section className="settings-section" id="settings-reference-data">
           <SectionTitle title={t("Profile dictionaries")} />
-          <ReferenceDataSettings initialValues={referenceValues} />
+          <ReferenceDataSettings
+            initialValues={referenceValues}
+            onMessage={handleChildMessage}
+          />
         </section>
       )}
 

@@ -5285,37 +5285,6 @@ body:has(#history:target) .profile-tabs a[href="#history"]::after {
   overflow: hidden;
 }
 
-.audit-head,
-.audit-row {
-  display: grid;
-  grid-template-columns: minmax(260px, 1.4fr) minmax(180px, 0.8fr) 130px;
-  align-items: center;
-  gap: 20px;
-  padding: 0 22px;
-}
-
-.audit-head {
-  min-height: 45px;
-  border-bottom: 1px solid var(--line);
-  color: #95969a;
-  background: #fafaf8;
-  font-family: var(--font-inter), sans-serif;
-  font-size: 9px;
-  font-weight: 600;
-  text-transform: uppercase;
-}
-
-.audit-row {
-  min-height: 76px;
-  border-bottom: 1px solid #efefec;
-  color: #66686c;
-  font-size: 11px;
-}
-
-.audit-row:last-child {
-  border-bottom: 0;
-}
-
 .audit-event {
   display: flex;
   align-items: center;
@@ -5335,6 +5304,76 @@ body:has(#history:target) .profile-tabs a[href="#history"]::after {
 .audit-event small {
   margin-top: 4px;
   color: var(--muted);
+}
+
+/* Audit log (DataTable): event, actor and time. Phones show a card per
+   event with captioned actor and time. */
+.audit-table .audit-event {
+  min-width: 0;
+  padding-block: 12px;
+}
+
+.audit-table .audit-event > span:last-child {
+  min-width: 0;
+}
+
+.audit-table .audit-mark {
+  flex: none;
+}
+
+.audit-table .audit-event small,
+.audit-table .audit-actor {
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 760px) {
+  .audit-table .data-table-scroll {
+    overflow: visible;
+  }
+
+  .audit-table .data-table {
+    display: block;
+    width: 100%;
+    min-width: 0;
+  }
+
+  .audit-table .data-table-head,
+  .audit-table .data-table-row.data-table-sizer {
+    display: none;
+  }
+
+  .audit-table .data-table-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+    padding: 12px var(--data-table-inset, 15px);
+  }
+
+  .audit-table .data-table-row > span {
+    position: static;
+    justify-content: flex-start;
+    padding: 0;
+    box-shadow: none;
+  }
+
+  .audit-table .audit-event {
+    padding-block: 0;
+  }
+
+  .audit-table .audit-actor,
+  .audit-table .audit-when {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 6px;
+    margin-left: 22px;
+  }
+
+  .audit-table .audit-actor::before,
+  .audit-table .audit-when::before {
+    color: var(--muted);
+    content: attr(data-label);
+    font-size: 11px;
+  }
 }
 
 .audit-mark {
@@ -5649,20 +5688,6 @@ body:has(#history:target) .profile-tabs a[href="#history"]::after {
 
   .org-reports {
     margin-top: 24px;
-  }
-
-  .audit-head {
-    display: none;
-  }
-
-  .audit-row {
-    grid-template-columns: 1fr;
-    gap: 8px;
-    padding: 16px 18px;
-  }
-
-  .audit-row > span:not(.audit-event) {
-    margin-left: 22px;
   }
 
   .mobile-nav {

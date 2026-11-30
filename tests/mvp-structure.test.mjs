@@ -2053,3 +2053,19 @@ test("access matrix and user access groups are DataTables with named controls", 
     /\} catch \{\s*showMessage\(t\("Could not update the user\."\), "error"\);/,
   );
 });
+
+test("audit log is a searchable, paged DataTable", async () => {
+  const audit = await source("components/admin/AuditSettings.tsx");
+  assert.match(audit, /<DataTable\s+className="audit-table"/);
+  assert.doesNotMatch(audit, /audit-head|audit-row/);
+  // Search narrows the events and returns the table to page 1.
+  assert.match(audit, /setQuery\(event\.target\.value\);\s*setPage\(1\);/);
+  // Newest first, shown by the sort arrow; search also matches the date.
+  assert.match(audit, /defaultSort=\{\{ key: "when", direction: "desc" \}\}/);
+  assert.match(audit, /\$\{formatDateTime\(event\.createdAt, locale\)\}`/);
+  // Time sorts by the instant, not by the formatted text.
+  assert.match(audit, /sortValue: \(event\) => toIso\(event\.createdAt\)/);
+  // Phones hide the header, so actor and time carry captions.
+  assert.match(audit, /className="audit-actor" data-label=\{t\("Actor"\)\}/);
+  assert.match(audit, /className="audit-when" data-label=\{t\("When"\)\}/);
+});

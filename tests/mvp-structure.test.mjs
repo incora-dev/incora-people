@@ -2208,3 +2208,47 @@ test("time projects are a DataTable with archive as a row action", async () => {
     /\} catch \{\s*notify\(t\("Could not create project\."\), "error"\);/,
   );
 });
+
+test("profile reference values are DataTables saved per row", async () => {
+  const [reference, settings] = await Promise.all([
+    source("components/admin/ReferenceDataSettings.tsx"),
+    source("components/AdminSettings.tsx"),
+  ]);
+  assert.match(reference, /className="reference-values-table"/);
+  assert.doesNotMatch(reference, /reference-value-list/);
+  // Messages go to the settings page.
+  assert.match(
+    settings,
+    /<ReferenceDataSettings[\s\S]*?onMessage=\{handleChildMessage\}/,
+  );
+  // Only changed rows save, once, with locked controls, and a newer draft
+  // survives the save.
+  assert.match(
+    reference,
+    /disabled: !isUnsaved\(item\) \|\| busy\.includes\(item\.id\)/,
+  );
+  assert.match(reference, /if \(inFlight\.current\.has\(item\.id\)\) return;/);
+  assert.match(reference, /!sameDraft\(current\[item\.id\], draft\)/);
+  // Errors stay under their row and name the value.
+  assert.match(reference, /rowDetails=\{\(item\) =>\s*errors\[item\.id\]/);
+  assert.match(
+    reference,
+    /onMessage\(`\$\{item\.label\}: \$\{error\}`, "error"\)/,
+  );
+  // Enter saves a changed row; values stay in display order on one page,
+  // and an empty new value is caught before the request.
+  assert.match(reference, /event\.key === "Enter" && isUnsaved\(item\)/);
+  assert.match(reference, /pageSize=\{false\}/);
+  assert.match(
+    reference,
+    /a\.sortOrder - b\.sortOrder \|\| a\.label\.localeCompare\(b\.label\)/,
+  );
+  assert.match(
+    reference,
+    /if \(!label\) \{\s*onMessage\(t\("Enter a value\."\), "error"\);/,
+  );
+  // Renaming to an existing label is a 409, not a 500.
+  const route = await source("app/api/admin/reference-values/[id]/route.ts");
+  assert.match(route, /isUniqueViolation\(error\)/);
+  assert.match(route, /"This value already exists\."[\s\S]*?status: 409/);
+});

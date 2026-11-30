@@ -77,15 +77,27 @@ export async function PATCH(
         { status: 409 },
       );
   }
-  const [item] = await getDb()
-    .update(referenceValues)
-    .set({
-      ...parsed.data,
-      value: parsed.data.label.toLocaleLowerCase("uk-UA"),
-      updatedAt: new Date().toISOString(),
-    })
-    .where(eq(referenceValues.id, id))
-    .returning();
+  let item: typeof referenceValues.$inferSelect | undefined;
+  try {
+    [item] = await getDb()
+      .update(referenceValues)
+      .set({
+        ...parsed.data,
+        value: parsed.data.label.toLocaleLowerCase("uk-UA"),
+        updatedAt: new Date().toISOString(),
+      })
+      .where(eq(referenceValues.id, id))
+      .returning();
+  } catch (error) {
+    // Renaming to a label this catalogue already has breaks the
+    // (kind, value) unique index: say so instead of failing with 500.
+    if (isUniqueViolation(error))
+      return Response.json(
+        { error: "This value already exists." },
+        { status: 409 },
+      );
+    throw error;
+  }
   if (!item)
     return Response.json({ error: "Value not found." }, { status: 404 });
   if (item.kind === "position")
@@ -108,6 +120,19 @@ export async function PATCH(
       details: `${item.kind}: ${item.label}`,
     });
   return Response.json({ item });
+}
+
+// Drizzle wraps the driver error, so the SQLite message may be a cause.
+function isUniqueViolation(error: unknown) {
+  for (
+    let current: unknown = error, depth = 0;
+    current && depth < 5;
+    current = (current as { cause?: unknown }).cause, depth += 1
+  ) {
+    if (current instanceof Error && current.message.includes("UNIQUE"))
+      return true;
+  }
+  return false;
 }
 
 function forbidden() {

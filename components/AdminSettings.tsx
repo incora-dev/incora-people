@@ -151,9 +151,10 @@ export function AdminSettings({
     setMessage(text);
   }
 
-  // Children may say what kind of message it is; otherwise the text decides.
+  // Children that say what kind of message it is send translated text;
+  // older ones send a translation key and the text decides the kind.
   function handleChildMessage(text: string, kind?: "success" | "error") {
-    const localized = t(text);
+    const localized = kind ? text : t(text);
     const isError =
       kind === "error" ||
       (kind === undefined &&

@@ -5902,7 +5902,7 @@ body:has(#history:target) .profile-tabs a[href="#history"]::after {
 }
 
 .main-content {
-  max-width: 1440px;
+  max-width: 1254px;
   padding: 24px 28px 48px;
 }
 

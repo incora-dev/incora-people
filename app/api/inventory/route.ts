@@ -7,6 +7,8 @@ import {
 } from "@/lib/auth";
 import { getOfficeInventory } from "@/modules/inventory/queries";
 import { canManageInventory } from "@/modules/inventory/domain";
+import { inventoryAssignmentStatements } from "@/modules/inventory/assignment";
+import { getDateContext } from "@/modules/shared/date";
 import {
   inventoryCommandSchema,
   type InventoryCommand,
@@ -28,6 +30,11 @@ async function first<T extends ResultRow>(sql: string, ...values: unknown[]) {
  * someone who has since left does not fail.
  */
 async function validateItemHolder(command: InventoryCommand) {
+  if (command.action === "item.assign") {
+    if (command.assignedSince > getDateContext().today)
+      return "The assignment date cannot be in the future.";
+    return isCurrentEmployee(command.assignedEmployeeId);
+  }
   if (command.action !== "item.save") return null;
   const employeeId = command.assetDetails?.assignedEmployeeId;
   if (!employeeId) return null;
@@ -38,6 +45,10 @@ async function validateItemHolder(command: InventoryCommand) {
     );
     if (current?.assignedEmployeeId === employeeId) return null;
   }
+  return isCurrentEmployee(employeeId);
+}
+
+async function isCurrentEmployee(employeeId: number) {
   const employee = await first<{ status: string }>(
     "SELECT status FROM employees WHERE id = ?",
     employeeId,
@@ -507,6 +518,22 @@ async function executeCommand(command: InventoryCommand, actor: string) {
           ),
       );
       await db.batch(statements);
+      return;
+    }
+    case "item.assign": {
+      const [update, event] = inventoryAssignmentStatements(
+        command,
+        actor,
+        now,
+      );
+      const result = await db.batch([
+        db.prepare(update.sql).bind(...update.values),
+        db.prepare(event.sql).bind(...event.values),
+      ]);
+      if (!result[0]?.meta.changes)
+        throw new Error(
+          "Inventory item is missing, inactive or cannot be assigned.",
+        );
       return;
     }
     case "stock.minimum": {

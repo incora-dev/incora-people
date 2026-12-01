@@ -1026,6 +1026,8 @@ const uk = {
   "The original history record stays unchanged; a compensating event is added.":
     "Початковий запис історії не змінюється; буде додано компенсувальну подію.",
   "Could not load inventory.": "Не вдалося завантажити інвентар.",
+  "Could not complete the inventory operation.":
+    "Не вдалося виконати операцію з інвентарем.",
   "Inventory operation failed.": "Не вдалося виконати операцію з інвентарем.",
   "Could not save inventory count.": "Не вдалося зберегти інвентаризацію.",
   "Current total": "Поточний загальний залишок",
@@ -1431,6 +1433,11 @@ const uk = {
     "Актив можна видати лише працівнику, який зараз працює.",
   cables: "Шнури",
   "Current assignment": "Поточне призначення",
+  Assign: "Призначити",
+  "Inventory item is missing, inactive or cannot be assigned.":
+    "Предмет не знайдено, його деактивовано або його не можна призначити.",
+  "The assignment date cannot be in the future.":
+    "Дата видачі не може бути в майбутньому.",
   "This asset is available and not used by anyone.":
     "Цей актив доступний і ніким не використовується.",
   "This asset is being repaired.": "Цей актив зараз у ремонті.",

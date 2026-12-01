@@ -1,5 +1,6 @@
 "use client";
 
+import { useState, useTransition, type FormEvent } from "react";
 import {
   Coffee,
   Download,
@@ -8,16 +9,24 @@ import {
   Monitor,
   MonitorSmartphone,
   PlugZap,
+  Plus,
   Smartphone,
   UserPlus,
   X,
   type LucideIcon,
 } from "lucide-react";
 import { useI18n } from "@/components/LocaleProvider";
+import { DateField } from "@/components/ui/DateField";
 import { DialogBackdrop } from "@/components/ui/DialogBackdrop";
+import {
+  SearchableEmployeeSelect,
+  type EmployeeSelectOption,
+} from "@/components/ui/SearchableEmployeeSelect";
 import { csvCell } from "@/lib/csv";
+import { getDateContext } from "@/modules/shared/date";
 
 export type AssetDetails = {
+  id: number;
   name: string;
   assetTag: string;
   category: string;
@@ -35,6 +44,7 @@ export type AssetDetails = {
   /** False when the source (office inventory) does not record holders. */
   assignmentTracked: boolean;
   assignee: {
+    id: number | null;
     firstName: string;
     lastName: string;
     jobTitle: string;
@@ -65,14 +75,86 @@ function formatShortDate(value: string) {
   return `${day}.${month}.${year}`;
 }
 
+/** Lets inventory managers hand the asset over to a current employee. */
+export type AssetAssignment = {
+  people: EmployeeSelectOption[];
+  onAssigned: () => void;
+};
+
 export function AssetDetailsDialog({
   asset,
+  assign,
   onClose,
 }: {
   asset: AssetDetails;
+  assign?: AssetAssignment;
   onClose: () => void;
 }) {
   const { locale, t } = useI18n();
+  const [assigning, setAssigning] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [refreshing, startRefresh] = useTransition();
+  const saving = submitting || refreshing;
+  const [error, setError] = useState("");
+  const today = getDateContext().today;
+  const canAssign = Boolean(assign) && asset.status !== "retired";
+  const people = (assign?.people ?? []).filter(
+    (person) => person.id !== asset.assignee?.id,
+  );
+
+  function startAssigning() {
+    setError("");
+    setAssigning(true);
+  }
+
+  async function submitAssignment(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const form = new FormData(event.currentTarget);
+    const employeeId = Number(form.get("employeeId"));
+    const assignedSince = String(form.get("assignedSince") ?? "");
+    if (!employeeId) return setError(t("Select employee"));
+    if (!assignedSince)
+      return setError(t("Enter a valid date in DD.MM.YYYY format."));
+    if (assignedSince > today)
+      return setError(t("The assignment date cannot be in the future."));
+    setSubmitting(true);
+    setError("");
+    try {
+      const response = await fetch("/api/inventory", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          action: "item.assign",
+          itemId: asset.id,
+          assignedEmployeeId: employeeId,
+          assignedSince,
+        }),
+      });
+      // A proxy or worker error page is not JSON; fall back to a generic
+      // message rather than showing a parser error.
+      const result = (await response.json().catch(() => ({}))) as {
+        error?: unknown;
+      };
+      if (!response.ok) {
+        setError(
+          typeof result.error === "string"
+            ? t(result.error)
+            : t("Inventory operation failed."),
+        );
+        return;
+      }
+      // Close the form together with the refreshed data, so the old holder
+      // never shows again and the button stays busy until the update lands.
+      startRefresh(() => {
+        setAssigning(false);
+        assign?.onAssigned();
+      });
+    } catch {
+      setError(t("Inventory operation failed."));
+    } finally {
+      setSubmitting(false);
+    }
+  }
   const Icon = categoryIcons[asset.category] ?? MonitorSmartphone;
   const assignment = asset.assignee
     ? t("Assigned")
@@ -175,6 +257,15 @@ export function AssetDetailsDialog({
                 .join(" · ")}
             </p>
           </div>
+          {canAssign && !assigning && (
+            <button
+              type="button"
+              className="button primary-button asset-dialog-assign"
+              onClick={startAssigning}
+            >
+              <Plus size={16} /> {t("Assign")}
+            </button>
+          )}
         </header>
 
         <div className="asset-dialog-body">
@@ -209,7 +300,56 @@ export function AssetDetailsDialog({
 
           <aside className="asset-dialog-side">
             <h3>{t("Current assignment")}</h3>
-            {asset.assignee ? (
+            {assigning ? (
+              <form
+                className="asset-dialog-assign-form"
+                onSubmit={submitAssignment}
+                noValidate
+              >
+                <label>
+                  {t("Employee")}
+                  <SearchableEmployeeSelect
+                    name="employeeId"
+                    options={people}
+                    required
+                    placeholder={t("Select employee")}
+                    searchPlaceholder={t("Search employees")}
+                    emptyLabel={t("No employees found.")}
+                  />
+                </label>
+                <DateField
+                  name="assignedSince"
+                  label={t("Assigned since")}
+                  value={today}
+                  max={today}
+                  required
+                />
+                {error && (
+                  <p className="form-error" role="alert">
+                    {error}
+                  </p>
+                )}
+                <div className="asset-dialog-assign-actions">
+                  <button
+                    type="button"
+                    className="button ghost-button"
+                    disabled={saving}
+                    aria-busy="false"
+                    onClick={() => setAssigning(false)}
+                  >
+                    {t("Cancel")}
+                  </button>
+                  <button
+                    type="submit"
+                    className="button primary-button"
+                    disabled={saving}
+                    aria-busy={saving}
+                  >
+                    {t("Assign")}
+                  </button>
+                </div>
+              </form>
+            ) : asset.assignee ? (
               <div className="asset-dialog-assignee">
                 <span className="avatar">
                   {asset.assignee.firstName[0]}
@@ -251,6 +391,15 @@ export function AssetDetailsDialog({
                               "This asset is available and not used by anyone.",
                             )}
                     </p>
+                    {canAssign && (
+                      <button
+                        type="button"
+                        className="button ghost-button asset-dialog-assign-inline"
+                        onClick={startAssigning}
+                      >
+                        <Plus size={16} /> {t("Assign")}
+                      </button>
+                    )}
                   </>
                 }
               </div>

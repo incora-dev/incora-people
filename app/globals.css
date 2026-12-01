@@ -11387,6 +11387,33 @@ body {
 .asset-dialog-assignee small {
   font-size: 11px;
 }
+.asset-dialog-assign {
+  min-height: 38px;
+  margin-left: auto;
+}
+.asset-dialog-assign-inline {
+  min-height: 34px;
+  margin-top: 10px;
+}
+.asset-dialog-assign-form {
+  display: grid;
+  gap: 14px;
+}
+.asset-dialog-assign-form > label {
+  display: grid;
+  gap: 6px;
+}
+.asset-dialog-assign-form .form-error {
+  margin: 0;
+}
+.asset-dialog-assign-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+.asset-dialog-assign-actions .button {
+  min-height: 36px;
+}
 .asset-dialog-assignment-icon {
   display: grid;
   width: 44px;

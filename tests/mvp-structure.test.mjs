@@ -176,7 +176,12 @@ test("header quick add opens the leave request dialog in place", async () => {
   assert.match(calendar, /<GlobalLeaveRequestDialog/);
   assert.doesNotMatch(calendar, /href="\/leave"/);
   assert.doesNotMatch(mobileMenu, /<Link href="\/leave" onClick=\{onClose\}>/);
-  assert.match(dialog, /fetch\("\/api\/leave\/request-options"/);
+  assert.match(dialog, /"\/api\/leave\/request-options"/);
+  assert.match(dialog, /request-options\?employeeId=/);
+  assert.match(
+    optionsRoute,
+    /canCreateLeaveRequestFor\(user, await getAccessPolicy\(user\), target\)/,
+  );
   assert.match(dialog, /No leave types are available for you this year\./);
   assert.match(dialog, /disabled=\{busy \|\| balances\.length === 0/);
   assert.match(dialog, /response\.json\(\)\.catch\(\(\) => \(\{\}\)\)/);

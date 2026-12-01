@@ -26,6 +26,7 @@ type FileKind =
   | "knowledge_attachment"
   | "certificate_attachment"
   | "compensation_attachment"
+  | "leave_adjustment_attachment"
   | "announcement_image"
   | "announcement_poll_option_image";
 

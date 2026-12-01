@@ -2080,6 +2080,72 @@ const uk = {
   "JPEG, PNG or WebP · maximum 10 MB.": "JPEG, PNG або WebP · не більше 10 МБ.",
   "PDF, DOCX, JPEG, PNG or WebP · maximum 10 MB.":
     "PDF, DOCX, JPEG, PNG або WebP · не більше 10 МБ.",
+  "Leave balances": "Баланси відпусток",
+  "Create request": "Створити запит",
+  "d.": "д",
+  "Absence type": "Тип відсутності",
+  Approved: "Схвалено",
+  Awaiting: "Очікує",
+  Rejected: "Відхилено",
+  Withdrawn: "Відкликано",
+  "Withdraw leave request": "Відкликати запит на відсутність",
+  "The days will be returned to the balance.": "Дні буде повернено на баланс.",
+  "More actions": "Додаткові дії",
+  "Total used": "Всього використано",
+  "Total adjustments": "Загалом коригувань",
+  "Previous year": "Попередній рік",
+  "Next year": "Наступний рік",
+  Accrued: "Нараховано",
+  Balance: "Баланс",
+  Accrual: "Нарахування",
+  "Allowance change": "Зміна нарахування",
+  Request: "Запит",
+  "Days returned": "Повернення днів",
+  "Opening usage": "Використано до початку обліку",
+  "Balance reconciliation": "Звірка балансу",
+  "No balance operations in this period.":
+    "За цей період операцій з балансом немає.",
+  "Projected balance": "Прогнозований баланс",
+  "Current accrual period": "Поточний період нарахування",
+  "Next accrual period": "Наступний період нарахування",
+  "Available balance": "Доступний баланс",
+  "Accrual update": "Оновлення нарахування",
+  "Carry-over": "Перенесення",
+  "With accrual": "З нарахуванням",
+  "Expected opening balance": "Очікуваний початковий баланс",
+  "Planned usage": "Заплановане використання",
+  "For employee": "Для працівника",
+  "You cannot create a leave request for this employee.":
+    "Ви не можете створити запит на відпустку для цього працівника.",
+  "Delete leave request": "Видалити запит на відсутність",
+  "Could not delete leave request.": "Не вдалося видалити запит.",
+  "Only HR administrators can delete leave requests.":
+    "Видаляти запити можуть лише HR-адміністратори.",
+  "This request changed the balance. Withdraw it instead of deleting.":
+    "Цей запит уже змінив баланс. Відкличте його замість видалення.",
+  "You cannot withdraw this request.": "Ви не можете відкликати цей запит.",
+  "Only pending or approved requests can be withdrawn.":
+    "Відкликати можна лише запити, що очікують або схвалені.",
+  "Edit balance": "Змінити",
+  Attachment: "Вкладення",
+  adjustment: "коригування",
+  "Could not save the adjustment.": "Не вдалося зберегти коригування.",
+  "Decrease by half a day": "Зменшити на пів дня",
+  "Increase by half a day": "Збільшити на пів дня",
+  "This leave type has no balance to adjust.":
+    "Для цього типу відсутності немає балансу для коригування.",
+  "Only HR administrators can adjust leave balances.":
+    "Коригувати баланси можуть лише HR-адміністратори.",
+  "Positive adds days, negative writes them off. Whole or half days.":
+    "Додатне число додає дні, від’ємне — списує. Цілі або половинки днів.",
+  "Check the adjustment details.": "Перевірте дані коригування.",
+  "Upload a PDF, DOCX, JPEG, PNG or WebP file.":
+    "Завантажте файл PDF, DOCX, JPEG, PNG або WebP.",
+  "This request has already been reviewed or is not available to you.":
+    "Цей запит уже опрацьовано або він вам недоступний.",
+  "This balance was adjusted in the meantime. Reload and try again.":
+    "Цей баланс щойно змінили. Оновіть сторінку й спробуйте ще раз.",
+  "Accrual period": "Період нарахування",
 } as const;
 
 export type TranslationKey = keyof typeof uk;

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   CalendarDays,
   Check,
@@ -14,7 +14,10 @@ import {
   X,
 } from "lucide-react";
 import { useI18n } from "@/components/LocaleProvider";
-import { DataTable } from "@/components/ui/DataTable/DataTable";
+import {
+  ConfirmActionDialog,
+  DataTable,
+} from "@/components/ui/DataTable/DataTable";
 import type { DataTableColumn } from "@/components/ui/DataTable/types";
 import { LeaveRequestDialog } from "@/components/LeaveRequestDialog";
 import { formatCount } from "@/lib/i18n";
@@ -69,6 +72,7 @@ export function LeaveWorkspace({
   workDays,
   canApprove,
   readOnlyPreview = false,
+  reviewIntent = null,
 }: {
   balances: Balance[];
   requests: LeaveRequest[];
@@ -77,6 +81,8 @@ export function LeaveWorkspace({
   workDays: string;
   canApprove: boolean;
   readOnlyPreview?: boolean;
+  /** Approve/Reject chosen in the manager email; confirmed here first. */
+  reviewIntent?: { id: number; action: "approved" | "rejected" } | null;
 }) {
   const { locale, t } = useI18n();
   const [dialogOpen, setDialogOpen] = useState(false);
@@ -85,6 +91,27 @@ export function LeaveWorkspace({
   const [reviewBusyId, setReviewBusyId] = useState<number | null>(null);
   const [reviewMessage, setReviewMessage] = useState("");
   const [reviewError, setReviewError] = useState("");
+  // The email link only preselects the action; nothing changes until the
+  // manager confirms, because mail scanners open links on their own.
+  const [emailIntent, setEmailIntent] = useState(() => {
+    if (!reviewIntent) return null;
+    const item = pending.find((row) => row.id === reviewIntent.id);
+    return item && canApprove && !readOnlyPreview
+      ? { item, action: reviewIntent.action }
+      : null;
+  });
+  const [emailIntentMissing] = useState(
+    () =>
+      reviewIntent !== null &&
+      !(
+        canApprove &&
+        !readOnlyPreview &&
+        pending.some((row) => row.id === reviewIntent.id)
+      ),
+  );
+  useEffect(() => {
+    if (reviewIntent) window.history.replaceState(null, "", "/leave");
+  }, [reviewIntent]);
 
   async function review(id: number, action: "approved" | "rejected") {
     setReviewBusyId(id);
@@ -281,6 +308,13 @@ export function LeaveWorkspace({
             </div>
             <span className="count-pill">{approvalRows.length}</span>
           </div>
+          {emailIntentMissing && (
+            <p className="form-message error" role="alert">
+              {t(
+                "This request has already been reviewed or is not available to you.",
+              )}
+            </p>
+          )}
           {reviewMessage && (
             <p className="form-message success" role="status">
               {reviewMessage}
@@ -352,6 +386,27 @@ export function LeaveWorkspace({
         </section>
       )}
 
+      {emailIntent && (
+        <ConfirmActionDialog
+          action={{
+            icon: emailIntent.action === "approved" ? Check : X,
+            label:
+              emailIntent.action === "approved" ? t("Approve") : t("Reject"),
+            danger: emailIntent.action === "rejected",
+            confirmTitle:
+              emailIntent.action === "approved"
+                ? `${t("Approve leave request")}?`
+                : `${t("Reject leave request")}?`,
+            confirmText: `${emailIntent.item.employeeFirstName} ${emailIntent.item.employeeLastName} · ${t(emailIntent.item.typeName)} · ${formatDateRange(emailIntent.item.startDate, emailIntent.item.endDate, locale)}`,
+          }}
+          onCancel={() => setEmailIntent(null)}
+          onConfirm={() => {
+            const { item, action } = emailIntent;
+            setEmailIntent(null);
+            void review(item.id, action);
+          }}
+        />
+      )}
       {dialogOpen && !readOnlyPreview && (
         <LeaveRequestDialog
           balances={balances}

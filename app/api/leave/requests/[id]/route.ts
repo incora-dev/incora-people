@@ -3,6 +3,10 @@ import { getD1, getDb } from "@/db";
 import { employees, leaveRequests, leaveTypes } from "@/db/schema";
 import { getAccessPolicy, getCurrentUser } from "@/lib/auth";
 import { reviewLeaveRequestSchema } from "@/modules/leave/contracts";
+import {
+  canCreateLeaveRequestFor,
+  canManageLeaveRecords,
+} from "@/modules/leave/policy";
 import { parseJsonRequest } from "@/modules/shared/http";
 
 export async function PATCH(
@@ -49,8 +53,13 @@ export async function PATCH(
   }
 
   if (action === "withdrawn") {
+    // The employee, or whoever may file leave for them (HR, Super Admin,
+    // their direct manager), can withdraw a pending or approved request.
     if (
-      user.employeeId !== leave.employeeId ||
+      !canCreateLeaveRequestFor(user, access, {
+        id: leave.employeeId,
+        managerId: leave.managerId,
+      }) ||
       !["pending", "approved"].includes(leave.status)
     ) {
       return Response.json(
@@ -87,7 +96,9 @@ export async function PATCH(
 
   const reviewedAt = new Date().toISOString();
   const reviewerEmail =
-    action === "withdrawn" ? leave.employeeEmail : user.email;
+    action === "withdrawn" && user.employeeId === leave.employeeId
+      ? leave.employeeEmail
+      : user.email;
   const d1 = getD1();
   const [reviewResult] = await d1.batch([
     d1
@@ -137,4 +148,84 @@ export async function PATCH(
     .where(eq(leaveRequests.id, requestId))
     .limit(1);
   return Response.json({ request: updated });
+}
+
+/**
+ * Removes a request that never touched a balance (pending, rejected, or
+ * withdrawn before approval). HR administrators and Super Admins only;
+ * approved requests must be withdrawn so the days return via the ledger.
+ */
+export async function DELETE(
+  _request: Request,
+  { params }: { params: Promise<{ id: string }> },
+) {
+  const user = await getCurrentUser();
+  if (!canManageLeaveRecords(user, await getAccessPolicy(user))) {
+    return Response.json(
+      { error: "Only HR administrators can delete leave requests." },
+      { status: 403 },
+    );
+  }
+  const { id } = await params;
+  const requestId = Number(id);
+  if (!Number.isInteger(requestId)) {
+    return Response.json({ error: "Invalid leave action." }, { status: 400 });
+  }
+  const db = getDb();
+  const [leave] = await db
+    .select({
+      id: leaveRequests.id,
+      status: leaveRequests.status,
+      startDate: leaveRequests.startDate,
+      endDate: leaveRequests.endDate,
+      employeeEmail: employees.email,
+      typeName: leaveTypes.name,
+    })
+    .from(leaveRequests)
+    .innerJoin(employees, eq(leaveRequests.employeeId, employees.id))
+    .innerJoin(leaveTypes, eq(leaveRequests.leaveTypeId, leaveTypes.id))
+    .where(eq(leaveRequests.id, requestId))
+    .limit(1);
+  if (!leave) {
+    return Response.json(
+      { error: "Leave request not found." },
+      { status: 404 },
+    );
+  }
+  const d1 = getD1();
+  const [deleteResult] = await d1.batch([
+    d1
+      .prepare(
+        `DELETE FROM leave_requests
+         WHERE id=? AND status<>'approved'
+           AND NOT EXISTS (SELECT 1 FROM leave_ledger WHERE source_request_id=?)
+         RETURNING id`,
+      )
+      .bind(requestId, requestId),
+    d1
+      .prepare(
+        `INSERT INTO audit_events(actor_email, action, entity_type, entity_id, details)
+         SELECT ?, 'leave.deleted', 'leave_request', ?, ?
+         WHERE NOT EXISTS (SELECT 1 FROM leave_requests WHERE id=?)`,
+      )
+      .bind(
+        user.email,
+        String(requestId),
+        `${leave.typeName}: ${leave.startDate}–${leave.endDate} (${leave.status}, ${leave.employeeEmail})`,
+        requestId,
+      ),
+  ]);
+  const deletedId = Number(
+    (deleteResult.results?.[0] as { id?: number } | undefined)?.id ?? 0,
+  );
+  if (!deletedId) {
+    return Response.json(
+      {
+        error:
+          "This request changed the balance. Withdraw it instead of deleting.",
+      },
+      { status: 409 },
+    );
+  }
+  return Response.json({ deleted: deletedId });
 }

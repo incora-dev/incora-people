@@ -7,6 +7,7 @@ export type NotificationText = {
 
 const titleTranslations: Record<string, string> = {
   "New leave request": "Новий запит на відпустку",
+  "Leave request created for you": "Для вас створено запит на відпустку",
   "Leave request approved": "Запит на відпустку погоджено",
   "Leave request rejected": "Запит на відпустку відхилено",
   "Leave request withdrawn": "Запит на відпустку відкликано",
@@ -29,8 +30,18 @@ export function localizeNotification(
   if (locale === "en") return notification;
 
   let message = notification.message;
+  const onBehalf =
+    message.match(/^(.+?) requested ([\d.,]+) (.+?) days? for (.+?)\.$/) ??
+    null;
+  const createdForYou = message.match(
+    /^(.+?) created a (.+?) request for you: (.+?)\.$/,
+  );
   let match = message.match(/^(.+?) requested ([\d.,]+) (.+?) days\.$/);
-  if (match) {
+  if (onBehalf) {
+    message = `${onBehalf[1]} подав(ла) запит на ${leaveTypeName(onBehalf[3])} для ${onBehalf[4]}: ${onBehalf[2]} дн.`;
+  } else if (createdForYou) {
+    message = `${createdForYou[1]} створив(ла) для вас запит на ${leaveTypeName(createdForYou[2])}: ${createdForYou[3]}.`;
+  } else if (match) {
     message = `${match[1]} подав(ла) запит на ${leaveTypeName(match[3])}: ${match[2]} дн.`;
   } else {
     match = message.match(/^(.+?) submitted ([\d.,]+) грн for (.+?)\.$/);

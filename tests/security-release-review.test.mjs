@@ -324,7 +324,7 @@ test("DateField calendar dates stay ISO and reject impossible dates", async () =
     source("modules/people/dates.ts"),
     source("components/EmployeeDirectory.tsx"),
     source("components/EmployeeProfileRecords.tsx"),
-    source("components/LeaveWorkspace.tsx"),
+    source("components/LeaveRequestDialog.tsx"),
     source("components/EmployeeProfileActions.tsx"),
     source("components/ExpenseWorkspace.tsx"),
     source("components/admin/HolidaySettings.tsx"),

@@ -73,7 +73,7 @@ test("HR date controls use one formatted field with a keyboard-accessible calend
       source("components/ui/DateField.tsx"),
       source("app/globals.css"),
       source("components/EmployeeProfileRecords.tsx"),
-      source("components/LeaveWorkspace.tsx"),
+      source("components/LeaveRequestDialog.tsx"),
       source("components/EmployeeProfileActions.tsx"),
       source("components/EmployeeDirectory.tsx"),
     ]);

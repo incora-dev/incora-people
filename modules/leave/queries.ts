@@ -12,9 +12,13 @@ import { hasOrganizationScope, type CurrentUser } from "@/lib/auth";
 import { getDateContext, type DateContext } from "@/modules/shared/date";
 import { getEmployeeTimezone } from "@/modules/time/periods";
 
-export async function getLeaveOverview(
+/**
+ * Only what the request form needs: the employee's own balances, the
+ * company holidays and their work schedule. Shared by the Leave page and
+ * the global "Request leave" dialog, so no other person's data is loaded.
+ */
+export async function getLeaveRequestOptions(
   employeeId: number,
-  user: CurrentUser,
   requestedDate?: DateContext,
 ) {
   const db = getDb();
@@ -59,6 +63,24 @@ export async function getLeaveOverview(
       ),
     )
     .orderBy(companyHolidays.date);
+
+  return {
+    balances,
+    holidays,
+    workDays: schedule?.workDays ?? "1,2,3,4,5",
+  };
+}
+
+export async function getLeaveOverview(
+  employeeId: number,
+  user: CurrentUser,
+  requestedDate?: DateContext,
+) {
+  const db = getDb();
+  const { balances, holidays, workDays } = await getLeaveRequestOptions(
+    employeeId,
+    requestedDate,
+  );
 
   const requests = await db
     .select({
@@ -127,7 +149,7 @@ export async function getLeaveOverview(
     requests,
     pending,
     holidays,
-    workDays: schedule?.workDays ?? "1,2,3,4,5",
+    workDays,
   };
 }
 

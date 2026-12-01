@@ -9744,14 +9744,54 @@ body {
   gap: 6px;
 }
 
-.document-file-picker {
+.file-field {
+  display: grid;
+  gap: 6px;
   min-width: 0;
-  position: relative;
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 650;
 }
 
-.document-file-picker > input {
+.file-field-label-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+}
+
+.file-field-optional {
+  color: var(--muted);
+  font-weight: 400;
+}
+
+.file-field .file-field-control {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 4px;
+  min-height: 40px;
+  padding: 4px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: #fff;
+}
+
+.file-field .file-field-control .file-field-picker {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  cursor: pointer;
+}
+
+.file-field .file-field-control .file-field-input {
   position: absolute;
   width: 1px;
+  min-width: 0;
   height: 1px;
   overflow: hidden;
   clip: rect(0 0 0 0);
@@ -9759,37 +9799,60 @@ body {
   white-space: nowrap;
 }
 
-.document-file-picker-control {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  align-items: center;
-  gap: 10px;
-  min-height: 40px;
-  padding: 4px;
-  border: 1px solid var(--line);
-  border-radius: 9px;
-  background: #fff;
-  cursor: pointer;
-}
-
-.document-file-picker:focus-within .document-file-picker-control {
+.file-field-control:focus-within {
   border-color: #d4a600;
   box-shadow: 0 0 0 3px rgba(254, 197, 6, 0.18);
 }
 
-.document-file-picker-control .button {
+.file-field-control[data-disabled] {
+  opacity: 0.6;
+}
+
+.file-field-control[data-disabled] .file-field-picker {
+  cursor: not-allowed;
+}
+
+.file-field-control .button {
   min-height: 30px;
   padding: 6px 10px;
   pointer-events: none;
 }
 
-.document-file-picker-control small {
+.file-field-control small {
   min-width: 0;
   overflow: hidden;
   color: var(--muted);
   font-weight: 400;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.file-field-clear {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 7px;
+  color: var(--muted);
+  background: transparent;
+  cursor: pointer;
+}
+
+.file-field-clear:hover {
+  color: var(--ink);
+  background: var(--canvas);
+}
+
+.file-field-clear:focus-visible {
+  outline: 2px solid var(--incora-yellow);
+  outline-offset: 1px;
+}
+
+.file-field-hint {
+  color: var(--muted);
+  font-weight: 400;
 }
 
 .document-upload-form .button {
@@ -16002,7 +16065,7 @@ button.setting-card-link {
   line-height: 1.25;
 }
 
-.employee-profile-workspace .document-file-picker-control {
+.employee-profile-workspace .file-field-control {
   min-height: var(--profile-control-height);
   padding: 4px;
   border-color: var(--line);

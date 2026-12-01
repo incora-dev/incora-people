@@ -1,6 +1,6 @@
 "use client";
 
-import { ChangeEvent, FormEvent, useState } from "react";
+import { FormEvent, useState } from "react";
 import {
   Download,
   FileText,
@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import { useI18n } from "@/components/LocaleProvider";
 import { ProfileCardHeading } from "@/components/ProfileCardHeading";
+import { FileField } from "@/components/ui/FileField";
 import { FilePreviewDialog } from "@/components/ui/FilePreviewDialog";
 
 type DocumentRow = {
@@ -66,7 +67,6 @@ export function EmployeeDocuments({
   const [busy, setBusy] = useState(false);
   const [folderOpen, setFolderOpen] = useState(false);
   const [error, setError] = useState("");
-  const [selectedFileName, setSelectedFileName] = useState("");
 
   function folderDisplayName(
     folder: Pick<FolderRow, "name" | "createdByEmail">,
@@ -97,7 +97,6 @@ export function EmployeeDocuments({
     }
     setDocuments((items) => [result.file!, ...items]);
     form.reset();
-    setSelectedFileName("");
     setBusy(false);
   }
 
@@ -251,24 +250,7 @@ export function EmployeeDocuments({
               <option value="other">{t("Other")}</option>
             </select>
           </label>
-          <label className="document-file-picker">
-            <span>{t("File")}</span>
-            <input
-              name="file"
-              type="file"
-              accept=".pdf,.docx,.jpg,.jpeg,.png,.webp"
-              onChange={(event: ChangeEvent<HTMLInputElement>) =>
-                setSelectedFileName(event.target.files?.[0]?.name ?? "")
-              }
-              required
-            />
-            <span className="document-file-picker-control">
-              <span className="button ghost-button" aria-hidden="true">
-                <FileText size={15} /> {t("Choose file")}
-              </span>
-              <small>{selectedFileName || t("No file selected")}</small>
-            </span>
-          </label>
+          <FileField name="file" label={t("File")} required />
           <button className="button primary-button" disabled={busy}>
             <Upload size={16} /> {busy ? t("Uploading…") : t("Upload")}
           </button>

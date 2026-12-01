@@ -1955,6 +1955,8 @@ const uk = {
   "Open certificate": "Відкрити сертифікат",
   "Choose file": "Обрати файл",
   "No file selected": "Файл не обрано",
+  "Clear selected file": "Очистити вибраний файл",
+  "Clear selected files": "Очистити вибрані файли",
   Reactions: "Реакції",
   Comments: "Коментарі",
   "Post comment": "Опублікувати коментар",

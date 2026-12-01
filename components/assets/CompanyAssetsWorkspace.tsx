@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
 import { Eye, Filter, Search, Wrench, X } from "lucide-react";
 import { useI18n } from "@/components/LocaleProvider";
 import { useDismissibleLayer } from "@/components/ui/useDismissibleLayer";
@@ -22,6 +23,7 @@ import {
   type AssetFilters,
 } from "@/modules/assets/filter-options";
 import type { AssetRegisterItem } from "@/modules/assets/register";
+import type { EmployeeSelectOption } from "@/components/ui/SearchableEmployeeSelect";
 
 type Asset = AssetRegisterItem;
 type Scope = "company" | "mine";
@@ -39,18 +41,26 @@ function assigneeName(asset: Asset) {
 export function CompanyAssetsWorkspace({
   assets,
   currentEmployeeId,
+  canAssign = false,
+  assignablePeople = [],
   filterOptions,
 }: {
   assets: Asset[];
   currentEmployeeId: number | null;
+  /** Inventory managers may hand assets over to current employees. */
+  canAssign?: boolean;
+  assignablePeople?: EmployeeSelectOption[];
   filterOptions: AssetFilterOptions;
 }) {
   const { t } = useI18n();
+  const router = useRouter();
   const [scope, setScope] = useState<Scope>("company");
   const [lifecycle, setLifecycle] = useState<Lifecycle>("active");
   const [query, setQuery] = useState("");
   const [filters, setFilters] = useState<AssetFilters>(emptyAssetFilters);
-  const [viewing, setViewing] = useState<Asset | null>(null);
+  // Kept by id so the open dialog shows fresh data after an assignment.
+  const [viewingId, setViewingId] = useState<number | null>(null);
+  const viewing = assets.find((asset) => asset.id === viewingId) ?? null;
   const [page, setPage] = useState(1);
   const [filtersOpen, setFiltersOpen] = useState(false);
   const toolbarRef = useRef<HTMLDivElement>(null);
@@ -109,7 +119,7 @@ export function CompanyAssetsWorkspace({
               className="asset-view-button"
               aria-label={`${t("View asset")} ${asset.name}`}
               title={t("View asset")}
-              onClick={() => setViewing(asset)}
+              onClick={() => setViewingId(asset.id)}
             >
               <Eye size={16} />
             </button>
@@ -325,7 +335,16 @@ export function CompanyAssetsWorkspace({
         />
       </section>
       {viewing && (
-        <AssetDetailsDialog asset={viewing} onClose={() => setViewing(null)} />
+        <AssetDetailsDialog
+          key={viewing.id}
+          asset={viewing}
+          assign={
+            canAssign
+              ? { people: assignablePeople, onAssigned: () => router.refresh() }
+              : undefined
+          }
+          onClose={() => setViewingId(null)}
+        />
       )}
     </>
   );

@@ -7,6 +7,7 @@ import {
   withAssetPlaces,
 } from "@/modules/assets/filter-options";
 import { getInventoryAssets } from "@/modules/assets/inventory-assets";
+import { canManageInventory } from "@/modules/inventory/domain";
 import {
   canViewInactiveEmployees,
   canViewNotInvitedEmployees,
@@ -28,6 +29,19 @@ export default async function CompanyAssetsPage() {
       includeNotInvited: canViewNotInvitedEmployees(access),
     }),
   ]);
+  const canAssign =
+    canManageInventory(user.role, access.manageInventory) && !user.isPreview;
+  // Holder choices: current employees only, sent to inventory managers only.
+  const assignablePeople = canAssign
+    ? people
+        .filter((person) => person.status !== "inactive")
+        .map((person) => ({
+          id: person.id,
+          firstName: person.firstName,
+          lastName: person.lastName,
+          jobTitle: person.jobTitle ?? "",
+        }))
+    : [];
   const filterOptions = withAssetPlaces(
     buildAssetFilterOptions(
       units,
@@ -46,6 +60,8 @@ export default async function CompanyAssetsPage() {
     <CompanyAssetsWorkspace
       assets={assets}
       currentEmployeeId={user.employeeId ?? null}
+      canAssign={canAssign}
+      assignablePeople={assignablePeople}
       filterOptions={filterOptions}
     />
   );

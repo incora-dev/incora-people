@@ -86,6 +86,14 @@ const item = z.object({
   assetDetails: inventoryAssetDetailsSchema.optional(),
 });
 
+/** Hands an active inventory item over to a current employee. */
+const assign = z.object({
+  action: z.literal("item.assign"),
+  itemId: positiveId,
+  assignedEmployeeId: positiveId,
+  assignedSince: isoDate,
+});
+
 const minimum = z.object({
   action: z.literal("stock.minimum"),
   itemId: positiveId,
@@ -243,6 +251,7 @@ export const inventoryCommandSchema = z.discriminatedUnion("action", [
   group,
   location,
   item,
+  assign,
   minimum,
   movement,
   countCreate,

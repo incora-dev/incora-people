@@ -124,15 +124,23 @@ test("employment forms are scoped, avoid sensitive payloads, and are blocked for
 });
 
 test("includes Leave workflows and a company calendar", async () => {
-  const [schema, createRoute, createCommand, reviewRoute, workspace, calendar] =
-    await Promise.all([
-      source("db/schema.ts"),
-      source("app/api/leave/requests/route.ts"),
-      source("modules/leave/commands.ts"),
-      source("app/api/leave/requests/[id]/route.ts"),
-      source("components/LeaveWorkspace.tsx"),
-      source("components/CalendarWorkspace.tsx"),
-    ]);
+  const [
+    schema,
+    createRoute,
+    createCommand,
+    reviewRoute,
+    workspace,
+    requestDialog,
+    calendar,
+  ] = await Promise.all([
+    source("db/schema.ts"),
+    source("app/api/leave/requests/route.ts"),
+    source("modules/leave/commands.ts"),
+    source("app/api/leave/requests/[id]/route.ts"),
+    source("components/LeaveWorkspace.tsx"),
+    source("components/LeaveRequestDialog.tsx"),
+    source("components/CalendarWorkspace.tsx"),
+  ]);
 
   assert.match(schema, /leaveBalances/);
   assert.match(schema, /leaveRequests/);
@@ -141,11 +149,44 @@ test("includes Leave workflows and a company calendar", async () => {
   assert.match(reviewRoute, /Managers may review direct reports only/);
   assert.match(workspace, /Request leave/);
   assert.match(workspace, /workDays/);
-  assert.match(workspace, /scheduledDays/);
+  assert.match(requestDialog, /scheduledDays/);
   assert.match(workspace, /Leave request approved\./);
   assert.match(workspace, /aria-label=\{`\$\{t\("Approve leave request"\)/);
   assert.match(workspace, /role="alert"/);
   assert.match(calendar, /Company leave and availability/);
+});
+
+test("header quick add opens the leave request dialog in place", async () => {
+  const [shell, mobileMenu, dialog, optionsRoute, queries] = await Promise.all([
+    source("components/AppShell.tsx"),
+    source("components/MobileAppMenu.tsx"),
+    source("components/LeaveRequestDialog.tsx"),
+    source("app/api/leave/request-options/route.ts"),
+    source("modules/leave/queries.ts"),
+  ]);
+
+  assert.match(shell, /setLeaveDialogOpen\(true\)/);
+  assert.match(shell, /<GlobalLeaveRequestDialog/);
+  assert.doesNotMatch(
+    shell,
+    /<Link href="\/leave" onClick=\{\(\) => setQuickOpen/,
+  );
+  assert.match(mobileMenu, /onClick=\{onRequestLeave\}/);
+  const calendar = await source("components/CalendarWorkspace.tsx");
+  assert.match(calendar, /<GlobalLeaveRequestDialog/);
+  assert.doesNotMatch(calendar, /href="\/leave"/);
+  assert.doesNotMatch(mobileMenu, /<Link href="\/leave" onClick=\{onClose\}>/);
+  assert.match(dialog, /fetch\("\/api\/leave\/request-options"/);
+  assert.match(dialog, /No leave types are available for you this year\./);
+  assert.match(dialog, /disabled=\{busy \|\| balances\.length === 0/);
+  assert.match(dialog, /response\.json\(\)\.catch\(\(\) => \(\{\}\)\)/);
+  assert.match(optionsRoute, /getLeaveRequestOptions\(user\.employeeId\)/);
+  assert.match(optionsRoute, /user\.isPreview/);
+  const options = queries.slice(
+    queries.indexOf("export async function getLeaveRequestOptions"),
+    queries.indexOf("export async function getLeaveOverview"),
+  );
+  assert.doesNotMatch(options, /leaveRequests|employees\./);
 });
 
 test("keeps leave approval scoped to another person and avoids orphaned requests", async () => {
@@ -964,8 +1005,9 @@ test("includes a unified Leave workspace and the MVP completion workflows", asyn
   assert.doesNotMatch(leave, /role="tablist"/);
   assert.match(leave, /id="balances"/);
   assert.match(leave, /id="requests"/);
-  assert.match(leave, /dailyAllocations/);
-  assert.match(leave, /value=\{0\.5\}/);
+  const requestDialog = await source("components/LeaveRequestDialog.tsx");
+  assert.match(requestDialog, /dailyAllocations/);
+  assert.match(requestDialog, /value=\{0\.5\}/);
   assert.match(css, /\.leave-day-editor/);
   assert.match(css, /\.leave-balance-card > \.leave-type-icon/);
   assert.match(notificationRoute, /export async function PATCH/);

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { ChevronLeft, ChevronRight, Plus } from "lucide-react";
+import { GlobalLeaveRequestDialog } from "@/components/LeaveRequestDialog";
 import { useI18n } from "@/components/LocaleProvider";
 import { getDateContext } from "@/modules/shared/date";
 import { formatCount } from "@/lib/i18n";
@@ -24,6 +25,7 @@ export function CalendarWorkspace({
     () => new Date(current.year, current.month - 1, 1),
   );
   const [department, setDepartment] = useState("__all__");
+  const [leaveDialogOpen, setLeaveDialogOpen] = useState(false);
   const year = month.getFullYear();
   const monthIndex = month.getMonth();
   const days = Array.from(
@@ -59,9 +61,13 @@ export function CalendarWorkspace({
           <p>{t("Company leave and availability.")}</p>
         </div>
         {!readOnlyPreview && (
-          <Link className="button primary-button" href="/leave">
+          <button
+            type="button"
+            className="button primary-button"
+            onClick={() => setLeaveDialogOpen(true)}
+          >
             <Plus size={16} /> {t("Request leave")}
-          </Link>
+          </button>
         )}
       </section>
       <div className="calendar-toolbar">
@@ -272,6 +278,9 @@ export function CalendarWorkspace({
           </div>
         )}
       </section>
+      {leaveDialogOpen && !readOnlyPreview && (
+        <GlobalLeaveRequestDialog onClose={() => setLeaveDialogOpen(false)} />
+      )}
     </>
   );
 }

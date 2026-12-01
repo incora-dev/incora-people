@@ -68,6 +68,7 @@ export function MobileAppMenu({
   onQueryChange,
   onClearQuery,
   onReportBug,
+  onRequestLeave,
   readOnlyPreview = false,
 }: {
   open: boolean;
@@ -80,6 +81,7 @@ export function MobileAppMenu({
   onQueryChange: (value: string) => void;
   onClearQuery: () => void;
   onReportBug: () => void;
+  onRequestLeave: () => void;
   readOnlyPreview?: boolean;
 }) {
   const { t } = useI18n();
@@ -288,10 +290,10 @@ export function MobileAppMenu({
           <div className="mobile-menu-section">
             <span className="mobile-menu-label">{t("Quick actions")}</span>
             <div className="mobile-quick-actions">
-              <Link href="/leave" onClick={onClose}>
+              <button type="button" onClick={onRequestLeave}>
                 <Umbrella size={17} />
                 <span>{t("Request leave")}</span>
-              </Link>
+              </button>
               <Link href="/time" onClick={onClose}>
                 <Clock3 size={17} />
                 <span>{t("Open timesheet")}</span>

@@ -29,6 +29,7 @@ import {
 import { GlobalTimeControl } from "@/components/GlobalTimeControl";
 import { BugReportDialog } from "@/components/BugReportDialog";
 import { IncoraRoadGame } from "@/components/IncoraRoadGame";
+import { GlobalLeaveRequestDialog } from "@/components/LeaveRequestDialog";
 import { MobileAppMenu } from "@/components/MobileAppMenu";
 import { useI18n } from "@/components/LocaleProvider";
 import { useDismissibleLayer } from "@/components/ui/useDismissibleLayer";
@@ -127,6 +128,7 @@ export function AppShell({
   } | null>(null);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [bugDialogOpen, setBugDialogOpen] = useState(false);
+  const [leaveDialogOpen, setLeaveDialogOpen] = useState(false);
   const [gameOpen, setGameOpen] = useState(false);
   const [logoClicks, setLogoClicks] = useState(0);
   const [notifications, setNotifications] = useState<Notification[]>([]);
@@ -638,13 +640,19 @@ export function AppShell({
                   </button>
                   {quickOpen && (
                     <div className="dropdown-panel quick-menu">
-                      <Link href="/leave" onClick={() => setQuickOpen(false)}>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setQuickOpen(false);
+                          setLeaveDialogOpen(true);
+                        }}
+                      >
                         <Umbrella size={16} />
                         <span>
                           <strong>{t("Request leave")}</strong>
                           <small>{t("Vacation, sick or unpaid")}</small>
                         </span>
-                      </Link>
+                      </button>
                       <Link
                         href="/employees"
                         onClick={() => setQuickOpen(false)}
@@ -759,6 +767,10 @@ export function AppShell({
             setMobileMenuOpen(false);
             setBugDialogOpen(true);
           }}
+          onRequestLeave={() => {
+            setMobileMenuOpen(false);
+            setLeaveDialogOpen(true);
+          }}
           readOnlyPreview={previewMode}
         />
 
@@ -802,6 +814,9 @@ export function AppShell({
       </div>
       {!previewMode && bugDialogOpen && (
         <BugReportDialog onClose={() => setBugDialogOpen(false)} />
+      )}
+      {!previewMode && leaveDialogOpen && (
+        <GlobalLeaveRequestDialog onClose={() => setLeaveDialogOpen(false)} />
       )}
       {!previewMode && gameOpen && (
         <IncoraRoadGame onClose={() => setGameOpen(false)} />

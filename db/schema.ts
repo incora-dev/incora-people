@@ -1758,6 +1758,39 @@ export const leaveRequests = sqliteTable("leave_requests", {
     .default(sql`CURRENT_TIMESTAMP`),
 });
 
+/** Manual balance changes; their running total is leave_balances.adjustment. */
+export const leaveBalanceAdjustments = sqliteTable(
+  "leave_balance_adjustments",
+  {
+    id: integer("id").primaryKey({ autoIncrement: true }),
+    employeeId: integer("employee_id")
+      .notNull()
+      .references(() => employees.id),
+    leaveTypeId: integer("leave_type_id")
+      .notNull()
+      .references(() => leaveTypes.id),
+    year: integer("year").notNull(),
+    amount: real("amount").notNull(),
+    effectiveDate: text("effective_date").notNull(),
+    comment: text("comment").notNull().default(""),
+    attachmentFileId: text("attachment_file_id").references(
+      () => storedFiles.id,
+    ),
+    actorEmail: text("actor_email").notNull(),
+    createdAt: text("created_at")
+      .notNull()
+      .default(sql`CURRENT_TIMESTAMP`),
+  },
+  (table) => [
+    index("leave_balance_adjustments_employee_type_year_idx").on(
+      table.employeeId,
+      table.leaveTypeId,
+      table.year,
+    ),
+    check("leave_balance_adjustments_amount_check", sql`${table.amount} <> 0`),
+  ],
+);
+
 export const leaveRequestDays = sqliteTable(
   "leave_request_days",
   {
@@ -1830,6 +1863,37 @@ export const notificationOutbox = sqliteTable(
     ),
     index("notification_outbox_due_idx").on(table.status, table.availableAt),
     index("notification_outbox_recipient_idx").on(table.userEmail),
+  ],
+);
+
+/** Transactional emails, sent by the scheduled Worker through Resend. */
+export const emailOutbox = sqliteTable(
+  "email_outbox",
+  {
+    id: text("id").primaryKey(),
+    toEmail: text("to_email").notNull(),
+    subject: text("subject").notNull(),
+    html: text("html").notNull(),
+    text: text("text").notNull(),
+    dedupeKey: text("dedupe_key").notNull().unique(),
+    status: text("status").notNull().default("pending"),
+    attempts: integer("attempts").notNull().default(0),
+    availableAt: text("available_at")
+      .notNull()
+      .default(sql`CURRENT_TIMESTAMP`),
+    lastError: text("last_error").notNull().default(""),
+    providerMessageId: text("provider_message_id"),
+    sentAt: text("sent_at"),
+    createdAt: text("created_at")
+      .notNull()
+      .default(sql`CURRENT_TIMESTAMP`),
+  },
+  (table) => [
+    check(
+      "email_outbox_status_check",
+      sql`${table.status} IN ('pending', 'processing', 'sent', 'failed')`,
+    ),
+    index("email_outbox_due_idx").on(table.status, table.availableAt),
   ],
 );
 

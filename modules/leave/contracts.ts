@@ -1,6 +1,8 @@
 import { z } from "zod";
 
 export const createLeaveRequestSchema = z.object({
+  /** Employee the request is for; defaults to the signed-in employee. */
+  employeeId: z.coerce.number().int().positive().optional(),
   leaveTypeId: z.coerce.number().int().positive(),
   startDate: z.iso.date(),
   endDate: z.iso.date(),

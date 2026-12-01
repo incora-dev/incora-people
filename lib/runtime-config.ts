@@ -25,6 +25,7 @@ type RuntimeEnv = {
   ANNOUNCEMENT_CRON_SECRET?: string;
   EMPLOYEE_INVITATIONS_ENABLED?: string;
   RESEND_API_KEY?: string;
+  LEAVE_EMAIL_NOTIFICATIONS_ENABLED?: string;
   INVITATION_FROM_EMAIL?: string;
   PUBLIC_APP_URL?: string;
 };
@@ -53,6 +54,27 @@ export function getAnnouncementDeliveryConfig() {
     ),
     appMode,
   };
+}
+
+/**
+ * Leave request emails to managers. Off unless explicitly enabled, and only
+ * with a Resend key, a valid sender and a public origin for links.
+ */
+export function getLeaveEmailConfig() {
+  const environment = runtimeEnv();
+  const apiKey = environment.RESEND_API_KEY?.trim() || "";
+  const from = environment.INVITATION_FROM_EMAIL?.trim() || "";
+  const publicOrigin = parseInvitationPublicOrigin(
+    environment.PUBLIC_APP_URL?.trim() || "",
+    environment.APP_MODE || "protected",
+  );
+  const enabled =
+    environment.LEAVE_EMAIL_NOTIFICATIONS_ENABLED?.trim().toLowerCase() ===
+      "true" &&
+    Boolean(apiKey) &&
+    isValidInvitationSender(from) &&
+    Boolean(publicOrigin);
+  return { enabled, apiKey, from, publicOrigin: publicOrigin || "" };
 }
 
 export function getEmployeeInvitationConfig() {

@@ -7,7 +7,26 @@ import { getServerI18n } from "@/lib/i18n-server";
 export const metadata: Metadata = { title: "Leave" };
 export const dynamic = "force-dynamic";
 
-export default async function LeavePage() {
+export default async function LeavePage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  // Links from the manager email: ?review=<id>&action=approve|reject.
+  const query = await searchParams;
+  const reviewId = Number(query.review);
+  const reviewIntent =
+    Number.isInteger(reviewId) &&
+    reviewId > 0 &&
+    (query.action === "approve" || query.action === "reject")
+      ? {
+          id: reviewId,
+          action:
+            query.action === "approve"
+              ? ("approved" as const)
+              : ("rejected" as const),
+        }
+      : null;
   const { t } = await getServerI18n();
   const user = await getCurrentUser();
   const access = await getAccessPolicy(user);
@@ -32,6 +51,7 @@ export default async function LeavePage() {
       workDays={overview.workDays}
       canApprove={access.approveLeave && !user.isPreview}
       readOnlyPreview={user.isPreview === true}
+      reviewIntent={reviewIntent}
     />
   );
 }

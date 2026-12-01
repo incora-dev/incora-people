@@ -54,7 +54,12 @@ import {
   getEmployeeDocumentFolders,
   getEmployeeProfileMedia,
 } from "@/modules/files/storage";
-import { getLeaveOverview } from "@/modules/leave/queries";
+import { getEmployeeLeaveProfile } from "@/modules/leave/profile";
+import {
+  canCreateLeaveRequestFor,
+  canManageLeaveRecords,
+} from "@/modules/leave/policy";
+import { EmployeeLeaveTab } from "@/components/leave/EmployeeLeaveTab";
 import { getServerI18n } from "@/lib/i18n-server";
 import {
   calculateTotalExperienceDays,
@@ -72,7 +77,6 @@ import {
   latestEmploymentStateChangeDate,
 } from "@/modules/people/employment-profile";
 import { EmployeeProfileTabs } from "@/components/EmployeeProfileTabs";
-import { formatCount } from "@/lib/i18n";
 import { getCompensationList } from "@/modules/compensation/queries";
 import { getEmployeeInvitationSummary } from "@/modules/invitations/queries";
 import { getDateContext } from "@/modules/shared/date";
@@ -150,13 +154,8 @@ export default async function EmployeeProfile({
   ] = await Promise.all([
     canViewSensitive ? getEmployeeHistory(employee.id) : Promise.resolve([]),
     canViewLeave
-      ? getLeaveOverview(employee.id, user)
-      : Promise.resolve({
-          balances: [],
-          requests: [],
-          pending: [],
-          holidays: [],
-        }),
+      ? getEmployeeLeaveProfile(employee.id, getDateContext().today)
+      : Promise.resolve(null),
     access.managePeople ? getEmployeeManagerOptions() : Promise.resolve([]),
     canViewSensitive
       ? getEmployeeDocuments(employee.id, access.viewSensitiveData)
@@ -964,38 +963,29 @@ export default async function EmployeeProfile({
           {
             id: "leave",
             label: t("Leave"),
-            content: (
+            content: leave ? (
+              <EmployeeLeaveTab
+                profile={leave}
+                canRequest={canCreateLeaveRequestFor(user, access, employee)}
+                employeeId={employee.id}
+                employeeName={`${employee.firstName} ${employee.lastName}`.trim()}
+                isSelf={isSelf}
+                canWithdraw={canCreateLeaveRequestFor(user, access, employee)}
+                canDelete={canManageLeaveRecords(user, access)}
+                canAdjust={canManageLeaveRecords(user, access)}
+                canReview={
+                  !isSelf &&
+                  !isPreview &&
+                  access.approveLeave &&
+                  // Mirrors the review API: managers act on direct reports only.
+                  (user.role !== "manager" || isDirectManager)
+                }
+              />
+            ) : (
               <article className="panel profile-primary-panel">
-                <ProfileCardHeading title={t("Balances")} emoji="🏖️" />
-                <div className="mini-data-list">
-                  {canViewLeave &&
-                    leave.balances.map((balance) => (
-                      <div key={balance.id}>
-                        <i style={{ background: balance.color }} />
-                        <span>{t(balance.name)}</span>
-                        <strong>
-                          {formatCount(
-                            locale,
-                            balance.allowance +
-                              balance.adjustment -
-                              balance.used,
-                            { one: "день", few: "дні", many: "днів" },
-                            { one: "day", many: "days" },
-                          )}
-                        </strong>
-                      </div>
-                    ))}
-                  {!canViewLeave && (
-                    <p className="muted profile-empty-state">
-                      {t("Leave details are restricted.")}
-                    </p>
-                  )}
-                  {canViewLeave && leave.balances.length === 0 && (
-                    <p className="muted profile-empty-state">
-                      {t("No balance assigned.")}
-                    </p>
-                  )}
-                </div>
+                <p className="muted profile-empty-state">
+                  {t("Leave details are restricted.")}
+                </p>
               </article>
             ),
           },

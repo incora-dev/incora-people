@@ -28,7 +28,6 @@ export function DateField({
   label,
   value = "",
   required = false,
-  requiredMark = false,
   min,
   max,
   readOnly = false,
@@ -38,8 +37,6 @@ export function DateField({
   label: string;
   value?: string;
   required?: boolean;
-  /** Show a red asterisk after the label of a required date. */
-  requiredMark?: boolean;
   min?: string;
   max?: string;
   readOnly?: boolean;
@@ -347,7 +344,8 @@ export function DateField({
     <div className="date-field" ref={rootRef}>
       <label htmlFor={`${name}-manual`}>
         {label}
-        {requiredMark && (
+        {/* Every required date shows the red asterisk. */}
+        {required && (
           <span className="required-mark" aria-hidden="true">
             *
           </span>

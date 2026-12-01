@@ -38,6 +38,8 @@ export async function POST(request: Request) {
   try {
     const requestRow = await createLeaveRequest(clientUser.user, {
       ...parsed.data,
+      // Mobile clients file leave for the signed-in employee only.
+      employeeId: undefined,
       idempotencyKey:
         request.headers.get("idempotency-key")?.trim().slice(0, 160) || null,
     });

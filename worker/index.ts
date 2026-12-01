@@ -9,6 +9,10 @@ import { jwtVerify } from "jose";
 import { resolvePreviewSession } from "../modules/view-as/session.ts";
 import { decidePreviewRequest } from "../modules/view-as/policy.ts";
 import { isPublicInformationPath } from "../modules/shared/public-information.ts";
+import {
+  emailOutboxConfig,
+  processEmailOutbox,
+} from "../modules/notifications/email-outbox.ts";
 
 interface Env {
   ASSETS: Fetcher;
@@ -20,6 +24,9 @@ interface Env {
   ANNOUNCEMENT_CRON_SECRET?: string;
   CHROME_EXTENSION_ID?: string;
   PUBLIC_APP_URL?: string;
+  RESEND_API_KEY?: string;
+  INVITATION_FROM_EMAIL?: string;
+  LEAVE_EMAIL_NOTIFICATIONS_ENABLED?: string;
   IMAGES: {
     input(stream: ReadableStream): {
       transform(options: Record<string, unknown>): {
@@ -274,6 +281,7 @@ const worker = {
   ) {
     ctx.waitUntil(cleanupExpiredAuthArtifacts(env));
     ctx.waitUntil(processNotificationOutbox(env));
+    ctx.waitUntil(processEmailOutbox(env.DB, emailOutboxConfig(env)));
     if (!env.ANNOUNCEMENT_CRON_SECRET) return;
     const publicOrigin =
       env.PUBLIC_APP_URL?.replace(/\/$/, "") ||

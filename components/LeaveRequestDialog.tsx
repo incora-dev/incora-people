@@ -26,6 +26,10 @@ export function LeaveRequestDialog({
   readOnlyPreview = false,
   loading = false,
   loadError = "",
+  defaultLeaveTypeId,
+  onSubmitted,
+  employeeId,
+  employeeName,
 }: {
   balances: LeaveRequestBalance[];
   holidays: LeaveRequestHoliday[];
@@ -35,6 +39,13 @@ export function LeaveRequestDialog({
   /** Form options are still being fetched (global header entry point). */
   loading?: boolean;
   loadError?: string;
+  /** Leave type selected when the form opens. */
+  defaultLeaveTypeId?: number;
+  /** Runs after a successful submit; reloads the page when omitted. */
+  onSubmitted?: () => void;
+  /** Files the request for this employee instead of the signed-in one. */
+  employeeId?: number;
+  employeeName?: string;
 }) {
   const { locale, t } = useI18n();
   const [busy, setBusy] = useState(false);
@@ -66,6 +77,7 @@ export function LeaveRequestDialog({
       new FormData(event.currentTarget).entries(),
     );
     Object.assign(payload, {
+      ...(employeeId ? { employeeId } : {}),
       duration: "full",
       dailyAllocations: selectedDays.map((day) => ({
         date: day.date,
@@ -91,6 +103,10 @@ export function LeaveRequestDialog({
       setBusy(false);
       return;
     }
+    if (onSubmitted) {
+      onSubmitted();
+      return;
+    }
     window.location.reload();
   }
 
@@ -106,6 +122,11 @@ export function LeaveRequestDialog({
           <div>
             <p className="eyebrow">{t("Leave")}</p>
             <h2 id="leave-request-title">{t("Request leave")}</h2>
+            {employeeName && (
+              <p className="muted">
+                {t("For employee")}: {employeeName}
+              </p>
+            )}
           </div>
           <button
             className="icon-button"
@@ -140,7 +161,13 @@ export function LeaveRequestDialog({
               <select
                 name="leaveTypeId"
                 required
-                defaultValue={balances[0]?.leaveTypeId}
+                defaultValue={
+                  balances.some(
+                    (balance) => balance.leaveTypeId === defaultLeaveTypeId,
+                  )
+                    ? defaultLeaveTypeId
+                    : balances[0]?.leaveTypeId
+                }
               >
                 {balances.map((balance) => {
                   const available =
@@ -299,14 +326,29 @@ type LeaveRequestOptions = {
  * "Request leave" from anywhere in the app (header quick menu): loads the
  * form options on demand and opens the dialog without leaving the page.
  */
-export function GlobalLeaveRequestDialog({ onClose }: { onClose: () => void }) {
+export function GlobalLeaveRequestDialog({
+  onClose,
+  defaultLeaveTypeId,
+  onSubmitted,
+  employeeId,
+  employeeName,
+}: {
+  onClose: () => void;
+  defaultLeaveTypeId?: number;
+  onSubmitted?: () => void;
+  employeeId?: number;
+  employeeName?: string;
+}) {
   const { t } = useI18n();
   const [options, setOptions] = useState<LeaveRequestOptions | null>(null);
   const [loadError, setLoadError] = useState("");
 
   useEffect(() => {
     const controller = new AbortController();
-    fetch("/api/leave/request-options", { signal: controller.signal })
+    const url = employeeId
+      ? `/api/leave/request-options?employeeId=${employeeId}`
+      : "/api/leave/request-options";
+    fetch(url, { signal: controller.signal })
       .then(async (response) => {
         const result = (await response.json().catch(() => ({}))) as
           LeaveRequestOptions | { error?: string };
@@ -326,7 +368,7 @@ export function GlobalLeaveRequestDialog({ onClose }: { onClose: () => void }) {
         setLoadError(t("Could not load leave options."));
       });
     return () => controller.abort();
-  }, [t]);
+  }, [employeeId, t]);
 
   return (
     <LeaveRequestDialog
@@ -336,6 +378,10 @@ export function GlobalLeaveRequestDialog({ onClose }: { onClose: () => void }) {
       onClose={onClose}
       loading={!options && !loadError}
       loadError={loadError}
+      defaultLeaveTypeId={defaultLeaveTypeId}
+      onSubmitted={onSubmitted}
+      employeeId={employeeId}
+      employeeName={employeeName}
     />
   );
 }

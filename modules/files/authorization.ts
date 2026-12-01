@@ -198,9 +198,21 @@ function canRead(
   }
   if (access.viewSensitiveData) return true;
   if (record.kind === "bug_screenshot") return false;
+  // Direct managers who review leave also see the employee's leave tab.
+  if (
+    record.kind === "leave_adjustment_attachment" &&
+    access.approveLeave &&
+    user.employeeId !== null &&
+    record.ownerManagerId === user.employeeId
+  ) {
+    return true;
+  }
   if (
     record.kind === "reimbursement_receipt" &&
     access.approveExpenses &&
+    // An account without an employee must not match an employee without a
+    // manager (null === null).
+    user.employeeId !== null &&
     record.ownerManagerId === user.employeeId
   ) {
     return true;

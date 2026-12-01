@@ -497,7 +497,7 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
 }
 
 /** Same confirmation layout as the app's discard-changes dialog. */
-function ConfirmActionDialog({
+export function ConfirmActionDialog({
   action,
   onCancel,
   onConfirm,
@@ -536,7 +536,7 @@ function ConfirmActionDialog({
             {t("Cancel")}
           </button>
           <button
-            className="button danger-button"
+            className={`button ${action.danger ? "danger-button" : "primary-button"}`}
             type="button"
             onClick={onConfirm}
           >

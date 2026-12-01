@@ -135,14 +135,16 @@ export function BalanceDialog({
       body: JSON.stringify({
         allowance: Number(data.get("allowance")),
         adjustment: Number(data.get("adjustment")),
+        // Rejected if someone adjusted the balance since this form opened.
+        expectedAdjustment: balance.adjustment,
       }),
     });
-    const result = (await response.json()) as {
+    const result = (await response.json().catch(() => ({}))) as {
       balance?: Pick<LeaveBalanceDto, "id" | "allowance" | "adjustment">;
       error?: string;
     };
     if (response.ok && result.balance) onSaved(result.balance);
-    else setError(result.error ?? t("Could not save balance."));
+    else setError(t(result.error ?? "Could not save balance."));
   }
   return (
     <DialogBackdrop onClose={onClose}>

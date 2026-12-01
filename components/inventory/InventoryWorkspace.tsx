@@ -2285,7 +2285,6 @@ export function InventoryWorkspace({
                     label={t("Count date")}
                     value={dateValue}
                     required
-                    requiredMark
                     onValueChange={setDateValue}
                   />
                 </div>

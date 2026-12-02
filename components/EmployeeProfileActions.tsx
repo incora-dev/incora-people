@@ -261,6 +261,10 @@ export function EmployeeProfileActions({
       });
       const result = (await response.json()) as EmployeeInvitationSummary & {
         error?: string;
+        code?: string;
+        limit?: string;
+        maxAttempts?: number | null;
+        retryAfterSeconds?: number;
         result?: { attemptId: string; status: string; retrySafe: boolean };
       };
       if (Array.isArray(result.recentAttempts)) {
@@ -273,7 +277,12 @@ export function EmployeeProfileActions({
         setInvitationRequestId(null);
       }
       if (!response.ok) {
-        setInvitationError(t(result.error ?? "Could not send the invitation."));
+        setInvitationError(
+          result.code === "invitation_rate_limited" &&
+            typeof result.retryAfterSeconds === "number"
+            ? invitationRateLimitMessage(t, result)
+            : t(result.error ?? "Could not send the invitation."),
+        );
       } else if (result.result?.status === "sent") {
         setInvitationError("");
       } else if (result.result?.status === "uncertain") {
@@ -1484,6 +1493,31 @@ function optionsWithCurrent(
         .map((value) => value.label),
     ]),
   ];
+}
+
+/** Says which sending limit applies and when the next invitation can go. */
+function invitationRateLimitMessage(
+  t: (key: string) => string,
+  input: {
+    limit?: string;
+    maxAttempts?: number | null;
+    retryAfterSeconds?: number;
+  },
+) {
+  const seconds = Math.max(1, Math.ceil(input.retryAfterSeconds ?? 60));
+  const wait =
+    seconds < 60
+      ? t("{count} s").replace("{count}", String(seconds))
+      : t("{count} min").replace("{count}", String(Math.ceil(seconds / 60)));
+  const template =
+    input.limit === "employee_hourly"
+      ? "This employee already received {max} invitations in the last hour. You can send the next one in {wait}."
+      : input.limit === "actor_hourly"
+        ? "You have sent {max} invitations in the last hour. You can send the next one in {wait}."
+        : "An invitation was just sent to this employee. You can send another one in {wait}.";
+  return t(template)
+    .replace("{max}", String(input.maxAttempts ?? ""))
+    .replace("{wait}", wait);
 }
 
 function invitationEligibilityLabel(code: string | null) {

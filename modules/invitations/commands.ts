@@ -4,8 +4,12 @@ import { getEmployeeInvitationConfig } from "@/lib/runtime-config";
 import {
   buildEmployeeInvitationPayload,
   getInvitationState,
+  INVITATION_MAX_ATTEMPTS_PER_ACTOR_PER_HOUR,
+  INVITATION_MAX_ATTEMPTS_PER_HOUR,
+  INVITATION_SEND_COOLDOWN_MS,
   invitationEligibilityCode,
   invitationEmailKind,
+  invitationRateLimitWait,
   normalizeInvitationEmail,
   withInvitationToken,
 } from "@/modules/invitations/domain";
@@ -17,9 +21,10 @@ import { createInvitationToken } from "@/modules/invitations/token";
 import { sendInvitationEmail } from "@/modules/invitations/provider";
 import { ApplicationError } from "@/modules/shared/application-error";
 
-const SEND_COOLDOWN_MS = 60_000;
-const MAX_ATTEMPTS_PER_HOUR = 5;
-const MAX_ATTEMPTS_PER_ACTOR_PER_HOUR = 30;
+const SEND_COOLDOWN_MS = INVITATION_SEND_COOLDOWN_MS;
+const MAX_ATTEMPTS_PER_HOUR = INVITATION_MAX_ATTEMPTS_PER_HOUR;
+const MAX_ATTEMPTS_PER_ACTOR_PER_HOUR =
+  INVITATION_MAX_ATTEMPTS_PER_ACTOR_PER_HOUR;
 const STALE_SENDING_MS = 90_000;
 // Resend retains idempotency keys for 24 hours. Leave a safety margin before
 // that window so an uncertain result is never retried after deduplication ends.
@@ -254,10 +259,30 @@ export async function sendEmployeeInvitation(input: {
         "invitation_attempt_in_progress",
       );
     }
+    const [employeeAttempts, actorAttempts] = await Promise.all([
+      d1
+        .prepare(
+          "SELECT requested_at FROM employee_invitation_attempts WHERE employee_id=? AND requested_at>=?",
+        )
+        .bind(input.employeeId, oldestAllowed)
+        .all<{ requested_at: string }>(),
+      d1
+        .prepare(
+          "SELECT requested_at FROM employee_invitation_attempts WHERE actor_user_id=? AND requested_at>=?",
+        )
+        .bind(input.actor.userId, oldestAllowed)
+        .all<{ requested_at: string }>(),
+    ]);
+    const wait = invitationRateLimitWait({
+      employeeAttempts: employeeAttempts.results.map((row) => row.requested_at),
+      actorAttempts: actorAttempts.results.map((row) => row.requested_at),
+      now,
+    });
     throw new ApplicationError(
       "Please wait before sending another invitation, or try again later.",
       429,
       "invitation_rate_limited",
+      wait ?? {},
     );
   }
 

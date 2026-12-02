@@ -19,10 +19,14 @@ type EmployeeAsset = {
 
 export function EmployeeAssets({
   assets,
-  canManage,
+  showManageLink,
+  ownProfile,
 }: {
   assets: EmployeeAsset[];
-  canManage: boolean;
+  /** Links to /assets: own assets, or company assets with access. */
+  showManageLink: boolean;
+  /** On the viewer's own profile the link opens the Mine tab. */
+  ownProfile: boolean;
 }) {
   const { t } = useI18n();
   return (
@@ -31,8 +35,11 @@ export function EmployeeAssets({
         title={t("Assets")}
         emoji="📦"
         actions={
-          canManage ? (
-            <Link className="button ghost-button" href="/assets">
+          showManageLink ? (
+            <Link
+              className="button ghost-button"
+              href={ownProfile ? "/assets?scope=mine" : "/assets"}
+            >
               {t("Manage assets")} <ExternalLink size={14} />
             </Link>
           ) : undefined

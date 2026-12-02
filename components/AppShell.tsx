@@ -46,7 +46,7 @@ const navigation = [
   { href: "/tasks", label: "Tasks", icon: ListTodo },
   { href: "/knowledge", label: "Knowledge base", icon: BookOpen },
   { href: "/one-on-one", label: "One-on-one", icon: MessagesSquare },
-  { href: "/company-assets", label: "Assets", icon: Package },
+  { href: "/assets", label: "Assets", icon: Package },
 ];
 
 type SearchResult = {
@@ -80,6 +80,7 @@ type SessionInfo = {
     viewAudit: boolean;
     manageSettings: boolean;
     manageProjects: boolean;
+    viewAssets: boolean;
   };
   preview: {
     state: "active" | "expired";
@@ -251,9 +252,12 @@ export function AppShell({
 
   const previewMode = previewInfo?.state === "active";
   const previewExpired = previewInfo?.state === "expired";
-  const visibleNavigation = previewMode
-    ? navigation.filter((item) => item.href !== "/knowledge")
-    : navigation;
+  const visibleNavigation = navigation.filter(
+    (item) =>
+      !(previewMode && item.href === "/knowledge") &&
+      // Assets appear once the session confirms access to the page.
+      !(item.href === "/assets" && !session?.access.viewAssets),
+  );
   const unread = notifications.filter((item) => !item.readAt).length;
 
   async function exitPreview() {

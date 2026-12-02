@@ -1,13 +1,14 @@
 "use client";
 
-import { FormEvent, useState } from "react";
+import { FormEvent, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, ChevronRight, Pencil, Plus, Trash2 } from "lucide-react";
 import { useI18n } from "@/components/LocaleProvider";
 import { DialogBackdrop } from "@/components/ui/DialogBackdrop";
 import { RichTextEditor } from "@/components/admin/RichTextEditor";
-import { SearchableEmployeeMultiSelect } from "@/components/ui/SearchableEmployeeMultiSelect";
+import { SearchableMultiSelect } from "@/components/ui/SearchableMultiSelect";
+import { employeeMultiSelectOptions } from "@/components/ui/SearchableEmployeeSelect";
 import {
   articleSummary,
   type KnowledgeArticle,
@@ -38,6 +39,10 @@ export function KnowledgeSectionView({
 }) {
   const { t } = useI18n();
   const router = useRouter();
+  const employeeMultiSelect = useMemo(
+    () => employeeMultiSelectOptions(employeeOptions),
+    [employeeOptions],
+  );
   const [section, setSection] = useState(initialSection);
   const [articleDialog, setArticleDialog] = useState(false);
   const [sectionDialog, setSectionDialog] = useState(false);
@@ -242,9 +247,9 @@ export function KnowledgeSectionView({
               {t("Publish now")}
             </label>
             <div className="span-two">
-              <SearchableEmployeeMultiSelect
+              <SearchableMultiSelect
                 name="sharedEmployeeIds"
-                options={employeeOptions}
+                options={employeeMultiSelect}
                 label={t("Share with specific people")}
                 placeholder={t("Everyone with the selected role")}
                 searchPlaceholder={t("Search employees")}

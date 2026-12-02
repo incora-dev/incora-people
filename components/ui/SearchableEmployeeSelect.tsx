@@ -2,6 +2,7 @@
 
 import { useMemo, useRef, useState } from "react";
 import { Check, ChevronDown, Search, X } from "lucide-react";
+import type { MultiSelectOption } from "@/components/ui/SearchableMultiSelect";
 
 export type EmployeeSelectOption = {
   id: number;
@@ -9,6 +10,18 @@ export type EmployeeSelectOption = {
   lastName: string;
   jobTitle?: string;
 };
+
+/** Employees as options of the generic SearchableMultiSelect. */
+export function employeeMultiSelectOptions(
+  people: EmployeeSelectOption[],
+): MultiSelectOption[] {
+  return people.map((person) => ({
+    id: person.id,
+    label: `${person.firstName} ${person.lastName}`,
+    description: person.jobTitle || undefined,
+    avatar: `${person.firstName[0] ?? ""}${person.lastName[0] ?? ""}`,
+  }));
+}
 
 export function SearchableEmployeeSelect({
   name,
@@ -45,7 +58,7 @@ export function SearchableEmployeeSelect({
 
   return (
     <div
-      className="searchable-employee-select"
+      className="searchable-select"
       ref={rootRef}
       onBlur={(event) => {
         if (!rootRef.current?.contains(event.relatedTarget as Node | null)) {
@@ -62,7 +75,7 @@ export function SearchableEmployeeSelect({
       />
       <button
         type="button"
-        className="searchable-employee-trigger"
+        className="searchable-select-trigger"
         aria-haspopup="listbox"
         aria-expanded={open}
         onClick={() => setOpen((value) => !value)}
@@ -86,7 +99,7 @@ export function SearchableEmployeeSelect({
         )}
       </button>
       {open && (
-        <div className="searchable-employee-menu">
+        <div className="searchable-select-menu">
           <label>
             <Search size={15} />
             <input
@@ -96,7 +109,13 @@ export function SearchableEmployeeSelect({
               autoFocus
             />
           </label>
-          <div role="listbox" aria-label={placeholder}>
+          <div
+            role="listbox"
+            aria-label={placeholder}
+            // Safari does not focus buttons on click: keep focus where it is
+            // so the blur handler does not close the menu before the click.
+            onMouseDown={(event) => event.preventDefault()}
+          >
             {filtered.map((option) => (
               <button
                 type="button"

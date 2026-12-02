@@ -48,15 +48,18 @@ function splitName(fullName: string) {
 
 /**
  * Company assets read from the office inventory catalog — the same records as
- * /inventory, limited to laptops, monitors and written-off equipment. Every
- * signed-in user sees the catalog, as on /inventory. Serial numbers, prices,
- * repair history and other people's holders are returned only to inventory
- * managers; everyone else sees a holder only on the assets they hold.
+ * /inventory, limited to laptops, monitors and written-off equipment. With
+ * `heldByViewerOnly` (people without company assets access) only the assets
+ * the viewer holds are returned. Serial numbers, prices, repair history and
+ * other people's holders are returned only to inventory managers; everyone
+ * else sees a holder only on the assets they hold.
  */
 export async function getInventoryAssets(
   user: CurrentUser,
   access: AccessPolicy,
+  { heldByViewerOnly = false }: { heldByViewerOnly?: boolean } = {},
 ): Promise<AssetRegisterItem[]> {
+  if (heldByViewerOnly && user.employeeId === null) return [];
   const canManage =
     canManageInventory(user.role, access.manageInventory) && !user.isPreview;
   const groups = Object.keys(INVENTORY_ASSET_GROUPS);
@@ -81,9 +84,10 @@ export async function getInventoryAssets(
       JOIN inventory_groups grp ON grp.id = item.group_id
       LEFT JOIN employees employee ON employee.id = item.assigned_employee_id
       WHERE item.active = 1 AND grp.name IN (${groups.map(() => "?").join(", ")})
+        ${heldByViewerOnly ? "AND item.assigned_employee_id = ?" : ""}
       ORDER BY item.sku`,
     )
-    .bind(...groups)
+    .bind(...groups, ...(heldByViewerOnly ? [user.employeeId] : []))
     .all<InventoryAssetRow>();
   const { today } = getDateContext();
 

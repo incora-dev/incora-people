@@ -1,8 +1,10 @@
 import { and, eq, isNull, or, sql } from "drizzle-orm";
 import { getDb } from "@/db";
-import { employees, users } from "@/db/schema";
+import { employees, protectedAdminAccounts, users } from "@/db/schema";
 import { isRole } from "@/lib/roles";
+import { isInvitationAccessRequired } from "@/lib/runtime-config";
 import {
+  isAccessActivated,
   isLoginAccountEligible,
   uniqueNormalizedEmailMatch,
 } from "@/modules/people/identity-policy";
@@ -16,11 +18,15 @@ export type AdmittedAccount = {
   providerSubject: string | null;
   enabled: boolean;
   employeeStatus: string | null;
+  /** Accepted an invitation, or never needs one (Super Admin, protected). */
+  accessActivated: boolean;
 };
 
 /**
  * Resolve an active account for an authentication event. Unknown accounts,
- * disabled accounts and terminated employees fail closed.
+ * disabled accounts and terminated employees fail closed. Once
+ * INVITATION_ACCESS_REQUIRED is on, accounts that have not accepted an
+ * invitation fail closed too, for sign-in and for every existing session.
  */
 export async function findAdmittedAccount(
   email: string,
@@ -37,9 +43,15 @@ export async function findAdmittedAccount(
       providerSubject: users.providerSubject,
       enabled: users.enabled,
       employeeStatus: employees.status,
+      accessActivatedAt: users.accessActivatedAt,
+      protectedAdminId: protectedAdminAccounts.userId,
     })
     .from(users)
     .leftJoin(employees, eq(users.employeeId, employees.id))
+    .leftJoin(
+      protectedAdminAccounts,
+      eq(protectedAdminAccounts.userId, users.id),
+    )
     .where(sql`lower(trim(${users.email})) = ${normalizedEmail}`)
     .limit(2);
 
@@ -60,9 +72,15 @@ export async function findAdmittedAccountById(
       providerSubject: users.providerSubject,
       enabled: users.enabled,
       employeeStatus: employees.status,
+      accessActivatedAt: users.accessActivatedAt,
+      protectedAdminId: protectedAdminAccounts.userId,
     })
     .from(users)
     .leftJoin(employees, eq(users.employeeId, employees.id))
+    .leftJoin(
+      protectedAdminAccounts,
+      eq(protectedAdminAccounts.userId, users.id),
+    )
     .where(eq(users.id, userId))
     .limit(1);
 
@@ -106,6 +124,8 @@ function admittedRow(
         providerSubject: string | null;
         enabled: boolean;
         employeeStatus: string | null;
+        accessActivatedAt: string | null;
+        protectedAdminId: number | null;
       }
     | undefined,
   providerSubject?: string,
@@ -113,6 +133,8 @@ function admittedRow(
   if (!row || !isLoginAccountEligible(row) || !isRole(row.role)) {
     return null;
   }
+  const accessActivated = isAccessActivated(row);
+  if (!accessActivated && isInvitationAccessRequired()) return null;
   if (
     providerSubject !== undefined &&
     row.providerSubject !== null &&
@@ -128,5 +150,6 @@ function admittedRow(
     providerSubject: row.providerSubject,
     enabled: row.enabled,
     employeeStatus: row.employeeStatus,
+    accessActivated,
   } satisfies AdmittedAccount;
 }

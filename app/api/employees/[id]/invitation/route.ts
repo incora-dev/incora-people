@@ -7,7 +7,8 @@ import { parseJsonRequest } from "@/modules/shared/http";
 
 const sendSchema = z.object({
   attemptId: z.uuid(),
-  acknowledgeReminder: z.boolean().default(false),
+  // Accepted for older clients; reminders no longer need a confirmation.
+  acknowledgeReminder: z.boolean().optional(),
 });
 
 export async function GET(
@@ -49,7 +50,6 @@ export async function POST(
       actor,
       employeeId,
       attemptId: parsed.data.attemptId,
-      acknowledgeReminder: parsed.data.acknowledgeReminder,
     });
     const summary = await getEmployeeInvitationSummary(employeeId);
     const error =

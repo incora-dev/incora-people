@@ -56,13 +56,16 @@ test("Employee invitation preview uses the real localized template and sends onl
           publicOrigin,
         });
         assert.equal(regular.subject, subject);
+        // Real invitations carry a redeemable link key; previews never do.
+        assert.ok(regular.html.includes("&amp;invitation=__INVITATION_KEY__"));
+        assert.ok(!payload.html.includes("invitation="));
         assert.equal(
           payload.html.replace(/<p[^>]*>TEST — [^<]*<\/p>/, ""),
-          regular.html,
+          regular.html.replace("&amp;invitation=__INVITATION_KEY__", ""),
         );
         assert.equal(
           payload.text.split("\n").slice(2).join("\n"),
-          regular.text,
+          regular.text.replace("&invitation=__INVITATION_KEY__", ""),
         );
         assert.ok(payload.html.includes(`<html lang="${locale}">`));
         assert.ok(payload.html.includes('name="viewport"'));

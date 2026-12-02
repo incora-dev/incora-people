@@ -2922,6 +2922,13 @@ test("0071 invitation migration upgrades the 0070 schema without rewriting HR, i
     assert.ok(newUser.created_at);
     assert.equal(newUser.last_login_at, null);
 
+    // The current send command also reads users.access_activated_at (0077).
+    db.exec(
+      await readFile(
+        new URL("migrations/0077_invitation_acceptance.sql", root),
+        "utf8",
+      ),
+    );
     const now = "2026-11-10T12:00:00.000Z";
     const commandSource = await readFile(
       new URL("modules/invitations/commands.ts", root),

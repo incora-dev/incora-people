@@ -1861,16 +1861,32 @@ test("People directory provides lifecycle and sorting controls without exposing 
   assert.doesNotMatch(types, /rehireEligible/);
   assert.doesNotMatch(types, /employmentCycleCount|employmentTenureDays/);
 
-  assert.match(directory, /name-asc/);
-  assert.match(directory, /name-desc/);
-  assert.match(directory, /tenure-desc/);
-  assert.match(directory, /tenure-asc/);
+  // Column headers sort on wider screens; phones get a sort select.
+  assert.match(directory, /onSortChange=\{setSort\}/);
+  assert.equal((directory.match(/hideBelow: smallPhone/g) ?? []).length, 2);
   assert.match(
     directory,
-    /isActiveLifecycleStage\(employee\.lifecycleStatus\)/,
+    /className="directory-compact-select directory-mobile-sort"/,
   );
-  assert.match(directory, /value="awaiting_invitation"/);
-  assert.match(directory, /canViewNotInvited &&/);
+  for (const order of ["name-asc", "name-desc", "tenure-desc", "tenure-asc"]) {
+    assert.match(directory, new RegExp(`value="${order}"`));
+  }
+  assert.match(
+    styles,
+    /@media \(min-width: 761px\) \{\s*\.directory-mobile-sort \{\s*display: none;/,
+  );
+  assert.match(
+    directory,
+    /matchingQuickFilters\.filter\(isActiveDirectoryEmployee\)/,
+  );
+  assert.doesNotMatch(directory, /awaiting_invitation"\s*>/);
+  assert.match(directory, /invitationFilterVisible && \(/);
+  assert.match(
+    directory,
+    /showInvitationState && lifecycleFilter === "inactive"/,
+  );
+  assert.match(directory, /<option value="not_sent">/);
+  assert.match(directory, /"inactive",\s*"Inactive employees"/);
   assert.match(directory, /aria-pressed=\{lifecycleFilter === value\}/);
   assert.match(directory, /setAdvancedIds\(null\)/);
   assert.match(directory, /employmentCycleFilter/);

@@ -8,20 +8,22 @@ type DirectoryEmployee = {
   status: string;
   lastWorkingDay?: string | null;
   lifecycleStatus: EmployeeLifecycleStage;
+  invitationState?: EmployeeDirectoryInvitationState | null;
 };
 
+export type EmployeeDirectoryInvitationState =
+  "not_sent" | "pending" | "expired" | "accepted";
+export type EmployeeDirectoryInvitationFilter =
+  "all" | EmployeeDirectoryInvitationState;
+
+/** Employment status only; it never depends on the invitation state. */
 export type EmployeeLifecycleStage =
-  "awaiting_invitation" | "working" | "probation" | "terminated" | "on_leave";
+  "working" | "probation" | "terminated" | "on_leave";
 
 export type EmployeeDirectoryLifecycleFilter =
-  "active" | "awaiting_invitation" | "terminated" | "all";
+  "active" | "inactive" | "terminated" | "all";
 export type EmployeeDirectoryCycleFilter =
-  | "all"
-  | "awaiting_invitation"
-  | "working"
-  | "probation"
-  | "on_leave"
-  | "terminated";
+  "all" | "working" | "probation" | "on_leave" | "terminated";
 
 /** Inactive employee records are visible in people discovery only to Super Admin. */
 export function canViewInactiveEmployees(role: string) {
@@ -32,18 +34,44 @@ export function getEmployeeLifecycleStage(
   status: string,
   probationEnd: string | null | undefined,
   today: string,
-  invited = true,
 ): DirectoryEmployee["lifecycleStatus"] {
   if (status === "inactive") return "terminated";
-  if (!invited) return "awaiting_invitation";
   if (status === "on_leave") return "on_leave";
   if (probationEnd && probationEnd >= today) return "probation";
   return "working";
 }
 
-/** Active means invited to the system and not terminated. */
+/** Active means still employed, whether or not an invitation was sent. */
 export function isActiveLifecycleStage(stage: EmployeeLifecycleStage) {
-  return stage !== "terminated" && stage !== "awaiting_invitation";
+  return stage !== "terminated";
+}
+
+/**
+ * The "Active" quick filter: still employed and accepted the invitation (or
+ * never needs one). Without a loaded invitation state (people who cannot
+ * manage invitations only see invited colleagues) employment decides.
+ */
+export function isActiveDirectoryEmployee(employee: {
+  lifecycleStatus: EmployeeLifecycleStage;
+  invitationState?: EmployeeDirectoryInvitationState | null;
+}) {
+  return (
+    isActiveLifecycleStage(employee.lifecycleStatus) &&
+    (employee.invitationState == null ||
+      employee.invitationState === "accepted")
+  );
+}
+
+/** The "Inactive" quick filter: still employed, invitation not accepted. */
+export function isInactiveDirectoryEmployee(employee: {
+  lifecycleStatus: EmployeeLifecycleStage;
+  invitationState?: EmployeeDirectoryInvitationState | null;
+}) {
+  return (
+    isActiveLifecycleStage(employee.lifecycleStatus) &&
+    employee.invitationState != null &&
+    employee.invitationState !== "accepted"
+  );
 }
 
 /**
@@ -64,6 +92,7 @@ export function filterEmployeeDirectoryItems<T extends DirectoryEmployee>(
     query?: string;
     lifecycle?: EmployeeDirectoryLifecycleFilter;
     employmentCycle?: EmployeeDirectoryCycleFilter;
+    invitation?: EmployeeDirectoryInvitationFilter;
     locale: "uk" | "en";
   },
 ) {
@@ -80,13 +109,20 @@ export function filterEmployeeDirectoryItems<T extends DirectoryEmployee>(
     }
     if (
       options.lifecycle === "active" &&
-      !isActiveLifecycleStage(employee.lifecycleStatus)
+      !isActiveDirectoryEmployee(employee)
     ) {
       return false;
     }
     if (
-      options.lifecycle === "awaiting_invitation" &&
-      employee.lifecycleStatus !== "awaiting_invitation"
+      options.invitation &&
+      options.invitation !== "all" &&
+      employee.invitationState !== options.invitation
+    ) {
+      return false;
+    }
+    if (
+      options.lifecycle === "inactive" &&
+      !isInactiveDirectoryEmployee(employee)
     ) {
       return false;
     }

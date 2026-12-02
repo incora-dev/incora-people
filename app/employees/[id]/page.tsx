@@ -150,7 +150,6 @@ export default async function EmployeeProfile({
     compensationItems,
     accountAccess,
     invitationSummary,
-    invited,
   ] = await Promise.all([
     canViewSensitive ? getEmployeeHistory(employee.id) : Promise.resolve([]),
     canViewLeave
@@ -186,7 +185,6 @@ export default async function EmployeeProfile({
     access.managePeople && !isPreview
       ? getEmployeeInvitationSummary(employee.id)
       : Promise.resolve(null),
-    isEmployeeInvited(employee.id),
   ]);
   const visibleRelationships = isPreview
     ? {
@@ -224,7 +222,6 @@ export default async function EmployeeProfile({
     employee.status,
     employee.probationEnd,
     today,
-    invited,
   );
   const lastStateChange = latestEmploymentStateChangeDate(
     history,
@@ -295,20 +292,12 @@ export default async function EmployeeProfile({
         canEdit={!isPreview && (access.managePeople || isSelf)}
       >
         <div className="profile-title">
-          <span
-            className={`status-badge ${
-              employee.status !== "inactive" && !invited
-                ? "awaiting_invitation"
-                : employee.status
-            }`}
-          >
+          <span className={`status-badge ${employee.status}`}>
             {employee.status === "inactive"
               ? t("Inactive")
-              : !invited
-                ? t("Not invited")
-                : employee.status === "on_leave"
-                  ? t("On leave")
-                  : t("Active")}
+              : employee.status === "on_leave"
+                ? t("On leave")
+                : t("Active")}
           </span>
           <h1>
             {employee.firstName} {employee.lastName}
@@ -779,13 +768,11 @@ export default async function EmployeeProfile({
                             value={t(
                               lifecycleStage === "working"
                                 ? "Working"
-                                : lifecycleStage === "awaiting_invitation"
-                                  ? "Not invited"
-                                  : lifecycleStage === "probation"
-                                    ? "Probation"
-                                    : lifecycleStage === "on_leave"
-                                      ? "On leave"
-                                      : "Terminated",
+                                : lifecycleStage === "probation"
+                                  ? "Probation"
+                                  : lifecycleStage === "on_leave"
+                                    ? "On leave"
+                                    : "Terminated",
                             )}
                           />
                           <Detail

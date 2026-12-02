@@ -28,6 +28,7 @@ type RuntimeEnv = {
   LEAVE_EMAIL_NOTIFICATIONS_ENABLED?: string;
   INVITATION_FROM_EMAIL?: string;
   PUBLIC_APP_URL?: string;
+  INVITATION_ACCESS_REQUIRED?: string;
 };
 
 function runtimeEnv() {
@@ -105,8 +106,21 @@ export function getEmployeeInvitationConfig() {
     apiKey,
     from,
     publicOrigin: publicOrigin ?? "",
+    /** Signs invitation links; never stored or sent to the browser. */
+    tokenSecret: environment.AUTH_SECRET?.trim() || "",
     provider: "resend" as const,
   };
+}
+
+/**
+ * Phase switch: when "true", only accounts that accepted an invitation (or
+ * were activated by migration) may sign in. Off by default so invitations can
+ * be sent and accepted before access is restricted.
+ */
+export function isInvitationAccessRequired() {
+  return (
+    runtimeEnv().INVITATION_ACCESS_REQUIRED?.trim().toLowerCase() === "true"
+  );
 }
 
 export function getAppMode(): AppMode {

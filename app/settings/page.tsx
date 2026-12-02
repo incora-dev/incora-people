@@ -3,7 +3,12 @@ import { ShieldAlert } from "lucide-react";
 import { AdminSettings } from "@/components/AdminSettings";
 import { getAccessPolicy, getCurrentUser } from "@/lib/auth";
 import { getAdminSettingsData, getAuditEvents } from "@/lib/data";
-import { getIdentityConfiguration } from "@/lib/runtime-config";
+import {
+  getAuthProvider,
+  getIdentityConfiguration,
+  isInvitationAccessRequired,
+} from "@/lib/runtime-config";
+import { getInvitationReadiness } from "@/modules/invitations/queries";
 import { getServerI18n } from "@/lib/i18n-server";
 
 export const metadata: Metadata = { title: "Admin settings" };
@@ -22,9 +27,13 @@ export default async function SettingsPage() {
       </section>
     );
   }
-  const [data, auditEvents] = await Promise.all([
+  // The readiness check lists accounts across the company: Super Admin only.
+  const [data, auditEvents, invitationReadiness] = await Promise.all([
     getAdminSettingsData(),
     access.viewAudit ? getAuditEvents() : Promise.resolve([]),
+    user.role === "super_admin" && !user.isPreview
+      ? getInvitationReadiness()
+      : Promise.resolve(null),
   ]);
   return (
     <AdminSettings
@@ -33,6 +42,13 @@ export default async function SettingsPage() {
       currentUserRole={user.role}
       canViewAudit={access.viewAudit}
       identity={getIdentityConfiguration()}
+      invitationReadiness={
+        invitationReadiness && {
+          readiness: invitationReadiness,
+          enforced: isInvitationAccessRequired(),
+          googleSignIn: getAuthProvider() === "google",
+        }
+      }
     />
   );
 }

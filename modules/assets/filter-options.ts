@@ -24,7 +24,7 @@ export function assetEmploymentCycle(
   stage: EmployeeLifecycleStage,
 ): AssetEmploymentCycle {
   if (stage === "terminated") return "terminated";
-  if (stage === "awaiting_invitation" || stage === "probation") return "hired";
+  if (stage === "probation") return "hired";
   return "working";
 }
 

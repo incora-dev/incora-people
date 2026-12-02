@@ -1558,35 +1558,43 @@ test("timer start labels use the employee timezone across seasons and midnight",
   );
 });
 
-test("not invited profiles are counted separately from active employees", () => {
+test("active means accepted; inactive tabs narrow by invitation state", () => {
   const employees = [
-    directoryEmployee(1, "Alex", "Morgan"),
-    directoryEmployee(2, "Bohdan", "Pending", {
-      lifecycleStatus: getEmployeeLifecycleStage(
-        "active",
-        null,
-        "2026-11-24",
-        false,
-      ),
+    directoryEmployee(1, "Alex", "Morgan", { invitationState: "accepted" }),
+    directoryEmployee(2, "Bohdan", "Never", { invitationState: "not_sent" }),
+    directoryEmployee(3, "Chris", "Sent", { invitationState: "pending" }),
+    directoryEmployee(4, "Dana", "Late", { invitationState: "expired" }),
+    directoryEmployee(5, "Eve", "Gone", {
+      lifecycleStatus: "terminated",
+      invitationState: "not_sent",
     }),
-    directoryEmployee(3, "Chris", "Gone", { lifecycleStatus: "terminated" }),
   ];
-  assert.equal(employees[1].lifecycleStatus, "awaiting_invitation");
   assert.equal(
-    getEmployeeLifecycleStage("inactive", null, "2026-11-24", false),
-    "terminated",
-    "termination wins over a missing invitation",
+    getEmployeeLifecycleStage("active", null, "2026-11-24"),
+    "working",
+    "a person without an invitation still works here",
   );
-  const ids = (lifecycle, employmentCycle) =>
+  const ids = (lifecycle, invitation) =>
     filterEmployeeDirectoryItems(employees, {
       lifecycle,
-      employmentCycle,
+      invitation,
       locale: "en",
     }).map((employee) => employee.id);
-  assert.deepEqual(ids("active"), [1]);
-  assert.deepEqual(ids("awaiting_invitation"), [2]);
-  assert.deepEqual(ids("all", "awaiting_invitation"), [2]);
-  assert.deepEqual(ids("all"), [1, 2, 3]);
+  assert.deepEqual(ids("active"), [1], "only accepted people are active");
+  assert.deepEqual(ids("inactive"), [2, 3, 4]);
+  assert.deepEqual(ids("inactive", "not_sent"), [2]);
+  assert.deepEqual(ids("inactive", "pending"), [3]);
+  assert.deepEqual(ids("inactive", "expired"), [4]);
+  assert.deepEqual(ids("terminated"), [5]);
+  assert.deepEqual(ids("all"), [1, 2, 3, 4, 5]);
+  // Without loaded invitation states (non-HR viewers) employment decides.
+  assert.deepEqual(
+    filterEmployeeDirectoryItems([directoryEmployee(6, "Fay", "Peer")], {
+      lifecycle: "active",
+      locale: "en",
+    }).map((employee) => employee.id),
+    [6],
+  );
 });
 
 test("only people managers can see employees who were not invited yet", async () => {

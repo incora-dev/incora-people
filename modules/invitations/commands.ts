@@ -3,10 +3,17 @@ import type { CurrentUser } from "@/lib/auth";
 import { getEmployeeInvitationConfig } from "@/lib/runtime-config";
 import {
   buildEmployeeInvitationPayload,
+  getInvitationState,
   invitationEligibilityCode,
+  invitationEmailKind,
   normalizeInvitationEmail,
+  withInvitationToken,
 } from "@/modules/invitations/domain";
-import { loadEmployeeInvitationTarget } from "@/modules/invitations/queries";
+import {
+  loadEmployeeInvitationTarget,
+  loadLatestSentInvitation,
+} from "@/modules/invitations/queries";
+import { createInvitationToken } from "@/modules/invitations/token";
 import { sendInvitationEmail } from "@/modules/invitations/provider";
 import { ApplicationError } from "@/modules/shared/application-error";
 
@@ -43,7 +50,6 @@ export async function sendEmployeeInvitation(input: {
   actor: CurrentUser;
   employeeId: number;
   attemptId: string;
-  acknowledgeReminder: boolean;
 }): Promise<InvitationCommandResult> {
   if (input.actor.isPreview || !input.actor.userId) {
     throw new ApplicationError(
@@ -70,13 +76,12 @@ export async function sendEmployeeInvitation(input: {
   }
 
   const account = target.accounts[0];
-  if (target.lastLoginAt && !input.acknowledgeReminder) {
-    throw new ApplicationError(
-      "This employee has already signed in. Confirm that this invitation is only a reminder.",
-      409,
-      "invitation_reminder_confirmation_required",
-    );
-  }
+  // Signing in through other links (for example announcement emails) is not
+  // an accepted invitation, so it does not block sending one.
+  const invitationState = getInvitationState({
+    latestSent: await loadLatestSentInvitation(account.id),
+    accessActivated: target.accessActivated,
+  });
 
   const config = getEmployeeInvitationConfig();
   if (!config.enabled) {
@@ -127,6 +132,8 @@ export async function sendEmployeeInvitation(input: {
     ) {
       return toCommandResult(existing, true);
     }
+    // The person may have accepted an earlier link meanwhile.
+    if (await isAccountActivated(account.id)) throwAlreadyAccepted();
     const claimed = await claimExistingAttempt(
       existing,
       nowIso,
@@ -140,8 +147,11 @@ export async function sendEmployeeInvitation(input: {
     return dispatchAttempt(claimed, config, input.actor);
   }
 
+  if (invitationState === "accepted") throwAlreadyAccepted();
+
   const targetEmail = normalizeInvitationEmail(account.email);
   const payload = buildEmployeeInvitationPayload({
+    kind: invitationEmailKind(invitationState),
     from: config.from,
     firstName: target.employee.firstName,
     email: targetEmail,
@@ -167,6 +177,7 @@ export async function sendEmployeeInvitation(input: {
            AND account.employee_id=employee.id
            AND account.role IN ('employee','manager','hr_admin')
            AND account.enabled=1
+           AND account.access_activated_at IS NULL
            AND lower(trim(employee.email))=?
            AND lower(trim(account.email))=lower(trim(employee.email))
            AND NOT EXISTS (SELECT 1 FROM protected_admin_accounts protected WHERE protected.user_id=account.id)
@@ -227,6 +238,8 @@ export async function sendEmployeeInvitation(input: {
     if (!isUniqueConflict(error)) throw error;
   }
   if (!inserted) {
+    // Accepted between the state check and the insert.
+    if (await isAccountActivated(account.id)) throwAlreadyAccepted();
     const latest = await d1
       .prepare(
         `SELECT * FROM employee_invitation_attempts
@@ -253,6 +266,22 @@ export async function sendEmployeeInvitation(input: {
   return dispatchAttempt(attempt, config, input.actor);
 }
 
+async function isAccountActivated(accountUserId: number) {
+  const row = await getD1()
+    .prepare("SELECT access_activated_at FROM users WHERE id=? LIMIT 1")
+    .bind(accountUserId)
+    .first<{ access_activated_at: string | null }>();
+  return Boolean(row?.access_activated_at);
+}
+
+function throwAlreadyAccepted(): never {
+  throw new ApplicationError(
+    "This employee has already accepted the invitation.",
+    409,
+    "invitation_already_accepted",
+  );
+}
+
 async function dispatchAttempt(
   attempt: InvitationAttempt,
   config: ReturnType<typeof getEmployeeInvitationConfig>,
@@ -260,7 +289,10 @@ async function dispatchAttempt(
 ): Promise<InvitationCommandResult> {
   let payload;
   try {
-    payload = JSON.parse(attempt.payload_json);
+    payload = withInvitationToken(
+      JSON.parse(attempt.payload_json),
+      await createInvitationToken(attempt.id, config.tokenSecret),
+    );
   } catch {
     await markUncertain(attempt, "stored_payload_invalid");
     const latest = await loadAttempt(attempt.id);

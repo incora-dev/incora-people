@@ -109,7 +109,10 @@ test("OAuth callback uses verified claims and never auto-provisions a user", asy
   ]);
   assert.match(google, /normalizeVerifiedGoogleIdentity\(\{/);
   assert.match(callback, /verifyGoogleIdToken\(\s*tokens\.id_token/);
-  assert.match(callback, /createSession\(identity\.email, identity\.subject\)/);
+  assert.match(
+    callback,
+    /createSession\(identity\.email, identity\.subject, \{\s*invitationToken: oauthState\.invitation,\s*\}\)/,
+  );
   assert.match(google, /findAdmittedAccount\(email, subject\)/);
   assert.match(identity, /lower\(trim\(\$\{users\.email\}\)\)/);
   assert.match(clientAuth, /findAdmittedAccount\(email, providerSubject\)/);

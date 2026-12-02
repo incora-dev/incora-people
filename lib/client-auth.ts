@@ -1,19 +1,25 @@
 import { and, eq, inArray, isNull } from "drizzle-orm";
 import { jwtVerify, SignJWT } from "jose";
-import { getDb } from "@/db";
+import { getD1, getDb } from "@/db";
 import {
   clientSessionRefreshTokens,
   clientSessions,
   oauthAuthorizationCodes,
   users,
 } from "@/db/schema";
-import { createCodeChallenge, randomUrlSafe } from "@/lib/google-auth";
+import {
+  createCodeChallenge,
+  InvitationRequiredError,
+  randomUrlSafe,
+} from "@/lib/google-auth";
 import { findAdmittedAccount, findAdmittedAccountById } from "@/lib/identity";
 import {
   getAppMode,
   getClientAuthSecret,
   getDemoUserEmail,
+  isInvitationAccessRequired,
 } from "@/lib/runtime-config";
+import { isAwaitingInvitationAcceptance } from "@/modules/invitations/acceptance";
 
 export const CLIENT_SESSION_MAX_AGE_SECONDS = 8 * 60 * 60;
 export const CLIENT_ACCESS_TOKEN_MAX_AGE_SECONDS = 15 * 60;
@@ -418,6 +424,14 @@ async function resolveClientAccount(email: string, providerSubject?: string) {
     email.trim().toLowerCase() === getDemoUserEmail()
   ) {
     return null;
+  }
+  // Same message as web sign-in: the mobile app and the extension sign in
+  // through the same Google callback, which maps this to the login page.
+  if (
+    isInvitationAccessRequired() &&
+    (await isAwaitingInvitationAcceptance(getD1(), email))
+  ) {
+    throw new InvitationRequiredError();
   }
   throw new Error("Client account is not provisioned or is disabled.");
 }

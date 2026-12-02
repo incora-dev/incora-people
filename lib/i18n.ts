@@ -820,6 +820,48 @@ const uk = {
   "Invitation sending failed": "Помилка надсилання запрошення",
   "Invitation result is uncertain": "Результат надсилання невідомий",
   "Not sent": "Не надсилали",
+  "Invitation sent": "Надіслано",
+  "Invitation status filter": "Фільтр статусу запрошення",
+  "Invitation access readiness": "Готовність до входу за запрошенням",
+  "Sign-in requires an accepted invitation.":
+    "Вхід дозволено лише після прийняття запрошення.",
+  "Check before requiring an accepted invitation for sign-in.":
+    "Перевірте перед тим, як вимагати прийняте запрошення для входу.",
+  "Can sign in now": "Можуть увійти зараз",
+  "Access activated": "Доступ активовано",
+  "Waiting for an accepted invitation": "Чекають прийняття запрошення",
+  "Cannot be invited": "Неможливо запросити",
+  "Invitation links work only with Google sign-in. With another sign-in provider, only activated accounts could sign in.":
+    "Посилання із запрошення працюють лише з входом через Google. З іншим способом входу зможуть увійти лише акаунти з активованим доступом.",
+  "These accounts would lose access: fix their data, then send an invitation.":
+    "Ці акаунти втратять доступ: виправте їхні дані, а потім надішліть запрошення.",
+  "No linked employee profile": "Немає прив’язаного профілю працівника",
+  "Several accounts match one employee":
+    "Працівнику відповідає кілька акаунтів",
+  "Account email or link differs from the profile":
+    "Email або прив’язка акаунта не збігаються з профілем",
+  "Invalid work email in the profile": "Некоректний робочий email у профілі",
+  "This role cannot receive invitations": "Ця роль не може отримати запрошення",
+  "The matching employee is terminated": "Відповідного працівника звільнено",
+  "System access is disabled": "Доступ до системи вимкнено",
+  "Open profile": "Відкрити профіль",
+  "All invitation states": "Усі статуси запрошення",
+  "Inactive employees": "Неактивні",
+  "All inactive": "Усі неактивні",
+  "Invitation expired": "Прострочено",
+  Accepted: "Прийнято",
+  "Link valid until": "Посилання дійсне до",
+  "This employee has already accepted the invitation.":
+    "Працівник уже прийняв запрошення.",
+  "Your access is not activated yet. Open the invitation link from your email or contact HR.":
+    "Доступ ще не активовано. Скористайтеся посиланням із листа-запрошення або зверніться до HR.",
+  "Invitation link expired": "Запрошення протерміноване",
+  "Invitation link is not valid": "Посилання недійсне",
+  "This invitation link has expired. Ask HR to send you a new invitation.":
+    "Термін дії запрошення минув. Попросіть HR надіслати нове запрошення.",
+  "This invitation link can no longer be used. Use the newest invitation email or ask HR to send a new one.":
+    "Це посилання більше не діє. Скористайтеся найновішим листом-запрошенням або попросіть HR надіслати нове.",
+  "Go to sign-in": "Перейти до входу",
   "Already signed in": "Уже входив",
   "Has not signed in yet": "Ще не входив",
   "Sign-in history unavailable": "Історія входів недоступна",

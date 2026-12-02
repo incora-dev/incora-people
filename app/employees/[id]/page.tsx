@@ -49,6 +49,7 @@ import { EmployeeProfileMedia } from "@/components/EmployeeProfileMedia";
 import { EmployeeAssets } from "@/components/assets/EmployeeAssets";
 import { EmployeeCompensation } from "@/components/EmployeeCompensation";
 import { getEmployeeAssets } from "@/modules/assets/queries";
+import { hasCompanyAssetsAccess } from "@/modules/assets/company-assets-access";
 import {
   getEmployeeDocuments,
   getEmployeeDocumentFolders,
@@ -150,6 +151,7 @@ export default async function EmployeeProfile({
     compensationItems,
     accountAccess,
     invitationSummary,
+    viewerHasCompanyAssets,
   ] = await Promise.all([
     canViewSensitive ? getEmployeeHistory(employee.id) : Promise.resolve([]),
     canViewLeave
@@ -185,6 +187,7 @@ export default async function EmployeeProfile({
     access.managePeople && !isPreview
       ? getEmployeeInvitationSummary(employee.id)
       : Promise.resolve(null),
+    hasCompanyAssetsAccess(user),
   ]);
   const visibleRelationships = isPreview
     ? {
@@ -1003,7 +1006,9 @@ export default async function EmployeeProfile({
                   content: (
                     <EmployeeAssets
                       assets={assets}
-                      canManage={!isPreview && access.managePeople}
+                      // Own profile: the only way to the own-assets page.
+                      showManageLink={isSelf || viewerHasCompanyAssets}
+                      ownProfile={isSelf}
                     />
                   ),
                 },

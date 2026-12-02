@@ -20,14 +20,16 @@ export type EmployeeDeletionReferenceDisposition =
   | "preview-session-cleanup"
   | "account-session-cleanup"
   | "invitation-audit-retained"
+  | "access-grant-cascade"
   | "blocked";
 
 /**
  * Only generated session artifacts, the pristine registration history, unused
  * leave balances, and skill metadata are cleanup-safe. Invitation attempts are
  * retained as an audit trail: their FKs are ON DELETE SET NULL, so a sent
- * invitation (an activated profile) does not block deletion. Every other FK
- * blocks.
+ * invitation (an activated profile) does not block deletion. Company assets
+ * access grants are removed with the employee (ON DELETE CASCADE). Every other
+ * FK blocks.
  */
 export function classifyEmployeeDeletionReference(
   reference: EmployeeDeletionForeignKey,
@@ -51,6 +53,7 @@ export function classifyEmployeeDeletionReference(
       "invitation-audit-retained",
     "users.employee_invitation_attempts.account_user_id":
       "invitation-audit-retained",
+    "employees.asset_page_access.employee_id": "access-grant-cascade",
   };
   return allowed[key] ?? "blocked";
 }

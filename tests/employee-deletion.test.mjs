@@ -210,6 +210,14 @@ test("employee deletion fails closed for unrecognized foreign-key references", (
     "blocked",
   );
   assert.equal(
+    classifyEmployeeDeletionReference({
+      parent: "employees",
+      table: "asset_page_access",
+      column: "employee_id",
+    }),
+    "access-grant-cascade",
+  );
+  assert.equal(
     employeeDeletionReferenceCategory({
       parent: "employees",
       table: "employee_compensations",

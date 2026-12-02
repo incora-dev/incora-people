@@ -54,7 +54,7 @@ function splitName(fullName: string) {
 }
 
 /**
- * Company asset register for the /company-assets page. Visibility follows the
+ * Company asset register for the /assets page. Visibility follows the
  * /assets workspace: people administrators see every asset, managers see their
  * own and their reports' assets, everyone else only their own. Purchase and
  * service details are returned to people administrators only.

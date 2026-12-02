@@ -952,6 +952,18 @@ const uk = {
   "Confirm and end employment": "Підтвердити завершення співпраці",
   Resolution: "Рішення",
   Assets: "Активи",
+  "Access to assets": "Доступ до активів",
+  "HR and super administrators always have access. Grant it to anyone else here.":
+    "HR та суперадміністратори мають доступ завжди. Тут можна надати його будь-кому іншому.",
+  "Grant access": "Надати доступ",
+  "Select employees": "Оберіть працівників",
+  "Revoke access": "Відкликати доступ",
+  "Nobody else has access yet.": "Більше ні в кого немає доступу.",
+  "Could not update access.": "Не вдалося змінити доступ.",
+  "Access may be granted to current employees only.":
+    "Доступ можна надати лише чинним працівникам.",
+  "HR or super administrator access required.":
+    "Потрібен доступ HR або суперадміністратора.",
   "Equipment assigned to this employee":
     "Обладнання, закріплене за працівником",
   "Manage assets": "Керувати активами",

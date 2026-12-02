@@ -40,7 +40,11 @@ type MobileSession = {
     firstName: string;
     lastName: string;
   };
-  access: { manageSettings: boolean; manageProjects: boolean };
+  access: {
+    manageSettings: boolean;
+    manageProjects: boolean;
+    viewAssets: boolean;
+  };
   preview?: { state: "active" | "expired" } | null;
 };
 
@@ -54,7 +58,7 @@ const mobileNavigation = [
   { href: "/tasks", label: "Tasks", icon: ListTodo },
   { href: "/knowledge", label: "Knowledge base", icon: BookOpen },
   { href: "/one-on-one", label: "One-on-one", icon: MessagesSquare },
-  { href: "/company-assets", label: "Assets", icon: Package },
+  { href: "/assets", label: "Assets", icon: Package },
 ];
 
 export function MobileAppMenu({
@@ -85,9 +89,11 @@ export function MobileAppMenu({
   readOnlyPreview?: boolean;
 }) {
   const { t } = useI18n();
-  const visibleNavigation = readOnlyPreview
-    ? mobileNavigation.filter((item) => item.href !== "/knowledge")
-    : mobileNavigation;
+  const visibleNavigation = mobileNavigation.filter(
+    (item) =>
+      !(readOnlyPreview && item.href === "/knowledge") &&
+      !(item.href === "/assets" && !session?.access.viewAssets),
+  );
   const menuRef = useRef<HTMLDivElement>(null);
   const previousFocusRef = useRef<HTMLElement | null>(null);
   const mounted = useSyncExternalStore(

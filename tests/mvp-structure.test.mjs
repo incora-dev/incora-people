@@ -1403,7 +1403,7 @@ test("keeps assets scoped and state transitions internally consistent", async ()
     source("modules/assets/queries.ts"),
     source("app/api/assets/route.ts"),
   ]);
-  assert.match(assetPage, /getAssetsWorkspaceData\(user, access\)/);
+  assert.match(assetPage, /hasCompanyAssetsAccess\(user\)/);
   assert.match(assetQuery, /assignedEmployeeId/);
   assert.match(assetQuery, /employees\.managerId/);
   assert.match(assetQuery, /serialNumber: canManage/);
@@ -1670,7 +1670,6 @@ test("dismisses every popup consistently without losing edited form data", async
     "components/EmployeeProfileRecords.tsx",
     "components/ExpenseWorkspace.tsx",
     "components/admin/AdminSettingsEditors.tsx",
-    "components/assets/AssetWorkspace.tsx",
     "components/documents/DocumentWorkspace.tsx",
     "components/inventory/InventoryWorkspace.tsx",
     "components/knowledge/KnowledgeArticleView.tsx",

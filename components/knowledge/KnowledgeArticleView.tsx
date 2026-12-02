@@ -1,6 +1,6 @@
 "use client";
 
-import { FormEvent, useState } from "react";
+import { FormEvent, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   ArrowLeft,
@@ -15,7 +15,8 @@ import { useI18n } from "@/components/LocaleProvider";
 import { DialogBackdrop } from "@/components/ui/DialogBackdrop";
 import { RichTextEditor } from "@/components/admin/RichTextEditor";
 import { FilePreviewDialog } from "@/components/ui/FilePreviewDialog";
-import { SearchableEmployeeMultiSelect } from "@/components/ui/SearchableEmployeeMultiSelect";
+import { SearchableMultiSelect } from "@/components/ui/SearchableMultiSelect";
+import { employeeMultiSelectOptions } from "@/components/ui/SearchableEmployeeSelect";
 import {
   KnowledgeArticle,
   normalizeBody,
@@ -38,6 +39,10 @@ export function KnowledgeArticleView({
 }) {
   const { t } = useI18n();
   const router = useRouter();
+  const employeeMultiSelect = useMemo(
+    () => employeeMultiSelectOptions(employeeOptions),
+    [employeeOptions],
+  );
   const [article, setArticle] = useState(initialArticle);
   const [editing, setEditing] = useState(false);
   const [error, setError] = useState("");
@@ -288,9 +293,9 @@ export function KnowledgeArticleView({
               {t("Publish now")}
             </label>
             <div className="span-two">
-              <SearchableEmployeeMultiSelect
+              <SearchableMultiSelect
                 name="sharedEmployeeIds"
-                options={employeeOptions}
+                options={employeeMultiSelect}
                 defaultValue={article.sharedEmployeeIds}
                 label={t("Share with specific people")}
                 placeholder={t("Everyone with the selected role")}

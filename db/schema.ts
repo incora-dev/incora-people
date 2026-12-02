@@ -667,6 +667,17 @@ export const assetEvents = sqliteTable(
   ],
 );
 
+/** Employees granted company assets by HR or a super administrator. */
+export const assetPageAccess = sqliteTable("asset_page_access", {
+  employeeId: integer("employee_id")
+    .primaryKey()
+    .references(() => employees.id, { onDelete: "cascade" }),
+  grantedByEmail: text("granted_by_email").notNull(),
+  grantedAt: text("granted_at")
+    .notNull()
+    .default(sql`CURRENT_TIMESTAMP`),
+});
+
 export const officeInventoryItems = sqliteTable(
   "office_inventory_items",
   {

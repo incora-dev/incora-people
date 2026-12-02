@@ -2,12 +2,14 @@ import { eq } from "drizzle-orm";
 import { getDb } from "@/db";
 import { employees, users } from "@/db/schema";
 import { canManageProjects, getAccessPolicy, getCurrentUser } from "@/lib/auth";
+import { hasCompanyAssetsAccess } from "@/modules/assets/company-assets-access";
 
 export async function GET() {
   const user = await getCurrentUser();
-  const [access, manageProjects] = await Promise.all([
+  const [access, manageProjects, viewAssets] = await Promise.all([
     getAccessPolicy(user),
     canManageProjects(user),
+    hasCompanyAssetsAccess(user),
   ]);
   const [employee] = user.employeeId
     ? await getDb()
@@ -29,7 +31,7 @@ export async function GET() {
       jobTitle: employee?.jobTitle ?? "Employee",
       locale: account?.locale ?? "uk",
     },
-    access: { ...access, manageProjects },
+    access: { ...access, manageProjects, viewAssets },
     preview: user.isPreview
       ? {
           state: "active",

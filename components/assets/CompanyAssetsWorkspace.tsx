@@ -2,7 +2,7 @@
 
 import { useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Eye, Filter, Search, Wrench, X } from "lucide-react";
+import { Eye, Filter, Search, UserCog, Wrench, X } from "lucide-react";
 import { useI18n } from "@/components/LocaleProvider";
 import { useDismissibleLayer } from "@/components/ui/useDismissibleLayer";
 import { DataTable } from "@/components/ui/DataTable/DataTable";
@@ -11,6 +11,10 @@ import type {
   DataTableSortOption,
 } from "@/components/ui/DataTable/types";
 import { AssetDetailsDialog } from "@/components/assets/AssetDetailsDialog";
+import {
+  AssetAccessDialog,
+  type CompanyAssetsAccessData,
+} from "@/components/assets/AssetAccessDialog";
 import {
   AssetActiveFilters,
   AssetFilterMenu,
@@ -41,20 +45,31 @@ function assigneeName(asset: Asset) {
 export function CompanyAssetsWorkspace({
   assets,
   currentEmployeeId,
+  ownAssetsOnly = false,
+  initialScope = "company",
   canAssign = false,
   assignablePeople = [],
   filterOptions,
+  pageAccess,
 }: {
   assets: Asset[];
   currentEmployeeId: number | null;
+  /** Without company assets access only the viewer's own assets are shown. */
+  ownAssetsOnly?: boolean;
+  /** Tab selected on load, e.g. Mine when opened from the own profile. */
+  initialScope?: Scope;
   /** Inventory managers may hand assets over to current employees. */
   canAssign?: boolean;
   assignablePeople?: EmployeeSelectOption[];
   filterOptions: AssetFilterOptions;
+  /** HR and super administrators manage who else sees company assets. */
+  pageAccess?: CompanyAssetsAccessData;
 }) {
   const { t } = useI18n();
   const router = useRouter();
-  const [scope, setScope] = useState<Scope>("company");
+  const [scope, setScope] = useState<Scope>(
+    ownAssetsOnly ? "mine" : initialScope,
+  );
   const [lifecycle, setLifecycle] = useState<Lifecycle>("active");
   const [query, setQuery] = useState("");
   const [filters, setFilters] = useState<AssetFilters>(emptyAssetFilters);
@@ -63,6 +78,9 @@ export function CompanyAssetsWorkspace({
   const viewing = assets.find((asset) => asset.id === viewingId) ?? null;
   const [page, setPage] = useState(1);
   const [filtersOpen, setFiltersOpen] = useState(false);
+  const [accessOpen, setAccessOpen] = useState(false);
+  // Kept here so reopening the dialog shows the latest grants at once.
+  const [accessGrants, setAccessGrants] = useState(pageAccess?.grants ?? []);
   const toolbarRef = useRef<HTMLDivElement>(null);
   useDismissibleLayer(filtersOpen, toolbarRef, () => setFiltersOpen(false));
 
@@ -203,24 +221,35 @@ export function CompanyAssetsWorkspace({
     <>
       <section className="asset-page-heading">
         <h1>{t("Assets")}</h1>
-        <div className="asset-scope-switch" role="group">
-          {(
-            [
-              ["company", "Company"],
-              ["mine", "Mine"],
-            ] as const
-          ).map(([value, label]) => (
-            <button
-              type="button"
-              key={value}
-              className={scope === value ? "active" : ""}
-              aria-pressed={scope === value}
-              onClick={() => resetPage(setScope)(value)}
-            >
-              {t(label)}
-            </button>
-          ))}
-        </div>
+        {!ownAssetsOnly && (
+          <div className="asset-scope-switch" role="group">
+            {(
+              [
+                ["company", "Company"],
+                ["mine", "Mine"],
+              ] as const
+            ).map(([value, label]) => (
+              <button
+                type="button"
+                key={value}
+                className={scope === value ? "active" : ""}
+                aria-pressed={scope === value}
+                onClick={() => resetPage(setScope)(value)}
+              >
+                {t(label)}
+              </button>
+            ))}
+          </div>
+        )}
+        {pageAccess && (
+          <button
+            type="button"
+            className="button ghost-button asset-access-button"
+            onClick={() => setAccessOpen(true)}
+          >
+            <UserCog size={16} /> {t("Access")}
+          </button>
+        )}
       </section>
 
       <section className="panel directory-panel asset-panel">
@@ -344,6 +373,14 @@ export function CompanyAssetsWorkspace({
               : undefined
           }
           onClose={() => setViewingId(null)}
+        />
+      )}
+      {accessOpen && pageAccess && (
+        <AssetAccessDialog
+          grants={accessGrants}
+          people={pageAccess.people}
+          onChange={setAccessGrants}
+          onClose={() => setAccessOpen(false)}
         />
       )}
     </>

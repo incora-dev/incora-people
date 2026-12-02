@@ -1,7 +1,10 @@
 /**
- * A profile becomes active only after the person has been invited to the
- * system: an invitation attempt the email provider accepted ('sent'). Signing
- * in without an invitation does not activate the profile.
+ * Whether a person takes part in the system: shown to colleagues, assignable
+ * and included in announcements. That starts once an invitation was sent (the
+ * email provider accepted it). It is not the employment status, which never
+ * depends on invitations, and not account access, which follows an accepted
+ * invitation (users.access_activated_at). Signing in without an invitation
+ * does not count.
  *
  * Accounts that can never receive an invitation (Super Admin and protected
  * administrator accounts, see invitationEligibilityCode) are always active.

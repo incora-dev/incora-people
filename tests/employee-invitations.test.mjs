@@ -167,8 +167,9 @@ test("email template is localized, escaped and uses only the normal Google OAuth
   assert.doesNotMatch(uk.html, /<script>/);
   assert.match(
     uk.html,
-    /https:\/\/people\.incora\.example\.com\/api\/auth\/google\?returnTo=%2F/,
+    /https:\/\/people\.incora\.example\.com\/api\/auth\/google\?returnTo=%2F&amp;invitation=__INVITATION_KEY__"/,
   );
+  assert.ok(uk.text.includes("Посилання дійсне 3 дні."));
   assert.equal((uk.html.match(/<a\b/g) ?? []).length, 1);
   assert.ok(uk.text.startsWith("Привіт, Аня <script>alert(1)</script>!"));
   assert.match(uk.html, /Привіт, Аня &lt;script&gt;/);

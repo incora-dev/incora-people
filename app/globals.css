@@ -3429,9 +3429,42 @@ h2 {
   display: grid;
   grid-template-columns:
     minmax(150px, 170px)
-    max-content 220px max-content 180px;
+    max-content 220px max-content;
   align-items: center;
   gap: 8px;
+}
+
+/* People managers also get the invitation filter: let controls wrap instead
+   of squeezing the status switch into a fixed grid column. */
+@media (min-width: 761px) {
+  .directory-discovery-controls.directory-discovery-controls-wide {
+    display: flex;
+    flex-wrap: wrap;
+  }
+
+  .directory-discovery-controls-wide > .field-search {
+    flex: 0 1 170px;
+    width: min(170px, 100%);
+  }
+
+  .directory-discovery-controls.directory-discovery-controls-wide
+    > .directory-quick-status,
+  .directory-discovery-controls.directory-discovery-controls-wide
+    > .dropdown-anchor {
+    flex: 0 0 auto;
+  }
+}
+
+/* Phones: both filter selects take a full row instead of overflowing. */
+@media (max-width: 760px) {
+  .directory-discovery-controls > .directory-cycle-select {
+    grid-column: 1 / -1;
+    width: 100%;
+  }
+}
+
+.directory-invitation-select {
+  width: 230px;
 }
 
 .directory-toolbar-actions {
@@ -3547,10 +3580,6 @@ h2 {
   line-height: 1.2;
 }
 
-.directory-sort-select {
-  width: 180px;
-}
-
 .directory-cycle-select {
   display: flex;
   width: 220px;
@@ -3664,11 +3693,7 @@ h2 {
   }
 
   .directory-discovery-controls > .directory-quick-status {
-    flex: 0 1 230px;
-  }
-
-  .directory-discovery-controls > .directory-sort-select {
-    flex: 0 1 180px;
+    flex: 0 0 auto;
   }
 }
 
@@ -3694,6 +3719,13 @@ h2 {
 
 .employee-directory-table .data-table-row:hover .employee-open-cue {
   color: var(--ink);
+}
+
+/* Column headers sort on wider screens; the sort select is for phones. */
+@media (min-width: 761px) {
+  .directory-mobile-sort {
+    display: none;
+  }
 }
 
 /* Phones show person and status without a header row, as before. The
@@ -13354,11 +13386,7 @@ button.setting-card-link {
   }
 
   .directory-discovery-controls > .directory-quick-status {
-    flex: 0 1 230px;
-  }
-
-  .directory-discovery-controls > .directory-sort-select {
-    flex: 0 1 180px;
+    flex: 0 0 auto;
   }
 }
 
@@ -18613,4 +18641,55 @@ button.setting-card-link {
 .employee-leave-adjustment-dialog textarea {
   color: var(--ink);
   font-size: 13px;
+}
+
+/* Admin settings: accounts to fix before requiring accepted invitations. */
+.invitation-readiness-note {
+  margin: 0;
+  padding: 12px 16px;
+  border-top: 1px solid var(--line);
+  color: #55575c;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.invitation-readiness-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.invitation-readiness-list li {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 16px;
+  padding: 11px 16px;
+  border-top: 1px solid var(--line);
+  font-size: 12px;
+}
+
+.invitation-readiness-list li > div {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.invitation-readiness-list small {
+  overflow: hidden;
+  color: #6b6e75;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.invitation-readiness-list a {
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+@media (max-width: 760px) {
+  .invitation-readiness-list li {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+  }
 }

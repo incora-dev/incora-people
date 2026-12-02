@@ -83,6 +83,8 @@ export const users = sqliteTable(
       .references(() => employees.id),
     createdAt: text("created_at"),
     lastLoginAt: text("last_login_at"),
+    /** Set when the person accepts an invitation (or by backfill for HR). */
+    accessActivatedAt: text("access_activated_at"),
     locale: text("locale").notNull().default("uk"),
     manageProjects: integer("manage_projects", { mode: "boolean" })
       .notNull()
@@ -113,7 +115,10 @@ export const employeeInvitationAttempts = sqliteTable(
     payloadJson: text("payload_json").notNull(),
     requestedAt: text("requested_at").notNull(),
     updatedAt: text("updated_at").notNull(),
+    /** Accepted by the email provider, not by the employee. */
     acceptedAt: text("accepted_at"),
+    /** The employee signed in through this invitation link. */
+    redeemedAt: text("redeemed_at"),
     failedAt: text("failed_at"),
     uncertainAt: text("uncertain_at"),
     failureCode: text("failure_code"),
@@ -138,6 +143,12 @@ export const employeeInvitationAttempts = sqliteTable(
     index("employee_invitation_attempts_actor_requested_idx").on(
       table.actorUserId,
       table.requestedAt,
+    ),
+    // Same column order as migrations/0077: newest attempt per account.
+    index("employee_invitation_attempts_account_requested_idx").on(
+      table.accountUserId,
+      sql`${table.requestedAt} DESC`,
+      sql`${table.id} DESC`,
     ),
     uniqueIndex("employee_invitation_attempts_open_employee_uq")
       .on(table.employeeId)

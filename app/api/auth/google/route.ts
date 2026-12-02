@@ -4,7 +4,9 @@ import {
   oauthCookie,
   randomUrlSafe,
 } from "@/lib/google-auth";
+import { getD1 } from "@/db";
 import { getGoogleAuthConfig } from "@/lib/runtime-config";
+import { inspectInvitationLink } from "@/modules/invitations/acceptance";
 
 export async function GET(request: Request) {
   const requestUrl = new URL(request.url);
@@ -13,6 +15,36 @@ export async function GET(request: Request) {
     returnToCandidate.startsWith("/") && !returnToCandidate.startsWith("//")
       ? returnToCandidate
       : "/";
+  const { clientId, authSecret } = getGoogleAuthConfig();
+  const invitationToken = requestUrl.searchParams.get("invitation");
+  let invitation: string | undefined;
+  if (invitationToken) {
+    // A database hiccup here must not block sign-in: the callback checks the
+    // token again before it activates anything, so continue without it.
+    const inspection = await inspectInvitationLink(
+      getD1(),
+      invitationToken,
+      authSecret,
+    ).catch((error: unknown) => {
+      console.error("Invitation link check failed", error);
+      return null;
+    });
+    if (inspection?.check === "valid") {
+      invitation = invitationToken;
+    } else if (inspection && !inspection.accessActivated) {
+      // An unusable link never starts sign-in for an account that still
+      // needs to accept an invitation; activated accounts just sign in.
+      const destination = new URL("/invitation-expired", requestUrl.origin);
+      destination.searchParams.set(
+        "reason",
+        inspection.check === "expired" ? "expired" : "invalid",
+      );
+      return new Response(null, {
+        status: 302,
+        headers: { location: destination.toString() },
+      });
+    }
+  }
   const state = randomUrlSafe();
   const nonce = randomUrlSafe();
   const verifier = randomUrlSafe(48);
@@ -21,8 +53,8 @@ export async function GET(request: Request) {
     nonce,
     verifier,
     returnTo,
+    ...(invitation ? { invitation } : {}),
   });
-  const { clientId } = getGoogleAuthConfig();
   const authorizationUrl = new URL(
     "https://accounts.google.com/o/oauth2/v2/auth",
   );

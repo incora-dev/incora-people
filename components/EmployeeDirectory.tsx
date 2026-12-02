@@ -27,11 +27,13 @@ import { AdvancedEmployeeFilters } from "@/components/AdvancedEmployeeFilters";
 import { formatEmployeeTenure, tenureYears } from "@/modules/people/tenure";
 import {
   filterEmployeeDirectoryItems,
-  isActiveLifecycleStage,
+  isActiveDirectoryEmployee,
+  isInactiveDirectoryEmployee,
   sortEmployeeDirectoryItems,
   type EmployeeDirectoryCycleFilter,
-  type EmployeeDirectoryLifecycleFilter,
   type EmployeeDirectorySort,
+  type EmployeeDirectoryInvitationFilter,
+  type EmployeeDirectoryLifecycleFilter,
 } from "@/modules/people/directory";
 import type { OrgUnitDto, ReferenceValueDto } from "@/modules/admin/types";
 import { DialogBackdrop } from "@/components/ui/DialogBackdrop";
@@ -43,7 +45,7 @@ import { addCalendarMonths } from "@/modules/people/dates";
 export function EmployeeDirectory({
   employees,
   canViewInactive,
-  canViewNotInvited,
+  showInvitationState = false,
   canCreate,
   canExport,
   orgUnits,
@@ -53,7 +55,8 @@ export function EmployeeDirectory({
 }: {
   employees: EmployeeDirectoryItem[];
   canViewInactive: boolean;
-  canViewNotInvited: boolean;
+  /** People managers see the invitation state as its own column and filter. */
+  showInvitationState?: boolean;
   canCreate: boolean;
   canExport: boolean;
   orgUnits: OrgUnitDto[];
@@ -78,12 +81,13 @@ export function EmployeeDirectory({
     useState<EmployeeDirectoryLifecycleFilter>("active");
   const [employmentCycleFilter, setEmploymentCycleFilter] =
     useState<EmployeeDirectoryCycleFilter>("all");
-  // One sort state for the "Sort employees" select and the column headers.
+  const [invitationFilter, setInvitationFilter] =
+    useState<EmployeeDirectoryInvitationFilter>("all");
+  // One sort state for the column headers and the phone sort select.
   const [sort, setSort] = useState<DataTableSort>({
     key: "person",
     direction: "asc",
   });
-  const sortOrder = sortOrderFor(sort);
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [advancedOpen, setAdvancedOpen] = useState(false);
   const [advancedIds, setAdvancedIds] = useState<number[] | null>(null);
@@ -189,11 +193,15 @@ export function EmployeeDirectory({
       }),
     [employmentCycleFilter, filteredByOtherFacets, locale, query],
   );
+  // The invitation dropdown narrows only the "Inactive" tab.
+  const invitationFilterVisible =
+    showInvitationState && lifecycleFilter === "inactive";
   const visible = useMemo(
     () =>
       sortEmployeeDirectoryItems(
         filterEmployeeDirectoryItems(matchingQuickFilters, {
           lifecycle: lifecycleFilter,
+          invitation: invitationFilterVisible ? invitationFilter : "all",
           locale,
         }),
         "name-asc",
@@ -201,16 +209,19 @@ export function EmployeeDirectory({
         today,
         tenureYears,
       ),
-    [lifecycleFilter, locale, matchingQuickFilters, today],
+    [
+      invitationFilter,
+      invitationFilterVisible,
+      lifecycleFilter,
+      locale,
+      matchingQuickFilters,
+      today,
+    ],
   );
   const statusCounts = useMemo(
     () => ({
-      active: matchingQuickFilters.filter((employee) =>
-        isActiveLifecycleStage(employee.lifecycleStatus),
-      ).length,
-      awaitingInvitation: matchingQuickFilters.filter(
-        (employee) => employee.lifecycleStatus === "awaiting_invitation",
-      ).length,
+      active: matchingQuickFilters.filter(isActiveDirectoryEmployee).length,
+      inactive: matchingQuickFilters.filter(isInactiveDirectoryEmployee).length,
       terminated: matchingQuickFilters.filter(
         (employee) => employee.lifecycleStatus === "terminated",
       ).length,
@@ -233,7 +244,8 @@ export function EmployeeDirectory({
     (canViewInactive || lifecycleFilter !== "active")
       ? 1
       : 0) +
-    (employmentCycleFilter !== "all" ? 1 : 0);
+    (employmentCycleFilter !== "all" ? 1 : 0) +
+    (invitationFilterVisible && invitationFilter !== "all" ? 1 : 0);
   const searchFilterGroup = (
     label: string,
     options: string[],
@@ -304,6 +316,8 @@ export function EmployeeDirectory({
   // the old max-width 1500px and 760px rules.
   const laptop = 1501;
   const phone = 761;
+  // Very small phones (up to 480px) keep only the person: no status badges.
+  const smallPhone = 481;
   // 3. Built once per locale/day: sorting and width sizing depend on it.
   const employeeColumns = useMemo<DataTableColumn<EmployeeDirectoryItem>[]>(
     () => [
@@ -425,7 +439,7 @@ export function EmployeeDirectory({
         header: "Time at company",
         minWidth: 105,
         hideBelow: laptop,
-        // Unknown tenure sorts last, as in the "Sort employees" select.
+        // Unknown tenure sorts last.
         sortValue: (employee) => {
           const years = tenureYears(employee, today);
           return years >= 0 ? years : null;
@@ -454,6 +468,7 @@ export function EmployeeDirectory({
         key: "status",
         header: "Status",
         minWidth: 88,
+        hideBelow: smallPhone,
         sortValue: (employee) => formatStatus(employee.lifecycleStatus, t),
         cell: (employee) => (
           <span className={`status-badge ${employee.lifecycleStatus}`}>
@@ -461,6 +476,25 @@ export function EmployeeDirectory({
           </span>
         ),
       },
+      ...(showInvitationState
+        ? [
+            {
+              key: "invitation",
+              header: "Invitation",
+              minWidth: 96,
+              hideBelow: smallPhone,
+              sortValue: (employee: EmployeeDirectoryItem) =>
+                formatInvitationState(employee.invitationState, t),
+              cell: (employee: EmployeeDirectoryItem) => (
+                <span
+                  className={`status-badge ${invitationStateClass(employee.invitationState)}`}
+                >
+                  {formatInvitationState(employee.invitationState, t)}
+                </span>
+              ),
+            },
+          ]
+        : []),
       {
         // The arrow from the old layout: the row opens the profile.
         key: "open",
@@ -471,12 +505,16 @@ export function EmployeeDirectory({
         ),
       },
     ],
-    [locale, t, today],
+    [locale, showInvitationState, t, today],
   );
   return (
     <section className="panel directory-panel">
       <div className="directory-toolbar">
-        <div className="directory-discovery-controls">
+        <div
+          className={`directory-discovery-controls${
+            invitationFilterVisible ? " directory-discovery-controls-wide" : ""
+          }`}
+        >
           <label className="field-search">
             <Search size={18} />
             <input
@@ -722,6 +760,7 @@ export function EmployeeDirectory({
                       setAdvancedCount(0);
                       setLifecycleFilter("active");
                       setEmploymentCycleFilter("all");
+                      setInvitationFilter("all");
                     }}
                   >
                     {t("Reset filters")}
@@ -752,9 +791,6 @@ export function EmployeeDirectory({
               }
             >
               <option value="all">{t("All stages")}</option>
-              {canViewNotInvited && (
-                <option value="awaiting_invitation">{t("Not invited")}</option>
-              )}
               <option value="working">{t("Working")}</option>
               <option value="probation">{t("Probation")}</option>
               <option value="on_leave">{t("On leave")}</option>
@@ -771,13 +807,9 @@ export function EmployeeDirectory({
             {(
               [
                 ["active", "Active employees", statusCounts.active],
-                ...(canViewNotInvited
+                ...(showInvitationState
                   ? ([
-                      [
-                        "awaiting_invitation",
-                        "Not invited employees",
-                        statusCounts.awaitingInvitation,
-                      ],
+                      ["inactive", "Inactive employees", statusCounts.inactive],
                     ] as const)
                   : []),
                 ...(canViewInactive
@@ -799,23 +831,47 @@ export function EmployeeDirectory({
                   lifecycleFilter === value ? "directory-status-active" : ""
                 }
                 aria-pressed={lifecycleFilter === value}
-                onClick={() => setLifecycleFilter(value)}
+                onClick={() => {
+                  setLifecycleFilter(value);
+                  if (value !== "inactive") setInvitationFilter("all");
+                }}
               >
                 {t(label)} <span>{count}</span>
               </button>
             ))}
           </div>
-          <label className="directory-compact-select directory-sort-select">
+          {invitationFilterVisible && (
+            <label className="directory-cycle-select directory-invitation-select">
+              <span>{t("Invitation")}</span>
+              <select
+                aria-label={t("Invitation status filter")}
+                value={invitationFilter}
+                onChange={(event) =>
+                  setInvitationFilter(
+                    event.target.value as EmployeeDirectoryInvitationFilter,
+                  )
+                }
+              >
+                <option value="all">{t("All inactive")}</option>
+                <option value="not_sent">{t("Not sent")}</option>
+                <option value="pending">{t("Invitation sent")}</option>
+                <option value="expired">{t("Invitation expired")}</option>
+              </select>
+            </label>
+          )}
+          {/* Phones show rows without column headers, so sorting needs a
+              control of its own there; wider screens sort by the headers. */}
+          <label className="directory-compact-select directory-mobile-sort">
             <span className="sr-only">{t("Sort employees")}</span>
             <select
-              value={sortOrder ?? "column"}
+              value={sortOrderFor(sort) ?? "column"}
               onChange={(event) =>
                 setSort(sortFor(event.target.value as EmployeeDirectorySort))
               }
               aria-label={t("Sort employees")}
             >
               {/* Shown while a column header other than these sorts. */}
-              {!sortOrder && (
+              {!sortOrderFor(sort) && (
                 <option value="column" disabled>
                   {t(
                     employeeColumns.find((column) => column.key === sort.key)
@@ -1000,8 +1056,24 @@ function ImportEmployeesDialog({ onClose }: { onClose: () => void }) {
   );
 }
 
+function formatInvitationState(
+  state: EmployeeDirectoryItem["invitationState"],
+  t: (key: string) => string,
+) {
+  if (state === "pending") return t("Invitation sent");
+  if (state === "expired") return t("Invitation expired");
+  if (state === "accepted") return t("Accepted");
+  return t("Not sent");
+}
+
+function invitationStateClass(state: EmployeeDirectoryItem["invitationState"]) {
+  if (state === "accepted") return "approved";
+  if (state === "expired") return "rejected";
+  if (state === "pending") return "pending";
+  return "awaiting_invitation";
+}
+
 function formatStatus(status: string, t: (key: string) => string) {
-  if (status === "awaiting_invitation") return t("Not invited");
   if (status === "probation") return t("Probation");
   if (status === "terminated") return t("Terminated");
   if (status === "working") return t("Working");
@@ -1362,7 +1434,7 @@ function AddEmployeeDialog({
   );
 }
 
-/** The "Sort employees" option for a sort, or null for another column. */
+/** The phone sort option for a sort, or null for another column. */
 function sortOrderFor(sort: DataTableSort): EmployeeDirectorySort | null {
   if (sort.key === "person")
     return sort.direction === "asc" ? "name-asc" : "name-desc";

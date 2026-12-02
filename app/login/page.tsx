@@ -37,7 +37,11 @@ export default async function LoginPage({
         </p>
         {params.error && (
           <p className="login-error">
-            {t("Google sign-in could not be completed. Please try again.")}
+            {params.error === "invitation_required"
+              ? t(
+                  "Your access is not activated yet. Open the invitation link from your email or contact HR.",
+                )
+              : t("Google sign-in could not be completed. Please try again.")}
           </p>
         )}
         <Link

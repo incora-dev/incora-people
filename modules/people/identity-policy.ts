@@ -33,6 +33,22 @@ export function isLoginAccountEligible(account: {
   return account.enabled && account.employeeStatus !== "inactive";
 }
 
+/**
+ * Super Admin and protected administrator accounts never receive invitations,
+ * so they never need to accept one.
+ */
+export function isAccessActivated(account: {
+  role: string;
+  accessActivatedAt: string | null;
+  protectedAdminId: number | null;
+}) {
+  return (
+    account.accessActivatedAt !== null ||
+    account.role === "super_admin" ||
+    account.protectedAdminId !== null
+  );
+}
+
 export function canManageSystemAccess(role: string, manageSettings: boolean) {
   return role === "super_admin" && manageSettings;
 }

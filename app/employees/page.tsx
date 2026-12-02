@@ -17,6 +17,7 @@ import {
   canViewInactiveEmployees,
   canViewNotInvitedEmployees,
 } from "@/modules/people/directory";
+import { getEmployeeInvitationStates } from "@/modules/invitations/queries";
 
 export const metadata: Metadata = { title: "People" };
 
@@ -29,11 +30,18 @@ export default async function EmployeesPage({
   const user = await getCurrentUser();
   const access = await getAccessPolicy(user);
   const canViewInactive = canViewInactiveEmployees(user.role);
-  const canViewNotInvited = canViewNotInvitedEmployees(access);
-  const employees = await getEmployeeDirectory({
-    includeInactive: canViewInactive,
-    includeNotInvited: canViewNotInvited,
-  });
+  // Previews load no invitation state, so they list invited people only;
+  // otherwise not-invited people would be counted as Active.
+  const canViewNotInvited =
+    canViewNotInvitedEmployees(access) && !user.isPreview;
+  const [employees, invitationStates] = await Promise.all([
+    getEmployeeDirectory({
+      includeInactive: canViewInactive,
+      includeNotInvited: canViewNotInvited,
+    }),
+    // Invitation state is for people managers only.
+    canViewNotInvited ? getEmployeeInvitationStates() : Promise.resolve(null),
+  ]);
   const directoryEmployees = employees.map((employee) => ({
     id: employee.id,
     firstName: employee.firstName,
@@ -52,6 +60,7 @@ export default async function EmployeesPage({
     status: employee.status,
     probationEnd: employee.probationEnd,
     lifecycleStatus: employee.lifecycleStatus,
+    invitationState: invitationStates?.get(employee.id) ?? null,
     managerId: employee.managerId,
     technologies: employee.technologies,
     lastWorkingDay: canViewInactive ? employee.lastWorkingDay : null,
@@ -87,7 +96,7 @@ export default async function EmployeesPage({
       <EmployeeDirectory
         employees={directoryEmployees}
         canViewInactive={canViewInactive}
-        canViewNotInvited={canViewNotInvited}
+        showInvitationState={invitationStates !== null}
         canCreate={access.managePeople && !user.isPreview}
         canExport={hasOrganizationScope(user) && !user.isPreview}
         orgUnits={orgUnits}

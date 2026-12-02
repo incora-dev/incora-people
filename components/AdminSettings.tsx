@@ -40,6 +40,8 @@ import { HolidaySettings } from "@/components/admin/HolidaySettings";
 import { TimeProjectSettings } from "@/components/admin/TimeProjectSettings";
 import { ReferenceDataSettings } from "@/components/admin/ReferenceDataSettings";
 import { AnnouncementEmailPreview } from "@/components/admin/AnnouncementEmailPreview";
+import { InvitationReadinessPanel } from "@/components/admin/InvitationReadinessPanel";
+import type { InvitationReadiness } from "@/modules/invitations/readiness";
 import type {
   AccessPolicyDto as Policy,
   AdminPersonDto as Person,
@@ -96,6 +98,7 @@ export function AdminSettings({
   referenceValues,
   integrity,
   systemSettings,
+  invitationReadiness,
 }: {
   policies: Policy[];
   types: LeaveType[];
@@ -123,6 +126,11 @@ export function AdminSettings({
     checks: IntegrityCheck[];
   };
   systemSettings: Record<string, unknown>;
+  invitationReadiness?: {
+    readiness: InvitationReadiness;
+    enforced: boolean;
+    googleSignIn: boolean;
+  } | null;
 }) {
   const { t } = useI18n();
   const [policies, setPolicies] = useState(initialPolicies);
@@ -822,6 +830,9 @@ export function AdminSettings({
                 ))}
               </div>
             </article>
+            {isSuperAdmin && invitationReadiness && (
+              <InvitationReadinessPanel {...invitationReadiness} />
+            )}
           </>
         </section>
       )}

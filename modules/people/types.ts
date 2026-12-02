@@ -54,8 +54,9 @@ export type EmployeeDirectoryItem = Pick<
   workMode: "office" | "remote";
   photoFileId: string | null;
   technologies: string | null;
-  lifecycleStatus:
-    "awaiting_invitation" | "working" | "probation" | "terminated" | "on_leave";
+  lifecycleStatus: "working" | "probation" | "terminated" | "on_leave";
+  /** Present only for people managers; null when not loaded. */
+  invitationState?: "not_sent" | "pending" | "expired" | "accepted" | null;
   lastWorkingDay: string | null;
 };
 

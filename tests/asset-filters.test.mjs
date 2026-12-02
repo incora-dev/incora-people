@@ -94,7 +94,6 @@ test("department filter matches a department or one of its teams", () => {
 test("employment cycles group directory lifecycle stages", () => {
   assert.equal(assetEmploymentCycle("on_leave"), "working");
   assert.equal(assetEmploymentCycle("probation"), "hired");
-  assert.equal(assetEmploymentCycle("awaiting_invitation"), "hired");
   assert.equal(assetEmploymentCycle("terminated"), "terminated");
 });
 

@@ -2,6 +2,7 @@ import {
   clearCookie,
   createSession,
   GOOGLE_OAUTH_COOKIE,
+  InvitationRequiredError,
   sessionCookie,
   verifyGoogleIdToken,
   verifyOAuthState,
@@ -74,7 +75,9 @@ export async function GET(request: Request) {
       );
       return response;
     }
-    const session = await createSession(identity.email, identity.subject);
+    const session = await createSession(identity.email, identity.subject, {
+      invitationToken: oauthState.invitation,
+    });
     const response = new Response(null, {
       status: 302,
       headers: {
@@ -90,7 +93,10 @@ export async function GET(request: Request) {
       clearCookie(GOOGLE_OAUTH_COOKIE, "/api/auth"),
     );
     return response;
-  } catch {
+  } catch (error) {
+    if (error instanceof InvitationRequiredError) {
+      return loginFailure(requestUrl, "invitation_required");
+    }
     return loginFailure(requestUrl, "invalid_oauth_response");
   }
 }

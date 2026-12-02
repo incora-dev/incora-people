@@ -244,18 +244,6 @@ export function EmployeeProfileActions({
       );
       if (!confirmed) return;
     }
-    const isReminder = summary.loginActivity === "logged_in";
-    if (
-      isReminder &&
-      !window.confirm(
-        t(
-          "This employee has already signed in. This email is only a reminder, not new access. Send it?",
-        ),
-      )
-    ) {
-      return;
-    }
-
     const attemptId =
       currentAttempt && unresolvedAttempt
         ? currentAttempt.id
@@ -269,7 +257,6 @@ export function EmployeeProfileActions({
         headers: { "content-type": "application/json" },
         body: JSON.stringify({
           attemptId,
-          acknowledgeReminder: isReminder,
         }),
       });
       const result = (await response.json()) as EmployeeInvitationSummary & {
@@ -455,11 +442,32 @@ export function EmployeeProfileActions({
                   <div className="profile-invitation-summary-heading">
                     <strong>{t("Invitation")}</strong>
                     <span
-                      className={`status-badge ${invitationStatusClass(latestInvitation?.status)}`}
+                      className={`status-badge ${invitationStatusClass(
+                        latestInvitation?.status,
+                        invitationSummaryState.invitationState,
+                      )}`}
                     >
-                      {t(invitationStatusLabel(latestInvitation?.status))}
+                      {t(
+                        invitationStatusLabel(
+                          latestInvitation?.status,
+                          invitationSummaryState.invitationState,
+                        ),
+                      )}
                     </span>
                   </div>
+                  {invitationSummaryState.invitationState === "pending" &&
+                    invitationSummaryState.expiresAt && (
+                      <small>
+                        {t("Link valid until")}:{" "}
+                        {formatInvitationDate(invitationSummaryState.expiresAt)}
+                      </small>
+                    )}
+                  {invitationSummaryState.redeemedAt && (
+                    <small>
+                      {t("Accepted")}:{" "}
+                      {formatInvitationDate(invitationSummaryState.redeemedAt)}
+                    </small>
+                  )}
                   {latestInvitation && (
                     <small>
                       {t("Last attempt")}:{" "}
@@ -479,45 +487,48 @@ export function EmployeeProfileActions({
                   </small>
                 </div>
               )}
-              {canManageInvitations && invitationSummaryState && (
-                <button
-                  type="button"
-                  className="profile-actions-menu-item"
-                  role="menuitem"
-                  onClick={() => void sendInvitation()}
-                  disabled={
-                    invitationBusy ||
-                    !invitationSummaryState.eligible ||
-                    !invitationSummaryState.deliveryConfigured ||
-                    (latestInvitation?.status === "sending" && !staleSending) ||
-                    ((latestInvitation?.status === "uncertain" ||
-                      staleSending) &&
-                      !latestInvitation?.retrySafe)
-                  }
-                  title={
-                    !invitationSummaryState.deliveryConfigured
-                      ? t("No invitation delivery is configured.")
-                      : !invitationSummaryState.eligible
-                        ? t(
-                            invitationEligibilityLabel(
-                              invitationSummaryState.eligibilityCode,
-                            ),
-                          )
-                        : undefined
-                  }
-                >
-                  <Mail size={15} aria-hidden="true" />
-                  {t(
-                    invitationActionLabel({
-                      busy: invitationBusy,
-                      latestStatus: latestInvitation?.status,
-                      loginActivity: invitationSummaryState.loginActivity,
-                      retrySafe: latestInvitation?.retrySafe ?? false,
-                      staleSending,
-                    }),
-                  )}
-                </button>
-              )}
+              {canManageInvitations &&
+                invitationSummaryState &&
+                invitationSummaryState.invitationState !== "accepted" && (
+                  <button
+                    type="button"
+                    className="profile-actions-menu-item"
+                    role="menuitem"
+                    onClick={() => void sendInvitation()}
+                    disabled={
+                      invitationBusy ||
+                      !invitationSummaryState.eligible ||
+                      !invitationSummaryState.deliveryConfigured ||
+                      (latestInvitation?.status === "sending" &&
+                        !staleSending) ||
+                      ((latestInvitation?.status === "uncertain" ||
+                        staleSending) &&
+                        !latestInvitation?.retrySafe)
+                    }
+                    title={
+                      !invitationSummaryState.deliveryConfigured
+                        ? t("No invitation delivery is configured.")
+                        : !invitationSummaryState.eligible
+                          ? t(
+                              invitationEligibilityLabel(
+                                invitationSummaryState.eligibilityCode,
+                              ),
+                            )
+                          : undefined
+                    }
+                  >
+                    <Mail size={15} aria-hidden="true" />
+                    {t(
+                      invitationActionLabel({
+                        busy: invitationBusy,
+                        latestStatus: latestInvitation?.status,
+                        invitationState: invitationSummaryState.invitationState,
+                        retrySafe: latestInvitation?.retrySafe ?? false,
+                        staleSending,
+                      }),
+                    )}
+                  </button>
+                )}
               {canTerminate && editableEmployee && (
                 <div
                   className="profile-actions-menu-separator"
@@ -1494,28 +1505,44 @@ function invitationEligibilityLabel(code: string | null) {
   return labels[code ?? ""] ?? "Employee invitation is unavailable.";
 }
 
+type InvitationAttemptStatus = "sending" | "sent" | "failed" | "uncertain";
+type InvitationState = EmployeeInvitationSummary["invitationState"];
+
+/** Delivery problems come first; otherwise show the employee's state. */
 function invitationStatusLabel(
-  status?: "sending" | "sent" | "failed" | "uncertain",
+  status: InvitationAttemptStatus | undefined,
+  state: InvitationState,
 ) {
   switch (status) {
     case "sending":
       return "Sending invitation…";
-    case "sent":
-      return "Accepted by email provider";
     case "failed":
-      return "Invitation sending failed";
+      // A failed reminder or resend matters even if an older link still works.
+      if (state !== "accepted") return "Invitation sending failed";
+      break;
     case "uncertain":
       return "Invitation result is uncertain";
+  }
+  switch (state) {
+    case "pending":
+      return "Invitation sent";
+    case "expired":
+      return "Invitation expired";
+    case "accepted":
+      return "Accepted";
     default:
       return "Not sent";
   }
 }
 
 function invitationStatusClass(
-  status?: "sending" | "sent" | "failed" | "uncertain",
+  status: InvitationAttemptStatus | undefined,
+  state: InvitationState,
 ) {
-  if (status === "sent") return "approved";
-  if (status === "failed") return "rejected";
+  if (status === "failed" && state !== "accepted") return "rejected";
+  if (status === "sending" || status === "uncertain") return "pending";
+  if (state === "accepted") return "approved";
+  if (state === "expired") return "rejected";
   return "pending";
 }
 
@@ -1529,8 +1556,8 @@ function invitationLoginLabel(
 
 function invitationActionLabel(input: {
   busy: boolean;
-  latestStatus?: "sending" | "sent" | "failed" | "uncertain";
-  loginActivity: "logged_in" | "not_logged_in" | "unknown";
+  latestStatus?: InvitationAttemptStatus;
+  invitationState: InvitationState;
   retrySafe: boolean;
   staleSending: boolean;
 }) {
@@ -1544,10 +1571,8 @@ function invitationActionLabel(input: {
       : "Check provider status before retrying";
   }
   if (input.latestStatus === "sending") return "Sending invitation…";
-  if (input.latestStatus === "sent" || input.latestStatus === "failed") {
-    return "Resend invitation";
-  }
-  if (input.loginActivity === "logged_in") return "Send invitation reminder";
+  if (input.invitationState === "pending") return "Send invitation reminder";
+  if (input.invitationState === "expired") return "Resend invitation";
   return "Send system invitation";
 }
 

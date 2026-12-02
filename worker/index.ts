@@ -27,6 +27,7 @@ interface Env {
   RESEND_API_KEY?: string;
   INVITATION_FROM_EMAIL?: string;
   LEAVE_EMAIL_NOTIFICATIONS_ENABLED?: string;
+  INVITATION_ACCESS_REQUIRED?: string;
   IMAGES: {
     input(stream: ReadableStream): {
       transform(options: Record<string, unknown>): {
@@ -67,6 +68,7 @@ const worker = {
     );
     const publicAuthPath =
       url.pathname === "/login" ||
+      url.pathname === "/invitation-expired" ||
       isPublicInformationPath(url.pathname) ||
       url.pathname.startsWith("/api/auth/") ||
       url.pathname.startsWith("/api/v1/auth/") ||
@@ -568,6 +570,14 @@ async function getValidGoogleSession(request: Request, env: Env) {
     ) {
       return false;
     }
+    // Mirrors lib/identity.ts: once invitation access is required, sessions
+    // of accounts that have not accepted an invitation stop working.
+    const invitationGate =
+      env.INVITATION_ACCESS_REQUIRED?.trim().toLowerCase() === "true"
+        ? `AND (u.access_activated_at IS NOT NULL
+               OR u.role = 'super_admin'
+               OR EXISTS (SELECT 1 FROM protected_admin_accounts pa WHERE pa.user_id = u.id))`
+        : "";
     const account = await env.DB.prepare(
       `SELECT ws.id
            FROM web_sessions ws
@@ -581,6 +591,7 @@ async function getValidGoogleSession(request: Request, env: Env) {
             AND ws.expires_at > ?
             AND u.enabled = 1
             AND (e.status IS NULL OR e.status <> 'inactive')
+            ${invitationGate}
           LIMIT 1`,
     )
       .bind(

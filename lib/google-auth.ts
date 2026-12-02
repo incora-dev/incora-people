@@ -1,7 +1,7 @@
 import { cookies } from "next/headers";
 import { createRemoteJWKSet, jwtVerify, SignJWT } from "jose";
 import { and, eq } from "drizzle-orm";
-import { getDb } from "@/db";
+import { getD1, getDb } from "@/db";
 import { users, webSessions } from "@/db/schema";
 import {
   bindProviderSubject,
@@ -10,7 +10,14 @@ import {
   type AdmittedAccount,
 } from "@/lib/identity";
 import { normalizeVerifiedGoogleIdentity } from "@/modules/people/identity-policy";
-import { getGoogleAuthConfig } from "@/lib/runtime-config";
+import {
+  getGoogleAuthConfig,
+  isInvitationAccessRequired,
+} from "@/lib/runtime-config";
+import {
+  isAwaitingInvitationAcceptance,
+  redeemInvitation,
+} from "@/modules/invitations/acceptance";
 
 export const GOOGLE_SESSION_COOKIE = "incora_google_session";
 export const GOOGLE_OAUTH_COOKIE = "incora_google_oauth";
@@ -55,6 +62,8 @@ export async function createOAuthState(input: {
   verifier: string;
   returnTo: string;
   clientAuthorization?: OAuthClientAuthorization;
+  /** Invitation link token, checked again after Google sign-in. */
+  invitation?: string;
 }) {
   return new SignJWT(input)
     .setProtectedHeader({ alg: "HS256" })
@@ -120,13 +129,46 @@ export async function verifyOAuthState(token: string) {
     verifier: payload.verifier,
     returnTo: payload.returnTo,
     clientAuthorization,
+    invitation:
+      typeof payload.invitation === "string" ? payload.invitation : undefined,
   };
 }
 
-export async function createSession(email: string, subject: string) {
+/** The account exists but has not accepted an invitation yet. */
+export class InvitationRequiredError extends Error {
+  constructor() {
+    super("The invitation must be accepted before signing in.");
+    this.name = "InvitationRequiredError";
+  }
+}
+
+export async function createSession(
+  email: string,
+  subject: string,
+  options: { invitationToken?: string } = {},
+) {
+  if (options.invitationToken) {
+    try {
+      await redeemInvitation(getD1(), {
+        token: options.invitationToken,
+        email,
+        providerSubject: subject,
+        secret: getGoogleAuthConfig().authSecret,
+      });
+    } catch {
+      // A failed acceptance must not break an otherwise valid sign-in.
+    }
+  }
   const account = await findAdmittedAccount(email, subject);
-  if (!account)
+  if (!account) {
+    if (
+      isInvitationAccessRequired() &&
+      (await isAwaitingInvitationAcceptance(getD1(), email))
+    ) {
+      throw new InvitationRequiredError();
+    }
     throw new Error("Google account is not provisioned or is disabled.");
+  }
   if (
     !account.providerSubject &&
     !(await bindProviderSubject(account.userId, subject))

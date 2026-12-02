@@ -8,9 +8,10 @@ export function employeeInvitedCondition(): SQL {
 }
 
 /**
- * An active employee is employed (status 'active') and has been invited to the
- * system. A person who was added but not invited is never active. Use it for
- * queries that read the `employees` table without an alias.
+ * An employed person (status 'active') who takes part in the system because an
+ * invitation was sent. Used for participation (dashboards, tasks, 1-on-1s),
+ * not for the employment status shown in the directory. Use it for queries
+ * that read the `employees` table without an alias.
  */
 export function activeEmployeeCondition(): SQL {
   return and(eq(employees.status, "active"), employeeInvitedCondition())!;

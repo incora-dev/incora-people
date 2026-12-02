@@ -50,16 +50,11 @@ export function getEmployeeDirectory(
       ),
       status: employees.status,
       probationEnd: employees.probationEnd,
+      // Employment status only: the invitation state is tracked separately.
       lifecycleStatus: sql<
-        | "awaiting_invitation"
-        | "working"
-        | "probation"
-        | "terminated"
-        | "on_leave"
+        "working" | "probation" | "terminated" | "on_leave"
       >`CASE
         WHEN ${employees.status} = 'inactive' THEN 'terminated'
-        WHEN NOT ${sql.raw(employeeInvitedSql('"employees"."id"'))}
-          THEN 'awaiting_invitation'
         WHEN ${employees.status} = 'on_leave' THEN 'on_leave'
         WHEN ${employees.probationEnd} IS NOT NULL
           AND ${employees.probationEnd} >= ${today}

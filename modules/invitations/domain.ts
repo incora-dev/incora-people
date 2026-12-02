@@ -6,6 +6,99 @@ import {
 
 export { isValidInvitationSender } from "../notifications/email-sender.ts";
 
+/** How long an invitation link can be accepted after the provider accepted it. */
+export const INVITATION_VALIDITY_DAYS: number = 3;
+export const INVITATION_VALIDITY_MS =
+  INVITATION_VALIDITY_DAYS * 24 * 60 * 60 * 1000;
+/** Stored payloads keep this marker; the real token is added at delivery. */
+export const INVITATION_TOKEN_PLACEHOLDER = "__INVITATION_KEY__";
+
+export type InvitationEmailKind = "invitation" | "reminder";
+
+/**
+ * Where an employee stands with the invitation flow, independent of
+ * employment status and of whether system access is enabled.
+ */
+export type InvitationState = "not_sent" | "pending" | "expired" | "accepted";
+
+export type SentInvitation = {
+  sentAt: string;
+  redeemedAt: string | null;
+  /** Sent before links carried a token, so it can never be accepted. */
+  legacy?: boolean;
+};
+
+/** SQL truth: the stored payload of a tokenized invitation keeps the marker. */
+export function isLegacyInvitationPayload(payloadJson: string) {
+  return !payloadJson.includes(INVITATION_TOKEN_PLACEHOLDER);
+}
+
+export function invitationExpiresAt(sentAt: string) {
+  const sent = new Date(sentAt).getTime();
+  if (!Number.isFinite(sent)) return null;
+  return new Date(sent + INVITATION_VALIDITY_MS).toISOString();
+}
+
+export function isInvitationExpired(sentAt: string, now = new Date()) {
+  const expiresAt = invitationExpiresAt(sentAt);
+  return !expiresAt || new Date(expiresAt).getTime() <= now.getTime();
+}
+
+/** State from the latest provider-accepted invitation for the account. */
+export function getInvitationState(input: {
+  latestSent: SentInvitation | null;
+  accessActivated: boolean;
+  now?: Date;
+}): InvitationState {
+  if (input.latestSent?.redeemedAt) return "accepted";
+  if (!input.latestSent) return input.accessActivated ? "accepted" : "not_sent";
+  if (input.accessActivated) return "accepted";
+  if (input.latestSent.legacy) return "expired";
+  return isInvitationExpired(input.latestSent.sentAt, input.now)
+    ? "expired"
+    : "pending";
+}
+
+/** A pending invitation gets a reminder; any other state gets a fresh one. */
+export function invitationEmailKind(
+  state: InvitationState,
+): InvitationEmailKind {
+  return state === "pending" ? "reminder" : "invitation";
+}
+
+export type InvitationLinkCheck =
+  "valid" | "invalid" | "expired" | "superseded" | "redeemed";
+
+/**
+ * Whether a link may still be redeemed. Only the newest invitation sent to the
+ * account counts; a reminder or re-send replaces earlier links.
+ */
+export function checkInvitationLink(input: {
+  attempt: {
+    id: string;
+    status: string;
+    acceptedAt: string | null;
+    redeemedAt: string | null;
+    accountUserId: number | null;
+  } | null;
+  newestSentAttemptId: string | null;
+  now?: Date;
+}): InvitationLinkCheck {
+  const { attempt } = input;
+  if (
+    !attempt ||
+    attempt.status !== "sent" ||
+    !attempt.acceptedAt ||
+    attempt.accountUserId === null
+  ) {
+    return "invalid";
+  }
+  if (attempt.redeemedAt) return "redeemed";
+  if (input.newestSentAttemptId !== attempt.id) return "superseded";
+  if (isInvitationExpired(attempt.acceptedAt, input.now)) return "expired";
+  return "valid";
+}
+
 export type InvitationAccount = {
   id: number;
   email: string;
@@ -130,11 +223,17 @@ export function buildEmployeeInvitationPayload(input: {
   email: string;
   locale: string;
   publicOrigin: string;
+  kind?: InvitationEmailKind;
   preview?: boolean;
 }): InvitationEmailPayload {
   const english = input.locale === "en";
+  const reminder = input.kind === "reminder";
   const loginUrl = new URL("/api/auth/google", input.publicOrigin);
   loginUrl.searchParams.set("returnTo", "/");
+  // Previews go to a fixed test inbox and must not carry a redeemable link.
+  if (!input.preview) {
+    loginUrl.searchParams.set("invitation", INVITATION_TOKEN_PLACEHOLDER);
+  }
   const logoUrl = new URL(
     "/assets/incora-google-chat-avatar.png",
     input.publicOrigin,
@@ -145,16 +244,27 @@ export function buildEmployeeInvitationPayload(input: {
       : "TEST — Це тестовий лист. Жодних змін в обліковому записі не внесено."
     : "";
   const safeName = escapeHtml(input.firstName);
-  const subject = english
-    ? "You're invited to INCORA People"
-    : "Запрошення до INCORA People";
+  const subject = reminder
+    ? english
+      ? "Reminder: you're invited to INCORA People"
+      : "Нагадування: запрошення до INCORA People"
+    : english
+      ? "You're invited to INCORA People"
+      : "Запрошення до INCORA People";
   const greeting = english ? `Hi, ${safeName}!` : `Привіт, ${safeName}!`;
   const plainGreeting = english
     ? `Hi, ${input.firstName}!`
     : `Привіт, ${input.firstName}!`;
-  const explanation = english
-    ? "You’ve been invited to INCORA People, INCORA’s internal HR system."
-    : "Тебе запрошено до INCORA People — внутрішньої HR-системи INCORA.";
+  const explanation = reminder
+    ? english
+      ? "This is a reminder that you’ve been invited to INCORA People, INCORA’s internal HR system. You haven’t accepted the invitation yet."
+      : "Нагадуємо, що тебе запрошено до INCORA People — внутрішньої HR-системи INCORA. Ти ще не прийняв запрошення."
+    : english
+      ? "You’ve been invited to INCORA People, INCORA’s internal HR system."
+      : "Тебе запрошено до INCORA People — внутрішньої HR-системи INCORA.";
+  const validity = english
+    ? `The invitation link is valid for ${INVITATION_VALIDITY_DAYS} ${INVITATION_VALIDITY_DAYS === 1 ? "day" : "days"}.`
+    : `Посилання дійсне ${INVITATION_VALIDITY_DAYS} ${ukrainianDays(INVITATION_VALIDITY_DAYS)}.`;
   const loginInstruction = english
     ? "To get started, select the button below and sign in with the Google account that received this email."
     : "Щоб почати, натисни кнопку нижче та увійди через Google з акаунта, на який отримав цей лист.";
@@ -174,6 +284,8 @@ export function buildEmployeeInvitationPayload(input: {
     "",
     `${button}: ${loginUrl.toString()}`,
     "",
+    validity,
+    "",
     support,
   ].join("\n");
   const html = `<!doctype html>
@@ -192,6 +304,7 @@ export function buildEmployeeInvitationPayload(input: {
   <p class="incora-email-ink" style="margin:0 0 14px;color:${palette.ink};font-size:15px;line-height:1.6">${escapeHtml(explanation)}</p>
   <p class="incora-email-ink" style="margin:0 0 24px;color:${palette.ink};font-size:14px;line-height:1.6">${escapeHtml(loginInstruction)}</p>
   <p style="margin:0 0 24px"><a class="incora-email-cta" href="${escapeHtml(loginUrl.toString())}" style="display:inline-block;padding:12px 20px;border-radius:8px;background-color:${palette.ctaBackground};color:${palette.ctaInk};font-size:14px;font-weight:700;text-decoration:none">${escapeHtml(button)}</a></p>
+  <p class="incora-email-secondary" style="margin:0 0 8px;color:${palette.secondary};font-size:13px;line-height:1.5">${escapeHtml(validity)}</p>
   <p class="incora-email-secondary" style="margin:0;color:${palette.secondary};font-size:13px;line-height:1.5">${escapeHtml(support)}</p>
 </td></tr></table>
 <!--[if mso]></td></tr></table><![endif]-->
@@ -202,6 +315,18 @@ export function buildEmployeeInvitationPayload(input: {
     subject: input.preview ? `[TEST] ${subject}` : subject,
     html,
     text,
+  };
+}
+
+/** Put the signed token into a stored payload right before delivery. */
+export function withInvitationToken(
+  payload: InvitationEmailPayload,
+  token: string,
+): InvitationEmailPayload {
+  return {
+    ...payload,
+    html: payload.html.split(INVITATION_TOKEN_PLACEHOLDER).join(token),
+    text: payload.text.split(INVITATION_TOKEN_PLACEHOLDER).join(token),
   };
 }
 
@@ -220,4 +345,14 @@ function escapeHtml(value: string) {
         return "&#39;";
     }
   });
+}
+
+/** 1 день, 2–4 дні, 5+ днів (11–14 днів). */
+function ukrainianDays(count: number) {
+  const lastTwo = count % 100;
+  const last = count % 10;
+  if (lastTwo >= 11 && lastTwo <= 14) return "днів";
+  if (last === 1) return "день";
+  if (last >= 2 && last <= 4) return "дні";
+  return "днів";
 }

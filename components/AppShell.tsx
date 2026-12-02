@@ -245,7 +245,9 @@ export function AppShell({
     return () => window.clearTimeout(timer);
   }, [isPublicInformationPage, query]);
 
-  if (pathname === "/login" || isPublicInformationPage) return children;
+  const invitationPage = pathname === "/invitation-expired";
+  if (invitationPage || pathname === "/login" || isPublicInformationPage)
+    return children;
 
   const previewMode = previewInfo?.state === "active";
   const previewExpired = previewInfo?.state === "expired";

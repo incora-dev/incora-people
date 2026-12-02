@@ -10,6 +10,76 @@ export { isValidInvitationSender } from "../notifications/email-sender.ts";
 export const INVITATION_VALIDITY_DAYS: number = 3;
 export const INVITATION_VALIDITY_MS =
   INVITATION_VALIDITY_DAYS * 24 * 60 * 60 * 1000;
+/** Sending limits: per employee and per HR user. */
+export const INVITATION_SEND_COOLDOWN_MS = 60_000;
+export const INVITATION_MAX_ATTEMPTS_PER_HOUR = 5;
+export const INVITATION_MAX_ATTEMPTS_PER_ACTOR_PER_HOUR = 30;
+const HOUR_MS = 60 * 60 * 1000;
+
+export type InvitationRateLimit =
+  "cooldown" | "employee_hourly" | "actor_hourly";
+
+/**
+ * Which sending limit blocks a new invitation and how long until it clears.
+ * Inputs are the request times of attempts in the last hour. When several
+ * limits apply, the longest wait wins: all of them must clear first.
+ */
+export function invitationRateLimitWait(input: {
+  employeeAttempts: readonly string[];
+  actorAttempts: readonly string[];
+  now: Date;
+}): {
+  limit: InvitationRateLimit;
+  maxAttempts: number | null;
+  retryAfterSeconds: number;
+} | null {
+  const now = input.now.getTime();
+  const times = (values: readonly string[]) =>
+    values
+      .map((value) => new Date(value).getTime())
+      .filter((value) => Number.isFinite(value) && value > now - HOUR_MS)
+      .sort((left, right) => left - right);
+  const employee = times(input.employeeAttempts);
+  const actor = times(input.actorAttempts);
+  const waits: {
+    limit: InvitationRateLimit;
+    maxAttempts: number | null;
+    until: number;
+  }[] = [];
+  const newest = employee.at(-1);
+  if (newest !== undefined && newest + INVITATION_SEND_COOLDOWN_MS > now) {
+    waits.push({
+      limit: "cooldown",
+      maxAttempts: null,
+      until: newest + INVITATION_SEND_COOLDOWN_MS,
+    });
+  }
+  if (employee.length >= INVITATION_MAX_ATTEMPTS_PER_HOUR) {
+    // The window frees up when the oldest attempt that keeps it full ages out.
+    const index = employee.length - INVITATION_MAX_ATTEMPTS_PER_HOUR;
+    waits.push({
+      limit: "employee_hourly",
+      maxAttempts: INVITATION_MAX_ATTEMPTS_PER_HOUR,
+      until: employee[index] + HOUR_MS,
+    });
+  }
+  if (actor.length >= INVITATION_MAX_ATTEMPTS_PER_ACTOR_PER_HOUR) {
+    const index = actor.length - INVITATION_MAX_ATTEMPTS_PER_ACTOR_PER_HOUR;
+    waits.push({
+      limit: "actor_hourly",
+      maxAttempts: INVITATION_MAX_ATTEMPTS_PER_ACTOR_PER_HOUR,
+      until: actor[index] + HOUR_MS,
+    });
+  }
+  const longest = waits.sort((left, right) => right.until - left.until)[0];
+  if (!longest) return null;
+  return {
+    limit: longest.limit,
+    maxAttempts: longest.maxAttempts,
+    retryAfterSeconds: Math.max(1, Math.ceil((longest.until - now) / 1000)),
+  };
+}
+
 /** Stored payloads keep this marker; the real token is added at delivery. */
 export const INVITATION_TOKEN_PLACEHOLDER = "__INVITATION_KEY__";
 

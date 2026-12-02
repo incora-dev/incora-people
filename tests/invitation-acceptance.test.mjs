@@ -679,3 +679,59 @@ test("mobile and extension sign-in report a pending invitation like the web", as
     /isInvitationAccessRequired\(\) &&\s*\(await isAwaitingInvitationAcceptance\(getD1\(\), email\)\)\s*\)\s*\{\s*throw new InvitationRequiredError\(\);/,
   );
 });
+
+test("an unusable invitation link page offers no way into sign-in", async () => {
+  const page = await source("app/invitation-expired/page.tsx");
+  assert.doesNotMatch(page, /href="\/login"/);
+});
+
+test("rate limit says which limit applies and how long to wait", async () => {
+  const { invitationRateLimitWait } =
+    await import("../modules/invitations/domain.ts");
+  const now = new Date("2026-12-02T12:00:00.000Z");
+  const at = (secondsAgo) =>
+    new Date(now.getTime() - secondsAgo * 1000).toISOString();
+  assert.equal(
+    invitationRateLimitWait({
+      employeeAttempts: [at(120)],
+      actorAttempts: [at(120)],
+      now,
+    }),
+    null,
+  );
+  assert.deepEqual(
+    invitationRateLimitWait({
+      employeeAttempts: [at(15)],
+      actorAttempts: [at(15)],
+      now,
+    }),
+    { limit: "cooldown", maxAttempts: null, retryAfterSeconds: 45 },
+  );
+  // Five in the hour: the window frees when the oldest ages out.
+  assert.deepEqual(
+    invitationRateLimitWait({
+      employeeAttempts: [at(3000), at(2400), at(1800), at(1200), at(600)],
+      actorAttempts: [],
+      now,
+    }),
+    { limit: "employee_hourly", maxAttempts: 5, retryAfterSeconds: 600 },
+  );
+  // Attempts older than an hour do not count.
+  assert.equal(
+    invitationRateLimitWait({
+      employeeAttempts: [at(4000), at(3900), at(3800), at(3700), at(600)],
+      actorAttempts: [],
+      now,
+    }),
+    null,
+  );
+  const busyActor = Array.from({ length: 30 }, (_, index) => at(3500 - index));
+  assert.deepEqual(
+    invitationRateLimitWait({
+      employeeAttempts: [],
+      actorAttempts: busyActor,
+      now,
+    }),
+    { limit: "actor_hourly", maxAttempts: 30, retryAfterSeconds: 100 },
+  );
+});

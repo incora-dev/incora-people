@@ -1,5 +1,4 @@
 import Image from "next/image";
-import Link from "next/link";
 import { getServerI18n } from "@/lib/i18n-server";
 
 export const metadata = { title: "Invitation" };
@@ -40,9 +39,6 @@ export default async function InvitationExpiredPage({
               : "This invitation link can no longer be used. Use the newest invitation email or ask HR to send a new one.",
           )}
         </p>
-        <Link className="button secondary-button" href="/login">
-          {t("Go to sign-in")}
-        </Link>
       </section>
     </main>
   );

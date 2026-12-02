@@ -861,7 +861,6 @@ const uk = {
     "Термін дії запрошення минув. Попросіть HR надіслати нове запрошення.",
   "This invitation link can no longer be used. Use the newest invitation email or ask HR to send a new one.":
     "Це посилання більше не діє. Скористайтеся найновішим листом-запрошенням або попросіть HR надіслати нове.",
-  "Go to sign-in": "Перейти до входу",
   "Already signed in": "Уже входив",
   "Has not signed in yet": "Ще не входив",
   "Sign-in history unavailable": "Історія входів недоступна",
@@ -902,6 +901,14 @@ const uk = {
     "Цей запит на запрошення не відповідає обліковому запису працівника.",
   "An invitation attempt is already in progress or has an uncertain result.":
     "Спроба надсилання вже триває або має непідтверджений результат.",
+  "{count} s": "{count} с",
+  "{count} min": "{count} хв",
+  "This employee already received {max} invitations in the last hour. You can send the next one in {wait}.":
+    "Цьому працівнику вже надіслано {max} запрошень за останню годину. Наступне можна надіслати через {wait}.",
+  "You have sent {max} invitations in the last hour. You can send the next one in {wait}.":
+    "Ви надіслали {max} запрошень за останню годину. Наступне можна надіслати через {wait}.",
+  "An invitation was just sent to this employee. You can send another one in {wait}.":
+    "Цьому працівнику щойно надіслано запрошення. Наступне можна надіслати через {wait}.",
   "Please wait before sending another invitation, or try again later.":
     "Зачекайте перед наступним надсиланням або спробуйте пізніше.",
   "This employee has already signed in. Confirm that this invitation is only a reminder.":

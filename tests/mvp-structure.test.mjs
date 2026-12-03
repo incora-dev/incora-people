@@ -1814,7 +1814,17 @@ test("keeps employee profile surfaces on a shared localized UI scale", async () 
   assert.match(documents, /<ProfileCardHeading/);
   assert.match(assets, /<ProfileCardHeading/);
   assert.match(profile, /ProfileCardHeading title=\{t\("Timeline"\)\}/);
-  assert.match(compensation, /<EmptyState as="p" variant="boxed">/);
+  assert.match(compensation, /<EmptyState as="p">/);
+  for (const file of [documents, assets, compensation, profile, expenses]) {
+    assert.doesNotMatch(
+      file,
+      /compact-empty|profile-empty-state|variant="boxed"/,
+    );
+  }
+  assert.doesNotMatch(
+    styles,
+    /\.compact-empty|\.profile-empty-state|empty-state-boxed/,
+  );
   assert.match(expenses, /className="expense-workspace"/);
   assert.match(styles, /--profile-card-title-size:\s*18px/);
   assert.match(styles, /\.employee-profile-workspace \.profile-work-facts/);

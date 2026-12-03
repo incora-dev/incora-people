@@ -3,6 +3,7 @@
 import { useMemo, useRef, useState } from "react";
 import { Check, ChevronDown, Search, X } from "lucide-react";
 import type { MultiSelectOption } from "@/components/ui/SearchableMultiSelect";
+import { EmptyState } from "@/components/ui/EmptyState";
 
 export type EmployeeSelectOption = {
   id: number;
@@ -141,7 +142,9 @@ export function SearchableEmployeeSelect({
                 {option.id === selectedId && <Check size={15} />}
               </button>
             ))}
-            {filtered.length === 0 && <p>{emptyLabel}</p>}
+            {filtered.length === 0 && (
+              <EmptyState as="p">{emptyLabel}</EmptyState>
+            )}
           </div>
         </div>
       )}

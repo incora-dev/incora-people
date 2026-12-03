@@ -4084,12 +4084,13 @@ h2 {
   background: var(--info-bg);
 }
 
-/* Shared EmptyState (components/ui/EmptyState.tsx). Compact row by default;
-   modifiers use two classes so container rules like `.x p` cannot restyle
-   them. */
+/* Shared EmptyState (components/ui/EmptyState.tsx): centered muted text with
+   no border or background. Compact row by default; modifiers use two classes
+   so container rules like `.x p` cannot restyle them. */
 .empty-state {
   display: flex;
   align-items: center;
+  justify-content: center;
   gap: 8px;
   min-width: 0;
   margin: 0;
@@ -4097,6 +4098,7 @@ h2 {
   color: var(--muted);
   font-size: var(--text-xs);
   line-height: 1.45;
+  text-align: center;
   overflow-wrap: anywhere;
 }
 
@@ -4108,6 +4110,15 @@ h2 {
   color: var(--ink);
 }
 
+/* Section layout: keep the approvals and expense empty areas their height. */
+.leave-workspace .empty-state {
+  min-height: 76px;
+}
+
+.expense-workspace .empty-state {
+  min-height: 60px;
+}
+
 .empty-state.empty-state-centered {
   display: grid;
   align-content: center;
@@ -4115,13 +4126,6 @@ h2 {
   gap: 8px;
   padding: 40px 20px;
   text-align: center;
-}
-
-.empty-state.empty-state-boxed {
-  padding: 14px 16px;
-  border: 1px dashed var(--line);
-  border-radius: 10px;
-  background: var(--canvas);
 }
 
 .dialog-backdrop {
@@ -6583,13 +6587,6 @@ h2 {
   font-weight: 400;
 }
 
-.directory-filter-no-results {
-  margin: 0;
-  padding: 10px 4px;
-  color: var(--muted);
-  font-size: var(--text-xs);
-}
-
 .filter-dropdown label {
   display: grid;
   gap: 5px;
@@ -7662,17 +7659,6 @@ h2 {
 }
 
 .searchable-select-menu [role="option"] small,
-.searchable-select-menu > div > p {
-  color: var(--muted);
-  font-size: var(--text-xs);
-}
-
-.searchable-select-menu > div > p {
-  margin: 0;
-  padding: 16px;
-  text-align: center;
-}
-
 .upload-progress-note {
   margin: 0;
   color: #806000;

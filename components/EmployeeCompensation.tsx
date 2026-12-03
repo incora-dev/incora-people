@@ -359,9 +359,7 @@ export function EmployeeCompensation({
           }
         />
       ) : (
-        <EmptyState as="p" variant="boxed">
-          {t("No compensation records yet.")}
-        </EmptyState>
+        <EmptyState as="p">{t("No compensation records yet.")}</EmptyState>
       )}
       {error && <p className="form-error">{t(error)}</p>}
       {notice && (

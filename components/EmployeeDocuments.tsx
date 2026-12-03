@@ -362,7 +362,7 @@ export function EmployeeDocuments({
                 </div>
               ))}
               {folder.documents.length === 0 && (
-                <EmptyState variant="boxed" icon={FileText}>
+                <EmptyState icon={FileText}>
                   {t("No documents in this folder.")}
                 </EmptyState>
               )}
@@ -370,9 +370,7 @@ export function EmployeeDocuments({
           </section>
         ))}
         {groups.length === 0 && (
-          <EmptyState variant="boxed" icon={Folder}>
-            {t("No document folders yet.")}
-          </EmptyState>
+          <EmptyState icon={Folder}>{t("No document folders yet.")}</EmptyState>
         )}
       </div>
     </article>

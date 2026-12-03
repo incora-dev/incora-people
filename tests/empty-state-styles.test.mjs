@@ -16,13 +16,13 @@ test("other variants add one modifier class", () => {
     "empty-state empty-state-centered",
   );
   assert.equal(
-    emptyStateClassName({ variant: "boxed", className: "panel" }),
-    "empty-state empty-state-boxed panel",
+    emptyStateClassName({ variant: "centered", className: "panel" }),
+    "empty-state empty-state-centered panel",
   );
 });
 
 test("every variant has an icon size", () => {
-  for (const variant of ["compact", "centered", "boxed"]) {
+  for (const variant of ["compact", "centered"]) {
     assert.equal(typeof EMPTY_STATE_ICON_SIZE[variant], "number", variant);
   }
 });

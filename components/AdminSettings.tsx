@@ -776,7 +776,7 @@ export function AdminSettings({
                   <small>{t("Office inventory")}</small>
                   <strong>{t("Equipment and merchandise")}</strong>
                 </div>
-                <Chip status="active">{t("Open")}</Chip>
+                <Chip tone="success">{t("Open")}</Chip>
               </Link>
             </section>
             {isSuperAdmin && identity.mode === "protected" && (
@@ -819,7 +819,7 @@ export function AdminSettings({
                     {t("Automatic checks across all persistent modules")}
                   </span>
                 </div>
-                <Chip status={integrity.healthy ? "active" : "warning"}>
+                <Chip tone={integrity.healthy ? "success" : "warning"}>
                   {integrity.healthy ? t("Healthy") : t("Attention required")}
                 </Chip>
               </div>
@@ -1323,7 +1323,7 @@ function Summary({
         <small>{label}</small>
         <strong>{value}</strong>
       </div>
-      <Chip status="active">{note}</Chip>
+      <Chip tone="success">{note}</Chip>
     </>
   );
   if (href)

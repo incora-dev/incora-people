@@ -1,46 +1,8 @@
 import type { ComponentProps } from "react";
 
-export type ChipTone = "success" | "warning" | "error" | "info";
+import { chipTone, type ChipTone } from "@/components/ui/chip-tone";
 
-const STATUS_TONES: Record<string, ChipTone> = {
-  // Done, healthy or available.
-  active: "success",
-  approved: "success",
-  available: "success",
-  finalized: "success",
-  low_risk: "success",
-  success: "success",
-  working: "success",
-  // Waiting, in progress or needs attention.
-  assigned: "warning",
-  awaiting_invitation: "warning",
-  locked: "warning",
-  medium_risk: "warning",
-  nearly: "warning",
-  pending: "warning",
-  probation: "warning",
-  warning: "warning",
-  // Failed, rejected or overdue.
-  failed: "error",
-  high_risk: "error",
-  overdue: "error",
-  problem: "error",
-  rejected: "error",
-  repair: "error",
-  revision_required: "error",
-  // Informational.
-  on_leave: "info",
-};
-
-/**
- * Maps a domain status (leave, employee, asset, invitation…) to a chip tone.
- * Unknown and inactive statuses get no tone and render as the neutral chip.
- */
-export function chipTone(
-  status: string | null | undefined,
-): ChipTone | undefined {
-  return status ? STATUS_TONES[status] : undefined;
-}
+export { chipTone, type ChipTone };
 
 export type ChipProps = ComponentProps<"span"> & {
   /** Colour of the chip. Wins over `status`. Without both it is neutral grey. */

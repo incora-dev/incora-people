@@ -1478,8 +1478,8 @@ export function InventoryWorkspace({
                         </small>
                       </span>
                       <Chip
-                        status={
-                          count.status === "finalized" ? "success" : "pending"
+                        tone={
+                          count.status === "finalized" ? "success" : "warning"
                         }
                       >
                         {count.status === "finalized"
@@ -1520,10 +1520,10 @@ export function InventoryWorkspace({
                         </small>
                       </div>
                       <Chip
-                        status={
+                        tone={
                           selectedCount.status === "finalized"
                             ? "success"
-                            : "pending"
+                            : "warning"
                         }
                       >
                         {selectedCount.status === "finalized"
@@ -1836,9 +1836,7 @@ export function InventoryWorkspace({
                       </small>
                     )}
                   </span>
-                  {!location.active && (
-                    <Chip status="pending">{t("Archived")}</Chip>
-                  )}
+                  {!location.active && <Chip>{t("Archived")}</Chip>}
                   {canManage && (
                     <Button
                       type="button"

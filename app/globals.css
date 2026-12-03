@@ -4054,6 +4054,8 @@ h2 {
   white-space: nowrap;
 }
 
+/* Tone rules use two classes so container rules such as `.panel span` cannot
+   recolour a chip. */
 .chip {
   display: inline-flex;
   align-items: center;
@@ -4070,22 +4072,22 @@ h2 {
   white-space: nowrap;
 }
 
-.chip-success {
+.chip.chip-success {
   color: var(--success-text);
   background: var(--success-bg);
 }
 
-.chip-warning {
+.chip.chip-warning {
   color: var(--warning-text);
   background: var(--warning-bg);
 }
 
-.chip-error {
+.chip.chip-error {
   color: var(--error-text);
   background: var(--error-bg);
 }
 
-.chip-info {
+.chip.chip-info {
   color: var(--info-text);
   background: var(--info-bg);
 }
@@ -7824,11 +7826,11 @@ h2 {
 }
 
 .data-panel-heading h2,
-.data-panel-heading span {
+.data-panel-heading span:not(.chip) {
   margin: 0;
 }
 
-.data-panel-heading span {
+.data-panel-heading span:not(.chip) {
   color: var(--muted);
   font-size: var(--text-xs);
 }
@@ -11422,11 +11424,11 @@ body {
   background: var(--surface-muted);
 }
 .employee-asset-grid strong,
-.employee-asset-grid span,
+.employee-asset-grid span:not(.chip),
 .employee-asset-grid small {
   display: block;
 }
-.employee-asset-grid span,
+.employee-asset-grid span:not(.chip),
 .employee-asset-grid small {
   margin-top: 3px;
   color: var(--muted);
@@ -11894,7 +11896,7 @@ button.inventory-summary {
   font-size: var(--text-sm);
 }
 .inventory-count-heading p,
-.inventory-count-heading > span {
+.inventory-count-heading > span:not(.chip) {
   margin-top: 3px;
   color: var(--muted);
   font-size: var(--text-xs);
@@ -12162,14 +12164,6 @@ button.setting-card-link {
   margin: 0;
   color: var(--muted);
   font-size: var(--text-xs);
-}
-.one-on-one-card header > span {
-  font-size: var(--text-xs);
-  font-weight: 800;
-  color: #26704a;
-}
-.one-on-one-card.overdue header > span {
-  color: #ad3e2b;
 }
 .one-on-one-card dl {
   display: grid;

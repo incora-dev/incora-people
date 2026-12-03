@@ -4124,7 +4124,7 @@ h2 {
   align-content: center;
   justify-items: center;
   gap: 8px;
-  padding: 40px 20px;
+  padding: 16px 10px;
   text-align: center;
 }
 
@@ -17128,6 +17128,10 @@ button.setting-card-link {
     border-top: 1px solid var(--line);
     border-radius: 0;
     background: transparent;
+  }
+
+  .employee-profile-workspace .profile-compensation-card > .empty-state {
+    padding: 16px 10px;
   }
 }
 

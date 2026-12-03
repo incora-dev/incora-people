@@ -6205,8 +6205,9 @@ h2 {
   width: 280px;
 }
 
+/* Menu rows only: shared buttons inside the menu keep their own look. */
 .timer-menu-status,
-.timer-menu button,
+.timer-menu button:where(:not(.button, .icon-button, .segmented-option)),
 .timer-menu a {
   display: flex;
   align-items: center;
@@ -6218,12 +6219,12 @@ h2 {
   background: transparent;
 }
 
-.timer-menu button {
+.timer-menu button:where(:not(.button, .icon-button, .segmented-option)) {
   width: 100%;
   cursor: pointer;
 }
 
-.timer-menu button:hover,
+.timer-menu button:where(:not(.button, .icon-button, .segmented-option)):hover,
 .timer-menu a:hover {
   background: #f5f5f2;
 }

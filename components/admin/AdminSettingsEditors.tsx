@@ -15,6 +15,7 @@ import type {
 } from "@/modules/admin/types";
 import { Button } from "@/components/ui/Button";
 import { Chip } from "@/components/ui/Chip";
+import { EmptyState } from "@/components/ui/EmptyState";
 
 export function LeavePolicyDialog({
   policy,
@@ -205,11 +206,7 @@ export function ExpensePolicySettings({
   const { t } = useI18n();
   const [error, setError] = useState("");
   if (!policies.length)
-    return (
-      <div className="panel compact-empty">
-        Політику відшкодувань не налаштовано.
-      </div>
-    );
+    return <EmptyState>Політику відшкодувань не налаштовано.</EmptyState>;
   const policy = policies[0];
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();

@@ -11,6 +11,7 @@ import { useI18n } from "@/components/LocaleProvider";
 import type { CompensationListItem } from "@/modules/compensation/contracts";
 import { Button } from "@/components/ui/Button";
 import { Chip } from "@/components/ui/Chip";
+import { EmptyState } from "@/components/ui/EmptyState";
 
 type RevealedAmount = { amountCents: number; currency: string };
 
@@ -358,9 +359,7 @@ export function EmployeeCompensation({
           }
         />
       ) : (
-        <p className="muted profile-empty-state">
-          {t("No compensation records yet.")}
-        </p>
+        <EmptyState>{t("No compensation records yet.")}</EmptyState>
       )}
       {error && <p className="form-error">{t(error)}</p>}
       {notice && (

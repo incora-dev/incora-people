@@ -6,6 +6,7 @@ import { useI18n } from "@/components/LocaleProvider";
 import { DateField } from "@/components/ui/DateField";
 import type { CompanyHolidayDto } from "@/modules/admin/types";
 import { Button } from "@/components/ui/Button";
+import { EmptyState } from "@/components/ui/EmptyState";
 
 export function HolidaySettings({
   holidays: initialHolidays,
@@ -103,9 +104,9 @@ export function HolidaySettings({
           </div>
         ))}
         {holidays.length === 0 && (
-          <p className="compact-empty">
+          <EmptyState>
             {t("No company non-working days configured yet.")}
-          </p>
+          </EmptyState>
         )}
       </div>
     </section>

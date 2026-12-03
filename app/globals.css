@@ -555,13 +555,6 @@
   text-underline-offset: 2px;
 }
 
-.personal-bug-report-empty {
-  justify-content: center;
-  min-height: 64px;
-  padding: 18px 8px;
-  text-align: center;
-}
-
 .bug-ticket-reporter {
   display: flex;
   min-width: 0;
@@ -1395,17 +1388,6 @@
   display: inline-flex;
   gap: 5px;
   width: fit-content;
-}
-
-.home-announcement-empty {
-  align-items: center;
-  color: var(--muted);
-  display: grid;
-  gap: 10px;
-  justify-items: center;
-  min-height: 260px;
-  padding: 30px;
-  text-align: center;
 }
 
 .home-sidebar-v2 {
@@ -4092,16 +4074,36 @@ h2 {
   background: var(--info-bg);
 }
 
+/* Shared EmptyState (components/ui/EmptyState.tsx): centered muted text with
+   no border or background. Compact row by default; modifiers use two classes
+   so container rules like `.x p` cannot restyle them. */
 .empty-state {
-  display: grid;
-  justify-items: center;
-  gap: 7px;
-  padding: 54px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 0;
+  margin: 0;
+  padding: 16px 10px;
   color: var(--muted);
+  font-size: var(--text-xs);
+  line-height: 1.45;
+  text-align: center;
+  overflow-wrap: anywhere;
 }
 
-.empty-state strong {
+.empty-state > svg {
+  flex: none;
+}
+
+.empty-state .empty-state-title {
   color: var(--ink);
+}
+
+.empty-state.empty-state-centered {
+  display: grid;
+  align-content: center;
+  justify-items: center;
 }
 
 .dialog-backdrop {
@@ -5048,15 +5050,6 @@ body:has(#history:target) .profile-tabs a[href="#history"]::after {
   background: var(--green);
 }
 
-.approval-empty {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  padding: 18px 0 4px;
-  color: var(--green);
-  font-size: var(--text-xs);
-}
-
 .org-count {
   display: inline-flex;
   align-items: center;
@@ -5994,14 +5987,6 @@ h2 {
   letter-spacing: 0.08em;
 }
 
-.search-results > p,
-.notifications-menu > p {
-  margin: 0;
-  padding: 16px 10px;
-  color: var(--muted);
-  font-size: var(--text-xs);
-}
-
 .notifications-menu {
   width: 330px;
 }
@@ -6578,13 +6563,6 @@ h2 {
   color: var(--muted);
   font-size: var(--text-xs);
   font-weight: 400;
-}
-
-.directory-filter-no-results {
-  margin: 0;
-  padding: 10px 4px;
-  color: var(--muted);
-  font-size: var(--text-xs);
 }
 
 .filter-dropdown label {
@@ -7659,17 +7637,6 @@ h2 {
 }
 
 .searchable-select-menu [role="option"] small,
-.searchable-select-menu > div > p {
-  color: var(--muted);
-  font-size: var(--text-xs);
-}
-
-.searchable-select-menu > div > p {
-  margin: 0;
-  padding: 16px;
-  text-align: center;
-}
-
 .upload-progress-note {
   margin: 0;
   color: #806000;
@@ -7847,15 +7814,6 @@ h2 {
   border-radius: 50%;
 }
 
-.compact-empty {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 24px 16px;
-  color: var(--muted);
-  font-size: var(--text-xs);
-}
-
 .count-pill {
   display: grid;
   place-items: center;
@@ -7896,14 +7854,6 @@ h2 {
 
 .calendar-toolbar select {
   appearance: auto;
-}
-
-.calendar-empty {
-  min-height: 120px;
-  display: grid;
-  place-items: center;
-  color: var(--muted);
-  font-size: var(--text-xs);
 }
 
 .team-calendar-head {
@@ -9152,12 +9102,6 @@ h2 {
   font-size: var(--text-xs);
 }
 
-.leave-workspace .compact-empty {
-  min-height: 76px;
-  padding: 18px;
-  font-size: var(--text-xs);
-}
-
 @media (max-width: 760px) {
   .settings-section {
     gap: 10px;
@@ -10185,15 +10129,6 @@ body {
   line-height: 1.6;
 }
 
-.empty-announcements {
-  display: grid;
-  gap: 8px;
-  justify-items: center;
-  padding: 48px 24px;
-  color: var(--muted);
-  text-align: center;
-}
-
 .asset-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
@@ -10543,10 +10478,6 @@ body {
   background: transparent;
   color: var(--muted);
   cursor: pointer;
-}
-.asset-filter-empty {
-  padding: 12px;
-  color: var(--muted);
 }
 .asset-filter-presence {
   display: flex;
@@ -11088,9 +11019,6 @@ body {
   .data-table-skeleton {
     animation: none;
   }
-}
-.data-table-empty {
-  padding: 28px;
 }
 .data-table-pagination {
   display: flex;
@@ -12491,11 +12419,6 @@ button.setting-card-link {
   text-transform: uppercase;
   letter-spacing: 0.04em;
 }
-.knowledge-empty {
-  min-height: 220px;
-  justify-content: center;
-  text-align: center;
-}
 .knowledge-back {
   margin-bottom: 16px;
 }
@@ -12731,11 +12654,6 @@ button.setting-card-link {
   .reimbursement-quarter-grid {
     grid-template-columns: 1fr;
   }
-}
-
-.empty-announcements h2,
-.empty-announcements p {
-  margin: 0;
 }
 
 .home-admin-panel .data-panel-heading h2 {
@@ -14115,7 +14033,7 @@ button.setting-card-link {
   gap: 12px;
 }
 
-.one-on-one-overdue-grid > .compact-empty {
+.one-on-one-overdue-grid > .empty-state {
   grid-column: 1 / -1;
 }
 .one-on-one-card {
@@ -15621,20 +15539,6 @@ button.setting-card-link {
   margin-top: 0;
 }
 
-.employee-profile-workspace .profile-empty-state {
-  display: block;
-  min-width: 0;
-  margin: 0;
-  padding: 14px 16px;
-  border: 1px dashed var(--line);
-  border-radius: 10px;
-  color: var(--muted);
-  background: var(--canvas);
-  font-size: var(--text-sm);
-  line-height: 1.45;
-  overflow-wrap: anywhere;
-}
-
 .employee-profile-workspace .profile-compensation-card > .profile-card-heading {
   margin-bottom: 12px;
 }
@@ -15653,12 +15557,6 @@ button.setting-card-link {
   padding: 8px 13px;
   font-size: var(--text-xs);
   line-height: 1.25;
-}
-
-.employee-profile-workspace .profile-compensation-card > .profile-empty-state {
-  min-height: 58px;
-  display: flex;
-  align-items: center;
 }
 
 .employee-profile-workspace .employee-documents-heading {
@@ -15815,12 +15713,6 @@ button.setting-card-link {
   min-width: 0;
 }
 
-.employee-profile-workspace .employee-documents .compact-empty {
-  padding: 14px 16px;
-  font-size: var(--text-sm);
-  line-height: 1.45;
-}
-
 .topbar .global-search {
   width: min(360px, 38vw);
   min-height: 34px;
@@ -15893,13 +15785,6 @@ button.setting-card-link {
 .expense-workspace .expense-approval-row {
   min-height: 64px;
   padding: 10px 22px;
-}
-
-.expense-workspace .compact-empty {
-  min-height: 60px;
-  padding: 18px 22px;
-  font-size: var(--text-sm);
-  line-height: 1.45;
 }
 
 @media (min-width: 761px) {
@@ -16040,10 +15925,6 @@ button.setting-card-link {
     grid-row: auto;
     align-self: center;
     justify-content: flex-end;
-  }
-
-  .expense-workspace .compact-empty {
-    padding-inline: 16px;
   }
 }
 
@@ -17000,12 +16881,6 @@ button.setting-card-link {
   font-size: var(--text-xs);
 }
 
-.inventory-count-list > .compact-empty,
-.inventory-location-admin-list > .compact-empty {
-  margin: 0;
-  padding: 20px 16px;
-}
-
 .inventory-counts-dialog .inventory-count-detail {
   margin: 0 20px 20px;
   padding: 14px;
@@ -17211,7 +17086,6 @@ button.setting-card-link {
     border-top: 1px solid var(--line);
   }
 
-  .employee-profile-workspace .profile-compensation-card > .profile-empty-state,
   .profile-compensation-card > .form-error,
   .profile-compensation-card > [role="status"] {
     margin: 0;
@@ -18298,10 +18172,6 @@ button.setting-card-link {
   white-space: nowrap;
 }
 
-.asset-access-empty {
-  margin: 18px 0 4px;
-  color: var(--muted);
-}
 .asset-access-list {
   display: grid;
   gap: 2px;

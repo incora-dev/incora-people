@@ -89,6 +89,7 @@ import {
 } from "@/modules/people/privacy";
 import { buttonClassName } from "@/components/ui/button-styles";
 import { Chip } from "@/components/ui/Chip";
+import { EmptyState } from "@/components/ui/EmptyState";
 
 export const metadata: Metadata = { title: "Employee profile" };
 
@@ -979,9 +980,7 @@ export default async function EmployeeProfile({
               />
             ) : (
               <article className="panel profile-primary-panel">
-                <p className="muted profile-empty-state">
-                  {t("Leave details are restricted.")}
-                </p>
+                <EmptyState>{t("Leave details are restricted.")}</EmptyState>
               </article>
             ),
           },
@@ -1045,9 +1044,9 @@ export default async function EmployeeProfile({
                       </div>
                     ))}
                   {!canViewSensitive && (
-                    <p className="muted profile-empty-state">
+                    <EmptyState>
                       {t("Employment history is restricted.")}
-                    </p>
+                    </EmptyState>
                   )}
                 </div>
               </article>
@@ -1128,7 +1127,7 @@ function RelationshipList({
   }>;
   empty: string;
 }) {
-  if (!items.length) return <p className="muted">{empty}</p>;
+  if (!items.length) return <EmptyState>{empty}</EmptyState>;
   return (
     <div className="profile-relationship-list">
       {items.map((person) => (

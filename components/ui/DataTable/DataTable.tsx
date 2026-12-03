@@ -49,6 +49,7 @@ import type {
 } from "./types";
 import { Button } from "@/components/ui/Button";
 import { LinkButton } from "@/components/ui/LinkButton";
+import { EmptyState } from "@/components/ui/EmptyState";
 
 const SKELETON_ROWS = 5;
 const INTERACTIVE = "a, button, input, select, textarea, label, [role=button]";
@@ -474,10 +475,7 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
         </div>
       </div>
       {!loading && table.totalRows === 0 && empty && (
-        <div className="compact-empty data-table-empty">
-          {empty.icon && <empty.icon size={18} />}
-          {empty.text}
-        </div>
+        <EmptyState icon={empty.icon}>{empty.text}</EmptyState>
       )}
       {pageSize !== false && (
         <Pagination

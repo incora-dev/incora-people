@@ -36,6 +36,7 @@ import { useDismissibleLayer } from "@/components/ui/useDismissibleLayer";
 import { MVP2_PROGRESS } from "@/lib/product-progress";
 import { localizeNotification } from "@/lib/notification-text";
 import { Button } from "@/components/ui/Button";
+import { EmptyState } from "@/components/ui/EmptyState";
 
 const navigation = [
   { href: "/", label: "Home", icon: LayoutDashboard },
@@ -630,7 +631,9 @@ export function AppShell({
                     </span>
                   </Link>
                 ))}
-                {results.length === 0 && <p>{t("No matching people.")}</p>}
+                {results.length === 0 && (
+                  <EmptyState>{t("No matching people.")}</EmptyState>
+                )}
               </div>
             )}
           </div>
@@ -739,7 +742,7 @@ export function AppShell({
                         );
                       })}
                       {notifications.length === 0 && (
-                        <p>{t("No notifications yet.")}</p>
+                        <EmptyState>{t("No notifications yet.")}</EmptyState>
                       )}
                     </div>
                   )}

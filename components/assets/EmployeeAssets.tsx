@@ -5,6 +5,7 @@ import { useI18n } from "@/components/LocaleProvider";
 import { ProfileCardHeading } from "@/components/ProfileCardHeading";
 import { LinkButton } from "@/components/ui/LinkButton";
 import { Chip } from "@/components/ui/Chip";
+import { EmptyState } from "@/components/ui/EmptyState";
 
 type EmployeeAsset = {
   id: number;
@@ -71,9 +72,9 @@ export function EmployeeAssets({
           </section>
         ))}
         {assets.length === 0 && (
-          <p className="muted profile-empty-state">
+          <EmptyState>
             {t("No equipment is assigned to this employee.")}
-          </p>
+          </EmptyState>
         )}
       </div>
     </article>

@@ -6,6 +6,7 @@ import { DialogBackdrop } from "@/components/ui/DialogBackdrop";
 import { FilePreviewDialog } from "@/components/ui/FilePreviewDialog";
 import { Button } from "@/components/ui/Button";
 import { LinkButton } from "@/components/ui/LinkButton";
+import { EmptyState } from "@/components/ui/EmptyState";
 type FolderRow = { id: number; name: string; description: string };
 type DocumentRow = {
   id: number;
@@ -122,17 +123,12 @@ export function DocumentWorkspace({
                 </div>
               ))}
             {!documents.some((document) => document.folderId === folder.id) && (
-              <div className="compact-empty">
-                {t("No documents in this folder.")}
-              </div>
+              <EmptyState>{t("No documents in this folder.")}</EmptyState>
             )}
           </article>
         ))}
         {folders.length === 0 && (
-          <div className="compact-empty">
-            <Folder size={18} />
-            {t("No document folders yet.")}
-          </div>
+          <EmptyState icon={Folder}>{t("No document folders yet.")}</EmptyState>
         )}
       </section>
       {open && (

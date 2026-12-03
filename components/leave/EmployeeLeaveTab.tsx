@@ -57,6 +57,7 @@ import type {
 } from "@/modules/leave/profile";
 import { Button } from "@/components/ui/Button";
 import { Chip } from "@/components/ui/Chip";
+import { EmptyState } from "@/components/ui/EmptyState";
 
 type IconType = ComponentType<{ size?: number }>;
 
@@ -200,7 +201,7 @@ export function EmployeeLeaveTab({
         />
       )}
       {profile.types.length === 0 && (
-        <p className="muted profile-empty-state">{t("No balance assigned.")}</p>
+        <EmptyState>{t("No balance assigned.")}</EmptyState>
       )}
     </div>
   );

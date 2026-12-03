@@ -47,5 +47,5 @@ test("account and personal settings stay compact without removing core actions",
   assert.match(css, /\.sidebar-user-menu > a\s*\{[^}]*white-space:\s*nowrap/s);
   assert.match(css, /\.personal-settings-page\s*\{[^}]*840px/s);
   assert.match(css, /\.personal-bug-reports-heading/);
-  assert.match(css, /\.personal-bug-report-empty/);
+  assert.match(settings, /<EmptyState>/);
 });

@@ -13,6 +13,7 @@ import type {
 } from "@/modules/admin/types";
 import { Button } from "@/components/ui/Button";
 import { LinkButton } from "@/components/ui/LinkButton";
+import { EmptyState } from "@/components/ui/EmptyState";
 
 export function HomeContentManager({
   events,
@@ -193,7 +194,7 @@ export function AbsenceWidget({ people }: { people: AbsentPerson[] }) {
           <AbsentPersonRow person={person} key={person.id} />
         ))}
         {people.length === 0 && (
-          <p className="muted">{t("Everyone is available today.")}</p>
+          <EmptyState>{t("Everyone is available today.")}</EmptyState>
         )}
       </div>
       {people.length > 5 && (

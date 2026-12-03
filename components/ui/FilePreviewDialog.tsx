@@ -6,6 +6,7 @@ import { useI18n } from "@/components/LocaleProvider";
 import { DialogBackdrop } from "@/components/ui/DialogBackdrop";
 import { Button } from "@/components/ui/Button";
 import { LinkButton } from "@/components/ui/LinkButton";
+import { EmptyState } from "@/components/ui/EmptyState";
 
 export function FilePreviewDialog({
   fileId,
@@ -71,9 +72,9 @@ export function FilePreviewDialog({
               ) : contentType === "application/pdf" ? (
                 <iframe src={previewUrl} title={name} />
               ) : (
-                <div className="compact-empty">
+                <EmptyState>
                   {t("Preview is unavailable for this file type.")}
-                </div>
+                </EmptyState>
               )}
             </div>
             {!canPreview && (

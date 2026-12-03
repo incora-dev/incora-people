@@ -43,6 +43,7 @@ import { addCalendarMonths } from "@/modules/people/dates";
 import { Button } from "@/components/ui/Button";
 import { LinkButton } from "@/components/ui/LinkButton";
 import { Chip } from "@/components/ui/Chip";
+import { EmptyState } from "@/components/ui/EmptyState";
 
 export function EmployeeDirectory({
   employees,
@@ -736,9 +737,7 @@ export function EmployeeDirectory({
                     </fieldset>
                   )}
                   {!hasFilterSearchResults && (
-                    <p className="directory-filter-no-results">
-                      {t("No matching filters")}
-                    </p>
+                    <EmptyState>{t("No matching filters")}</EmptyState>
                   )}
                   <button
                     className="dropdown-reset"
@@ -940,11 +939,13 @@ export function EmployeeDirectory({
       />
 
       {visible.length === 0 && (
-        <div className="empty-state">
-          <Search size={24} />
-          <strong>{t("No people found")}</strong>
+        <EmptyState
+          variant="centered"
+          icon={Search}
+          title={t("No people found")}
+        >
           <span>{t("Try another name or department.")}</span>
-        </div>
+        </EmptyState>
       )}
 
       {dialogOpen && (

@@ -8,6 +8,7 @@ import { DialogBackdrop } from "@/components/ui/DialogBackdrop";
 import { ProfileCardHeading } from "@/components/ProfileCardHeading";
 import type { ReferenceValueDto } from "@/modules/admin/types";
 import { Button } from "@/components/ui/Button";
+import { EmptyState } from "@/components/ui/EmptyState";
 
 export type ProfileRecord = {
   id: number;
@@ -166,9 +167,7 @@ export function EmployeeProfileRecords({
                   </div>
                 ))}
                 {!items.length && (
-                  <p className="muted profile-empty-state">
-                    {t("No records yet.")}
-                  </p>
+                  <EmptyState>{t("No records yet.")}</EmptyState>
                 )}
               </div>
             </article>

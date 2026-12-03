@@ -38,6 +38,7 @@ import {
 } from "@/modules/one-on-one/domain";
 import { Button } from "@/components/ui/Button";
 import { Chip } from "@/components/ui/Chip";
+import { EmptyState } from "@/components/ui/EmptyState";
 
 type Person = {
   id: number;
@@ -1224,11 +1225,11 @@ export function OneOnOneWorkspace({
                 </article>
               ))}
               {!visiblePlans.length && (
-                <div className="panel compact-empty">
+                <EmptyState>
                   {selectedDay
                     ? t("No conversations on this day.")
                     : t("No overdue conversations.")}
-                </div>
+                </EmptyState>
               )}
             </div>
           </>
@@ -1529,11 +1530,11 @@ export function OneOnOneWorkspace({
                   </article>
                 ))}
                 {!employeeHistory.length && (
-                  <div className="panel compact-empty">
+                  <EmptyState>
                     {t(
                       "No conversations have been recorded for this employee yet.",
                     )}
-                  </div>
+                  </EmptyState>
                 )}
               </div>
             </>

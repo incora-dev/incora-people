@@ -6,6 +6,7 @@ import { BookOpen, ChevronRight, FolderPlus, Search } from "lucide-react";
 import { useI18n } from "@/components/LocaleProvider";
 import { DialogBackdrop } from "@/components/ui/DialogBackdrop";
 import { Button } from "@/components/ui/Button";
+import { EmptyState } from "@/components/ui/EmptyState";
 
 export type KnowledgeArticle = {
   id: number;
@@ -139,11 +140,13 @@ export function KnowledgeWorkspace({
               </a>
             ))}
             {results.length === 0 && (
-              <div className="compact-empty knowledge-empty">
-                <BookOpen size={22} />
-                <strong>{t("Nothing found")}</strong>
+              <EmptyState
+                variant="centered"
+                icon={BookOpen}
+                title={t("Nothing found")}
+              >
                 <span>{t("Try a different function or problem name.")}</span>
-              </div>
+              </EmptyState>
             )}
           </div>
         </section>
@@ -187,10 +190,11 @@ export function KnowledgeWorkspace({
             </a>
           ))}
           {sections.length === 0 && (
-            <div className="panel compact-empty knowledge-empty">
-              <BookOpen size={22} />
-              <strong>{t("No knowledge sections yet.")}</strong>
-            </div>
+            <EmptyState
+              variant="centered"
+              icon={BookOpen}
+              title={t("No knowledge sections yet.")}
+            />
           )}
         </section>
       )}

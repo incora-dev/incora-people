@@ -24,6 +24,7 @@ import { getHomeContentAdminData } from "@/modules/admin/queries";
 import { getDashboardData } from "@/modules/dashboard/queries";
 import { getDateContext } from "@/modules/shared/date";
 import { formatCount } from "@/lib/i18n";
+import { EmptyState } from "@/components/ui/EmptyState";
 
 export const metadata: Metadata = { title: "Dashboard" };
 export const dynamic = "force-dynamic";
@@ -136,10 +137,9 @@ export default async function Home() {
               </Link>
             ))}
             {stats.announcements.length === 0 && (
-              <div className="home-announcement-empty">
-                <Megaphone size={24} />
-                <p>{t("No announcements right now.")}</p>
-              </div>
+              <EmptyState variant="centered" icon={Megaphone}>
+                {t("No announcements right now.")}
+              </EmptyState>
             )}
           </div>
         </div>
@@ -187,7 +187,7 @@ export default async function Home() {
                 </Link>
               ))}
               {stats.anniversaries.length === 0 && (
-                <p className="muted">{t("No upcoming anniversaries.")}</p>
+                <EmptyState>{t("No upcoming anniversaries.")}</EmptyState>
               )}
             </div>
           </article>
@@ -251,7 +251,7 @@ export default async function Home() {
                 </Link>
               ))}
               {stats.personalTasks.length === 0 && (
-                <p className="muted">{t("No open tasks.")}</p>
+                <EmptyState>{t("No open tasks.")}</EmptyState>
               )}
             </div>
           </article>
@@ -293,7 +293,7 @@ export default async function Home() {
                 </div>
               ))}
               {stats.plannedEvents.length === 0 && (
-                <p className="muted">{t("No planned events.")}</p>
+                <EmptyState>{t("No planned events.")}</EmptyState>
               )}
             </div>
           </article>

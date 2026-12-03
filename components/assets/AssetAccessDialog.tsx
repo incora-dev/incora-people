@@ -11,6 +11,7 @@ import {
 } from "@/components/ui/SearchableEmployeeSelect";
 import type { CompanyAssetsAccessGrant } from "@/modules/assets/company-assets-access";
 import { Button } from "@/components/ui/Button";
+import { EmptyState } from "@/components/ui/EmptyState";
 
 export type CompanyAssetsAccessData = {
   grants: CompanyAssetsAccessGrant[];
@@ -147,9 +148,7 @@ export function AssetAccessDialog({
         )}
 
         {grants.length === 0 ? (
-          <p className="asset-access-empty">
-            {t("Nobody else has access yet.")}
-          </p>
+          <EmptyState>{t("Nobody else has access yet.")}</EmptyState>
         ) : (
           <ul className="asset-access-list">
             {grants.map((grant) => (

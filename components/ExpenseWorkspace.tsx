@@ -22,6 +22,7 @@ import { DateField } from "@/components/ui/DateField";
 import { formatCount } from "@/lib/i18n";
 import { Button } from "@/components/ui/Button";
 import { Chip } from "@/components/ui/Chip";
+import { EmptyState } from "@/components/ui/EmptyState";
 
 type Policy = {
   id: number;
@@ -472,9 +473,9 @@ export function ExpenseWorkspace({
             </div>
           ))}
           {pending.length === 0 && (
-            <div className="compact-empty">
-              <Check size={16} /> {t("All expense requests are reviewed.")}
-            </div>
+            <EmptyState icon={Check}>
+              {t("All expense requests are reviewed.")}
+            </EmptyState>
           )}
         </section>
       )}

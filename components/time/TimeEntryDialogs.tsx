@@ -12,6 +12,7 @@ import type {
 import { DialogBackdrop } from "@/components/ui/DialogBackdrop";
 import { DateField } from "@/components/ui/DateField";
 import { Button } from "@/components/ui/Button";
+import { EmptyState } from "@/components/ui/EmptyState";
 
 export function ManualEntryDialog({
   today,
@@ -342,7 +343,7 @@ export function DayEntriesDialog({
                 </article>
               ))}
               {entries.length === 0 && (
-                <p className="muted">{t("No work sessions for this day.")}</p>
+                <EmptyState>{t("No work sessions for this day.")}</EmptyState>
               )}
             </div>
             {!readOnlyPreview && (

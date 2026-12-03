@@ -37,6 +37,7 @@ import { getDateContext } from "@/modules/shared/date";
 import { addCalendarDays } from "@/modules/people/dates";
 import { Button } from "@/components/ui/Button";
 import { Chip } from "@/components/ui/Chip";
+import { EmptyState } from "@/components/ui/EmptyState";
 
 type ModalKind =
   | "category"
@@ -986,51 +987,51 @@ export function InventoryWorkspace({
               </Button>
             </div>
           </header>
-          <div className="inventory-category-list" role="list">
-            {visibleCategories.map((category) => (
-              <div
-                className={`inventory-category-choice ${category.id === selectedCategory?.id ? "selected" : ""} ${!category.active ? "archived" : ""}`}
-                key={category.id}
-                role="listitem"
-              >
-                <button
-                  aria-current={
-                    category.id === selectedCategory?.id ? "true" : undefined
-                  }
-                  onClick={() => {
-                    setCategoryId(category.id);
-                    setGroupId(null);
-                    setItemPage(1);
-                    setItemId(null);
-                    void loadHistory(null);
-                  }}
+          {visibleCategories.length === 0 ? (
+            <EmptyState>{t("No inventory categories yet.")}</EmptyState>
+          ) : (
+            <div className="inventory-category-list" role="list">
+              {visibleCategories.map((category) => (
+                <div
+                  className={`inventory-category-choice ${category.id === selectedCategory?.id ? "selected" : ""} ${!category.active ? "archived" : ""}`}
+                  key={category.id}
+                  role="listitem"
                 >
-                  {category.name}
-                  <span>
-                    {category.groups.reduce(
-                      (sum, group) =>
-                        sum + group.items.filter((item) => item.active).length,
-                      0,
-                    )}
-                  </span>
-                </button>
-                {canManage && (
-                  <Button
-                    variant="icon"
-                    aria-label={`${t("Edit")} ${category.name}`}
-                    onClick={() => openModal("category", category.id)}
+                  <button
+                    aria-current={
+                      category.id === selectedCategory?.id ? "true" : undefined
+                    }
+                    onClick={() => {
+                      setCategoryId(category.id);
+                      setGroupId(null);
+                      setItemPage(1);
+                      setItemId(null);
+                      void loadHistory(null);
+                    }}
                   >
-                    <Pencil size={13} />
-                  </Button>
-                )}
-              </div>
-            ))}
-            {visibleCategories.length === 0 && (
-              <p className="compact-empty" role="listitem">
-                {t("No inventory categories yet.")}
-              </p>
-            )}
-          </div>
+                    {category.name}
+                    <span>
+                      {category.groups.reduce(
+                        (sum, group) =>
+                          sum +
+                          group.items.filter((item) => item.active).length,
+                        0,
+                      )}
+                    </span>
+                  </button>
+                  {canManage && (
+                    <Button
+                      variant="icon"
+                      aria-label={`${t("Edit")} ${category.name}`}
+                      onClick={() => openModal("category", category.id)}
+                    >
+                      <Pencil size={13} />
+                    </Button>
+                  )}
+                </div>
+              ))}
+            </div>
+          )}
         </aside>
 
         <main className="inventory-main-column">
@@ -1114,9 +1115,7 @@ export function InventoryWorkspace({
                 </button>
               ))}
               {activeGroups.length === 0 && (
-                <p className="compact-empty">
-                  {t("No groups in this category yet.")}
-                </p>
+                <EmptyState>{t("No groups in this category yet.")}</EmptyState>
               )}
             </div>
           </section>
@@ -1411,9 +1410,9 @@ export function InventoryWorkspace({
                   );
                 })}
                 {activeLocations.length === 0 && (
-                  <p className="compact-empty">
+                  <EmptyState>
                     {t("No storage locations configured.")}
-                  </p>
+                  </EmptyState>
                 )}
               </div>
             </section>
@@ -1489,9 +1488,7 @@ export function InventoryWorkspace({
                     </button>
                   ))}
                   {data.counts.length === 0 && (
-                    <p className="compact-empty">
-                      {t("No inventory counts yet.")}
-                    </p>
+                    <EmptyState>{t("No inventory counts yet.")}</EmptyState>
                   )}
                 </div>
                 {selectedCount && (
@@ -1815,47 +1812,48 @@ export function InventoryWorkspace({
                 </Button>
               )}
             </div>
-            <div className="inventory-location-admin-list" role="list">
-              {visibleLocations.map((location) => (
-                <div
-                  className={`inventory-location-admin-row ${!location.active ? "archived" : ""}`}
-                  key={location.id}
-                  role="listitem"
-                >
-                  <span className="inventory-location-icon">
-                    <MapPin size={14} />
-                  </span>
-                  <span className="inventory-location-admin-copy">
-                    <strong>{location.name}</strong>
-                    {location.description && (
-                      <small>
-                        {location.description ===
-                        "Migrated from office inventory"
-                          ? t("Migrated from office inventory")
-                          : location.description}
-                      </small>
+            {visibleLocations.length === 0 ? (
+              <EmptyState>
+                {t("Add a storage location to start tracking stock.")}
+              </EmptyState>
+            ) : (
+              <div className="inventory-location-admin-list" role="list">
+                {visibleLocations.map((location) => (
+                  <div
+                    className={`inventory-location-admin-row ${!location.active ? "archived" : ""}`}
+                    key={location.id}
+                    role="listitem"
+                  >
+                    <span className="inventory-location-icon">
+                      <MapPin size={14} />
+                    </span>
+                    <span className="inventory-location-admin-copy">
+                      <strong>{location.name}</strong>
+                      {location.description && (
+                        <small>
+                          {location.description ===
+                          "Migrated from office inventory"
+                            ? t("Migrated from office inventory")
+                            : location.description}
+                        </small>
+                      )}
+                    </span>
+                    {!location.active && <Chip>{t("Archived")}</Chip>}
+                    {canManage && (
+                      <Button
+                        type="button"
+                        variant="icon"
+                        className="inventory-location-edit"
+                        aria-label={`${t("Edit")} ${location.name}`}
+                        onClick={() => openModal("location", location.id)}
+                      >
+                        <Pencil size={13} />
+                      </Button>
                     )}
-                  </span>
-                  {!location.active && <Chip>{t("Archived")}</Chip>}
-                  {canManage && (
-                    <Button
-                      type="button"
-                      variant="icon"
-                      className="inventory-location-edit"
-                      aria-label={`${t("Edit")} ${location.name}`}
-                      onClick={() => openModal("location", location.id)}
-                    >
-                      <Pencil size={13} />
-                    </Button>
-                  )}
-                </div>
-              ))}
-              {visibleLocations.length === 0 && (
-                <p className="compact-empty" role="listitem">
-                  {t("Add a storage location to start tracking stock.")}
-                </p>
-              )}
-            </div>
+                  </div>
+                ))}
+              </div>
+            )}
           </section>
         </DialogBackdrop>
       )}

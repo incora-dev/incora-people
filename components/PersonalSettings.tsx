@@ -6,6 +6,7 @@ import { useI18n } from "@/components/LocaleProvider";
 import type { Locale } from "@/lib/i18n";
 import { Button } from "@/components/ui/Button";
 import { Chip } from "@/components/ui/Chip";
+import { EmptyState } from "@/components/ui/EmptyState";
 
 type BugReportRow = {
   id: number;
@@ -120,9 +121,7 @@ export function PersonalSettings({
               </article>
             ))}
             {reports.length === 0 && (
-              <div className="compact-empty personal-bug-report-empty">
-                {t("No bug reports yet.")}
-              </div>
+              <EmptyState>{t("No bug reports yet.")}</EmptyState>
             )}
           </div>
         </section>

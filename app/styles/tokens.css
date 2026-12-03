@@ -13,6 +13,18 @@
   --danger: #d34b4b;
   --shadow: 0 12px 38px rgba(24, 24, 26, 0.07);
 
+  /* Chip (status pill) colours: text on a soft background of the same hue. */
+  --chip-neutral-text: #6d6f74;
+  --chip-neutral-bg: #eeeeeb;
+  --chip-success-text: #207a49;
+  --chip-success-bg: var(--green-soft);
+  --chip-warning-text: #796209;
+  --chip-warning-bg: var(--incora-yellow-soft);
+  --chip-error-text: #a43f3f;
+  --chip-error-bg: #fbeaea;
+  --chip-info-text: #2f5f9e;
+  --chip-info-bg: #e8f0fb;
+
   /* Typography scale: hierarchy comes from size, spacing and contrast.
      Use Regular (400) and Medium (500) for standard UI text. */
   --text-badge: 9px; /* badges, status pills and tags */

@@ -24,6 +24,7 @@ import type {
 import type { TeamTimesheetRowDto } from "@/modules/time/types";
 import { Button } from "@/components/ui/Button";
 import { LinkButton } from "@/components/ui/LinkButton";
+import { Chip } from "@/components/ui/Chip";
 
 type Row = TeamTimesheetRowDto;
 
@@ -222,9 +223,7 @@ export function TeamTimesheets({
         header: "Status",
         minWidth: 80,
         sortValue: (row) => t(row.status),
-        cell: (row) => (
-          <span className={`status-badge ${row.status}`}>{t(row.status)}</span>
-        ),
+        cell: (row) => <Chip status={row.status}>{t(row.status)}</Chip>,
       },
     ],
     [t],

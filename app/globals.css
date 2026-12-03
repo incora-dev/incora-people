@@ -2810,37 +2810,6 @@ kbd {
   gap: 12px;
 }
 
-.roadmap-version,
-.roadmap-status {
-  display: inline-flex;
-  align-items: center;
-  padding: 5px 8px;
-  border-radius: 999px;
-  font-family: var(--font-inter), sans-serif;
-  font-size: var(--text-badge);
-  font-weight: 700;
-}
-
-.roadmap-version {
-  color: #72600c;
-  background: var(--incora-yellow-soft);
-}
-
-.roadmap-status.active {
-  color: #2a6b4a;
-  background: #e8f5ed;
-}
-
-.roadmap-status.nearly {
-  color: #74600a;
-  background: #fff4c9;
-}
-
-.roadmap-status.planned {
-  color: #686a70;
-  background: #eeeeeb;
-}
-
 .roadmap-release-card h3 {
   margin: 14px 0 5px;
   font-size: var(--text-md);
@@ -3042,20 +3011,6 @@ kbd {
 .roadmap-module-status {
   align-self: flex-start;
   margin-top: 10px;
-  padding: 4px 7px;
-  border-radius: 999px;
-  font-size: var(--text-badge);
-  font-weight: 700;
-}
-
-.roadmap-module-status.active {
-  color: #276c49;
-  background: #e7f5ed;
-}
-
-.roadmap-module-status.planned {
-  color: #66686d;
-  background: #eeeeeb;
 }
 
 .roadmap-future-list {
@@ -4099,50 +4054,40 @@ h2 {
   white-space: nowrap;
 }
 
-.status-badge {
+.chip {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  padding: 6px 9px;
+  width: fit-content;
+  padding: 4px 8px;
   border-radius: 999px;
+  color: var(--chip-neutral-text);
+  background: var(--chip-neutral-bg);
   font-family: var(--font-inter), sans-serif;
   font-size: var(--text-badge);
   font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
 }
 
-.status-badge.active {
-  color: #207a49;
-  background: var(--green-soft);
+.chip-success {
+  color: var(--chip-success-text);
+  background: var(--chip-success-bg);
 }
 
-.status-badge.working {
-  color: #207a49;
-  background: var(--green-soft);
+.chip-warning {
+  color: var(--chip-warning-text);
+  background: var(--chip-warning-bg);
 }
 
-.status-badge.probation {
-  color: #7e5b00;
-  background: #fff3c4;
+.chip-error {
+  color: var(--chip-error-text);
+  background: var(--chip-error-bg);
 }
 
-.status-badge.terminated {
-  color: #6d6f74;
-  background: #eeeeeb;
-}
-
-.status-badge.on_leave {
-  color: #785a9b;
-  background: #f0eafa;
-}
-
-.status-badge.neutral {
-  color: #6d6f74;
-  background: #eeeeeb;
-}
-
-.status-badge.inactive {
-  color: #6d6f74;
-  background: #eeeeeb;
+.chip-info {
+  color: var(--chip-info-text);
+  background: var(--chip-info-bg);
 }
 
 .empty-state {
@@ -5065,22 +5010,6 @@ body:has(#history:target) .profile-tabs a[href="#history"]::after {
   font-size: var(--text-xs);
 }
 
-.status-badge.pending,
-.status-badge.awaiting_invitation {
-  color: #796209;
-  background: var(--incora-yellow-soft);
-}
-
-.status-badge.approved {
-  color: #207a49;
-  background: var(--green-soft);
-}
-
-.status-badge.rejected {
-  color: #a43f3f;
-  background: #fbeaea;
-}
-
 .approval-row {
   display: grid;
   grid-template-columns: minmax(170px, 1fr) auto auto;
@@ -5539,7 +5468,7 @@ body:has(#history:target) .profile-tabs a[href="#history"]::after {
   font-size: var(--text-xs);
 }
 
-.setting-card .status-badge {
+.setting-card .chip {
   grid-column: 2;
   justify-self: start;
 }
@@ -7841,11 +7770,6 @@ h2 {
   color: var(--green);
 }
 
-.status-badge.locked {
-  color: #725b00;
-  background: var(--incora-yellow-soft);
-}
-
 .holiday-list small {
   margin-top: 2px;
   color: var(--muted);
@@ -8951,8 +8875,8 @@ h2 {
   letter-spacing: -0.01em;
 }
 
-.settings-section .data-panel-heading span:not(.status-badge):not(.count-pill),
-.leave-workspace .data-panel-heading span:not(.status-badge):not(.count-pill) {
+.settings-section .data-panel-heading span:not(.chip):not(.count-pill),
+.leave-workspace .data-panel-heading span:not(.chip):not(.count-pill) {
   color: var(--muted);
   font-size: var(--text-xs);
   line-height: 1.45;
@@ -8986,15 +8910,6 @@ h2 {
 .settings-section .setting-card strong {
   font-size: var(--text-sm);
   line-height: 1.35;
-}
-
-.settings-section .status-badge,
-.leave-workspace .status-badge {
-  min-height: 24px;
-  padding: 4px 9px;
-  border-radius: 999px;
-  font-size: var(--text-badge);
-  line-height: 1.2;
 }
 
 .settings-section .admin-help {
@@ -12361,25 +12276,6 @@ button.setting-card-link {
   padding-top: 7px;
   border-top: 1px solid var(--border);
 }
-.status-pill {
-  padding: 5px 8px;
-  border-radius: 999px;
-  background: var(--surface-muted);
-  font-size: var(--text-badge);
-  font-weight: 750;
-}
-.status-pill.available {
-  background: #e3f6ea;
-  color: #197548;
-}
-.status-pill.assigned {
-  background: #fff2c1;
-  color: #775100;
-}
-.status-pill.repair {
-  background: #ffe2de;
-  color: #a9362a;
-}
 .knowledge-page-heading {
   align-items: flex-end;
 }
@@ -13634,37 +13530,6 @@ button.setting-card-link {
   margin-top: 4px;
   color: var(--muted);
   font-size: var(--text-xs);
-}
-.one-on-one-schedule-status,
-.risk-status {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: fit-content;
-  padding: 4px 8px;
-  border-radius: 999px;
-  background: var(--surface-muted);
-  color: var(--ink);
-  font-size: var(--text-badge);
-  font-weight: 700;
-  white-space: nowrap;
-}
-.one-on-one-schedule-status.overdue,
-.risk-high_risk,
-.risk-problem {
-  background: #fff0ed;
-  color: #9b3023;
-}
-.risk-low_risk {
-  background: #eaf6ee;
-  color: #23643a;
-}
-.risk-medium_risk {
-  background: #fff4d8;
-  color: #7a5600;
-}
-.risk-unassessed {
-  color: var(--muted);
 }
 .one-on-one-card dl {
   display: grid;
@@ -15569,19 +15434,6 @@ button.setting-card-link {
   gap: 7px;
 }
 
-.compensation-date .compensation-current-badge {
-  display: inline-flex;
-  align-items: center;
-  width: fit-content;
-  padding: 3px 7px;
-  border-radius: 999px;
-  color: #6b5600;
-  background: var(--incora-yellow-soft);
-  font-size: var(--text-badge);
-  font-weight: 700;
-  line-height: 1.2;
-}
-
 .compensation-comment-row {
   display: block;
   min-width: 0;
@@ -16982,7 +16834,7 @@ button.setting-card-link {
   line-height: 1.4;
 }
 
-.inventory-location-admin-row .status-pill {
+.inventory-location-admin-row .chip {
   grid-column: 2;
   grid-row: 2;
   justify-self: start;
@@ -17052,22 +16904,6 @@ button.setting-card-link {
 .inventory-count-choice small {
   color: var(--muted);
   font-size: var(--text-xs);
-}
-
-.inventory-counts-dialog .status-pill {
-  flex: 0 0 auto;
-  padding: 4px 9px;
-  font-size: var(--text-badge);
-}
-
-.inventory-counts-dialog .status-pill.pending {
-  background: #fff2c1;
-  color: #775100;
-}
-
-.inventory-counts-dialog .status-pill.success {
-  background: #e3f6ea;
-  color: #197548;
 }
 
 .inventory-count-list > .compact-empty,
@@ -17194,7 +17030,7 @@ button.setting-card-link {
     padding: 10px;
   }
 
-  .inventory-location-admin-row .status-pill {
+  .inventory-location-admin-row .chip {
     grid-column: 2;
     justify-self: start;
   }
@@ -18020,11 +17856,6 @@ button.setting-card-link {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-}
-
-.status-badge.withdrawn {
-  color: #6d6f74;
-  background: #eeeeeb;
 }
 
 .employee-leave-approval {

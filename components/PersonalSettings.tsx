@@ -5,6 +5,7 @@ import { Bug, Check, Languages } from "lucide-react";
 import { useI18n } from "@/components/LocaleProvider";
 import type { Locale } from "@/lib/i18n";
 import { Button } from "@/components/ui/Button";
+import { Chip } from "@/components/ui/Chip";
 
 type BugReportRow = {
   id: number;
@@ -99,13 +100,13 @@ export function PersonalSettings({
                   </small>
                 </div>
                 <div className="personal-bug-report-meta">
-                  <span
-                    className={`status-badge ${
+                  <Chip
+                    status={
                       report.status === "resolved" ? "approved" : "pending"
-                    }`}
+                    }
                   >
                     {report.status === "resolved" ? t("Resolved") : t("Open")}
-                  </span>
+                  </Chip>
                   {report.screenshotFileId && (
                     <a
                       href={`/api/files/${report.screenshotFileId}`}

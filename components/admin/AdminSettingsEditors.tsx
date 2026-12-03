@@ -14,6 +14,7 @@ import type {
   ReportingPersonDto,
 } from "@/modules/admin/types";
 import { Button } from "@/components/ui/Button";
+import { Chip } from "@/components/ui/Chip";
 
 export function LeavePolicyDialog({
   policy,
@@ -245,11 +246,9 @@ export function ExpensePolicySettings({
           <h2>{t("Reimbursement policy")}</h2>
           <span>{t("Limits apply to every active employee account")}</span>
         </div>
-        <span
-          className={`status-badge ${policy.enabled ? "active" : "inactive"}`}
-        >
+        <Chip status={policy.enabled ? "active" : "inactive"}>
           {policy.enabled ? t("Enabled") : t("Disabled")}
-        </span>
+        </Chip>
       </div>
       <form className="form-grid policy-form" onSubmit={submit}>
         <label className="span-two">

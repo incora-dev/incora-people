@@ -28,6 +28,7 @@ import { isEmployeeDeletionConfirmed } from "@/modules/people/deletion-policy";
 import { Button } from "@/components/ui/Button";
 import { buttonClassName as buttonStyles } from "@/components/ui/button-styles";
 import { LinkButton } from "@/components/ui/LinkButton";
+import { Chip } from "@/components/ui/Chip";
 
 type EditablePrivateDetails = {
   taxCode: string | null;
@@ -454,11 +455,11 @@ export function EmployeeProfileActions({
                 >
                   <div className="profile-invitation-summary-heading">
                     <strong>{t("Invitation")}</strong>
-                    <span
-                      className={`status-badge ${invitationStatusClass(
+                    <Chip
+                      status={invitationStatusClass(
                         latestInvitation?.status,
                         invitationSummaryState.invitationState,
-                      )}`}
+                      )}
                     >
                       {t(
                         invitationStatusLabel(
@@ -466,7 +467,7 @@ export function EmployeeProfileActions({
                           invitationSummaryState.invitationState,
                         ),
                       )}
-                    </span>
+                    </Chip>
                   </div>
                   {invitationSummaryState.invitationState === "pending" &&
                     invitationSummaryState.expiresAt && (

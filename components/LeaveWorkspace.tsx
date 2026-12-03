@@ -22,6 +22,7 @@ import { LeaveRequestDialog } from "@/components/LeaveRequestDialog";
 import { formatCount } from "@/lib/i18n";
 import { Button } from "@/components/ui/Button";
 import { LinkButton } from "@/components/ui/LinkButton";
+import { Chip } from "@/components/ui/Chip";
 
 type Balance = {
   id: number;
@@ -421,11 +422,7 @@ export function LeaveWorkspace({
 
 function Status({ value }: { value: string }) {
   const { t } = useI18n();
-  return (
-    <span className={`status-badge ${value}`}>
-      {t(value.replace("_", " "))}
-    </span>
-  );
+  return <Chip status={value}>{t(value.replace("_", " "))}</Chip>;
 }
 
 function formatDateRange(start: string, end: string, locale: "uk" | "en") {

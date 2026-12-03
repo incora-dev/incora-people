@@ -28,6 +28,7 @@ import {
 import { translateRoadmap } from "@/lib/roadmap-i18n";
 import { getCurrentUser } from "@/lib/auth";
 import { redirect } from "next/navigation";
+import { Chip } from "@/components/ui/Chip";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { locale } = await getServerI18n();
@@ -496,12 +497,18 @@ export default async function RoadmapPage() {
           {releases.map((release) => (
             <article className="panel roadmap-release-card" key={release.name}>
               <div className="roadmap-release-topline">
-                <span className="roadmap-version">{release.code}</span>
-                <span
-                  className={`roadmap-status ${release.progress >= 80 ? "nearly" : release.progress < 50 ? "planned" : "active"}`}
+                <Chip tone="warning">{release.code}</Chip>
+                <Chip
+                  status={
+                    release.progress >= 80
+                      ? "nearly"
+                      : release.progress < 50
+                        ? "planned"
+                        : "active"
+                  }
                 >
                   {r(release.status)}
-                </span>
+                </Chip>
               </div>
               <h3>{r(release.name)}</h3>
               <p>{r(release.description)}</p>
@@ -559,12 +566,10 @@ export default async function RoadmapPage() {
           {mvp2Releases.map((release) => (
             <article className="panel roadmap-release-card" key={release.code}>
               <div className="roadmap-release-topline">
-                <span className="roadmap-version">{release.code}</span>
-                <span
-                  className={`roadmap-status ${release.progress ? "active" : "planned"}`}
-                >
+                <Chip tone="warning">{release.code}</Chip>
+                <Chip status={release.progress ? "active" : "planned"}>
                   {r(release.progress ? "In development" : "Planned")}
-                </span>
+                </Chip>
               </div>
               <h3>{r(release.name)}</h3>
               <p>{r(release.description)}</p>
@@ -672,15 +677,12 @@ export default async function RoadmapPage() {
                 <div className="roadmap-progress-track" aria-hidden="true">
                   <span style={{ width: `${progress}%` }} />
                 </div>
-                <span
-                  className={
-                    progress === 0
-                      ? "roadmap-module-status planned"
-                      : "roadmap-module-status active"
-                  }
+                <Chip
+                  className="roadmap-module-status"
+                  status={progress === 0 ? "planned" : "active"}
                 >
                   {r(status)}
-                </span>
+                </Chip>
               </article>
             ),
           )}
@@ -697,7 +699,7 @@ export default async function RoadmapPage() {
         <div className="panel roadmap-future-list">
           {futureReleases.map((release) => (
             <article key={release.code}>
-              <span className="roadmap-version">v{release.code}</span>
+              <Chip tone="warning">v{release.code}</Chip>
               <div>
                 <h3>{r(release.name)}</h3>
                 <p>{r(release.scope)}</p>

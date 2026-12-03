@@ -42,6 +42,7 @@ import { OrgPlacementFields } from "@/components/OrgPlacementFields";
 import { addCalendarMonths } from "@/modules/people/dates";
 import { Button } from "@/components/ui/Button";
 import { LinkButton } from "@/components/ui/LinkButton";
+import { Chip } from "@/components/ui/Chip";
 
 export function EmployeeDirectory({
   employees,
@@ -472,9 +473,9 @@ export function EmployeeDirectory({
         hideBelow: smallPhone,
         sortValue: (employee) => formatStatus(employee.lifecycleStatus, t),
         cell: (employee) => (
-          <span className={`status-badge ${employee.lifecycleStatus}`}>
+          <Chip status={employee.lifecycleStatus}>
             {formatStatus(employee.lifecycleStatus, t)}
-          </span>
+          </Chip>
         ),
       },
       ...(showInvitationState
@@ -487,11 +488,9 @@ export function EmployeeDirectory({
               sortValue: (employee: EmployeeDirectoryItem) =>
                 formatInvitationState(employee.invitationState, t),
               cell: (employee: EmployeeDirectoryItem) => (
-                <span
-                  className={`status-badge ${invitationStateClass(employee.invitationState)}`}
-                >
+                <Chip status={invitationStateClass(employee.invitationState)}>
                   {formatInvitationState(employee.invitationState, t)}
-                </span>
+                </Chip>
               ),
             },
           ]

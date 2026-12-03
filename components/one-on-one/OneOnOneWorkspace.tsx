@@ -37,6 +37,7 @@ import {
   type OneOnOneScheduleMode,
 } from "@/modules/one-on-one/domain";
 import { Button } from "@/components/ui/Button";
+import { Chip } from "@/components/ui/Chip";
 
 type Person = {
   id: number;
@@ -1170,9 +1171,9 @@ export function OneOnOneWorkspace({
                         {plan.employee.team ? ` · ${plan.employee.team}` : ""}
                       </p>
                     </div>
-                    <span className={`one-on-one-schedule-status ${view}`}>
+                    <Chip status={view}>
                       {view === "overdue" ? t("Overdue") : t("Scheduled")}
-                    </span>
+                    </Chip>
                   </header>
                   <dl>
                     <div>
@@ -1437,11 +1438,9 @@ export function OneOnOneWorkspace({
                         </p>
                       </div>
                       {meeting.canReadStructured && (
-                        <span
-                          className={`risk-status risk-${meeting.riskStatus ?? "unassessed"}`}
-                        >
+                        <Chip status={meeting.riskStatus ?? "unassessed"}>
                           {riskText(meeting.riskStatus, t)}
-                        </span>
+                        </Chip>
                       )}
                     </header>
                     {meeting.canReadStructured ? (

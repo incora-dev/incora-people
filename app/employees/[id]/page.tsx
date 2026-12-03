@@ -88,6 +88,7 @@ import {
   toEmployeeEditDto,
 } from "@/modules/people/privacy";
 import { buttonClassName } from "@/components/ui/button-styles";
+import { Chip } from "@/components/ui/Chip";
 
 export const metadata: Metadata = { title: "Employee profile" };
 
@@ -296,13 +297,13 @@ export default async function EmployeeProfile({
         canEdit={!isPreview && (access.managePeople || isSelf)}
       >
         <div className="profile-title">
-          <span className={`status-badge ${employee.status}`}>
+          <Chip status={employee.status}>
             {employee.status === "inactive"
               ? t("Inactive")
               : employee.status === "on_leave"
                 ? t("On leave")
                 : t("Active")}
-          </span>
+          </Chip>
           <h1>
             {employee.firstName} {employee.lastName}
           </h1>

@@ -4,6 +4,7 @@ import { Box, ExternalLink } from "lucide-react";
 import { useI18n } from "@/components/LocaleProvider";
 import { ProfileCardHeading } from "@/components/ProfileCardHeading";
 import { LinkButton } from "@/components/ui/LinkButton";
+import { Chip } from "@/components/ui/Chip";
 
 type EmployeeAsset = {
   id: number;
@@ -66,9 +67,7 @@ export function EmployeeAssets({
               )}
               {asset.note && <small>{asset.note}</small>}
             </div>
-            <span className={`status-pill ${asset.status}`}>
-              {t(asset.status)}
-            </span>
+            <Chip status={asset.status}>{t(asset.status)}</Chip>
           </section>
         ))}
         {assets.length === 0 && (

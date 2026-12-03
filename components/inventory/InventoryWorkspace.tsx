@@ -36,6 +36,7 @@ import type {
 import { getDateContext } from "@/modules/shared/date";
 import { addCalendarDays } from "@/modules/people/dates";
 import { Button } from "@/components/ui/Button";
+import { Chip } from "@/components/ui/Chip";
 
 type ModalKind =
   | "category"
@@ -1476,13 +1477,15 @@ export function InventoryWorkspace({
                           {t("items")}
                         </small>
                       </span>
-                      <span
-                        className={`status-pill ${count.status === "finalized" ? "success" : "pending"}`}
+                      <Chip
+                        status={
+                          count.status === "finalized" ? "success" : "pending"
+                        }
                       >
                         {count.status === "finalized"
                           ? t("Finalized")
                           : t("Draft")}
-                      </span>
+                      </Chip>
                     </button>
                   ))}
                   {data.counts.length === 0 && (
@@ -1516,13 +1519,17 @@ export function InventoryWorkspace({
                               : t("Legacy location-wide draft")}
                         </small>
                       </div>
-                      <span
-                        className={`status-pill ${selectedCount.status === "finalized" ? "success" : "pending"}`}
+                      <Chip
+                        status={
+                          selectedCount.status === "finalized"
+                            ? "success"
+                            : "pending"
+                        }
                       >
                         {selectedCount.status === "finalized"
                           ? t("Finalized")
                           : t("Draft")}
-                      </span>
+                      </Chip>
                     </div>
                     {selectedCount.status === "draft" && !readOnlyPreview ? (
                       <>
@@ -1830,7 +1837,7 @@ export function InventoryWorkspace({
                     )}
                   </span>
                   {!location.active && (
-                    <span className="status-pill pending">{t("Archived")}</span>
+                    <Chip status="pending">{t("Archived")}</Chip>
                   )}
                   {canManage && (
                     <Button

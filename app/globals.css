@@ -4124,7 +4124,6 @@ h2 {
   align-content: center;
   justify-items: center;
   gap: 8px;
-  padding: 16px 10px;
   text-align: center;
 }
 
@@ -17119,7 +17118,6 @@ button.setting-card-link {
     border-top: 1px solid var(--line);
   }
 
-  .employee-profile-workspace .profile-compensation-card > .empty-state,
   .profile-compensation-card > .form-error,
   .profile-compensation-card > [role="status"] {
     margin: 0;
@@ -17128,10 +17126,6 @@ button.setting-card-link {
     border-top: 1px solid var(--line);
     border-radius: 0;
     background: transparent;
-  }
-
-  .employee-profile-workspace .profile-compensation-card > .empty-state {
-    padding: 16px 10px;
   }
 }
 

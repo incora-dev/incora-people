@@ -12,4 +12,21 @@
   --green-soft: #e8f7ef;
   --danger: #d34b4b;
   --shadow: 0 12px 38px rgba(24, 24, 26, 0.07);
+
+  /* Typography scale: hierarchy comes from size, spacing and contrast.
+     Use Regular (400) and Medium (500) for standard UI text. */
+  --text-badge: 9px; /* badges, status pills and tags */
+  --text-table-head: 11px; /* table column headers */
+  --text-xs: 12px; /* helper text, statuses, badges, buttons */
+  --text-sm: 12px; /* body, field labels and values, inputs */
+  --text-nav: 14px; /* navigation menu and tabs */
+  --text-md: 16px; /* larger body and field values */
+  --text-lg: 18px; /* block and card titles */
+  --text-xl: 20px; /* section titles */
+  --text-page-title: 28px; /* main page headings (24-28px) */
+  --text-metric: 28px; /* numeric indicators (28-32px) */
+  --font-weight-regular: 400;
+  --font-weight-medium: 500;
+  --line-height-body: 1.45;
+  --line-height-heading: 1.25;
 }

@@ -23,6 +23,7 @@ import { formatCount } from "@/lib/i18n";
 import { Button } from "@/components/ui/Button";
 import { LinkButton } from "@/components/ui/LinkButton";
 import { Chip } from "@/components/ui/Chip";
+import { EmptyState } from "@/components/ui/EmptyState";
 
 type Balance = {
   id: number;
@@ -326,9 +327,7 @@ export function LeaveWorkspace({
             </p>
           )}
           {approvalRows.length === 0 ? (
-            <div className="compact-empty">
-              <Check size={18} /> {t("You’re all caught up.")}
-            </div>
+            <EmptyState icon={Check}>{t("You’re all caught up.")}</EmptyState>
           ) : (
             <div className="approval-list compact-approvals">
               {approvalRows.map((item) => (

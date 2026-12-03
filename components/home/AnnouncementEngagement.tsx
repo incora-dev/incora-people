@@ -4,6 +4,7 @@ import { FormEvent, useState } from "react";
 import { MessageCircle, Send } from "lucide-react";
 import { useI18n } from "@/components/LocaleProvider";
 import { Button } from "@/components/ui/Button";
+import { EmptyState } from "@/components/ui/EmptyState";
 
 export type AnnouncementEngagementDto = {
   comments: {
@@ -126,9 +127,9 @@ export function AnnouncementEngagement({
           </article>
         ))}
         {engagement.comments.length === 0 && (
-          <p className="compact-empty">
+          <EmptyState as="p">
             {t("No comments yet. Be the first to respond.")}
-          </p>
+          </EmptyState>
         )}
       </div>
 

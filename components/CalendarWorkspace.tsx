@@ -12,6 +12,7 @@ import {
   type LeaveCalendarEvent,
 } from "@/modules/leave/calendar";
 import { Button } from "@/components/ui/Button";
+import { EmptyState } from "@/components/ui/EmptyState";
 
 export function CalendarWorkspace({
   events,
@@ -210,9 +211,9 @@ export function CalendarWorkspace({
           );
         })}
         {visible.length === 0 && (
-          <div className="calendar-empty">
+          <EmptyState variant="centered" className="calendar-empty">
             {t("No approved leave in this month.")}
-          </div>
+          </EmptyState>
         )}
       </section>
       <section
@@ -274,9 +275,9 @@ export function CalendarWorkspace({
           );
         })}
         {visible.length === 0 && (
-          <div className="calendar-empty">
+          <EmptyState variant="centered" className="calendar-empty">
             {t("No approved leave in this month.")}
-          </div>
+          </EmptyState>
         )}
       </section>
       {leaveDialogOpen && !readOnlyPreview && (

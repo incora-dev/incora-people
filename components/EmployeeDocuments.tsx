@@ -16,6 +16,7 @@ import { FileField } from "@/components/ui/FileField";
 import { FilePreviewDialog } from "@/components/ui/FilePreviewDialog";
 import { Button } from "@/components/ui/Button";
 import { LinkButton } from "@/components/ui/LinkButton";
+import { EmptyState } from "@/components/ui/EmptyState";
 
 type DocumentRow = {
   id: string;
@@ -361,17 +362,17 @@ export function EmployeeDocuments({
                 </div>
               ))}
               {folder.documents.length === 0 && (
-                <div className="compact-empty profile-empty-state">
-                  <FileText size={17} /> {t("No documents in this folder.")}
-                </div>
+                <EmptyState variant="boxed" icon={FileText}>
+                  {t("No documents in this folder.")}
+                </EmptyState>
               )}
             </div>
           </section>
         ))}
         {groups.length === 0 && (
-          <div className="compact-empty profile-empty-state">
-            <Folder size={17} /> {t("No document folders yet.")}
-          </div>
+          <EmptyState variant="boxed" icon={Folder}>
+            {t("No document folders yet.")}
+          </EmptyState>
         )}
       </div>
     </article>

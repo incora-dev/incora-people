@@ -37,6 +37,7 @@ import { getDateContext } from "@/modules/shared/date";
 import { addCalendarDays } from "@/modules/people/dates";
 import { Button } from "@/components/ui/Button";
 import { Chip } from "@/components/ui/Chip";
+import { EmptyState } from "@/components/ui/EmptyState";
 
 type ModalKind =
   | "category"
@@ -1026,9 +1027,9 @@ export function InventoryWorkspace({
               </div>
             ))}
             {visibleCategories.length === 0 && (
-              <p className="compact-empty" role="listitem">
+              <EmptyState as="p" role="listitem">
                 {t("No inventory categories yet.")}
-              </p>
+              </EmptyState>
             )}
           </div>
         </aside>
@@ -1114,9 +1115,9 @@ export function InventoryWorkspace({
                 </button>
               ))}
               {activeGroups.length === 0 && (
-                <p className="compact-empty">
+                <EmptyState as="p">
                   {t("No groups in this category yet.")}
-                </p>
+                </EmptyState>
               )}
             </div>
           </section>
@@ -1411,9 +1412,9 @@ export function InventoryWorkspace({
                   );
                 })}
                 {activeLocations.length === 0 && (
-                  <p className="compact-empty">
+                  <EmptyState as="p">
                     {t("No storage locations configured.")}
-                  </p>
+                  </EmptyState>
                 )}
               </div>
             </section>
@@ -1489,9 +1490,9 @@ export function InventoryWorkspace({
                     </button>
                   ))}
                   {data.counts.length === 0 && (
-                    <p className="compact-empty">
+                    <EmptyState as="p">
                       {t("No inventory counts yet.")}
-                    </p>
+                    </EmptyState>
                   )}
                 </div>
                 {selectedCount && (
@@ -1851,9 +1852,9 @@ export function InventoryWorkspace({
                 </div>
               ))}
               {visibleLocations.length === 0 && (
-                <p className="compact-empty" role="listitem">
+                <EmptyState as="p" role="listitem">
                   {t("Add a storage location to start tracking stock.")}
-                </p>
+                </EmptyState>
               )}
             </div>
           </section>

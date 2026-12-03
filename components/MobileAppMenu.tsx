@@ -25,6 +25,7 @@ import {
 } from "lucide-react";
 import { useI18n } from "@/components/LocaleProvider";
 import { Button } from "@/components/ui/Button";
+import { EmptyState } from "@/components/ui/EmptyState";
 
 type SearchResult = {
   id: number;
@@ -241,7 +242,9 @@ export function MobileAppMenu({
                 </span>
               </Link>
             ))}
-            {results.length === 0 && <p>{t("No matching people.")}</p>}
+            {results.length === 0 && (
+              <EmptyState as="p">{t("No matching people.")}</EmptyState>
+            )}
           </div>
         )}
 

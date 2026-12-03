@@ -15,6 +15,7 @@ import {
   type KnowledgeSection,
 } from "@/components/knowledge/KnowledgeWorkspace";
 import { Button } from "@/components/ui/Button";
+import { EmptyState } from "@/components/ui/EmptyState";
 
 type SectionDetail = Omit<
   KnowledgeSection,
@@ -206,12 +207,15 @@ export function KnowledgeSectionView({
             </a>
           ))}
           {section.articles.length === 0 && (
-            <div className="compact-empty knowledge-empty">
-              <strong>{t("No articles in this section yet.")}</strong>
+            <EmptyState
+              variant="centered"
+              title={t("No articles in this section yet.")}
+              className="knowledge-empty"
+            >
               {canManage && (
                 <span>{t("Create the first instruction for your team.")}</span>
               )}
-            </div>
+            </EmptyState>
           )}
         </div>
       </section>

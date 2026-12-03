@@ -19,6 +19,7 @@ import { DateField } from "@/components/ui/DateField";
 import { SearchableEmployeeSelect } from "@/components/ui/SearchableEmployeeSelect";
 import type { PeopleTaskDto, TaskAssigneeDto } from "@/modules/tasks/types";
 import { Button } from "@/components/ui/Button";
+import { EmptyState } from "@/components/ui/EmptyState";
 
 export function TaskWorkspace({
   tasks: initialTasks,
@@ -170,9 +171,9 @@ export function TaskWorkspace({
             </section>
           ))}
           {visible.length === 0 && (
-            <div className="panel compact-empty">
-              <Check size={18} /> {t("Nothing in this list.")}
-            </div>
+            <EmptyState icon={Check} className="panel">
+              {t("Nothing in this list.")}
+            </EmptyState>
           )}
         </div>
 

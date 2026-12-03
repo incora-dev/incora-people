@@ -12,6 +12,7 @@ import {
   type AssetFilters,
   type AssetFilterValue,
 } from "@/modules/assets/filter-options";
+import { EmptyState } from "@/components/ui/EmptyState";
 
 type Option = {
   value: string;
@@ -270,7 +271,7 @@ export function AssetFilterMenu({
               .filter(matches)
               .map((option) => renderOption(active, option))}
             {active.options.filter(matches).length === 0 && (
-              <li className="asset-filter-empty">{t("No values")}</li>
+              <EmptyState as="li">{t("No values")}</EmptyState>
             )}
           </ul>
           {active.presence && (

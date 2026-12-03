@@ -758,17 +758,26 @@ const uk = {
     "Не можна видалити власний обліковий запис.",
   "Protected administrator identities cannot be deleted.":
     "Не можна видалити захищені облікові записи адміністраторів.",
-  "Only an ordinary employee record can be permanently deleted.":
-    "Назавжди можна видалити лише профіль звичайного працівника.",
-  "The employee and account relationship is missing or ambiguous.":
-    "Зв’язок між профілем працівника й обліковим записом відсутній або неоднозначний.",
-  "This employee has missing, changed, or additional employment history and cannot be permanently deleted.":
-    "Історія працевлаштування відсутня, змінена або містить додаткові записи, тому профіль не можна видалити назавжди.",
-  "This employee has used or adjusted leave records and cannot be permanently deleted.":
-    "Для працівника є використані або скориговані записи відпусток, тому його не можна видалити назавжди.",
+  "This profile has linked records that block permanent deletion.":
+    "До профілю прив’язані записи, які не дозволяють видалити його назавжди.",
+  "Checking linked records…": "Перевіряємо пов’язані записи…",
+  "Could not verify employee dependencies.":
+    "Не вдалося перевірити пов’язані записи працівника.",
+  "Deletion is blocked": "Видалення заблоковано",
+  "Will be deleted": "Буде видалено",
+  "Will be kept": "Буде збережено",
+  "System account": "Обліковий запис у системі",
+  "Employee profile": "Профіль працівника",
+  "Unused leave balances": "Невикористані баланси відсутностей",
+  "Company assets access grants": "Доступи до сторінки Company assets",
+  "Sign-in sessions and devices": "Сесії входу та пристрої",
+  "In-app notifications": "Сповіщення в системі",
+  "View-as preview sessions": "Сесії перегляду від імені",
+  "Invitation history, unlinked from the profile":
+    "Історія запрошень (без прив’язки до профілю)",
+  "Deletion audit record": "Запис про видалення в журналі аудиту",
   "This employee has linked HR, financial, document, asset, or shared business records and cannot be permanently deleted.":
     "До працівника прив’язані кадрові, фінансові, документні, майнові або спільні робочі записи, тому його не можна видалити назавжди.",
-  "Related records:": "Пов’язані записи:",
   "Compensation or payroll history": "Історія компенсацій або нарахувань",
   "Employment or termination history":
     "Історія працевлаштування або звільнення",
@@ -779,11 +788,30 @@ const uk = {
     "Документи або файли, що підлягають збереженню",
   "Asset records": "Записи про майно та активи",
   "Timekeeping records": "Записи обліку робочого часу",
-  "Manager or reporting relationships": "Зв’язки керівника та підлеглих",
+  Subordinates: "Підлеглі",
+  "Manager in other employees' history":
+    "Керівник в історії працевлаштування інших працівників",
+  "Team or department leadership": "Керівництво командою чи відділом",
+  "Assigned tasks": "Призначені завдання",
+  "Work mode records": "Записи режиму роботи",
+  "Private personal details": "Приватні персональні дані",
+  "Game scores": "Результати в іграх",
+  "Knowledge base article access": "Доступи до статей бази знань",
+  "Bug reports": "Звіти про помилки",
+  "View-as audit log": "Журнал перегляду від імені",
+  "Administrator protection": "Захист адміністратора",
+  "Announcement comments, reactions and votes":
+    "Коментарі, реакції та голоси в оголошеннях",
+  "Other employees' terminations, task recipient cleared":
+    "Звільнення інших працівників (без отримувача задач)",
+  "Administrator protection grants, grantor cleared":
+    "Захист адміністраторів (без того, хто надав)",
+  "Other employees' 1:1 meetings, creator cleared":
+    "Зустрічі 1:1 інших працівників (без автора)",
+  "Invitations sent by this person, sender cleared":
+    "Запрошення, надіслані цією людиною (без відправника)",
   "Employee profile records": "Додаткові кадрові записи профілю",
   "Pending notification records": "Необроблені сповіщення",
-  "Invitation delivery in progress": "Запрошення ще надсилається",
-  "Account-linked records": "Інші записи облікового запису",
   "Other linked business records": "Інші пов’язані робочі записи",
   "Confirm that this is an erroneous or test employee and type the employee name exactly.":
     "Підтвердьте, що профіль помилковий або тестовий, і введіть точне ім’я працівника.",

@@ -8,6 +8,7 @@ import type {
   DataTableColumn,
   DataTableRowAction,
 } from "@/components/ui/DataTable/types";
+import { Chip } from "@/components/ui/Chip";
 
 type BugTicket = {
   id: number;
@@ -121,13 +122,9 @@ export function BugTicketSettings() {
         // "open" sorts before "resolved".
         sortValue: (report) => report.status,
         cell: (report) => (
-          <span
-            className={`status-badge ${
-              report.status === "resolved" ? "approved" : "pending"
-            }`}
-          >
+          <Chip status={report.status === "resolved" ? "approved" : "pending"}>
             {report.status === "resolved" ? t("Resolved") : t("Open")}
-          </span>
+          </Chip>
         ),
       },
     ],

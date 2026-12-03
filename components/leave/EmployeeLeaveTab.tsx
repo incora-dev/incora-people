@@ -56,6 +56,7 @@ import type {
   ProfileLeaveType,
 } from "@/modules/leave/profile";
 import { Button } from "@/components/ui/Button";
+import { Chip } from "@/components/ui/Chip";
 
 type IconType = ComponentType<{ size?: number }>;
 
@@ -492,9 +493,9 @@ function LeaveRequestsCard({
       exportValue: (item) => t(STATUS_LABELS[item.status] ?? item.status),
       cell: (item) => (
         <span className="employee-leave-status">
-          <span className={`status-badge ${item.status}`}>
+          <Chip status={item.status}>
             {t(STATUS_LABELS[item.status] ?? item.status)}
-          </span>
+          </Chip>
           {item.status !== "pending" && <ApprovalMark request={item} />}
         </span>
       ),

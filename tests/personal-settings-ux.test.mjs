@@ -32,7 +32,7 @@ test("account and personal settings stay compact without removing core actions",
   assert.match(settings, /Your bug reports/);
   assert.match(settings, /reports\.map/);
   assert.match(settings, /No bug reports yet\./);
-  assert.match(settings, /status-badge/);
+  assert.match(settings, /<Chip/);
   assert.doesNotMatch(
     settings,
     /Reimbursements|Default work mode|\/api\/work-mode/,

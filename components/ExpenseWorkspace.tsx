@@ -21,6 +21,7 @@ import { DialogBackdrop } from "@/components/ui/DialogBackdrop";
 import { DateField } from "@/components/ui/DateField";
 import { formatCount } from "@/lib/i18n";
 import { Button } from "@/components/ui/Button";
+import { Chip } from "@/components/ui/Chip";
 
 type Policy = {
   id: number;
@@ -264,11 +265,7 @@ export function ExpenseWorkspace({
         header: "Status",
         minWidth: 110,
         sortValue: (item) => t(item.status),
-        cell: (item) => (
-          <span className={`status-badge ${item.status}`}>
-            {t(item.status)}
-          </span>
-        ),
+        cell: (item) => <Chip status={item.status}>{t(item.status)}</Chip>,
       },
     ],
     [t],

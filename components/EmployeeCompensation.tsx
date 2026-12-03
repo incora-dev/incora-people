@@ -10,6 +10,7 @@ import { ProfileCardHeading } from "@/components/ProfileCardHeading";
 import { useI18n } from "@/components/LocaleProvider";
 import type { CompensationListItem } from "@/modules/compensation/contracts";
 import { Button } from "@/components/ui/Button";
+import { Chip } from "@/components/ui/Chip";
 
 type RevealedAmount = { amountCents: number; currency: string };
 
@@ -194,11 +195,7 @@ export function EmployeeCompensation({
             "Effective from",
             <>
               {formatDate(item.effectiveFrom, locale)}
-              {item.isCurrent && (
-                <span className="compensation-current-badge">
-                  {t("Current")}
-                </span>
-              )}
+              {item.isCurrent && <Chip tone="warning">{t("Current")}</Chip>}
             </>,
             "compensation-date",
           ),

@@ -1919,7 +1919,11 @@ test("People directory provides lifecycle and sorting controls without exposing 
     styles,
     /.filter-dropdown[\s\S]*max-height:[^;]+;[\s\S]*overflow-y:\s*auto/,
   );
-  assert.match(styles, /\.status-badge\.probation/);
+  assert.match(styles, /\.chip-warning/);
+  assert.match(
+    await source("components/ui/chip-tone.ts"),
+    /probation: "warning"/,
+  );
   assert.match(i18n, /"Name: A–Z": "Ім’я: А–Я"/);
   assert.match(i18n, /"Terminated employees": "Звільнені"/);
 

@@ -13,6 +13,7 @@ import { DataTable } from "@/components/ui/DataTable/DataTable";
 import type { DataTableColumn } from "@/components/ui/DataTable/types";
 import type { TimeProjectDto } from "@/modules/admin/types";
 import { Button } from "@/components/ui/Button";
+import { Chip } from "@/components/ui/Chip";
 
 /**
  * Time projects: a form to add one and a table of all projects. Archiving or
@@ -141,11 +142,9 @@ export function TimeProjectSettings({
         minWidth: 110,
         sortValue: (project) => (project.active ? 0 : 1),
         cell: (project) => (
-          <span
-            className={`status-badge ${project.active ? "active" : "inactive"}`}
-          >
+          <Chip status={project.active ? "active" : "inactive"}>
             {project.active ? t("Active") : t("Archived")}
-          </span>
+          </Chip>
         ),
       },
     ],

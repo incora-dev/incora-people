@@ -4094,7 +4094,7 @@ h2 {
   gap: 8px;
   min-width: 0;
   margin: 0;
-  padding: 24px 16px;
+  padding: 16px 10px;
   color: var(--muted);
   font-size: var(--text-xs);
   line-height: 1.45;

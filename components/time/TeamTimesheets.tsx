@@ -25,6 +25,7 @@ import type { TeamTimesheetRowDto } from "@/modules/time/types";
 import { Button } from "@/components/ui/Button";
 import { LinkButton } from "@/components/ui/LinkButton";
 import { Chip } from "@/components/ui/Chip";
+import { Avatar } from "@/components/ui/Avatar";
 
 type Row = TeamTimesheetRowDto;
 
@@ -143,10 +144,11 @@ export function TeamTimesheets({
             className="employee-person-cell"
             href={`/employees/${row.employeeId}`}
           >
-            <span className="avatar small">
-              {row.firstName[0]}
-              {row.lastName[0]}
-            </span>
+            <Avatar
+              size="sm"
+              firstName={row.firstName}
+              lastName={row.lastName}
+            />
             <span>
               <strong>
                 {row.firstName} {row.lastName}

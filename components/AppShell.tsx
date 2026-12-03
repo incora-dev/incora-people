@@ -37,6 +37,7 @@ import { MVP2_PROGRESS } from "@/lib/product-progress";
 import { localizeNotification } from "@/lib/notification-text";
 import { Button } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
+import { Avatar } from "@/components/ui/Avatar";
 
 const navigation = [
   { href: "/", label: "Home", icon: LayoutDashboard },
@@ -471,11 +472,12 @@ export function AppShell({
           )}
           {previewMode ? (
             <div className="sidebar-user preview-user-identity">
-              <span className="avatar small">
-                {session
-                  ? `${session.user.firstName[0] ?? ""}${session.user.lastName[0] ?? ""}`
-                  : "…"}
-              </span>
+              <Avatar
+                size="sm"
+                firstName={session?.user.firstName}
+                lastName={session?.user.lastName}
+                fallback={session ? undefined : "…"}
+              />
               <span>
                 <strong>
                   {session
@@ -501,11 +503,12 @@ export function AppShell({
                 setUserOpen((open) => !open);
               }}
             >
-              <span className="avatar small">
-                {session
-                  ? `${session.user.firstName[0] ?? ""}${session.user.lastName[0] ?? ""}`
-                  : "…"}
-              </span>
+              <Avatar
+                size="sm"
+                firstName={session?.user.firstName}
+                lastName={session?.user.lastName}
+                fallback={session ? undefined : "…"}
+              />
               <span>
                 <strong>
                   {session
@@ -617,10 +620,11 @@ export function AppShell({
                     key={person.id}
                     onClick={() => setSearchOpen(false)}
                   >
-                    <span className="avatar small">
-                      {person.firstName[0]}
-                      {person.lastName[0]}
-                    </span>
+                    <Avatar
+                      size="sm"
+                      firstName={person.firstName}
+                      lastName={person.lastName}
+                    />
                     <span>
                       <strong>
                         {person.firstName} {person.lastName}

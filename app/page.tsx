@@ -25,6 +25,7 @@ import { getDashboardData } from "@/modules/dashboard/queries";
 import { getDateContext } from "@/modules/shared/date";
 import { formatCount } from "@/lib/i18n";
 import { EmptyState } from "@/components/ui/EmptyState";
+import { Avatar } from "@/components/ui/Avatar";
 
 export const metadata: Metadata = { title: "Dashboard" };
 export const dynamic = "force-dynamic";
@@ -162,10 +163,11 @@ export default async function Home() {
                   href={`/employees/${person.id}`}
                   key={person.id}
                 >
-                  <span className="avatar small">
-                    {person.firstName[0]}
-                    {person.lastName[0]}
-                  </span>
+                  <Avatar
+                    size="sm"
+                    firstName={person.firstName}
+                    lastName={person.lastName}
+                  />
                   <span className="person-copy">
                     <strong>
                       {person.firstName} {person.lastName}

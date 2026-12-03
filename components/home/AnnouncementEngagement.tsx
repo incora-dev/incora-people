@@ -5,6 +5,7 @@ import { MessageCircle, Send } from "lucide-react";
 import { useI18n } from "@/components/LocaleProvider";
 import { Button } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
+import { Avatar } from "@/components/ui/Avatar";
 
 export type AnnouncementEngagementDto = {
   comments: {
@@ -112,9 +113,7 @@ export function AnnouncementEngagement({
       <div className="announcement-comment-list">
         {engagement.comments.map((comment) => (
           <article key={comment.id}>
-            <span className="avatar compact-avatar">
-              {initials(comment.authorName)}
-            </span>
+            <Avatar size="sm" name={comment.authorName} />
             <div>
               <header>
                 <strong>{comment.authorName}</strong>
@@ -154,15 +153,6 @@ export function AnnouncementEngagement({
       {error && <p className="form-error">{error}</p>}
     </section>
   );
-}
-
-function initials(name: string) {
-  return name
-    .split(/\s+/)
-    .map((part) => part[0])
-    .join("")
-    .slice(0, 2)
-    .toUpperCase();
 }
 
 function formatDate(value: string, locale: "uk" | "en") {

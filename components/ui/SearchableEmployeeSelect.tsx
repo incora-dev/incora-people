@@ -4,6 +4,7 @@ import { useMemo, useRef, useState } from "react";
 import { Check, ChevronDown, Search, X } from "lucide-react";
 import type { MultiSelectOption } from "@/components/ui/SearchableMultiSelect";
 import { EmptyState } from "@/components/ui/EmptyState";
+import { Avatar } from "@/components/ui/Avatar";
 
 export type EmployeeSelectOption = {
   id: number;
@@ -20,7 +21,7 @@ export function employeeMultiSelectOptions(
     id: person.id,
     label: `${person.firstName} ${person.lastName}`,
     description: person.jobTitle || undefined,
-    avatar: `${person.firstName[0] ?? ""}${person.lastName[0] ?? ""}`,
+    avatarName: `${person.firstName} ${person.lastName}`.trim(),
   }));
 }
 
@@ -129,10 +130,11 @@ export function SearchableEmployeeSelect({
                   setQuery("");
                 }}
               >
-                <span className="avatar small">
-                  {option.firstName[0]}
-                  {option.lastName[0]}
-                </span>
+                <Avatar
+                  size="sm"
+                  firstName={option.firstName}
+                  lastName={option.lastName}
+                />
                 <span>
                   <strong>
                     {option.firstName} {option.lastName}

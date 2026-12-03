@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Image from "next/image";
+import { Avatar } from "@/components/ui/Avatar";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import {
@@ -1136,20 +1136,13 @@ function RelationshipList({
           key={person.id}
           className="profile-relationship-person"
         >
-          {person.photoFileId ? (
-            <Image
-              src={`/api/files/${person.photoFileId}`}
-              alt=""
-              width={38}
-              height={38}
-              unoptimized
-            />
-          ) : (
-            <span className="profile-relationship-initials" aria-hidden="true">
-              {person.firstName[0]}
-              {person.lastName[0]}
-            </span>
-          )}
+          <Avatar
+            shape="circle"
+            firstName={person.firstName}
+            lastName={person.lastName}
+            src={person.photoFileId ? `/api/files/${person.photoFileId}` : null}
+            aria-hidden="true"
+          />
           <span>
             <strong>
               {person.firstName} {person.lastName}

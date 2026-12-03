@@ -13,6 +13,7 @@ import {
 } from "@/modules/leave/calendar";
 import { Button } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
+import { Avatar } from "@/components/ui/Avatar";
 
 export function CalendarWorkspace({
   events,
@@ -152,10 +153,11 @@ export function CalendarWorkspace({
               aria-label={`${person.firstName} ${person.lastName} · ${absenceSummary}`}
             >
               <span className="calendar-person">
-                <span className="avatar small">
-                  {person.firstName[0]}
-                  {person.lastName[0]}
-                </span>
+                <Avatar
+                  size="sm"
+                  firstName={person.firstName}
+                  lastName={person.lastName}
+                />
                 <span>
                   <strong>
                     {person.firstName} {person.lastName}

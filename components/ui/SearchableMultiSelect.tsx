@@ -2,14 +2,15 @@
 
 import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Check, ChevronDown, Search, X } from "lucide-react";
+import { Avatar } from "@/components/ui/Avatar";
 
 export type MultiSelectOption = {
   id: number;
   label: string;
   /** Secondary line under the label, also matched by search. */
   description?: string;
-  /** Short text shown in a small avatar before the label. */
-  avatar?: string;
+  /** Name shown as initials in a small avatar before the label. */
+  avatarName?: string;
 };
 
 /**
@@ -175,14 +176,14 @@ export function SearchableMultiSelect({
                   role="option"
                   aria-selected={isSelected}
                   key={option.id}
-                  className={option.avatar ? undefined : "without-avatar"}
+                  className={option.avatarName ? undefined : "without-avatar"}
                   onClick={() => toggle(option.id)}
                 >
                   <span className="searchable-select-checkbox" aria-hidden>
                     {isSelected && <Check size={12} strokeWidth={3} />}
                   </span>
-                  {option.avatar && (
-                    <span className="avatar small">{option.avatar}</span>
+                  {option.avatarName && (
+                    <Avatar size="sm" name={option.avatarName} />
                   )}
                   <span>
                     <strong>{option.label}</strong>

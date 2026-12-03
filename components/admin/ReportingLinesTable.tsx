@@ -6,6 +6,7 @@ import { useI18n } from "@/components/LocaleProvider";
 import { DataTable } from "@/components/ui/DataTable/DataTable";
 import type { DataTableColumn } from "@/components/ui/DataTable/types";
 import type { OrgUnitDto, ReportingPersonDto } from "@/modules/admin/types";
+import { Avatar } from "@/components/ui/Avatar";
 
 // Unit ids as select values; "" means none.
 type Placement = {
@@ -209,10 +210,11 @@ export function ReportingLinesTable({
         sortValue: personName,
         cell: (person) => (
           <span className="employee-person-cell">
-            <span className="avatar small">
-              {person.firstName[0]}
-              {person.lastName[0]}
-            </span>
+            <Avatar
+              size="sm"
+              firstName={person.firstName}
+              lastName={person.lastName}
+            />
             <span>
               <strong>{personName(person)}</strong>
               <small>{person.jobTitle}</small>

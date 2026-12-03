@@ -14,6 +14,7 @@ import type {
 import { Button } from "@/components/ui/Button";
 import { LinkButton } from "@/components/ui/LinkButton";
 import { EmptyState } from "@/components/ui/EmptyState";
+import { Avatar } from "@/components/ui/Avatar";
 
 export function HomeContentManager({
   events,
@@ -246,10 +247,11 @@ function AbsentPersonRow({ person }: { person: AbsentPerson }) {
   const { t } = useI18n();
   return (
     <Link className="person-row" href={`/employees/${person.id}`}>
-      <span className="avatar small">
-        {person.firstName[0]}
-        {person.lastName[0]}
-      </span>
+      <Avatar
+        size="sm"
+        firstName={person.firstName}
+        lastName={person.lastName}
+      />
       <span className="person-copy">
         <strong>
           {person.firstName} {person.lastName}

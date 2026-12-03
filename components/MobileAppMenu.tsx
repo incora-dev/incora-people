@@ -26,6 +26,7 @@ import {
 import { useI18n } from "@/components/LocaleProvider";
 import { Button } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
+import { Avatar } from "@/components/ui/Avatar";
 
 type SearchResult = {
   id: number;
@@ -177,11 +178,12 @@ export function MobileAppMenu({
       >
         <header className="mobile-menu-heading">
           <div>
-            <span className="avatar small">
-              {session
-                ? `${session.user.firstName[0] ?? ""}${session.user.lastName[0] ?? ""}`
-                : "…"}
-            </span>
+            <Avatar
+              size="sm"
+              firstName={session?.user.firstName}
+              lastName={session?.user.lastName}
+              fallback={session ? undefined : "…"}
+            />
             <span>
               <strong id="mobile-menu-title">{t("Full menu")}</strong>
               <small>
@@ -228,10 +230,11 @@ export function MobileAppMenu({
                 key={person.id}
                 onClick={onClose}
               >
-                <span className="avatar small">
-                  {person.firstName[0]}
-                  {person.lastName[0]}
-                </span>
+                <Avatar
+                  size="sm"
+                  firstName={person.firstName}
+                  lastName={person.lastName}
+                />
                 <span>
                   <strong>
                     {person.firstName} {person.lastName}

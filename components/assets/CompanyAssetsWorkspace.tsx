@@ -30,6 +30,7 @@ import type { AssetRegisterItem } from "@/modules/assets/register";
 import type { EmployeeSelectOption } from "@/components/ui/SearchableEmployeeSelect";
 import { Button } from "@/components/ui/Button";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
+import { Avatar } from "@/components/ui/Avatar";
 
 type Asset = AssetRegisterItem;
 type Scope = "company" | "mine";
@@ -175,10 +176,11 @@ export function CompanyAssetsWorkspace({
         cell: (asset) =>
           asset.assignee ? (
             <span className="asset-assignee">
-              <span className="avatar small">
-                {asset.assignee.firstName[0]}
-                {asset.assignee.lastName[0]}
-              </span>
+              <Avatar
+                size="sm"
+                firstName={asset.assignee.firstName}
+                lastName={asset.assignee.lastName}
+              />
               <span>
                 <strong>
                   {asset.assignee.firstName} {asset.assignee.lastName}

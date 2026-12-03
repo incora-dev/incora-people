@@ -25,6 +25,7 @@ import {
 import { csvCell } from "@/lib/csv";
 import { getDateContext } from "@/modules/shared/date";
 import { Button } from "@/components/ui/Button";
+import { Avatar } from "@/components/ui/Avatar";
 
 export type AssetDetails = {
   id: number;
@@ -353,10 +354,10 @@ export function AssetDetailsDialog({
               </form>
             ) : asset.assignee ? (
               <div className="asset-dialog-assignee">
-                <span className="avatar">
-                  {asset.assignee.firstName[0]}
-                  {asset.assignee.lastName[0]}
-                </span>
+                <Avatar
+                  firstName={asset.assignee.firstName}
+                  lastName={asset.assignee.lastName}
+                />
                 <div>
                   <strong>
                     {asset.assignee.firstName} {asset.assignee.lastName}

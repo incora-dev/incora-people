@@ -59,6 +59,7 @@ import { Button } from "@/components/ui/Button";
 import { LinkButton } from "@/components/ui/LinkButton";
 import { Chip } from "@/components/ui/Chip";
 import { TabLink, TabNav } from "@/components/ui/TabNav";
+import { Avatar } from "@/components/ui/Avatar";
 
 const permissionColumns = [
   ["managePeople", "Manage people"],
@@ -324,10 +325,11 @@ export function AdminSettings({
         exportValue: (person) => personName(person),
         cell: (person) => (
           <span className="employee-person-cell">
-            <span className="avatar small">
-              {person.firstName?.[0] ?? "?"}
-              {person.lastName?.[0] ?? ""}
-            </span>
+            <Avatar
+              size="sm"
+              firstName={person.firstName}
+              lastName={person.lastName}
+            />
             <span>
               <strong>{personName(person)}</strong>
               <small>

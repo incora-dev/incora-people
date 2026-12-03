@@ -1,6 +1,5 @@
 "use client";
 
-import Image from "next/image";
 import { FormEvent, useMemo, useState } from "react";
 import {
   Building2,
@@ -45,6 +44,7 @@ import { LinkButton } from "@/components/ui/LinkButton";
 import { Chip } from "@/components/ui/Chip";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
+import { Avatar } from "@/components/ui/Avatar";
 
 export function EmployeeDirectory({
   employees,
@@ -335,22 +335,15 @@ export function EmployeeDirectory({
           `${employee.firstName} ${employee.lastName}`.trim(),
         cell: (employee) => (
           <span className="employee-person-cell">
-            <span className="avatar">
-              {employee.photoFileId ? (
-                <Image
-                  src={`/api/files/${employee.photoFileId}`}
-                  alt=""
-                  width={42}
-                  height={42}
-                  unoptimized
-                />
-              ) : (
-                <>
-                  {employee.firstName[0]}
-                  {employee.lastName[0]}
-                </>
-              )}
-            </span>
+            <Avatar
+              firstName={employee.firstName}
+              lastName={employee.lastName}
+              src={
+                employee.photoFileId
+                  ? `/api/files/${employee.photoFileId}`
+                  : null
+              }
+            />
             <span>
               <strong>
                 {employee.firstName} {employee.lastName}

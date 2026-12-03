@@ -1,13 +1,14 @@
 "use client";
 
 import Image from "next/image";
-import { Camera, ImagePlus, Trash2, X } from "lucide-react";
+import { Camera, ImagePlus, Trash2, UserRound, X } from "lucide-react";
 import { ChangeEvent, useState } from "react";
 import { useI18n } from "@/components/LocaleProvider";
 import { ProfilePhotoEditor } from "@/components/profile/ProfilePhotoEditor";
 import { DialogBackdrop } from "@/components/ui/DialogBackdrop";
 import { Button } from "@/components/ui/Button";
 import { buttonClassName } from "@/components/ui/button-styles";
+import { avatarClassName, initials } from "@/components/ui/avatar-styles";
 
 type MediaFile = { id: string; originalName: string } | null;
 
@@ -143,7 +144,10 @@ export function EmployeeProfileMedia({
       <div className="profile-hero-main">
         <div className="profile-avatar-wrap">
           <button
-            className="avatar profile-avatar profile-photo-view-button"
+            className={avatarClassName({
+              size: "lg",
+              className: "profile-avatar profile-photo-view-button",
+            })}
             type="button"
             disabled={!photo}
             onClick={() => photo && setPhotoOpen(true)}
@@ -154,15 +158,14 @@ export function EmployeeProfileMedia({
                 src={`/api/files/${photo.id}`}
                 alt={`${firstName} ${lastName}`}
                 fill
-                sizes="78px"
+                sizes="62px"
                 priority
                 unoptimized
               />
             ) : (
-              <>
-                {firstName[0]}
-                {lastName[0]}
-              </>
+              initials(firstName, lastName) || (
+                <UserRound size={28} aria-hidden="true" />
+              )
             )}
           </button>
           {canEdit && (

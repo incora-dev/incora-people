@@ -4061,8 +4061,8 @@ h2 {
   width: fit-content;
   padding: 4px 8px;
   border-radius: 999px;
-  color: var(--chip-neutral-text);
-  background: var(--chip-neutral-bg);
+  color: var(--neutral-text);
+  background: var(--neutral-bg);
   font-family: var(--font-inter), sans-serif;
   font-size: var(--text-badge);
   font-weight: 600;
@@ -4071,23 +4071,23 @@ h2 {
 }
 
 .chip-success {
-  color: var(--chip-success-text);
-  background: var(--chip-success-bg);
+  color: var(--success-text);
+  background: var(--success-bg);
 }
 
 .chip-warning {
-  color: var(--chip-warning-text);
-  background: var(--chip-warning-bg);
+  color: var(--warning-text);
+  background: var(--warning-bg);
 }
 
 .chip-error {
-  color: var(--chip-error-text);
-  background: var(--chip-error-bg);
+  color: var(--error-text);
+  background: var(--error-bg);
 }
 
 .chip-info {
-  color: var(--chip-info-text);
-  background: var(--chip-info-bg);
+  color: var(--info-text);
+  background: var(--info-bg);
 }
 
 .empty-state {

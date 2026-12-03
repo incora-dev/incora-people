@@ -194,7 +194,6 @@ export function KnowledgeWorkspace({
               variant="centered"
               icon={BookOpen}
               title={t("No knowledge sections yet.")}
-              className="panel"
             />
           )}
         </section>

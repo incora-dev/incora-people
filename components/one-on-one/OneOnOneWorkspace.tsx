@@ -1225,7 +1225,7 @@ export function OneOnOneWorkspace({
                 </article>
               ))}
               {!visiblePlans.length && (
-                <EmptyState className="panel">
+                <EmptyState>
                   {selectedDay
                     ? t("No conversations on this day.")
                     : t("No overdue conversations.")}
@@ -1530,7 +1530,7 @@ export function OneOnOneWorkspace({
                   </article>
                 ))}
                 {!employeeHistory.length && (
-                  <EmptyState className="panel">
+                  <EmptyState>
                     {t(
                       "No conversations have been recorded for this employee yet.",
                     )}

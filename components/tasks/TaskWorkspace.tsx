@@ -171,9 +171,7 @@ export function TaskWorkspace({
             </section>
           ))}
           {visible.length === 0 && (
-            <EmptyState icon={Check} className="panel">
-              {t("Nothing in this list.")}
-            </EmptyState>
+            <EmptyState icon={Check}>{t("Nothing in this list.")}</EmptyState>
           )}
         </div>
 

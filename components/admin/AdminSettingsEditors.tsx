@@ -206,11 +206,7 @@ export function ExpensePolicySettings({
   const { t } = useI18n();
   const [error, setError] = useState("");
   if (!policies.length)
-    return (
-      <EmptyState className="panel">
-        Політику відшкодувань не налаштовано.
-      </EmptyState>
-    );
+    return <EmptyState>Політику відшкодувань не налаштовано.</EmptyState>;
   const policy = policies[0];
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();

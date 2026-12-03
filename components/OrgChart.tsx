@@ -1,6 +1,6 @@
 "use client";
 
-import Image from "next/image";
+import { Avatar } from "@/components/ui/Avatar";
 import Link from "next/link";
 import { useRef, useState } from "react";
 import { Maximize2, Minus, Move, Plus } from "lucide-react";
@@ -126,22 +126,11 @@ function OrgBranch({
         className={`org-person level-${Math.min(depth, 3)}`}
         href={`/employees/${person.id}`}
       >
-        <span className="avatar">
-          {person.photoFileId ? (
-            <Image
-              src={`/api/files/${person.photoFileId}`}
-              alt=""
-              width={42}
-              height={42}
-              unoptimized
-            />
-          ) : (
-            <>
-              {person.firstName[0]}
-              {person.lastName[0]}
-            </>
-          )}
-        </span>
+        <Avatar
+          firstName={person.firstName}
+          lastName={person.lastName}
+          src={person.photoFileId ? `/api/files/${person.photoFileId}` : null}
+        />
         <span>
           <strong>
             {person.firstName} {person.lastName}

@@ -1,9 +1,9 @@
 "use client";
 
-import Image from "next/image";
 import { useState } from "react";
 import { ChevronDown, ChevronRight, Search, X } from "lucide-react";
 import { useI18n } from "@/components/LocaleProvider";
+import { Avatar } from "@/components/ui/Avatar";
 import {
   countAssetFilters,
   emptyAssetFilters,
@@ -19,7 +19,8 @@ type Option = {
   label: string;
   hint?: string;
   photoFileId?: string | null;
-  initials?: string;
+  /** Person name; shows an avatar (photo or initials) before the label. */
+  avatarName?: string;
   children?: Option[];
 };
 
@@ -99,7 +100,7 @@ export function buildAssetFilterGroups(
         label: `${person.firstName} ${person.lastName}`,
         hint: person.jobTitle,
         photoFileId: person.photoFileId,
-        initials: `${person.firstName[0] ?? ""}${person.lastName[0] ?? ""}`,
+        avatarName: `${person.firstName} ${person.lastName}`,
       })),
     },
   ];
@@ -184,20 +185,14 @@ export function AssetFilterMenu({
                 })
               }
             />
-            {option.initials !== undefined && (
-              <span className="avatar small">
-                {option.photoFileId ? (
-                  <Image
-                    src={`/api/files/${option.photoFileId}`}
-                    alt=""
-                    width={32}
-                    height={32}
-                    unoptimized
-                  />
-                ) : (
-                  option.initials
-                )}
-              </span>
+            {option.avatarName !== undefined && (
+              <Avatar
+                size="sm"
+                name={option.avatarName}
+                src={
+                  option.photoFileId ? `/api/files/${option.photoFileId}` : null
+                }
+              />
             )}
             <span>
               {option.label}

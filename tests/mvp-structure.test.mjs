@@ -73,7 +73,7 @@ test("profile cards share headings, Personal cards use one column, and Work keep
   );
   assert.match(
     css,
-    /\.profile-relationship-person\s*\{[\s\S]*?grid-template-columns:\s*40px minmax\(0, 1fr\)/,
+    /\.profile-relationship-person\s*\{[\s\S]*?grid-template-columns:\s*42px minmax\(0, 1fr\)/,
   );
 });
 

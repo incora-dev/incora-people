@@ -12,6 +12,7 @@ import {
 import type { CompanyAssetsAccessGrant } from "@/modules/assets/company-assets-access";
 import { Button } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
+import { Avatar } from "@/components/ui/Avatar";
 
 export type CompanyAssetsAccessData = {
   grants: CompanyAssetsAccessGrant[];
@@ -153,10 +154,11 @@ export function AssetAccessDialog({
           <ul className="asset-access-list">
             {grants.map((grant) => (
               <li key={grant.employeeId}>
-                <span className="avatar small">
-                  {grant.firstName[0]}
-                  {grant.lastName[0]}
-                </span>
+                <Avatar
+                  size="sm"
+                  firstName={grant.firstName}
+                  lastName={grant.lastName}
+                />
                 <span>
                   <strong>
                     {grant.firstName} {grant.lastName}

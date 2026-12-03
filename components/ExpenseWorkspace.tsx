@@ -23,6 +23,7 @@ import { formatCount } from "@/lib/i18n";
 import { Button } from "@/components/ui/Button";
 import { Chip } from "@/components/ui/Chip";
 import { EmptyState } from "@/components/ui/EmptyState";
+import { Avatar } from "@/components/ui/Avatar";
 
 type Policy = {
   id: number;
@@ -437,10 +438,11 @@ export function ExpenseWorkspace({
           {pending.map((item) => (
             <div className="expense-approval-row" key={item.id}>
               <span className="employee-person-cell">
-                <span className="avatar small">
-                  {item.employeeFirstName[0]}
-                  {item.employeeLastName[0]}
-                </span>
+                <Avatar
+                  size="sm"
+                  firstName={item.employeeFirstName}
+                  lastName={item.employeeLastName}
+                />
                 <span>
                   <strong>
                     {item.employeeFirstName} {item.employeeLastName}

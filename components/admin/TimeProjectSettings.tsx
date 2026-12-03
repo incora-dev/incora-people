@@ -12,6 +12,7 @@ import { useI18n } from "@/components/LocaleProvider";
 import { DataTable } from "@/components/ui/DataTable/DataTable";
 import type { DataTableColumn } from "@/components/ui/DataTable/types";
 import type { TimeProjectDto } from "@/modules/admin/types";
+import { Button } from "@/components/ui/Button";
 
 /**
  * Time projects: a form to add one and a table of all projects. Archiving or
@@ -207,9 +208,9 @@ export function TimeProjectSettings({
           maxLength={20}
           required
         />
-        <button className="button primary-button" disabled={busy}>
+        <Button variant="primary" disabled={busy}>
           <Plus size={15} /> {t("Add project")}
-        </button>
+        </Button>
       </form>
       <DataTable
         className="time-project-table"

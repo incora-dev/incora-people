@@ -50,6 +50,8 @@ test("each rendered Ukrainian preview button posts only to its own endpoint with
       react: { useState: (value) => [value, (next) => stateWrites.push(next)] },
       "react/jsx-runtime": { jsx: makeElement, jsxs: makeElement },
       "lucide-react": { Mail: () => null },
+      // Render the shared Button as a plain <button> element.
+      "@/components/ui/Button": { Button: "button" },
       "@/components/LocaleProvider": {
         useI18n: () => ({ t: (key) => translate("uk", key) }),
       },

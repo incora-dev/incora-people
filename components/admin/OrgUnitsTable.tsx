@@ -6,6 +6,7 @@ import { useI18n } from "@/components/LocaleProvider";
 import { DataTable } from "@/components/ui/DataTable/DataTable";
 import type { DataTableColumn } from "@/components/ui/DataTable/types";
 import type { OrgUnitDto, ReportingPersonDto } from "@/modules/admin/types";
+import { Button } from "@/components/ui/Button";
 
 // Select and input values; "" means none.
 type UnitDraft = {
@@ -321,9 +322,9 @@ export function OrgUnitsTable({
               aria-label={t("Search units or leads")}
             />
           </label>
-          <button className="button primary-button" onClick={onAdd}>
+          <Button variant="primary" onClick={onAdd}>
             <span aria-hidden="true">＋</span> {t("Add unit")}
-          </button>
+          </Button>
         </div>
       </div>
       <DataTable

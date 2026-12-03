@@ -18,6 +18,7 @@ import { DialogBackdrop } from "@/components/ui/DialogBackdrop";
 import { DateField } from "@/components/ui/DateField";
 import { SearchableEmployeeSelect } from "@/components/ui/SearchableEmployeeSelect";
 import type { PeopleTaskDto, TaskAssigneeDto } from "@/modules/tasks/types";
+import { Button } from "@/components/ui/Button";
 
 export function TaskWorkspace({
   tasks: initialTasks,
@@ -91,12 +92,9 @@ export function TaskWorkspace({
           <p>{t("Personal work, onboarding and offboarding checklists.")}</p>
         </div>
         {canCreate && (
-          <button
-            className="button primary-button"
-            onClick={() => setDialogOpen(true)}
-          >
+          <Button variant="primary" onClick={() => setDialogOpen(true)}>
             <Plus size={16} /> {t("Add task")}
-          </button>
+          </Button>
         )}
       </section>
 
@@ -180,21 +178,23 @@ export function TaskWorkspace({
 
         <aside className="panel task-mini-calendar">
           <header>
-            <button
+            <Button
+              variant="icon"
               type="button"
               onClick={() => moveMonth(-1)}
               aria-label={t("Previous month")}
             >
               <ChevronLeft size={17} />
-            </button>
+            </Button>
             <strong>{monthLabel(monthCursor, locale)}</strong>
-            <button
+            <Button
+              variant="icon"
               type="button"
               onClick={() => moveMonth(1)}
               aria-label={t("Next month")}
             >
               <ChevronRight size={17} />
-            </button>
+            </Button>
           </header>
           <div className="task-calendar-weekdays" aria-hidden="true">
             {weekdays(locale).map((day) => (
@@ -365,13 +365,9 @@ function TaskDialog({
             <p className="eyebrow">{t("People operations")}</p>
             <h2 id="task-dialog-title">{t("Add task")}</h2>
           </div>
-          <button
-            className="icon-button"
-            onClick={onClose}
-            aria-label={t("Close")}
-          >
+          <Button variant="icon" onClick={onClose} aria-label={t("Close")}>
             <X size={20} />
-          </button>
+          </Button>
         </div>
         <form className="form-grid" onSubmit={submit}>
           <label className="span-two">
@@ -415,16 +411,12 @@ function TaskDialog({
           </label>
           {error && <p className="form-error span-two">{error}</p>}
           <div className="dialog-actions span-two">
-            <button
-              type="button"
-              className="button ghost-button"
-              onClick={onClose}
-            >
+            <Button type="button" variant="ghost" onClick={onClose}>
               {t("Cancel")}
-            </button>
-            <button className="button primary-button" disabled={busy}>
+            </Button>
+            <Button variant="primary" disabled={busy}>
               {busy ? t("Creating…") : t("Create task")}
-            </button>
+            </Button>
           </div>
         </form>
       </div>

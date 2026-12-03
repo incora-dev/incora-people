@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import {
   CalendarDays,
@@ -21,6 +20,8 @@ import {
 import type { DataTableColumn } from "@/components/ui/DataTable/types";
 import { LeaveRequestDialog } from "@/components/LeaveRequestDialog";
 import { formatCount } from "@/lib/i18n";
+import { Button } from "@/components/ui/Button";
+import { LinkButton } from "@/components/ui/LinkButton";
 
 type Balance = {
   id: number;
@@ -203,16 +204,13 @@ export function LeaveWorkspace({
           <p>{t("Balances, requests and manager approvals.")}</p>
         </div>
         <div className="page-actions">
-          <Link className="button ghost-button" href="/calendar">
+          <LinkButton variant="ghost" href="/calendar">
             <CalendarDays size={16} /> {t("Team calendar")}
-          </Link>
+          </LinkButton>
           {!readOnlyPreview && (
-            <button
-              className="button primary-button"
-              onClick={() => setDialogOpen(true)}
-            >
+            <Button variant="primary" onClick={() => setDialogOpen(true)}>
               <Plus size={16} /> {t("Request leave")}
-            </button>
+            </Button>
           )}
         </div>
       </section>
@@ -245,13 +243,14 @@ export function LeaveWorkspace({
                 </strong>
               </div>
               {!readOnlyPreview && (
-                <button
+                <Button
+                  variant="icon"
                   className="mini-calendar-button"
                   onClick={() => setDialogOpen(true)}
                   aria-label={`${t("Request leave")}: ${t(balance.name)}`}
                 >
                   <CalendarDays size={15} />
-                </button>
+                </Button>
               )}
             </article>
           );
@@ -272,9 +271,9 @@ export function LeaveWorkspace({
             </span>
           </div>
           {!readOnlyPreview && (
-            <a className="compact-control" href="/api/leave/export">
+            <LinkButton native variant="ghost" href="/api/leave/export">
               <Download size={15} /> {t("Export")}
-            </a>
+            </LinkButton>
           )}
         </div>
         <DataTable

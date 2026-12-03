@@ -20,6 +20,7 @@ import type {
 } from "@/modules/time/types";
 
 import { formatTimeInZone } from "@/modules/shared/date";
+import { Button } from "@/components/ui/Button";
 
 export function GlobalTimeControl() {
   const { t } = useI18n();
@@ -211,14 +212,15 @@ export function GlobalTimeControl() {
                   <HousePlug size={15} /> {t("Remote")}
                 </button>
               </div>
-              <button
-                className="button primary-button full-button"
+              <Button
+                variant="primary"
+                block
                 type="button"
                 disabled={!selectedMode || busy}
                 onClick={toggle}
               >
                 <Play size={14} fill="currentColor" /> {t("Start timer")}
-              </button>
+              </Button>
             </div>
           )}
           {entry && (

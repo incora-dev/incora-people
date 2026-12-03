@@ -6,6 +6,7 @@ import { useI18n } from "@/components/LocaleProvider";
 import { DialogBackdrop } from "@/components/ui/DialogBackdrop";
 import type { WorkScheduleDto } from "@/modules/time/types";
 import { formatCount } from "@/lib/i18n";
+import { Button } from "@/components/ui/Button";
 
 export function ScheduleCard({
   schedule,
@@ -64,12 +65,9 @@ export function ScheduleCard({
         </p>
       </div>
       {!readOnlyPreview && (
-        <button
-          className="button ghost-button"
-          onClick={() => setEditing(true)}
-        >
+        <Button variant="ghost" onClick={() => setEditing(true)}>
           <PencilLine size={16} /> {t("Edit")}
-        </button>
+        </Button>
       )}
       {editing && !readOnlyPreview && (
         <DialogBackdrop onClose={() => setEditing(false)}>
@@ -79,13 +77,13 @@ export function ScheduleCard({
                 <p className="eyebrow">{t("Time")}</p>
                 <h2>{t("Work schedule")}</h2>
               </div>
-              <button
-                className="icon-button"
+              <Button
+                variant="icon"
                 onClick={() => setEditing(false)}
                 aria-label={t("Close")}
               >
                 <X size={20} />
-              </button>
+              </Button>
             </div>
             <form className="form-grid" onSubmit={submit}>
               <label>
@@ -140,16 +138,16 @@ export function ScheduleCard({
                 </select>
               </label>
               <div className="dialog-actions span-two">
-                <button
+                <Button
                   type="button"
-                  className="button ghost-button"
+                  variant="ghost"
                   onClick={() => setEditing(false)}
                 >
                   {t("Cancel")}
-                </button>
-                <button className="button primary-button" disabled={busy}>
+                </Button>
+                <Button variant="primary" disabled={busy}>
                   {busy ? t("Saving…") : t("Save schedule")}
-                </button>
+                </Button>
               </div>
             </form>
           </div>

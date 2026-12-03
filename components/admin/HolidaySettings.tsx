@@ -5,6 +5,7 @@ import { CalendarDays, Plus, Trash2 } from "lucide-react";
 import { useI18n } from "@/components/LocaleProvider";
 import { DateField } from "@/components/ui/DateField";
 import type { CompanyHolidayDto } from "@/modules/admin/types";
+import { Button } from "@/components/ui/Button";
 
 export function HolidaySettings({
   holidays: initialHolidays,
@@ -79,9 +80,9 @@ export function HolidaySettings({
             required
           />
         </label>
-        <button className="button primary-button" disabled={busy}>
+        <Button variant="primary" disabled={busy}>
           <Plus size={15} /> {busy ? t("Adding…") : t("Add day")}
-        </button>
+        </Button>
       </form>
       <div className="holiday-list">
         {holidays.map((holiday) => (
@@ -91,14 +92,14 @@ export function HolidaySettings({
               <strong>{holiday.name}</strong>
               <small>{formatHolidayDate(holiday.date, locale)}</small>
             </span>
-            <button
-              className="icon-button"
+            <Button
+              variant="icon"
               type="button"
               onClick={() => removeHoliday(holiday.id)}
               aria-label={`Remove ${holiday.name}`}
             >
               <Trash2 size={15} />
-            </button>
+            </Button>
           </div>
         ))}
         {holidays.length === 0 && (

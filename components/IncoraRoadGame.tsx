@@ -5,6 +5,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { ArrowUp, Flag, Gauge, Trophy, X } from "lucide-react";
 import { useI18n } from "@/components/LocaleProvider";
 import { DialogBackdrop } from "@/components/ui/DialogBackdrop";
+import { Button } from "@/components/ui/Button";
 
 type LeaderboardRow = {
   employeeId: number;
@@ -203,14 +204,15 @@ export function IncoraRoadGame({ onClose }: { onClose: () => void }) {
       confirmWhenDirty={false}
     >
       <section className={`road-game phase-${phase}`}>
-        <button
+        <Button
           type="button"
-          className="icon-button game-close"
+          variant="icon"
+          className="game-close"
           onClick={onClose}
           aria-label={t("Close")}
         >
           <X size={18} />
-        </button>
+        </Button>
 
         {phase === "intro" && (
           <div className="game-intro">
@@ -302,15 +304,15 @@ export function IncoraRoadGame({ onClose }: { onClose: () => void }) {
                   <p>
                     {t("Your score")}: <strong>{score}</strong>
                   </p>
-                  <button
-                    className="button primary-button"
+                  <Button
+                    variant="primary"
                     onClick={() => {
                       setCountdown(3);
                       setPhase("countdown");
                     }}
                   >
                     {t("Try again")}
-                  </button>
+                  </Button>
                 </div>
               )}
             </div>

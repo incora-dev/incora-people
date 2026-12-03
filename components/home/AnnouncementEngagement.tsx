@@ -3,6 +3,7 @@
 import { FormEvent, useState } from "react";
 import { MessageCircle, Send } from "lucide-react";
 import { useI18n } from "@/components/LocaleProvider";
+import { Button } from "@/components/ui/Button";
 
 export type AnnouncementEngagementDto = {
   comments: {
@@ -143,9 +144,9 @@ export function AnnouncementEngagement({
               placeholder={t("Write a comment…")}
               required
             />
-            <button className="button primary-button" disabled={busy}>
+            <Button variant="primary" disabled={busy}>
               <Send size={16} /> {busy ? t("Sending…") : t("Post comment")}
-            </button>
+            </Button>
           </div>
         </form>
       )}

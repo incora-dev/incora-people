@@ -3,6 +3,7 @@ import { FormEvent, useState } from "react";
 import Image from "next/image";
 import { useI18n } from "@/components/LocaleProvider";
 import type { PollQuestion } from "@/modules/announcements/polls";
+import { Button } from "@/components/ui/Button";
 
 export function AnnouncementPoll({
   poll,
@@ -121,13 +122,13 @@ export function AnnouncementPoll({
           {t("Responses are unavailable in read-only preview.")}
         </p>
       ) : (
-        <button className="button primary-button" disabled={busy}>
+        <Button variant="primary" disabled={busy}>
           {busy
             ? t("Saving…")
             : saved
               ? t("Update response")
               : t("Submit response")}
-        </button>
+        </Button>
       )}
       <small>
         {poll.responseCount} {t("responses")}

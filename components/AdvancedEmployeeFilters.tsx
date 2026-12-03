@@ -7,6 +7,7 @@ import type { EmployeeDirectoryItem } from "@/modules/people/types";
 import { tenureYears } from "@/modules/people/tenure";
 import { DialogBackdrop } from "@/components/ui/DialogBackdrop";
 import { formatCount } from "@/lib/i18n";
+import { Button } from "@/components/ui/Button";
 
 type Field =
   | "jobTitle"
@@ -126,14 +127,14 @@ export function AdvancedEmployeeFilters({
             <p className="eyebrow">{t("Advanced filters")}</p>
             <h2 id="filter-dialog-title">{t("Filter people")}</h2>
           </div>
-          <button
-            className="icon-button"
+          <Button
+            variant="icon"
             type="button"
             onClick={onClose}
             aria-label={t("Close")}
           >
             <X size={19} />
-          </button>
+          </Button>
         </header>
         <div className="filter-logic">
           <span>{t("Match")}</span>
@@ -247,8 +248,8 @@ export function AdvancedEmployeeFilters({
                   ))}
                 </div>
               </details>
-              <button
-                className="icon-button"
+              <Button
+                variant="icon"
                 type="button"
                 onClick={() =>
                   setConditions((items) =>
@@ -258,7 +259,7 @@ export function AdvancedEmployeeFilters({
                 aria-label={t("Remove filter")}
               >
                 <Trash2 size={16} />
-              </button>
+              </Button>
             </div>
           ))}
           {conditions.length === 0 && (
@@ -268,14 +269,14 @@ export function AdvancedEmployeeFilters({
           )}
         </div>
         <footer>
-          <button
-            className="button ghost-button"
+          <Button
+            variant="ghost"
             type="button"
             disabled={conditions.length >= 16}
             onClick={add}
           >
             <Plus size={16} /> {t("Add condition")}
-          </button>
+          </Button>
           <span>
             {formatCount(
               locale,
@@ -284,8 +285,8 @@ export function AdvancedEmployeeFilters({
               { one: "person", many: "people" },
             )}
           </span>
-          <button
-            className="button ghost-button"
+          <Button
+            variant="ghost"
             type="button"
             onClick={() => {
               setConditions([]);
@@ -296,14 +297,10 @@ export function AdvancedEmployeeFilters({
             }}
           >
             {t("Reset filters")}
-          </button>
-          <button
-            className="button primary-button"
-            type="button"
-            onClick={apply}
-          >
+          </Button>
+          <Button variant="primary" type="button" onClick={apply}>
             {t("Show people")}
-          </button>
+          </Button>
         </footer>
       </section>
     </DialogBackdrop>

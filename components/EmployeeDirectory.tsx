@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import Image from "next/image";
 import { FormEvent, useMemo, useState } from "react";
 import {
@@ -41,6 +40,8 @@ import { formatCount } from "@/lib/i18n";
 import { DateField } from "@/components/ui/DateField";
 import { OrgPlacementFields } from "@/components/OrgPlacementFields";
 import { addCalendarMonths } from "@/modules/people/dates";
+import { Button } from "@/components/ui/Button";
+import { LinkButton } from "@/components/ui/LinkButton";
 
 export function EmployeeDirectory({
   employees,
@@ -525,9 +526,9 @@ export function EmployeeDirectory({
             />
           </label>
           <div className="dropdown-anchor">
-            <button
+            <Button
               type="button"
-              className="button ghost-button"
+              variant="ghost"
               aria-expanded={filtersOpen}
               onClick={() => setFiltersOpen((open) => !open)}
             >
@@ -535,7 +536,7 @@ export function EmployeeDirectory({
               {activeFilters > 0 && (
                 <span className="filter-count">{activeFilters}</span>
               )}
-            </button>
+            </Button>
             {advancedOpen && (
               <AdvancedEmployeeFilters
                 employees={employees}
@@ -564,14 +565,14 @@ export function EmployeeDirectory({
                       <strong>{t("Quick filters")}</strong>
                       <small>{t("Choose one or several values.")}</small>
                     </span>
-                    <button
-                      className="icon-button"
+                    <Button
+                      variant="icon"
                       type="button"
                       onClick={() => setFiltersOpen(false)}
                       aria-label={t("Close")}
                     >
                       <X size={17} />
-                    </button>
+                    </Button>
                   </div>
                   <label className="directory-filter-type-search">
                     <Search size={16} aria-hidden="true" />
@@ -765,8 +766,9 @@ export function EmployeeDirectory({
                   >
                     {t("Reset filters")}
                   </button>
-                  <button
-                    className="button ghost-button full-button"
+                  <Button
+                    variant="ghost"
+                    block
                     type="button"
                     onClick={() => {
                       setFiltersOpen(false);
@@ -774,7 +776,7 @@ export function EmployeeDirectory({
                     }}
                   >
                     <Filter size={15} /> {t("Advanced filters")}
-                  </button>
+                  </Button>
                 </section>
               </DialogBackdrop>
             )}
@@ -889,26 +891,26 @@ export function EmployeeDirectory({
         </div>
         <div className="directory-toolbar-actions">
           {canExport && (
-            <Link className="button ghost-button" href="/api/employees/export">
+            <LinkButton variant="ghost" href="/api/employees/export">
               <Download size={16} /> {t("Export CSV")}
-            </Link>
+            </LinkButton>
           )}
           {canCreate && (
             <>
-              <button
-                className="button ghost-button"
+              <Button
+                variant="ghost"
                 type="button"
                 onClick={() => setImportOpen(true)}
               >
                 <Upload size={16} /> {t("Import CSV")}
-              </button>
-              <button
-                className="button primary-button"
+              </Button>
+              <Button
+                variant="primary"
                 type="button"
                 onClick={() => setDialogOpen(true)}
               >
                 <Plus size={17} /> {t("Add person")}
-              </button>
+              </Button>
             </>
           )}
         </div>
@@ -1006,13 +1008,9 @@ function ImportEmployeesDialog({ onClose }: { onClose: () => void }) {
             <p className="eyebrow">{t("Core HR")}</p>
             <h2 id="import-people-title">{t("Import people")}</h2>
           </div>
-          <button
-            className="icon-button"
-            onClick={onClose}
-            aria-label={t("Close")}
-          >
+          <Button variant="icon" onClick={onClose} aria-label={t("Close")}>
             <X size={20} />
-          </button>
+          </Button>
         </div>
         <form onSubmit={submit} className="form-grid">
           <div className="import-guidance span-two">
@@ -1030,25 +1028,22 @@ function ImportEmployeesDialog({ onClose }: { onClose: () => void }) {
             {t("CSV file")}
             <input name="file" type="file" accept=".csv,text/csv" required />
           </label>
-          <Link
-            className="compact-control import-template-link"
+          <LinkButton
+            variant="ghost"
+            className="import-template-link"
             href="/api/employees/import"
           >
             {t("Download CSV template")}
-          </Link>
+          </LinkButton>
           {error && <p className="form-error span-two">{error}</p>}
           {message && <p className="form-success span-two">{message}</p>}
           <div className="dialog-actions span-two">
-            <button
-              type="button"
-              className="button ghost-button"
-              onClick={onClose}
-            >
+            <Button type="button" variant="ghost" onClick={onClose}>
               {t("Close")}
-            </button>
-            <button className="button primary-button" disabled={submitting}>
+            </Button>
+            <Button variant="primary" disabled={submitting}>
               {submitting ? t("Importing…") : t("Import people")}
-            </button>
+            </Button>
           </div>
         </form>
       </div>
@@ -1291,13 +1286,9 @@ function AddEmployeeDialog({
               {createdEmployee ? t("Employee created") : t("Add person")}
             </h2>
           </div>
-          <button
-            className="icon-button"
-            onClick={closeDialog}
-            aria-label={t("Close")}
-          >
+          <Button variant="icon" onClick={closeDialog} aria-label={t("Close")}>
             <X size={20} />
-          </button>
+          </Button>
         </div>
         {createdEmployee ? (
           <div className="employee-invitation-created">
@@ -1324,9 +1315,9 @@ function AddEmployeeDialog({
             )}
             <div className="dialog-actions">
               {invitationStatus !== "sent" && (
-                <button
+                <Button
                   type="button"
-                  className="button primary-button"
+                  variant="primary"
                   disabled={
                     invitationBusy ||
                     invitationStatus === "sending" ||
@@ -1341,15 +1332,11 @@ function AddEmployeeDialog({
                       : invitationStatus === "failed"
                         ? t("Retry invitation")
                         : t("Send invitation by email")}
-                </button>
+                </Button>
               )}
-              <button
-                type="button"
-                className="button ghost-button"
-                onClick={closeDialog}
-              >
+              <Button type="button" variant="ghost" onClick={closeDialog}>
                 {t(invitationStatus === "sent" ? "Done" : "Skip invitation")}
-              </button>
+              </Button>
             </div>
           </div>
         ) : (
@@ -1416,16 +1403,12 @@ function AddEmployeeDialog({
             />
             {error && <p className="form-error span-two">{error}</p>}
             <div className="dialog-actions span-two">
-              <button
-                type="button"
-                className="button ghost-button"
-                onClick={onClose}
-              >
+              <Button type="button" variant="ghost" onClick={onClose}>
                 {t("Cancel")}
-              </button>
-              <button className="button primary-button" disabled={submitting}>
+              </Button>
+              <Button variant="primary" disabled={submitting}>
                 {submitting ? t("Adding…") : t("Add person")}
-              </button>
+              </Button>
             </div>
           </form>
         )}

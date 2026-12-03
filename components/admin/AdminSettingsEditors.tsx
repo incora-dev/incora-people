@@ -13,6 +13,7 @@ import type {
   OrgUnitDto,
   ReportingPersonDto,
 } from "@/modules/admin/types";
+import { Button } from "@/components/ui/Button";
 
 export function LeavePolicyDialog({
   policy,
@@ -58,9 +59,9 @@ export function LeavePolicyDialog({
               {t("Edit")} {policy.name}
             </h2>
           </div>
-          <button className="icon-button" onClick={onClose}>
+          <Button variant="icon" onClick={onClose}>
             <X size={18} />
-          </button>
+          </Button>
         </div>
         <form className="form-grid" onSubmit={submit}>
           <label className="span-two">
@@ -96,16 +97,10 @@ export function LeavePolicyDialog({
           </label>
           {error && <p className="form-error span-two">{error}</p>}
           <div className="dialog-actions span-two">
-            <button
-              type="button"
-              className="button ghost-button"
-              onClick={onClose}
-            >
+            <Button type="button" variant="ghost" onClick={onClose}>
               {t("Cancel")}
-            </button>
-            <button className="button primary-button">
-              {t("Save policy")}
-            </button>
+            </Button>
+            <Button variant="primary">{t("Save policy")}</Button>
           </div>
         </form>
       </div>
@@ -156,9 +151,9 @@ export function BalanceDialog({
               {balance.firstName} {balance.lastName} · {balance.typeName}
             </h2>
           </div>
-          <button className="icon-button" onClick={onClose}>
+          <Button variant="icon" onClick={onClose}>
             <X size={18} />
-          </button>
+          </Button>
         </div>
         <form className="form-grid" onSubmit={submit}>
           <label>
@@ -188,16 +183,10 @@ export function BalanceDialog({
           </p>
           {error && <p className="form-error span-two">{error}</p>}
           <div className="dialog-actions span-two">
-            <button
-              type="button"
-              className="button ghost-button"
-              onClick={onClose}
-            >
+            <Button type="button" variant="ghost" onClick={onClose}>
               {t("Cancel")}
-            </button>
-            <button className="button primary-button">
-              {t("Save balance")}
-            </button>
+            </Button>
+            <Button variant="primary">{t("Save balance")}</Button>
           </div>
         </form>
       </div>
@@ -331,9 +320,7 @@ export function ExpensePolicySettings({
         </label>
         {error && <p className="form-error span-two">{error}</p>}
         <div className="dialog-actions span-two">
-          <button className="button primary-button">
-            {t("Save reimbursement policy")}
-          </button>
+          <Button variant="primary">{t("Save reimbursement policy")}</Button>
         </div>
       </form>
     </section>
@@ -443,9 +430,9 @@ function AddUnitDialog({
             <p className="eyebrow">{t("Organization")}</p>
             <h2>{t("Add organization unit")}</h2>
           </div>
-          <button className="icon-button" onClick={onClose}>
+          <Button variant="icon" onClick={onClose}>
             <X size={18} />
-          </button>
+          </Button>
         </div>
         <form className="form-grid" onSubmit={submit}>
           <label>
@@ -498,16 +485,10 @@ function AddUnitDialog({
           </label>
           {error && <p className="form-error span-two">{error}</p>}
           <div className="dialog-actions span-two">
-            <button
-              type="button"
-              className="button ghost-button"
-              onClick={onClose}
-            >
+            <Button type="button" variant="ghost" onClick={onClose}>
               {t("Cancel")}
-            </button>
-            <button className="button primary-button">
-              {t("Create unit")}
-            </button>
+            </Button>
+            <Button variant="primary">{t("Create unit")}</Button>
           </div>
         </form>
       </div>

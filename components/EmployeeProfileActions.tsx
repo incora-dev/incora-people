@@ -25,6 +25,9 @@ import { OrgPlacementFields } from "@/components/OrgPlacementFields";
 import { localDateKey } from "@/modules/shared/date";
 import type { EmployeeInvitationSummary } from "@/modules/invitations/queries";
 import { isEmployeeDeletionConfirmed } from "@/modules/people/deletion-policy";
+import { Button } from "@/components/ui/Button";
+import { buttonClassName as buttonStyles } from "@/components/ui/button-styles";
+import { LinkButton } from "@/components/ui/LinkButton";
 
 type EditablePrivateDetails = {
   taxCode: string | null;
@@ -353,12 +356,13 @@ export function EmployeeProfileActions({
 
   return (
     <div className="profile-actions">
-      <a
-        className="button ghost-button"
+      <LinkButton
+        native
+        variant="ghost"
         href={`https://chat.google.com/u/0/#search/${encodeURIComponent(employee.email)}`}
       >
         <MessageCircle size={17} /> {t("Write in Google Chat")}
-      </a>
+      </LinkButton>
       {(editableEmployee ||
         canTerminate ||
         canExportCsv ||
@@ -366,17 +370,17 @@ export function EmployeeProfileActions({
         canDeleteEmployee ||
         canManageInvitations) && (
         <div className="profile-actions-menu" ref={menuRoot}>
-          <button
+          <Button
             ref={menuButton}
             type="button"
-            className="button ghost-button"
+            variant="ghost"
             aria-haspopup="menu"
             aria-expanded={menuOpen}
             aria-controls="employee-actions-menu"
             onClick={() => setMenuOpen((open) => !open)}
           >
             {t("Actions")} <ChevronDown size={16} aria-hidden="true" />
-          </button>
+          </Button>
           {menuOpen && (
             <div
               ref={menuPanel}
@@ -689,27 +693,27 @@ export function EmployeeProfileActions({
               </p>
             )}
             {deleteReauthenticateUrl && (
-              <a className="button ghost-button" href={deleteReauthenticateUrl}>
+              <LinkButton native variant="ghost" href={deleteReauthenticateUrl}>
                 {t("Sign in again to continue")}
-              </a>
+              </LinkButton>
             )}
             <div className="dialog-actions">
-              <button
+              <Button
                 type="button"
-                className="button ghost-button"
+                variant="ghost"
                 disabled={deleteBusy}
                 onClick={() => setDeletingEmployee(false)}
               >
                 {t("Cancel")}
-              </button>
-              <button
-                className="button danger-button"
+              </Button>
+              <Button
+                variant="danger"
                 type="submit"
                 disabled={deleteBusy || !deleteConfirmed}
                 aria-busy={deleteBusy}
               >
                 {deleteBusy ? t("Removing…") : t("Delete permanently")}
-              </button>
+              </Button>
             </div>
           </form>
         </DialogBackdrop>
@@ -727,7 +731,7 @@ export function EmployeeProfileEditButton({
   referenceValues,
   technologies,
   buttonLabel,
-  buttonClassName = "button primary-button",
+  buttonClassName = buttonStyles({ variant: "primary" }),
   icon,
   mode = "profile",
   ariaLabel,
@@ -910,14 +914,14 @@ function TerminateEmployeeDialog({
             <p className="eyebrow">{t("Core HR")}</p>
             <h2 id="termination-dialog-title">{t("End employment")}</h2>
           </div>
-          <button
+          <Button
             type="button"
-            className="icon-button"
+            variant="icon"
             onClick={onClose}
             aria-label={t("Close")}
           >
             <X size={20} />
-          </button>
+          </Button>
         </div>
         {reviewing && pendingPayload ? (
           <div
@@ -942,22 +946,22 @@ function TerminateEmployeeDialog({
               )}
             </p>
             <div className="dialog-actions">
-              <button
+              <Button
                 type="button"
-                className="button ghost-button"
+                variant="ghost"
                 onClick={() => setReviewing(false)}
                 disabled={busy}
               >
                 {t("Continue editing")}
-              </button>
-              <button
+              </Button>
+              <Button
                 type="button"
-                className="button danger-button"
+                variant="danger"
                 onClick={() => void confirmTermination()}
                 disabled={busy}
               >
                 {busy ? t("Saving…") : t("Confirm and end employment")}
-              </button>
+              </Button>
             </div>
           </div>
         ) : (
@@ -1057,22 +1061,18 @@ function TerminateEmployeeDialog({
               </p>
             )}
             <div className="dialog-actions span-two">
-              <button
-                type="button"
-                className="button ghost-button"
-                onClick={onClose}
-              >
+              <Button type="button" variant="ghost" onClick={onClose}>
                 {t("Cancel")}
-              </button>
-              <button
+              </Button>
+              <Button
                 type="submit"
-                className="button danger-button"
+                variant="danger"
                 disabled={
                   busy || !lastWorkingDay || selectedReasons.length === 0
                 }
               >
                 {busy ? t("Saving…") : t("End employment")}
-              </button>
+              </Button>
             </div>
           </form>
         )}
@@ -1179,13 +1179,9 @@ function EditEmployeeDialog({
               </p>
             )}
           </div>
-          <button
-            className="icon-button"
-            onClick={onClose}
-            aria-label={t("Close")}
-          >
+          <Button variant="icon" onClick={onClose} aria-label={t("Close")}>
             <X size={20} />
-          </button>
+          </Button>
         </div>
         <form className="form-grid" onSubmit={submit}>
           {mode === "profile" && (
@@ -1463,16 +1459,12 @@ function EditEmployeeDialog({
           )}
           {error && <p className="form-error span-two">{error}</p>}
           <div className="dialog-actions span-two">
-            <button
-              type="button"
-              className="button ghost-button"
-              onClick={onClose}
-            >
+            <Button type="button" variant="ghost" onClick={onClose}>
               {t("Cancel")}
-            </button>
-            <button className="button primary-button" disabled={busy}>
+            </Button>
+            <Button variant="primary" disabled={busy}>
               {busy ? t("Saving…") : t("Save changes")}
-            </button>
+            </Button>
           </div>
         </form>
       </div>

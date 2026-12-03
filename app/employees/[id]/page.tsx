@@ -87,6 +87,7 @@ import {
   canReadEmployeePrivateDetails,
   toEmployeeEditDto,
 } from "@/modules/people/privacy";
+import { buttonClassName } from "@/components/ui/button-styles";
 
 export const metadata: Metadata = { title: "Employee profile" };
 
@@ -384,7 +385,9 @@ export default async function EmployeeProfile({
                               .filter((record) => record.kind === "skill")
                               .map((record) => record.title)}
                             buttonLabel="Edit profile"
-                            buttonClassName="icon-button"
+                            buttonClassName={buttonClassName({
+                              variant: "icon",
+                            })}
                             ariaLabel="Edit profile"
                             icon={<Pencil size={16} />}
                             iconOnly
@@ -687,7 +690,7 @@ export default async function EmployeeProfile({
                                 .filter((record) => record.kind === "skill")
                                 .map((record) => record.title)}
                               buttonLabel="Add position"
-                              buttonClassName="button ghost-button"
+                              buttonClassName={buttonClassName()}
                               icon={<Plus size={15} />}
                               mode="employment-change"
                             />
@@ -706,7 +709,9 @@ export default async function EmployeeProfile({
                                 .filter((record) => record.kind === "skill")
                                 .map((record) => record.title)}
                               buttonLabel="Edit"
-                              buttonClassName="icon-button"
+                              buttonClassName={buttonClassName({
+                                variant: "icon",
+                              })}
                               ariaLabel="Edit position"
                               icon={<Pencil size={15} />}
                               iconOnly

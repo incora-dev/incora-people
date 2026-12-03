@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Bug, Check, Languages } from "lucide-react";
 import { useI18n } from "@/components/LocaleProvider";
 import type { Locale } from "@/lib/i18n";
+import { Button } from "@/components/ui/Button";
 
 type BugReportRow = {
   id: number;
@@ -72,13 +73,9 @@ export function PersonalSettings({
                 <span>{t("English")}</span>
               </label>
             </div>
-            <button
-              className="button primary-button"
-              onClick={saveLocale}
-              disabled={saving}
-            >
+            <Button variant="primary" onClick={saveLocale} disabled={saving}>
               <Check size={15} /> {t("Save language")}
-            </button>
+            </Button>
           </div>
         </article>
         <section

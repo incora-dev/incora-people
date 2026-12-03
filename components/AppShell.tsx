@@ -35,6 +35,7 @@ import { useI18n } from "@/components/LocaleProvider";
 import { useDismissibleLayer } from "@/components/ui/useDismissibleLayer";
 import { MVP2_PROGRESS } from "@/lib/product-progress";
 import { localizeNotification } from "@/lib/notification-text";
+import { Button } from "@/components/ui/Button";
 
 const navigation = [
   { href: "/", label: "Home", icon: LayoutDashboard },
@@ -638,12 +639,13 @@ export function AppShell({
               <>
                 <GlobalTimeControl />
                 <div className="dropdown-anchor" ref={quickLayerRef}>
-                  <button
-                    className="button primary-button quick-add"
+                  <Button
+                    variant="primary"
+                    className="quick-add"
                     onClick={() => setQuickOpen((open) => !open)}
                   >
                     <Plus size={16} /> {t("Add")} <ChevronDown size={13} />
-                  </button>
+                  </Button>
                   {quickOpen && (
                     <div className="dropdown-panel quick-menu">
                       <button
@@ -687,8 +689,8 @@ export function AppShell({
                   )}
                 </div>
                 <div className="dropdown-anchor" ref={notificationLayerRef}>
-                  <button
-                    className="icon-button"
+                  <Button
+                    variant="icon"
                     onClick={() => setNotificationsOpen((open) => !open)}
                     aria-label={t("Notifications")}
                   >
@@ -696,7 +698,7 @@ export function AppShell({
                     {unread > 0 && (
                       <span className="notification-count">{unread}</span>
                     )}
-                  </button>
+                  </Button>
                   {notificationsOpen && (
                     <div className="dropdown-panel notifications-menu">
                       <div className="dropdown-heading">
@@ -744,15 +746,16 @@ export function AppShell({
                 </div>
               </>
             )}
-            <button
+            <Button
               type="button"
-              className="icon-button mobile-menu-button"
+              variant="icon"
+              className="mobile-menu-button"
               onClick={() => setMobileMenuOpen(true)}
               aria-label={t("Open full menu")}
               aria-expanded={mobileMenuOpen}
             >
               <Menu size={19} />
-            </button>
+            </Button>
           </div>
         </header>
 
@@ -863,14 +866,15 @@ function PreviewBanner({
         </span>
         {error && <small role="alert">{error}</small>}
       </div>
-      <button
+      <Button
         type="button"
-        className="button ghost-button view-as-exit"
+        variant="ghost"
+        className="view-as-exit"
         onClick={onExit}
         disabled={busy}
       >
         {busy ? t("Exiting preview…") : t("Exit preview")}
-      </button>
+      </Button>
     </aside>
   );
 }

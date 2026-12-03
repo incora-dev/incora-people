@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Plus, Trash2 } from "lucide-react";
 import { useI18n } from "@/components/LocaleProvider";
 import type { PollQuestion } from "@/modules/announcements/polls";
+import { Button } from "@/components/ui/Button";
 
 const id = () => crypto.randomUUID();
 const emptyOption = () => ({
@@ -45,13 +46,13 @@ export function PollBuilder({
           <strong>{t("Questionnaire")}</strong>
           <small>{t("Build a form with one or more questions.")}</small>
         </div>
-        <button
-          className="button ghost-button"
+        <Button
+          variant="ghost"
           type="button"
           onClick={() => setQuestions((items) => [...items, emptyQuestion()])}
         >
           <Plus size={15} /> {t("Add question")}
-        </button>
+        </Button>
       </header>
       {questions.map((question, questionIndex) => (
         <article className="poll-question-editor" key={question.id}>
@@ -59,9 +60,9 @@ export function PollBuilder({
             <strong>
               {t("Question")} {questionIndex + 1}
             </strong>
-            <button
+            <Button
               type="button"
-              className="icon-button"
+              variant="icon"
               onClick={() =>
                 setQuestions((items) =>
                   items.filter((_, i) => i !== questionIndex),
@@ -70,7 +71,7 @@ export function PollBuilder({
               aria-label={t("Remove question")}
             >
               <Trash2 size={16} />
-            </button>
+            </Button>
           </div>
           <input
             value={question.title}
@@ -176,9 +177,9 @@ export function PollBuilder({
                       />
                     )}
                   </div>
-                  <button
+                  <Button
                     type="button"
-                    className="icon-button"
+                    variant="icon"
                     disabled={question.options.length <= 2}
                     onClick={() =>
                       updateQuestion(questionIndex, {
@@ -189,11 +190,11 @@ export function PollBuilder({
                     }
                   >
                     <Trash2 size={15} />
-                  </button>
+                  </Button>
                 </div>
               ))}
-              <button
-                className="button ghost-button"
+              <Button
+                variant="ghost"
                 type="button"
                 onClick={() =>
                   updateQuestion(questionIndex, {
@@ -202,7 +203,7 @@ export function PollBuilder({
                 }
               >
                 <Plus size={15} /> {t("Add option")}
-              </button>
+              </Button>
             </div>
           )}
         </article>

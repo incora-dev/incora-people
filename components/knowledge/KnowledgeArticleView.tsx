@@ -22,6 +22,8 @@ import {
   normalizeBody,
 } from "@/components/knowledge/KnowledgeWorkspace";
 import { isRichKnowledgeBody } from "@/modules/knowledge/body";
+import { Button } from "@/components/ui/Button";
+import { LinkButton } from "@/components/ui/LinkButton";
 
 export function KnowledgeArticleView({
   article: initialArticle,
@@ -166,20 +168,18 @@ export function KnowledgeArticleView({
           </div>
           {canManage && (
             <div className="button-row">
-              <button
-                className="button ghost-button"
-                onClick={() => setEditing(true)}
-              >
+              <Button variant="ghost" onClick={() => setEditing(true)}>
                 <Pencil size={16} />
                 {t("Edit")}
-              </button>
-              <button
-                className="icon-button document-delete"
+              </Button>
+              <Button
+                variant="icon"
+                tone="danger"
                 onClick={remove}
                 aria-label={t("Delete article")}
               >
                 <Trash2 size={17} />
-              </button>
+              </Button>
             </div>
           )}
         </header>
@@ -230,13 +230,14 @@ export function KnowledgeArticleView({
                         contentType={file.contentType}
                       />
                       <span>{file.originalName}</span>
-                      <a
-                        className="icon-button"
+                      <LinkButton
+                        native
+                        variant="icon"
                         href={`/api/files/${file.id}`}
                         aria-label={`${t("Download")} ${file.originalName}`}
                       >
                         <Download size={16} />
-                      </a>
+                      </LinkButton>
                     </div>
                   ),
                 )}
@@ -257,10 +258,10 @@ export function KnowledgeArticleView({
                 accept=".pdf,.docx,.jpg,.jpeg,.png,.webp"
                 required
               />
-              <button className="button ghost-button">
+              <Button variant="ghost">
                 <Upload size={15} />
                 {t("Attach file")}
-              </button>
+              </Button>
             </form>
           </section>
         )}
@@ -322,16 +323,14 @@ export function KnowledgeArticleView({
             </div>
             {error && <p className="form-error span-two">{t(error)}</p>}
             <div className="dialog-actions span-two">
-              <button
+              <Button
                 type="button"
-                className="button ghost-button"
+                variant="ghost"
                 onClick={() => setEditing(false)}
               >
                 {t("Cancel")}
-              </button>
-              <button className="button primary-button">
-                {t("Save changes")}
-              </button>
+              </Button>
+              <Button variant="primary">{t("Save changes")}</Button>
             </div>
           </form>
         </DialogBackdrop>

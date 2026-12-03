@@ -11,6 +11,7 @@ import {
   groupLeaveCalendarEvents,
   type LeaveCalendarEvent,
 } from "@/modules/leave/calendar";
+import { Button } from "@/components/ui/Button";
 
 export function CalendarWorkspace({
   events,
@@ -61,36 +62,36 @@ export function CalendarWorkspace({
           <p>{t("Company leave and availability.")}</p>
         </div>
         {!readOnlyPreview && (
-          <button
+          <Button
             type="button"
-            className="button primary-button"
+            variant="primary"
             onClick={() => setLeaveDialogOpen(true)}
           >
             <Plus size={16} /> {t("Request leave")}
-          </button>
+          </Button>
         )}
       </section>
       <div className="calendar-toolbar">
-        <button
-          className="compact-control"
+        <Button
+          variant="ghost"
           onClick={() => setMonth(new Date(current.year, current.month - 1, 1))}
         >
           {t("Current month")}
-        </button>
-        <button
-          className="square-control"
+        </Button>
+        <Button
+          variant="icon"
           onClick={() => move(-1)}
           aria-label={t("Previous month")}
         >
           <ChevronLeft size={16} />
-        </button>
-        <button
-          className="square-control"
+        </Button>
+        <Button
+          variant="icon"
           onClick={() => move(1)}
           aria-label={t("Next month")}
         >
           <ChevronRight size={16} />
-        </button>
+        </Button>
         <strong>
           {new Intl.DateTimeFormat(locale === "uk" ? "uk-UA" : "en", {
             month: "long",

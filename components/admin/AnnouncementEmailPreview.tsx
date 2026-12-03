@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Mail } from "lucide-react";
 import { useI18n } from "@/components/LocaleProvider";
+import { Button } from "@/components/ui/Button";
 
 const previewActions = {
   announcement: {
@@ -92,26 +93,26 @@ export function AnnouncementEmailPreview() {
         ) : null}
       </div>
       <div className="admin-help-actions" style={{ flexWrap: "wrap" }}>
-        <button
+        <Button
           type="button"
-          className="button ghost-button"
+          variant="ghost"
           disabled={busy !== null}
           onClick={() => sendPreview(previewActions.announcement)}
         >
           {busy === "announcement"
             ? t("Sending announcement preview…")
             : t("Send test announcement")}
-        </button>
-        <button
+        </Button>
+        <Button
           type="button"
-          className="button ghost-button"
+          variant="ghost"
           disabled={busy !== null}
           onClick={() => sendPreview(previewActions.invitation)}
         >
           {busy === "invitation"
             ? t("Sending test invitation…")
             : t("Send test invitation")}
-        </button>
+        </Button>
       </div>
     </article>
   );

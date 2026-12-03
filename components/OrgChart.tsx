@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRef, useState } from "react";
 import { Maximize2, Minus, Move, Plus } from "lucide-react";
 import { useI18n } from "@/components/LocaleProvider";
+import { Button } from "@/components/ui/Button";
 
 type OrgPerson = {
   id: number;
@@ -41,31 +42,31 @@ export function OrgChart({ people }: { people: OrgPerson[] }) {
         <span>
           <Move size={15} /> {t("Drag to move")}
         </span>
-        <button
+        <Button
           type="button"
-          className="icon-button"
+          variant="icon"
           onClick={() => setZoom((value) => Math.max(0.55, value - 0.1))}
           aria-label={t("Zoom out")}
         >
           <Minus size={17} />
-        </button>
+        </Button>
         <strong>{Math.round(zoom * 100)}%</strong>
-        <button
+        <Button
           type="button"
-          className="icon-button"
+          variant="icon"
           onClick={() => setZoom((value) => Math.min(1.5, value + 0.1))}
           aria-label={t("Zoom in")}
         >
           <Plus size={17} />
-        </button>
-        <button
+        </Button>
+        <Button
           type="button"
-          className="icon-button"
+          variant="icon"
           onClick={reset}
           aria-label={t("Reset view")}
         >
           <Maximize2 size={16} />
-        </button>
+        </Button>
       </div>
       <div
         className="org-viewport"

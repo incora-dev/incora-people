@@ -14,6 +14,8 @@ import { useI18n } from "@/components/LocaleProvider";
 import { ProfileCardHeading } from "@/components/ProfileCardHeading";
 import { FileField } from "@/components/ui/FileField";
 import { FilePreviewDialog } from "@/components/ui/FilePreviewDialog";
+import { Button } from "@/components/ui/Button";
+import { LinkButton } from "@/components/ui/LinkButton";
 
 type DocumentRow = {
   id: string;
@@ -189,13 +191,13 @@ export function EmployeeDocuments({
           emoji="📄"
           actions={
             canManageFolders ? (
-              <button
-                className="button ghost-button"
+              <Button
+                variant="ghost"
                 type="button"
                 onClick={() => setFolderOpen((open) => !open)}
               >
                 <FolderPlus size={16} /> {t("New folder")}
-              </button>
+              </Button>
             ) : undefined
           }
         />
@@ -217,9 +219,9 @@ export function EmployeeDocuments({
               <option value="hr_only">{t("HR only")}</option>
             </select>
           </label>
-          <button className="button primary-button" disabled={busy}>
+          <Button variant="primary" disabled={busy}>
             {t("Create folder")}
-          </button>
+          </Button>
         </form>
       )}
 
@@ -251,9 +253,9 @@ export function EmployeeDocuments({
             </select>
           </label>
           <FileField name="file" label={t("File")} required />
-          <button className="button primary-button" disabled={busy}>
+          <Button variant="primary" disabled={busy}>
             <Upload size={16} /> {busy ? t("Uploading…") : t("Upload")}
-          </button>
+          </Button>
         </form>
       )}
       {canUpload && folders.length === 0 && (
@@ -330,13 +332,14 @@ export function EmployeeDocuments({
                           name={document.originalName}
                           contentType={document.contentType}
                         />
-                        <a
-                          className="icon-button"
+                        <LinkButton
+                          native
+                          variant="icon"
                           href={`/api/files/${document.id}`}
                           aria-label={`${t("Download")} ${document.originalName}`}
                         >
                           <Download size={17} />
-                        </a>
+                        </LinkButton>
                       </>
                     )}
                     {readOnlyPreview && (
@@ -345,13 +348,14 @@ export function EmployeeDocuments({
                       </span>
                     )}
                     {canDelete && !readOnlyPreview && (
-                      <button
-                        className="icon-button document-delete"
+                      <Button
+                        variant="icon"
+                        tone="danger"
                         onClick={() => remove(document.id)}
                         aria-label={`${t("Delete")} ${document.originalName}`}
                       >
                         <Trash2 size={16} />
-                      </button>
+                      </Button>
                     )}
                   </div>
                 </div>

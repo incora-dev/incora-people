@@ -6,6 +6,8 @@ import { ChangeEvent, useState } from "react";
 import { useI18n } from "@/components/LocaleProvider";
 import { ProfilePhotoEditor } from "@/components/profile/ProfilePhotoEditor";
 import { DialogBackdrop } from "@/components/ui/DialogBackdrop";
+import { Button } from "@/components/ui/Button";
+import { buttonClassName } from "@/components/ui/button-styles";
 
 type MediaFile = { id: string; originalName: string } | null;
 
@@ -110,7 +112,7 @@ export function EmployeeProfileMedia({
         )}
         {canEdit && (
           <div className="profile-cover-actions">
-            <label className="button ghost-button compact-control">
+            <label className={buttonClassName()}>
               <ImagePlus size={15} />
               {busy === "profile_cover"
                 ? t("Uploading…")
@@ -125,15 +127,15 @@ export function EmployeeProfileMedia({
               />
             </label>
             {cover && (
-              <button
+              <Button
                 type="button"
-                className="icon-button"
+                variant="icon"
                 disabled={Boolean(busy)}
                 onClick={() => remove("profile_cover")}
                 aria-label={t("Remove cover")}
               >
                 <Trash2 size={15} />
-              </button>
+              </Button>
             )}
           </div>
         )}

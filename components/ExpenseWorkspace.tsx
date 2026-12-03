@@ -20,6 +20,7 @@ import type {
 import { DialogBackdrop } from "@/components/ui/DialogBackdrop";
 import { DateField } from "@/components/ui/DateField";
 import { formatCount } from "@/lib/i18n";
+import { Button } from "@/components/ui/Button";
 
 type Policy = {
   id: number;
@@ -283,24 +284,24 @@ export function ExpenseWorkspace({
         </div>
         <div className="page-actions">
           {canViewQuarterly && (
-            <button
-              className="button ghost-button"
+            <Button
+              variant="ghost"
               type="button"
               onClick={() => setQuarterlyOpen(true)}
               aria-haspopup="dialog"
               aria-expanded={quarterlyOpen}
             >
               <BarChart3 size={16} /> {t("Statistics")}
-            </button>
+            </Button>
           )}
           {!readOnlyPreview && (
-            <button
-              className="button primary-button"
+            <Button
+              variant="primary"
               onClick={() => setDialogOpen(true)}
               disabled={!policy}
             >
               <Plus size={16} /> {t("New expense")}
-            </button>
+            </Button>
           )}
         </div>
       </section>
@@ -378,14 +379,14 @@ export function ExpenseWorkspace({
                 </h2>
                 <span className="muted">{year}</span>
               </div>
-              <button
-                className="icon-button"
+              <Button
+                variant="icon"
                 type="button"
                 onClick={() => setQuarterlyOpen(false)}
                 aria-label={t("Close")}
               >
                 <X size={18} />
-              </button>
+              </Button>
             </div>
             <div className="reimbursement-quarter-grid">
               {liveQuarterlyStats.map((quarter) => (
@@ -571,9 +572,9 @@ function ExpenseDialog({
             <p className="eyebrow">{t("Reimbursement")}</p>
             <h2>{t("New expense")}</h2>
           </div>
-          <button className="icon-button" onClick={onClose}>
+          <Button variant="icon" onClick={onClose}>
             <X size={18} />
-          </button>
+          </Button>
         </div>
         <form className="form-grid" onSubmit={submit}>
           <label>
@@ -627,16 +628,12 @@ function ExpenseDialog({
             <p className="upload-progress-note span-two">{uploadNote}</p>
           )}
           <div className="dialog-actions span-two">
-            <button
-              type="button"
-              className="button ghost-button"
-              onClick={onClose}
-            >
+            <Button type="button" variant="ghost" onClick={onClose}>
               {t("Cancel")}
-            </button>
-            <button className="button primary-button" disabled={busy}>
+            </Button>
+            <Button variant="primary" disabled={busy}>
               {busy ? t("Submitting…") : t("Submit expense")}
-            </button>
+            </Button>
           </div>
         </form>
       </div>
@@ -668,14 +665,14 @@ function RejectReimbursementDialog({
             <p className="eyebrow">{t("Reimbursements")}</p>
             <h2 id="reject-reimbursement-title">{t("Reject reimbursement")}</h2>
           </div>
-          <button
-            className="icon-button"
+          <Button
+            variant="icon"
             type="button"
             onClick={onClose}
             aria-label={t("Close")}
           >
             <X size={18} />
-          </button>
+          </Button>
         </div>
         <p>{employee}</p>
         <form
@@ -696,16 +693,12 @@ function RejectReimbursementDialog({
             />
           </label>
           <div className="dialog-actions span-two">
-            <button
-              type="button"
-              className="button ghost-button"
-              onClick={onClose}
-            >
+            <Button type="button" variant="ghost" onClick={onClose}>
               {t("Cancel")}
-            </button>
-            <button type="submit" className="button danger-button">
+            </Button>
+            <Button type="submit" variant="danger">
               {t("Reject reimbursement")}
-            </button>
+            </Button>
           </div>
         </form>
       </section>

@@ -4,6 +4,8 @@ import { useState } from "react";
 import { Download, Eye, X } from "lucide-react";
 import { useI18n } from "@/components/LocaleProvider";
 import { DialogBackdrop } from "@/components/ui/DialogBackdrop";
+import { Button } from "@/components/ui/Button";
+import { LinkButton } from "@/components/ui/LinkButton";
 
 export function FilePreviewDialog({
   fileId,
@@ -24,15 +26,15 @@ export function FilePreviewDialog({
 
   return (
     <>
-      <button
-        className={compact ? "icon-button" : "button ghost-button"}
+      <Button
+        variant={compact ? "icon" : "ghost"}
         type="button"
         onClick={() => setOpen(true)}
         aria-label={`${t("Preview")} ${name}`}
       >
         <Eye size={compact ? 17 : 15} />
         {!compact && t("Preview")}
-      </button>
+      </Button>
       {open && (
         <DialogBackdrop onClose={() => setOpen(false)}>
           <section
@@ -44,20 +46,22 @@ export function FilePreviewDialog({
             <header>
               <strong>{name}</strong>
               <span>
-                <a
-                  className="button ghost-button compact-button"
+                <LinkButton
+                  native
+                  variant="ghost"
+                  className="compact-button"
                   href={`/api/files/${fileId}`}
                 >
                   <Download size={15} /> {t("Download")}
-                </a>
-                <button
-                  className="icon-button"
+                </LinkButton>
+                <Button
+                  variant="icon"
                   type="button"
                   onClick={() => setOpen(false)}
                   aria-label={t("Close")}
                 >
                   <X size={18} />
-                </button>
+                </Button>
               </span>
             </header>
             <div className="file-preview-body">

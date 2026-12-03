@@ -55,6 +55,7 @@ import type {
   ProfileLeaveRequest,
   ProfileLeaveType,
 } from "@/modules/leave/profile";
+import { Button } from "@/components/ui/Button";
 
 type IconType = ComponentType<{ size?: number }>;
 
@@ -246,24 +247,21 @@ function LeaveBalanceCard({
       </strong>
       <footer>
         {canRequest && (
-          <button
-            type="button"
-            className="button ghost-button"
-            onClick={onRequest}
-          >
+          <Button type="button" variant="ghost" onClick={onRequest}>
             {t("Create request")}
-          </button>
+          </Button>
         )}
         {onForecast && (
-          <button
+          <Button
             type="button"
-            className="button ghost-button employee-leave-calendar"
+            variant="ghost"
+            className="employee-leave-calendar"
             onClick={onForecast}
             aria-label={`${t("Projected balance")}: ${t(type.name)}`}
             title={t("Projected balance")}
           >
             <CalendarClock size={16} />
-          </button>
+          </Button>
         )}
         {onAdjust && (
           <span className="employee-leave-card-menu">
@@ -688,10 +686,10 @@ function RowMenu({ actions }: { actions: MenuAction[] }) {
   if (actions.length === 0) return null;
   return (
     <div className="employee-leave-row-menu" ref={anchorRef}>
-      <button
+      <Button
         ref={triggerRef}
         type="button"
-        className="icon-button"
+        variant="icon"
         aria-label={t("More actions")}
         title={t("More actions")}
         aria-haspopup="menu"
@@ -709,7 +707,7 @@ function RowMenu({ actions }: { actions: MenuAction[] }) {
         }}
       >
         <Ellipsis size={16} />
-      </button>
+      </Button>
       {position && (
         <div
           ref={panelRef}
@@ -1020,14 +1018,14 @@ function LeaveAdjustmentDialog({
           <h2 id="leave-adjustment-title">
             {t(type.name)} {t("adjustment")}
           </h2>
-          <button
+          <Button
             type="button"
-            className="icon-button"
+            variant="icon"
             onClick={onClose}
             aria-label={t("Close")}
           >
             <X size={19} />
-          </button>
+          </Button>
         </div>
         <form className="form-grid" onSubmit={submit}>
           <label className="span-two">
@@ -1103,13 +1101,13 @@ function LeaveAdjustmentDialog({
             </p>
           )}
           <div className="dialog-actions span-two">
-            <button
+            <Button
               type="submit"
-              className="button primary-button"
+              variant="primary"
               disabled={!valid || !date || busy || fileError !== ""}
             >
               {busy ? t("Saving…") : t("Save")}
-            </button>
+            </Button>
           </div>
         </form>
       </div>
@@ -1203,14 +1201,14 @@ function LeaveForecastDrawer({
           <h2 id="employee-leave-drawer-title">
             {t("Projected balance")}: {typeName}
           </h2>
-          <button
+          <Button
             type="button"
-            className="icon-button"
+            variant="icon"
             onClick={onClose}
             aria-label={t("Close")}
           >
             <X size={19} />
-          </button>
+          </Button>
         </header>
         <div
           className="employee-leave-drawer-tabs"

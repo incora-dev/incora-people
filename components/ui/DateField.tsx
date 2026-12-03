@@ -19,6 +19,7 @@ import {
   parseManualDate,
 } from "@/modules/people/dates";
 import { getDateContext } from "@/modules/shared/date";
+import { Button } from "@/components/ui/Button";
 
 type CalendarPosition = { top: number; left: number };
 type DateFieldError = "invalid" | "required" | "range" | null;
@@ -433,23 +434,23 @@ export function DateField({
             }}
           >
             <div className="date-field-calendar-heading">
-              <button
+              <Button
                 type="button"
-                className="icon-button"
+                variant="icon"
                 aria-label={t("Previous month")}
                 onClick={() => moveMonth(-1)}
               >
                 <ChevronLeft size={16} aria-hidden="true" />
-              </button>
+              </Button>
               <strong aria-live="polite">{monthLabel}</strong>
-              <button
+              <Button
                 type="button"
-                className="icon-button"
+                variant="icon"
                 aria-label={t("Next month")}
                 onClick={() => moveMonth(1)}
               >
                 <ChevronRight size={16} aria-hidden="true" />
-              </button>
+              </Button>
             </div>
             <div
               className="date-field-calendar-grid"

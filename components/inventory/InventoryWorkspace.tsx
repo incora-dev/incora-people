@@ -35,6 +35,7 @@ import type {
 } from "@/modules/inventory/queries";
 import { getDateContext } from "@/modules/shared/date";
 import { addCalendarDays } from "@/modules/people/dates";
+import { Button } from "@/components/ui/Button";
 
 type ModalKind =
   | "category"
@@ -903,25 +904,16 @@ export function InventoryWorkspace({
           <h1>{t("Inventory management")}</h1>
         </div>
         <div className="inventory-heading-actions">
-          <button
-            className="button ghost-button"
-            onClick={() => setLocationsDialogOpen(true)}
-          >
+          <Button variant="ghost" onClick={() => setLocationsDialogOpen(true)}>
             <MapPin size={14} /> {t("Storage locations")}
-          </button>
-          <button
-            className="button ghost-button"
-            onClick={() => setCountsDialogOpen(true)}
-          >
+          </Button>
+          <Button variant="ghost" onClick={() => setCountsDialogOpen(true)}>
             <ClipboardCheck size={14} /> {t("Inventory counts")}
-          </button>
+          </Button>
           {canManage && (
-            <button
-              className="button secondary-button"
-              onClick={() => openModal("category")}
-            >
+            <Button variant="secondary" onClick={() => openModal("category")}>
               <FolderPlus size={15} /> {t("Add category")}
-            </button>
+            </Button>
           )}
         </div>
       </section>
@@ -981,15 +973,16 @@ export function InventoryWorkspace({
           <header>
             <h2>{t("Categories")}</h2>
             <div>
-              <button
-                className="button ghost-button inventory-archive-toggle"
+              <Button
+                variant="ghost"
+                className="inventory-archive-toggle"
                 aria-label={t(showArchived ? "Hide archived" : "Show archived")}
                 aria-pressed={showArchived}
                 title={t(showArchived ? "Hide archived" : "Show archived")}
                 onClick={() => setShowArchived((value) => !value)}
               >
                 {t("Archived categories")}
-              </button>
+              </Button>
             </div>
           </header>
           <div className="inventory-category-list" role="list">
@@ -1021,13 +1014,13 @@ export function InventoryWorkspace({
                   </span>
                 </button>
                 {canManage && (
-                  <button
-                    className="icon-button"
+                  <Button
+                    variant="icon"
                     aria-label={`${t("Edit")} ${category.name}`}
                     onClick={() => openModal("category", category.id)}
                   >
                     <Pencil size={13} />
-                  </button>
+                  </Button>
                 )}
               </div>
             ))}
@@ -1049,8 +1042,8 @@ export function InventoryWorkspace({
                 <h2>{t("Groups")}</h2>
               </div>
               <div className="inventory-panel-actions">
-                <button
-                  className="button ghost-button"
+                <Button
+                  variant="ghost"
                   disabled={!selectedCategory}
                   onClick={() =>
                     selectedCategory &&
@@ -1058,14 +1051,14 @@ export function InventoryWorkspace({
                   }
                 >
                   <History size={14} /> {t("Category history")}
-                </button>
+                </Button>
                 {canManage && selectedCategory?.active === 1 && (
-                  <button
-                    className="button secondary-button"
+                  <Button
+                    variant="secondary"
                     onClick={() => openModal("group")}
                   >
                     <Plus size={14} /> {t("Add group")}
-                  </button>
+                  </Button>
                 )}
               </div>
             </header>
@@ -1154,8 +1147,8 @@ export function InventoryWorkspace({
                   )}
                 </div>
                 <div className="inventory-item-toolbar">
-                  <button
-                    className="button ghost-button"
+                  <Button
+                    variant="ghost"
                     disabled={
                       !canManage ||
                       !activeLocations.length ||
@@ -1169,22 +1162,22 @@ export function InventoryWorkspace({
                     }
                   >
                     <ClipboardCheck size={14} /> {t("Group inventory count")}
-                  </button>
-                  <button
-                    className="button ghost-button"
+                  </Button>
+                  <Button
+                    variant="ghost"
                     onClick={() =>
                       loadHistory({ type: "group", id: selectedGroup.id })
                     }
                   >
                     <History size={14} /> {t("Group history")}
-                  </button>
+                  </Button>
                   {canManage && selectedGroup.active === 1 && (
-                    <button
-                      className="button secondary-button"
+                    <Button
+                      variant="secondary"
                       onClick={() => openModal("item")}
                     >
                       <PackagePlus size={14} /> {t("Add item")}
-                    </button>
+                    </Button>
                   )}
                 </div>
               </header>
@@ -1264,12 +1257,12 @@ export function InventoryWorkspace({
                   </p>
                 </div>
                 {canManage && (
-                  <button
-                    className="button secondary-button"
+                  <Button
+                    variant="secondary"
                     onClick={() => openModal("item", selectedItem.id)}
                   >
                     <Pencil size={14} /> {t("Edit item")}
-                  </button>
+                  </Button>
                 )}
               </header>
               <div className="inventory-item-facts">
@@ -1297,8 +1290,8 @@ export function InventoryWorkspace({
               <div className="inventory-detail-actions">
                 {canManage && selectedItem.active === 1 && (
                   <>
-                    <button
-                      className="button secondary-button"
+                    <Button
+                      variant="secondary"
                       disabled={!activeLocations.length}
                       onClick={() =>
                         openModal("count", undefined, {
@@ -1308,25 +1301,25 @@ export function InventoryWorkspace({
                       }
                     >
                       <ClipboardCheck size={14} /> {t("Start inventory count")}
-                    </button>
-                    <button
-                      className="button secondary-button"
+                    </Button>
+                    <Button
+                      variant="secondary"
                       onClick={() => openModal("receipt")}
                     >
                       <ArrowDownToLine size={14} /> {t("Receipt")}
-                    </button>
-                    <button
-                      className="button secondary-button"
+                    </Button>
+                    <Button
+                      variant="secondary"
                       onClick={() => openModal("decrease")}
                     >
                       <ArrowUpFromLine size={14} /> {t("Write-off")}
-                    </button>
-                    <button
-                      className="button secondary-button"
+                    </Button>
+                    <Button
+                      variant="secondary"
                       onClick={() => openModal("transfer")}
                     >
                       <ArrowLeftRight size={14} /> {t("Transfer")}
-                    </button>
+                    </Button>
                   </>
                 )}
               </div>
@@ -1403,9 +1396,7 @@ export function InventoryWorkspace({
                             defaultValue={stock.minimumQuantity}
                             aria-label={`${t("Minimum quantity")} · ${location.name}`}
                           />
-                          <button className="button ghost-button">
-                            {t("Save")}
-                          </button>
+                          <Button variant="ghost">{t("Save")}</Button>
                         </form>
                       ) : (
                         <span>
@@ -1442,14 +1433,14 @@ export function InventoryWorkspace({
                       {t("Review open drafts and completed physical counts.")}
                     </p>
                   </div>
-                  <button
+                  <Button
                     type="button"
-                    className="icon-button"
+                    variant="icon"
                     aria-label={t("Close inventory counts")}
                     onClick={() => setCountsDialogOpen(false)}
                   >
                     ×
-                  </button>
+                  </Button>
                 </header>
                 <div className="inventory-count-list">
                   {data.counts.map((count) => (
@@ -1541,9 +1532,9 @@ export function InventoryWorkspace({
                               {t("Selected items")}: {draftSelectionIds.length}
                             </strong>
                             {selectedCount.scopeType !== "item" && (
-                              <button
+                              <Button
                                 type="button"
-                                className="button ghost-button"
+                                variant="ghost"
                                 onClick={() =>
                                   setDraftSelectionIds(
                                     draftCountCandidates.map((item) => item.id),
@@ -1551,7 +1542,7 @@ export function InventoryWorkspace({
                                 }
                               >
                                 {t("Select all")}
-                              </button>
+                              </Button>
                             )}
                           </div>
                           {draftCountCandidates.map((item) => (
@@ -1583,16 +1574,16 @@ export function InventoryWorkspace({
                             </label>
                           ))}
                           {selectedCount.scopeType !== "item" && (
-                            <button
+                            <Button
                               type="button"
-                              className="button secondary-button"
+                              variant="secondary"
                               disabled={busy || !draftSelectionIds.length}
                               onClick={saveDraftSelection}
                             >
                               {t(
                                 "Save item selection and refresh expected quantities",
                               )}
-                            </button>
+                            </Button>
                           )}
                         </div>
                         <form onSubmit={saveCountLines}>
@@ -1609,15 +1600,12 @@ export function InventoryWorkspace({
                             }}
                           />
                           <div className="inventory-count-actions">
-                            <button
-                              className="button secondary-button"
-                              disabled={busy}
-                            >
+                            <Button variant="secondary" disabled={busy}>
                               {t("Save count draft")}
-                            </button>
-                            <button
+                            </Button>
+                            <Button
                               type="button"
-                              className="button ghost-button"
+                              variant="ghost"
                               disabled={busy}
                               onClick={async () => {
                                 if (
@@ -1630,15 +1618,15 @@ export function InventoryWorkspace({
                               }}
                             >
                               {t("Refresh expected quantities")}
-                            </button>
-                            <button
+                            </Button>
+                            <Button
                               type="button"
-                              className="button primary-button"
+                              variant="primary"
                               disabled={busy}
                               onClick={() => setConfirmCountFinalize(true)}
                             >
                               {t("Finalize count")}
-                            </button>
+                            </Button>
                           </div>
                         </form>
                       </>
@@ -1702,13 +1690,13 @@ export function InventoryWorkspace({
                     </small>
                   )}
                 </div>
-                <button
-                  className="icon-button"
+                <Button
+                  variant="icon"
                   aria-label={t("Close history")}
                   onClick={() => void loadHistory(null)}
                 >
                   ×
-                </button>
+                </Button>
               </header>
               <DataTable
                 // Another context starts on its first page with no sort.
@@ -1791,32 +1779,33 @@ export function InventoryWorkspace({
                 <h2 id="inventory-locations-title">{t("Storage locations")}</h2>
                 <p>{t("Manage the places where stock is kept.")}</p>
               </div>
-              <button
+              <Button
                 type="button"
-                className="icon-button"
+                variant="icon"
                 aria-label={t("Close storage locations")}
                 onClick={() => setLocationsDialogOpen(false)}
               >
                 ×
-              </button>
+              </Button>
             </header>
             <div className="inventory-location-admin-toolbar">
-              <button
+              <Button
                 type="button"
-                className="button ghost-button inventory-archive-toggle"
+                variant="ghost"
+                className="inventory-archive-toggle"
                 aria-pressed={showArchived}
                 onClick={() => setShowArchived((value) => !value)}
               >
                 {showArchived ? t("Hide archived") : t("Show archived")}
-              </button>
+              </Button>
               {canManage && (
-                <button
+                <Button
                   type="button"
-                  className="button secondary-button"
+                  variant="secondary"
                   onClick={() => openModal("location")}
                 >
                   <Plus size={14} /> {t("Add location")}
-                </button>
+                </Button>
               )}
             </div>
             <div className="inventory-location-admin-list" role="list">
@@ -1844,14 +1833,15 @@ export function InventoryWorkspace({
                     <span className="status-pill pending">{t("Archived")}</span>
                   )}
                   {canManage && (
-                    <button
+                    <Button
                       type="button"
-                      className="icon-button inventory-location-edit"
+                      variant="icon"
+                      className="inventory-location-edit"
                       aria-label={`${t("Edit")} ${location.name}`}
                       onClick={() => openModal("location", location.id)}
                     >
                       <Pencil size={13} />
-                    </button>
+                    </Button>
                   )}
                 </div>
               ))}
@@ -2160,9 +2150,9 @@ export function InventoryWorkspace({
                           <span>
                             {t("Selected items")}: {countItemIds.length}
                           </span>
-                          <button
+                          <Button
                             type="button"
-                            className="button ghost-button"
+                            variant="ghost"
                             onClick={() =>
                               setCountItemIds(
                                 countCandidates
@@ -2172,7 +2162,7 @@ export function InventoryWorkspace({
                             }
                           >
                             {t("Select all")}
-                          </button>
+                          </Button>
                         </div>
                         {countCandidates.map((item) => {
                           const stock = item.stocks.find(
@@ -2322,15 +2312,15 @@ export function InventoryWorkspace({
             )}
             {error && <p className="form-error span-two">{t(error)}</p>}
             <div className="dialog-actions span-two">
-              <button
+              <Button
                 type="button"
-                className="button ghost-button"
+                variant="ghost"
                 onClick={() => setModal(null)}
               >
                 {t("Cancel")}
-              </button>
-              <button
-                className="button primary-button"
+              </Button>
+              <Button
+                variant="primary"
                 disabled={
                   busy ||
                   (modal === "count" &&
@@ -2342,7 +2332,7 @@ export function InventoryWorkspace({
                   : modal === "count"
                     ? t("Create count draft")
                     : t("Save")}
-              </button>
+              </Button>
             </div>
           </form>
         </DialogBackdrop>
@@ -2389,16 +2379,16 @@ export function InventoryWorkspace({
               })}
             </div>
             <div className="dialog-actions">
-              <button
+              <Button
                 type="button"
-                className="button ghost-button"
+                variant="ghost"
                 onClick={() => setConfirmCountFinalize(false)}
               >
                 {t("Cancel")}
-              </button>
-              <button
+              </Button>
+              <Button
                 type="button"
-                className="button primary-button"
+                variant="primary"
                 disabled={
                   busy ||
                   getCurrentCountLines(selectedCount).some(
@@ -2408,7 +2398,7 @@ export function InventoryWorkspace({
                 onClick={finalizeCount}
               >
                 {t("Confirm and reconcile stock")}
-              </button>
+              </Button>
             </div>
           </section>
         </DialogBackdrop>

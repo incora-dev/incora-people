@@ -21,6 +21,8 @@ import type {
   CompanyLinkDto,
 } from "@/modules/admin/types";
 import type { PollQuestion } from "@/modules/announcements/polls";
+import { Button } from "@/components/ui/Button";
+import { buttonClassName } from "@/components/ui/button-styles";
 
 export function HomeContentSettings({
   events: initialEvents,
@@ -518,13 +520,13 @@ export function HomeContentSettings({
               />
               <div className="inline-form-actions">
                 <AddButton busy={busy} label={t("Save announcement")} />
-                <button
-                  className="button ghost-button"
+                <Button
+                  variant="ghost"
                   type="button"
                   onClick={() => setEditingAnnouncement(null)}
                 >
                   {t("Cancel")}
-                </button>
+                </Button>
               </div>
             </form>
           ) : initialView === "create" ? (
@@ -739,9 +741,9 @@ function ContentPanel({
 
 function AddButton({ busy, label }: { busy: boolean; label: string }) {
   return (
-    <button className="button primary-button" disabled={busy} type="submit">
+    <Button variant="primary" disabled={busy} type="submit">
       <Plus size={15} /> {label}
-    </button>
+    </Button>
   );
 }
 
@@ -834,7 +836,11 @@ function AnnouncementImageField({
             });
           }}
         />
-        <span className="button ghost-button announcement-image-choose">
+        <span
+          className={buttonClassName({
+            className: "announcement-image-choose",
+          })}
+        >
           <ImagePlus size={15} /> {t("Choose announcement image")}
         </span>
         <small>{t("JPEG, PNG or WebP · maximum 10 MB.")}</small>
@@ -875,34 +881,34 @@ function ContentList({
           </span>
           <span className="inline-row-actions">
             {onEdit && (
-              <button
-                className="icon-button"
+              <Button
+                variant="icon"
                 type="button"
                 onClick={() => onEdit(item.id)}
                 aria-label={`Edit ${item.title}`}
               >
                 <Pencil size={15} />
-              </button>
+              </Button>
             )}
             {onRetry && item.retryable === true && (
-              <button
-                className="icon-button"
+              <Button
+                variant="icon"
                 type="button"
                 onClick={() => onRetry(item.id)}
                 aria-label={`Retry delivery for ${item.title}`}
                 title={retryLabel}
               >
                 <RotateCcw size={15} />
-              </button>
+              </Button>
             )}
-            <button
-              className="icon-button"
+            <Button
+              variant="icon"
               type="button"
               onClick={() => onRemove(item.id)}
               aria-label={`Archive ${item.title}`}
             >
               <Trash2 size={15} />
-            </button>
+            </Button>
           </span>
         </div>
       ))}

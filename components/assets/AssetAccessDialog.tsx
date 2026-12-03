@@ -10,6 +10,7 @@ import {
   type EmployeeSelectOption,
 } from "@/components/ui/SearchableEmployeeSelect";
 import type { CompanyAssetsAccessGrant } from "@/modules/assets/company-assets-access";
+import { Button } from "@/components/ui/Button";
 
 export type CompanyAssetsAccessData = {
   grants: CompanyAssetsAccessGrant[];
@@ -109,14 +110,14 @@ export function AssetAccessDialog({
               )}
             </p>
           </div>
-          <button
+          <Button
             type="button"
-            className="icon-button"
+            variant="icon"
             onClick={onClose}
             aria-label={t("Close")}
           >
             <X size={18} />
-          </button>
+          </Button>
         </header>
 
         <form className="asset-access-form" onSubmit={grant} noValidate>
@@ -130,14 +131,14 @@ export function AssetAccessDialog({
             emptyLabel={t("No employees found.")}
             selectedLabel={(count) => `${t("Selected employees")}: ${count}`}
           />
-          <button
+          <Button
             type="submit"
-            className="button primary-button"
+            variant="primary"
             disabled={busy}
             aria-busy={busy}
           >
             <Plus size={16} /> {t("Grant access")}
-          </button>
+          </Button>
         </form>
         {error && (
           <p className="form-error" role="alert">
@@ -163,16 +164,16 @@ export function AssetAccessDialog({
                   </strong>
                   {grant.jobTitle && <small>{grant.jobTitle}</small>}
                 </span>
-                <button
+                <Button
                   type="button"
-                  className="icon-button"
+                  variant="icon"
                   disabled={busy}
                   aria-label={`${t("Revoke access")} ${grant.firstName} ${grant.lastName}`}
                   title={t("Revoke access")}
                   onClick={() => void update([grant.employeeId], false)}
                 >
                   <Trash2 size={16} />
-                </button>
+                </Button>
               </li>
             ))}
           </ul>

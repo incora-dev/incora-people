@@ -10,6 +10,7 @@ import {
 import { createPortal } from "react-dom";
 import { AlertTriangle } from "lucide-react";
 import { useI18n } from "@/components/LocaleProvider";
+import { Button } from "@/components/ui/Button";
 
 type ScrollLockSnapshot = {
   scrollY: number;
@@ -287,20 +288,16 @@ export function DialogBackdrop({
             <h3 id="discard-dialog-title">{t("Discard unsaved changes?")}</h3>
             <p>{t("The information you entered will not be saved.")}</p>
             <div>
-              <button
-                className="button ghost-button"
+              <Button
+                variant="ghost"
                 type="button"
                 onClick={() => setConfirming(false)}
               >
                 {t("Continue editing")}
-              </button>
-              <button
-                className="button danger-button"
-                type="button"
-                onClick={onClose}
-              >
+              </Button>
+              <Button variant="danger" type="button" onClick={onClose}>
                 {t("Discard and close")}
-              </button>
+              </Button>
             </div>
           </section>
         </div>

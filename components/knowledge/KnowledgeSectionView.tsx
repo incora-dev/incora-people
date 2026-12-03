@@ -14,6 +14,7 @@ import {
   type KnowledgeArticle,
   type KnowledgeSection,
 } from "@/components/knowledge/KnowledgeWorkspace";
+import { Button } from "@/components/ui/Button";
 
 type SectionDetail = Omit<
   KnowledgeSection,
@@ -143,18 +144,12 @@ export function KnowledgeSectionView({
         </div>
         {canManage && (
           <div className="button-row">
-            <button
-              className="button ghost-button"
-              onClick={() => setSectionDialog(true)}
-            >
+            <Button variant="ghost" onClick={() => setSectionDialog(true)}>
               <Pencil size={16} /> {t("Edit section")}
-            </button>
-            <button
-              className="button primary-button"
-              onClick={() => setArticleDialog(true)}
-            >
+            </Button>
+            <Button variant="primary" onClick={() => setArticleDialog(true)}>
               <Plus size={16} /> {t("New article")}
-            </button>
+            </Button>
           </div>
         )}
       </section>
@@ -273,16 +268,14 @@ export function KnowledgeSectionView({
             </div>
             {error && <p className="form-error span-two">{t(error)}</p>}
             <div className="dialog-actions span-two">
-              <button
+              <Button
                 type="button"
-                className="button ghost-button"
+                variant="ghost"
                 onClick={() => setArticleDialog(false)}
               >
                 {t("Cancel")}
-              </button>
-              <button className="button primary-button">
-                {t("Publish article")}
-              </button>
+              </Button>
+              <Button variant="primary">{t("Publish article")}</Button>
             </div>
           </form>
         </DialogBackdrop>
@@ -332,24 +325,18 @@ export function KnowledgeSectionView({
             </label>
             {error && <p className="form-error span-two">{t(error)}</p>}
             <div className="dialog-actions span-two knowledge-section-dialog-actions">
-              <button
-                type="button"
-                className="button danger-button"
-                onClick={removeSection}
-              >
+              <Button type="button" variant="danger" onClick={removeSection}>
                 <Trash2 size={15} /> {t("Delete section")}
-              </button>
+              </Button>
               <span />
-              <button
+              <Button
                 type="button"
-                className="button ghost-button"
+                variant="ghost"
                 onClick={() => setSectionDialog(false)}
               >
                 {t("Cancel")}
-              </button>
-              <button className="button primary-button">
-                {t("Save changes")}
-              </button>
+              </Button>
+              <Button variant="primary">{t("Save changes")}</Button>
             </div>
           </form>
         </DialogBackdrop>

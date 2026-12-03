@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { UsersRound } from "lucide-react";
 import { getAccessPolicy, getCurrentUser } from "@/lib/auth";
 import { getActiveTimeProjects, getTimeOverview } from "@/lib/data";
 import { TimeTracker } from "@/components/TimeTracker";
 import { getServerI18n } from "@/lib/i18n-server";
+import { LinkButton } from "@/components/ui/LinkButton";
 
 export const metadata: Metadata = { title: "Time" };
 
@@ -42,9 +42,9 @@ export default async function TimePage() {
         </div>
         <div className="page-actions">
           {access.approveTime && !user.isPreview && (
-            <Link className="button ghost-button" href="/time/team">
+            <LinkButton variant="ghost" href="/time/team">
               <UsersRound size={16} /> {t("Team timesheets")}
-            </Link>
+            </LinkButton>
           )}
         </div>
       </section>

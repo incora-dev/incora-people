@@ -24,6 +24,7 @@ import {
 } from "@/components/ui/SearchableEmployeeSelect";
 import { csvCell } from "@/lib/csv";
 import { getDateContext } from "@/modules/shared/date";
+import { Button } from "@/components/ui/Button";
 
 export type AssetDetails = {
   id: number;
@@ -215,25 +216,25 @@ export function AssetDetailsDialog({
           <span>
             {t("Assets")} · {asset.assetTag}
           </span>
-          <button
+          <Button
             type="button"
-            className="icon-button"
+            variant="icon"
             onClick={download}
             aria-label={t("Download")}
             title={t("Download")}
           >
             <Download size={18} />
-          </button>
+          </Button>
           <span className="asset-dialog-bar-divider" />
           <kbd>Esc</kbd>
-          <button
+          <Button
             type="button"
-            className="icon-button"
+            variant="icon"
             onClick={onClose}
             aria-label={t("Close")}
           >
             <X size={18} />
-          </button>
+          </Button>
         </div>
 
         <header className="asset-dialog-header">
@@ -258,13 +259,14 @@ export function AssetDetailsDialog({
             </p>
           </div>
           {canAssign && !assigning && (
-            <button
+            <Button
               type="button"
-              className="button primary-button asset-dialog-assign"
+              variant="primary"
+              className="asset-dialog-assign"
               onClick={startAssigning}
             >
               <Plus size={16} /> {t("Assign")}
-            </button>
+            </Button>
           )}
         </header>
 
@@ -330,23 +332,23 @@ export function AssetDetailsDialog({
                   </p>
                 )}
                 <div className="asset-dialog-assign-actions">
-                  <button
+                  <Button
                     type="button"
-                    className="button ghost-button"
+                    variant="ghost"
                     disabled={saving}
                     aria-busy="false"
                     onClick={() => setAssigning(false)}
                   >
                     {t("Cancel")}
-                  </button>
-                  <button
+                  </Button>
+                  <Button
                     type="submit"
-                    className="button primary-button"
+                    variant="primary"
                     disabled={saving}
                     aria-busy={saving}
                   >
                     {t("Assign")}
-                  </button>
+                  </Button>
                 </div>
               </form>
             ) : asset.assignee ? (
@@ -392,13 +394,14 @@ export function AssetDetailsDialog({
                             )}
                     </p>
                     {canAssign && (
-                      <button
+                      <Button
                         type="button"
-                        className="button ghost-button asset-dialog-assign-inline"
+                        variant="ghost"
+                        className="asset-dialog-assign-inline"
                         onClick={startAssigning}
                       >
                         <Plus size={16} /> {t("Assign")}
-                      </button>
+                      </Button>
                     )}
                   </>
                 }

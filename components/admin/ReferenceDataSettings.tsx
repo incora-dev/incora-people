@@ -6,6 +6,7 @@ import { useI18n } from "@/components/LocaleProvider";
 import { DataTable } from "@/components/ui/DataTable/DataTable";
 import type { DataTableColumn } from "@/components/ui/DataTable/types";
 import type { ReferenceValueDto } from "@/modules/admin/types";
+import { Button } from "@/components/ui/Button";
 
 const groups = [
   "technology",
@@ -107,12 +108,9 @@ export function ReferenceDataSettings({
               placeholder={t("New value")}
               aria-label={`${t("New value")} · ${t(titles[kind])}`}
             />
-            <button
-              className="button primary-button"
-              disabled={adding === kind}
-            >
+            <Button variant="primary" disabled={adding === kind}>
               <Plus size={15} /> {t("Add")}
-            </button>
+            </Button>
           </form>
           <ReferenceValuesTable
             kind={kind}

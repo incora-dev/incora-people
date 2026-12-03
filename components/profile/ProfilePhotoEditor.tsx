@@ -5,6 +5,7 @@ import { Check, RotateCcw, X } from "lucide-react";
 import { useI18n } from "@/components/LocaleProvider";
 import { DialogBackdrop } from "@/components/ui/DialogBackdrop";
 import { calculateSquareCrop } from "@/modules/files/image-crop";
+import { Button } from "@/components/ui/Button";
 
 const OUTPUT_SIZE = 800;
 
@@ -100,14 +101,14 @@ export function ProfilePhotoEditor({
               {t("Choose the square area that will be shown in your profile.")}
             </p>
           </div>
-          <button
-            className="icon-button"
+          <Button
+            variant="icon"
             type="button"
             onClick={onCancel}
             aria-label={t("Close")}
           >
             <X size={18} />
-          </button>
+          </Button>
         </header>
 
         <div
@@ -171,25 +172,21 @@ export function ProfilePhotoEditor({
 
         {error && <p className="form-error">{error}</p>}
         <footer>
-          <button className="button ghost-button" type="button" onClick={reset}>
+          <Button variant="ghost" type="button" onClick={reset}>
             <RotateCcw size={15} /> {t("Reset")}
-          </button>
+          </Button>
           <span />
-          <button
-            className="button ghost-button"
-            type="button"
-            onClick={onCancel}
-          >
+          <Button variant="ghost" type="button" onClick={onCancel}>
             {t("Cancel")}
-          </button>
-          <button
-            className="button primary-button"
+          </Button>
+          <Button
+            variant="primary"
             type="button"
             disabled={!ready || busy}
             onClick={() => void save()}
           >
             <Check size={16} /> {busy ? t("Uploading…") : t("Save photo")}
-          </button>
+          </Button>
         </footer>
       </section>
     </DialogBackdrop>

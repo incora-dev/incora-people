@@ -6,6 +6,7 @@ import { useI18n } from "@/components/LocaleProvider";
 import { DialogBackdrop } from "@/components/ui/DialogBackdrop";
 import { DateField } from "@/components/ui/DateField";
 import { formatCount } from "@/lib/i18n";
+import { Button } from "@/components/ui/Button";
 
 export type LeaveRequestBalance = {
   id: number;
@@ -128,13 +129,9 @@ export function LeaveRequestDialog({
               </p>
             )}
           </div>
-          <button
-            className="icon-button"
-            onClick={onClose}
-            aria-label={t("Close")}
-          >
+          <Button variant="icon" onClick={onClose} aria-label={t("Close")}>
             <X size={19} />
-          </button>
+          </Button>
         </div>
         {loading || loadError ? (
           <div className="form-grid">
@@ -145,13 +142,9 @@ export function LeaveRequestDialog({
               {loadError || t("Loading…")}
             </p>
             <div className="dialog-actions span-two">
-              <button
-                type="button"
-                className="button ghost-button"
-                onClick={onClose}
-              >
+              <Button type="button" variant="ghost" onClick={onClose}>
                 {t("Close")}
-              </button>
+              </Button>
             </div>
           </div>
         ) : (
@@ -258,19 +251,15 @@ export function LeaveRequestDialog({
             </label>
             {error && <p className="form-error span-two">{error}</p>}
             <div className="dialog-actions span-two">
-              <button
-                type="button"
-                className="button ghost-button"
-                onClick={onClose}
-              >
+              <Button type="button" variant="ghost" onClick={onClose}>
                 {t("Cancel")}
-              </button>
-              <button
-                className="button primary-button"
+              </Button>
+              <Button
+                variant="primary"
                 disabled={busy || balances.length === 0 || selectedTotal <= 0}
               >
                 {busy ? t("Submitting…") : t("Submit request")}
-              </button>
+              </Button>
             </div>
           </form>
         )}

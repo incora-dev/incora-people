@@ -4,6 +4,7 @@ import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { FileText, X } from "lucide-react";
 import { useI18n } from "@/components/LocaleProvider";
 import { formatCount } from "@/lib/i18n";
+import { buttonClassName } from "@/components/ui/button-styles";
 
 export const DEFAULT_FILE_ACCEPT = ".pdf,.docx,.jpg,.jpeg,.png,.webp";
 
@@ -112,7 +113,7 @@ export function FileField({
               update(Array.from(event.currentTarget.files ?? []))
             }
           />
-          <span className="button ghost-button" aria-hidden="true">
+          <span className={buttonClassName()} aria-hidden="true">
             <FileText size={15} /> {t("Choose file")}
           </span>
           <small

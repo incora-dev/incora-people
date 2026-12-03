@@ -43,6 +43,8 @@ import {
   netDurationMinutes,
   netDurationMinutesClipped,
 } from "@/modules/time/domain";
+import { Button } from "@/components/ui/Button";
+import { LinkButton } from "@/components/ui/LinkButton";
 
 export function TimeTracker({
   openEntry,
@@ -333,13 +335,13 @@ export function TimeTracker({
           </div>
           <div className="page-actions">
             {!readOnlyPreview && (
-              <a className="button ghost-button" href="/api/time/export">
+              <LinkButton native variant="ghost" href="/api/time/export">
                 <Download size={15} /> {t("Export")}
-              </a>
+              </LinkButton>
             )}
             {!readOnlyPreview && (
-              <button
-                className="button primary-button"
+              <Button
+                variant="primary"
                 id="manual"
                 onClick={() => {
                   setManualDate(date.today);
@@ -348,17 +350,17 @@ export function TimeTracker({
                 disabled={periodLocked}
               >
                 <Plus size={15} /> {t("Add time")}
-              </button>
+              </Button>
             )}
             {!readOnlyPreview && !activeEntry && !periodLocked && (
-              <button
-                className="button ghost-button"
+              <Button
+                variant="ghost"
                 onClick={autofillToday}
                 disabled={busy}
                 title={t("Adds today’s standard workday from your schedule.")}
               >
                 <WandSparkles size={15} /> {t("Fill today")}
-              </button>
+              </Button>
             )}
           </div>
         </div>
@@ -516,12 +518,9 @@ export function TimeTracker({
           </span>
         )}
         {!readOnlyPreview && (
-          <button
-            className={
-              activeEntry
-                ? "button danger-button clock-button"
-                : "button primary-button clock-button"
-            }
+          <Button
+            variant={activeEntry ? "danger" : "primary"}
+            className="clock-button"
             onClick={toggle}
             disabled={
               busy || periodLocked || (!activeEntry && !selectedWorkMode)
@@ -529,7 +528,7 @@ export function TimeTracker({
           >
             {activeEntry ? <LogOut size={18} /> : <LogIn size={18} />}
             {busy ? t("Saving…") : activeEntry ? t("Clock out") : t("Clock in")}
-          </button>
+          </Button>
         )}
         {!readOnlyPreview && !activeEntry && projects.length > 0 && (
           <label className="time-project-picker">
@@ -552,8 +551,9 @@ export function TimeTracker({
           </label>
         )}
         {!readOnlyPreview && activeEntry && (
-          <button
-            className="button ghost-button clock-button"
+          <Button
+            variant="ghost"
+            className="clock-button"
             onClick={toggleBreak}
             disabled={breakBusy}
           >
@@ -563,7 +563,7 @@ export function TimeTracker({
               : activeBreak
                 ? t("End break")
                 : t("Start break")}
-          </button>
+          </Button>
         )}
         {message && (
           <p className="time-message">

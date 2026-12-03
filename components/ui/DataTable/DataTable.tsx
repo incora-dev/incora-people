@@ -47,6 +47,8 @@ import type {
   DataTableSort,
   DataTableSortOption,
 } from "./types";
+import { Button } from "@/components/ui/Button";
+import { LinkButton } from "@/components/ui/LinkButton";
 
 const SKELETON_ROWS = 5;
 const INTERACTIVE = "a, button, input, select, textarea, label, [role=button]";
@@ -425,7 +427,9 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
                           const Icon = action.icon;
                           if (action.href)
                             return (
-                              <a
+                              <LinkButton
+                                native
+                                variant="icon"
                                 key={`${index}-${action.label}`}
                                 className="data-table-action"
                                 href={action.href}
@@ -435,20 +439,22 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
                                 title={action.label}
                               >
                                 <Icon size={16} />
-                              </a>
+                              </LinkButton>
                             );
                           return (
-                            <button
+                            <Button
+                              variant="icon"
                               type="button"
                               key={`${index}-${action.label}`}
-                              className={`data-table-action${action.danger ? " danger" : ""}`}
+                              className="data-table-action"
+                              tone={action.danger ? "danger" : undefined}
                               disabled={action.disabled}
                               aria-label={action.label}
                               title={action.label}
                               onClick={() => runAction(action)}
                             >
                               <Icon size={16} />
-                            </button>
+                            </Button>
                           );
                         })}
                       </span>
@@ -527,21 +533,21 @@ export function ConfirmActionDialog({
         </h3>
         <p>{action.confirmText ?? t("This action cannot be undone.")}</p>
         <div>
-          <button
-            className="button ghost-button"
+          <Button
+            variant="ghost"
             type="button"
             data-dialog-initial-focus
             onClick={onCancel}
           >
             {t("Cancel")}
-          </button>
-          <button
-            className={`button ${action.danger ? "danger-button" : "primary-button"}`}
+          </Button>
+          <Button
+            variant={action.danger ? "danger" : "primary"}
             type="button"
             onClick={onConfirm}
           >
             {action.label}
-          </button>
+          </Button>
         </div>
       </section>
     </DialogBackdrop>
@@ -576,9 +582,9 @@ function ViewSettingsMenu<Row>({
 
   return (
     <div className="dropdown-anchor" ref={anchorRef}>
-      <button
+      <Button
         type="button"
-        className="button ghost-button"
+        variant="ghost"
         aria-label={t("View settings")}
         title={t("View settings")}
         aria-expanded={open}
@@ -590,7 +596,7 @@ function ViewSettingsMenu<Row>({
         <SlidersHorizontal size={16} />
         <span className="data-table-toolbar-label">{t("View settings")}</span>
         <ChevronDown size={15} />
-      </button>
+      </Button>
       {open && (
         <section
           className="dropdown-panel data-table-view-menu"
@@ -698,9 +704,9 @@ function ExportMenu({
   useDismissibleLayer(open, anchorRef, () => setOpen(false));
   return (
     <div className="dropdown-anchor" ref={anchorRef}>
-      <button
+      <Button
         type="button"
-        className="button ghost-button"
+        variant="ghost"
         aria-label={t("Export to")}
         title={t("Export to")}
         aria-expanded={open}
@@ -709,7 +715,7 @@ function ExportMenu({
         <Download size={16} />
         <span className="data-table-toolbar-label">{t("Export to")}</span>
         <ChevronDown size={15} />
-      </button>
+      </Button>
       {open && (
         <section
           className="dropdown-panel data-table-export-menu"

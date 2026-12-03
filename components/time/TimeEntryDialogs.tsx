@@ -11,6 +11,7 @@ import type {
 } from "@/modules/time/types";
 import { DialogBackdrop } from "@/components/ui/DialogBackdrop";
 import { DateField } from "@/components/ui/DateField";
+import { Button } from "@/components/ui/Button";
 
 export function ManualEntryDialog({
   today,
@@ -70,13 +71,9 @@ export function ManualEntryDialog({
             <p className="eyebrow">{t("Timesheet")}</p>
             <h2>{t("Add time manually")}</h2>
           </div>
-          <button
-            className="icon-button"
-            onClick={onClose}
-            aria-label={t("Close")}
-          >
+          <Button variant="icon" onClick={onClose} aria-label={t("Close")}>
             <X size={19} />
-          </button>
+          </Button>
         </div>
         <form className="form-grid" onSubmit={submit}>
           <label className="span-two">
@@ -123,16 +120,12 @@ export function ManualEntryDialog({
           </label>
           {error && <p className="form-error span-two">{error}</p>}
           <div className="dialog-actions span-two">
-            <button
-              type="button"
-              className="button ghost-button"
-              onClick={onClose}
-            >
+            <Button type="button" variant="ghost" onClick={onClose}>
               {t("Cancel")}
-            </button>
-            <button className="button primary-button" disabled={busy}>
+            </Button>
+            <Button variant="primary" disabled={busy}>
               {busy ? t("Adding…") : t("Add entry")}
-            </button>
+            </Button>
           </div>
         </form>
       </div>
@@ -221,13 +214,9 @@ export function DayEntriesDialog({
               }).format(new Date(`${date}T12:00:00`))}
             </h2>
           </div>
-          <button
-            className="icon-button"
-            onClick={onClose}
-            aria-label={t("Close")}
-          >
+          <Button variant="icon" onClick={onClose} aria-label={t("Close")}>
             <X size={19} />
-          </button>
+          </Button>
         </div>
         {editing && !readOnlyPreview ? (
           <form className="form-grid" onSubmit={save}>
@@ -306,16 +295,16 @@ export function DayEntriesDialog({
             </label>
             {error && <p className="form-error span-two">{error}</p>}
             <div className="dialog-actions span-two">
-              <button
-                className="button ghost-button"
+              <Button
+                variant="ghost"
                 type="button"
                 onClick={() => setEditing(null)}
               >
                 {t("Cancel")}
-              </button>
-              <button className="button primary-button" disabled={busy}>
+              </Button>
+              <Button variant="primary" disabled={busy}>
                 {busy ? t("Saving…") : t("Save")}
-              </button>
+              </Button>
             </div>
           </form>
         ) : (
@@ -342,13 +331,13 @@ export function DayEntriesDialog({
                     </small>
                   </span>
                   {!readOnlyPreview && entry.clockOut && (
-                    <button
-                      className="icon-button"
+                    <Button
+                      variant="icon"
                       onClick={() => setEditing(entry)}
                       aria-label={t("Edit")}
                     >
                       <PencilLine size={15} />
-                    </button>
+                    </Button>
                   )}
                 </article>
               ))}
@@ -357,12 +346,9 @@ export function DayEntriesDialog({
               )}
             </div>
             {!readOnlyPreview && (
-              <button
-                className="button primary-button full-button"
-                onClick={onAdd}
-              >
+              <Button variant="primary" block onClick={onAdd}>
                 <Plus size={15} /> {t("Add time")}
-              </button>
+              </Button>
             )}
           </>
         )}
@@ -451,13 +437,9 @@ export function CorrectionDialog({
             <p className="eyebrow">{t("Timesheet")}</p>
             <h2>{t("Request a correction")}</h2>
           </div>
-          <button
-            className="icon-button"
-            onClick={onClose}
-            aria-label={t("Close")}
-          >
+          <Button variant="icon" onClick={onClose} aria-label={t("Close")}>
             <X size={20} />
-          </button>
+          </Button>
         </div>
         <form className="form-grid" onSubmit={submit}>
           <label>
@@ -489,16 +471,12 @@ export function CorrectionDialog({
           </label>
           {error && <p className="form-error span-two">{error}</p>}
           <div className="dialog-actions span-two">
-            <button
-              type="button"
-              className="button ghost-button"
-              onClick={onClose}
-            >
+            <Button type="button" variant="ghost" onClick={onClose}>
               {t("Cancel")}
-            </button>
-            <button className="button primary-button" disabled={busy}>
+            </Button>
+            <Button variant="primary" disabled={busy}>
               {busy ? t("Sending…") : t("Send request")}
-            </button>
+            </Button>
           </div>
         </form>
       </div>

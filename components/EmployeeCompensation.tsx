@@ -9,6 +9,7 @@ import { DateField } from "@/components/ui/DateField";
 import { ProfileCardHeading } from "@/components/ProfileCardHeading";
 import { useI18n } from "@/components/LocaleProvider";
 import type { CompensationListItem } from "@/modules/compensation/contracts";
+import { Button } from "@/components/ui/Button";
 
 type RevealedAmount = { amountCents: number; currency: string };
 
@@ -219,16 +220,16 @@ export function EmployeeCompensation({
             <>
               <strong>{amount}</strong>
               {canReveal && (
-                <button
+                <Button
                   type="button"
-                  className="icon-button"
+                  variant="icon"
                   aria-label={t(
                     visibleAmount ? "Hide amount" : "Reveal amount",
                   )}
                   onClick={() => void reveal(item.id)}
                 >
                   {visibleAmount ? <EyeOff size={17} /> : <Eye size={17} />}
-                </button>
+                </Button>
               )}
             </>,
             "compensation-amount",
@@ -278,8 +279,8 @@ export function EmployeeCompensation({
         emoji="💰"
         actions={
           canEdit ? (
-            <button
-              className="button primary-button"
+            <Button
+              variant="primary"
               type="button"
               onClick={() => {
                 setEditingItem(null);
@@ -289,7 +290,7 @@ export function EmployeeCompensation({
               }}
             >
               <Plus size={16} /> {t("Add")}
-            </button>
+            </Button>
           ) : undefined
         }
       />
@@ -396,9 +397,9 @@ export function EmployeeCompensation({
                   )}
                 </h2>
               </div>
-              <button
+              <Button
                 type="button"
-                className="icon-button"
+                variant="icon"
                 aria-label={t("Close")}
                 onClick={() => {
                   setDialogOpen(false);
@@ -406,7 +407,7 @@ export function EmployeeCompensation({
                 }}
               >
                 <X size={18} />
-              </button>
+              </Button>
             </div>
             <form className="form-grid" onSubmit={save}>
               {editingItem ? (
@@ -543,17 +544,17 @@ export function EmployeeCompensation({
               </label>
               {error && <p className="form-error span-two">{t(error)}</p>}
               <div className="dialog-actions span-two">
-                <button
+                <Button
                   type="button"
-                  className="button ghost-button"
+                  variant="ghost"
                   onClick={() => {
                     setDialogOpen(false);
                     setEditingItem(null);
                   }}
                 >
                   {t("Cancel")}
-                </button>
-                <button className="button primary-button">{t("Save")}</button>
+                </Button>
+                <Button variant="primary">{t("Save")}</Button>
               </div>
             </form>
           </div>

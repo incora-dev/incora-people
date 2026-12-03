@@ -24,6 +24,7 @@ import {
   X,
 } from "lucide-react";
 import { useI18n } from "@/components/LocaleProvider";
+import { Button } from "@/components/ui/Button";
 
 type SearchResult = {
   id: number;
@@ -189,14 +190,14 @@ export function MobileAppMenu({
               </small>
             </span>
           </div>
-          <button
+          <Button
             type="button"
-            className="icon-button"
+            variant="icon"
             onClick={onClose}
             aria-label={t("Close menu")}
           >
             <X size={18} />
-          </button>
+          </Button>
         </header>
 
         <label className="mobile-menu-search">

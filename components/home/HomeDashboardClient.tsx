@@ -11,6 +11,8 @@ import type {
   CompanyEventDto,
   CompanyLinkDto,
 } from "@/modules/admin/types";
+import { Button } from "@/components/ui/Button";
+import { LinkButton } from "@/components/ui/LinkButton";
 
 export function HomeContentManager({
   events,
@@ -31,18 +33,14 @@ export function HomeContentManager({
 
   return (
     <>
-      <button
-        className={
-          action === "create"
-            ? "button primary-button"
-            : "button ghost-button compact-button"
-        }
+      <Button
+        variant={action === "create" ? "primary" : "ghost"}
         type="button"
         onClick={() => setOpen(true)}
       >
         {action === "create" ? <Plus size={16} /> : <Pencil size={15} />}
         {action === "create" ? t("Create") : t("Edit")}
-      </button>
+      </Button>
       {open && (
         <DialogBackdrop
           className="home-manager-backdrop"
@@ -65,14 +63,14 @@ export function HomeContentManager({
                       : t("Company links")}
                 </h2>
               </div>
-              <button
-                className="icon-button"
+              <Button
+                variant="icon"
                 type="button"
                 onClick={() => setOpen(false)}
                 aria-label={t("Close")}
               >
                 <X size={18} />
-              </button>
+              </Button>
             </header>
             {message && (
               <p className="settings-toast inline-toast">{message}</p>
@@ -125,14 +123,15 @@ export function AnnouncementPopup({
         aria-modal="true"
         aria-labelledby="announcement-popup-title"
       >
-        <button
+        <Button
+          variant="icon"
           className="announcement-popup-close"
           type="button"
           onClick={dismiss}
           aria-label={t("Dismiss announcement")}
         >
           <X size={18} />
-        </button>
+        </Button>
         <span className="announcement-popup-icon">
           <Megaphone size={24} />
         </span>
@@ -151,20 +150,16 @@ export function AnnouncementPopup({
           dangerouslySetInnerHTML={{ __html: announcement.body }}
         />
         <div className="announcement-popup-actions">
-          <Link
-            className="button primary-button"
+          <LinkButton
+            variant="primary"
             href={`/announcements/${announcement.id}`}
             onClick={dismiss}
           >
             {t("Read announcement")}
-          </Link>
-          <button
-            className="button ghost-button"
-            type="button"
-            onClick={dismiss}
-          >
+          </LinkButton>
+          <Button variant="ghost" type="button" onClick={dismiss}>
             {t("Close")}
-          </button>
+          </Button>
         </div>
       </article>
     </DialogBackdrop>
@@ -202,13 +197,14 @@ export function AbsenceWidget({ people }: { people: AbsentPerson[] }) {
         )}
       </div>
       {people.length > 5 && (
-        <button
-          className="button ghost-button full-button"
+        <Button
+          variant="ghost"
+          block
           type="button"
           onClick={() => setOpen(true)}
         >
           {t("View everyone absent")} · {people.length}
-        </button>
+        </Button>
       )}
       {open && (
         <DialogBackdrop
@@ -224,14 +220,14 @@ export function AbsenceWidget({ people }: { people: AbsentPerson[] }) {
           >
             <header>
               <h2 id="absence-dialog-title">{t("Absent today")}</h2>
-              <button
-                className="icon-button"
+              <Button
+                variant="icon"
                 type="button"
                 onClick={() => setOpen(false)}
                 aria-label={t("Close")}
               >
                 <X size={18} />
-              </button>
+              </Button>
             </header>
             <div className="people-stack">
               {people.map((person) => (
@@ -269,8 +265,8 @@ export function CopyAnnouncementLink() {
   const { t } = useI18n();
   const [copied, setCopied] = useState(false);
   return (
-    <button
-      className="button ghost-button"
+    <Button
+      variant="ghost"
       type="button"
       onClick={async () => {
         await navigator.clipboard.writeText(window.location.href);
@@ -278,6 +274,6 @@ export function CopyAnnouncementLink() {
       }}
     >
       <Link2 size={16} /> {copied ? t("Link copied") : t("Copy link")}
-    </button>
+    </Button>
   );
 }

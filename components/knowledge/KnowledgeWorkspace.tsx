@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { BookOpen, ChevronRight, FolderPlus, Search } from "lucide-react";
 import { useI18n } from "@/components/LocaleProvider";
 import { DialogBackdrop } from "@/components/ui/DialogBackdrop";
+import { Button } from "@/components/ui/Button";
 
 export type KnowledgeArticle = {
   id: number;
@@ -99,13 +100,10 @@ export function KnowledgeWorkspace({
           <p>{t("Choose a section and open the instruction you need.")}</p>
         </div>
         {canManage && (
-          <button
-            className="button primary-button"
-            onClick={() => setOpen(true)}
-          >
+          <Button variant="primary" onClick={() => setOpen(true)}>
             <FolderPlus size={16} />
             {t("New section")}
-          </button>
+          </Button>
         )}
       </section>
 
@@ -232,16 +230,14 @@ export function KnowledgeWorkspace({
             </label>
             {error && <p className="form-error span-two">{t(error)}</p>}
             <div className="dialog-actions span-two">
-              <button
+              <Button
                 type="button"
-                className="button ghost-button"
+                variant="ghost"
                 onClick={() => setOpen(false)}
               >
                 {t("Cancel")}
-              </button>
-              <button className="button primary-button">
-                {t("Create section")}
-              </button>
+              </Button>
+              <Button variant="primary">{t("Create section")}</Button>
             </div>
           </form>
         </DialogBackdrop>

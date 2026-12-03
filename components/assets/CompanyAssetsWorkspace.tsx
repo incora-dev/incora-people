@@ -28,6 +28,7 @@ import {
 } from "@/modules/assets/filter-options";
 import type { AssetRegisterItem } from "@/modules/assets/register";
 import type { EmployeeSelectOption } from "@/components/ui/SearchableEmployeeSelect";
+import { Button } from "@/components/ui/Button";
 
 type Asset = AssetRegisterItem;
 type Scope = "company" | "mine";
@@ -242,13 +243,14 @@ export function CompanyAssetsWorkspace({
           </div>
         )}
         {pageAccess && (
-          <button
+          <Button
             type="button"
-            className="button ghost-button asset-access-button"
+            variant="ghost"
+            className="asset-access-button"
             onClick={() => setAccessOpen(true)}
           >
             <UserCog size={16} /> {t("Access")}
-          </button>
+          </Button>
         )}
       </section>
 
@@ -315,14 +317,15 @@ export function CompanyAssetsWorkspace({
                     </button>
                   </div>
                 ) : (
-                  <button
+                  <Button
                     type="button"
-                    className="button ghost-button asset-filter-button"
+                    variant="ghost"
+                    className="asset-filter-button"
                     aria-expanded={filtersOpen}
                     onClick={() => setFiltersOpen((open) => !open)}
                   >
                     <Filter size={16} /> {t("Add filter")}
-                  </button>
+                  </Button>
                 )}
                 {filtersOpen && (
                   <AssetFilterMenu

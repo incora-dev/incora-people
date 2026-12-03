@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { ArrowLeft, Megaphone } from "lucide-react";
 import { notFound } from "next/navigation";
 import { CopyAnnouncementLink } from "@/components/home/HomeDashboardClient";
@@ -12,6 +11,7 @@ import {
   getAnnouncementEngagement,
   getPublishedAnnouncement,
 } from "@/modules/dashboard/queries";
+import { LinkButton } from "@/components/ui/LinkButton";
 
 export const metadata: Metadata = { title: "Announcement" };
 export const dynamic = "force-dynamic";
@@ -34,9 +34,9 @@ export default async function AnnouncementPage({
 
   return (
     <section className="announcement-detail-page">
-      <Link className="button ghost-button" href="/">
+      <LinkButton variant="ghost" href="/">
         <ArrowLeft size={16} /> {t("Back to home")}
-      </Link>
+      </LinkButton>
       <article className="panel announcement-detail-card">
         <div className="announcement-detail-meta">
           <span className="announcement-icon">

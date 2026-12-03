@@ -4,6 +4,8 @@ import { Download, FileText, Folder, Plus, Upload } from "lucide-react";
 import { useI18n } from "@/components/LocaleProvider";
 import { DialogBackdrop } from "@/components/ui/DialogBackdrop";
 import { FilePreviewDialog } from "@/components/ui/FilePreviewDialog";
+import { Button } from "@/components/ui/Button";
+import { LinkButton } from "@/components/ui/LinkButton";
 type FolderRow = { id: number; name: string; description: string };
 type DocumentRow = {
   id: number;
@@ -66,20 +68,14 @@ export function DocumentWorkspace({
         </div>
         {canManage && !readOnlyPreview && (
           <div className="button-row">
-            <button
-              className="button ghost-button"
-              onClick={() => setOpen("folder")}
-            >
+            <Button variant="ghost" onClick={() => setOpen("folder")}>
               <Plus size={16} />
               {t("New folder")}
-            </button>
-            <button
-              className="button primary-button"
-              onClick={() => setOpen("upload")}
-            >
+            </Button>
+            <Button variant="primary" onClick={() => setOpen("upload")}>
               <Upload size={16} />
               {t("Upload document")}
-            </button>
+            </Button>
           </div>
         )}
       </section>
@@ -109,13 +105,14 @@ export function DocumentWorkspace({
                         name={document.originalName}
                         contentType={document.contentType}
                       />
-                      <a
-                        className="icon-button"
+                      <LinkButton
+                        native
+                        variant="icon"
                         href={`/api/files/${document.fileId}`}
                         aria-label={`${t("Download")} ${document.originalName}`}
                       >
                         <Download size={15} />
-                      </a>
+                      </LinkButton>
                     </>
                   ) : (
                     <span className="muted document-preview-restricted">
@@ -182,14 +179,14 @@ export function DocumentWorkspace({
             )}
             {error && <p className="form-error">{t(error)}</p>}
             <div className="dialog-actions">
-              <button
+              <Button
                 type="button"
-                className="button ghost-button"
+                variant="ghost"
                 onClick={() => setOpen(null)}
               >
                 {t("Cancel")}
-              </button>
-              <button className="button primary-button">{t("Save")}</button>
+              </Button>
+              <Button variant="primary">{t("Save")}</Button>
             </div>
           </form>
         </DialogBackdrop>

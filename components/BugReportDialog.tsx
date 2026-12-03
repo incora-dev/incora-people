@@ -5,6 +5,7 @@ import { Bug, Camera, Check, X } from "lucide-react";
 import { useI18n } from "@/components/LocaleProvider";
 import { DialogBackdrop } from "@/components/ui/DialogBackdrop";
 import { validateBugScreenshot } from "@/modules/bugs/client-validation";
+import { Button } from "@/components/ui/Button";
 
 export function BugReportDialog({ onClose }: { onClose: () => void }) {
   const { t } = useI18n();
@@ -90,22 +91,22 @@ export function BugReportDialog({ onClose }: { onClose: () => void }) {
             </span>
             <h2 id="bug-report-title">{t("Bug report")}</h2>
           </div>
-          <button
+          <Button
             type="button"
-            className="icon-button"
+            variant="icon"
             onClick={onClose}
             aria-label={t("Close")}
           >
             <X size={17} />
-          </button>
+          </Button>
         </div>
         {sent ? (
           <div className="bug-report-success">
             <Check size={24} />
             <p>{message}</p>
-            <button className="button primary-button" onClick={onClose}>
+            <Button variant="primary" onClick={onClose}>
               OK
-            </button>
+            </Button>
           </div>
         ) : (
           <form noValidate onSubmit={submit}>
@@ -140,28 +141,25 @@ export function BugReportDialog({ onClose }: { onClose: () => void }) {
                 />
               </label>
               {fileName && (
-                <button
+                <Button
                   type="button"
-                  className="icon-button bug-upload-remove"
+                  variant="icon"
+                  className="bug-upload-remove"
                   onClick={removeScreenshot}
                   aria-label={t("Remove screenshot")}
                 >
                   <X size={16} aria-hidden="true" />
-                </button>
+                </Button>
               )}
             </div>
             {message && <p className="form-message error">{message}</p>}
             <div className="dialog-actions">
-              <button
-                type="button"
-                className="button ghost-button"
-                onClick={onClose}
-              >
+              <Button type="button" variant="ghost" onClick={onClose}>
                 {t("Cancel")}
-              </button>
-              <button className="button primary-button" disabled={submitting}>
+              </Button>
+              <Button variant="primary" disabled={submitting}>
                 {submitting ? t("Sending…") : t("Send report")}
-              </button>
+              </Button>
             </div>
           </form>
         )}

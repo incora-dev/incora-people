@@ -7,6 +7,7 @@ import { DateField } from "@/components/ui/DateField";
 import { DialogBackdrop } from "@/components/ui/DialogBackdrop";
 import { ProfileCardHeading } from "@/components/ProfileCardHeading";
 import type { ReferenceValueDto } from "@/modules/admin/types";
+import { Button } from "@/components/ui/Button";
 
 export type ProfileRecord = {
   id: number;
@@ -90,14 +91,14 @@ export function EmployeeProfileRecords({
                 emoji={sectionEmoji[sectionKind]}
                 actions={
                   canEdit ? (
-                    <button
+                    <Button
                       type="button"
-                      className="icon-button"
+                      variant="icon"
                       onClick={() => setKind(sectionKind)}
                       aria-label={`${t("Add")} ${t(label)}`}
                     >
                       <Plus size={16} />
-                    </button>
+                    </Button>
                   ) : undefined
                 }
               />
@@ -257,14 +258,14 @@ function RecordDialog({
       <div className="dialog compact-dialog" role="dialog" aria-modal="true">
         <div className="dialog-header">
           <h2>{t(record ? "Edit profile record" : "Add profile record")}</h2>
-          <button
+          <Button
             type="button"
-            className="icon-button"
+            variant="icon"
             onClick={onClose}
             aria-label={t("Close")}
           >
             <X size={18} />
-          </button>
+          </Button>
         </div>
         <form className="form-grid" onSubmit={submit}>
           <label className="span-two">
@@ -366,14 +367,10 @@ function RecordDialog({
           )}
           {error && <p className="form-error span-two">{error}</p>}
           <div className="dialog-actions span-two">
-            <button
-              type="button"
-              className="button ghost-button"
-              onClick={onClose}
-            >
+            <Button type="button" variant="ghost" onClick={onClose}>
               {t("Cancel")}
-            </button>
-            <button className="button primary-button">{t("Save")}</button>
+            </Button>
+            <Button variant="primary">{t("Save")}</Button>
           </div>
         </form>
       </div>

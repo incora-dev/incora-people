@@ -55,6 +55,8 @@ import type {
   TimeProjectDto as TimeProject,
 } from "@/modules/admin/types";
 import type { IntegrityCheck } from "@/modules/admin/integrity";
+import { Button } from "@/components/ui/Button";
+import { LinkButton } from "@/components/ui/LinkButton";
 
 const permissionColumns = [
   ["managePeople", "Manage people"],
@@ -792,11 +794,12 @@ export function AdminSettings({
                 </p>
               </div>
               <div className="admin-help-actions">
-                <Link className="button ghost-button" href="/api/admin/backup">
+                <LinkButton variant="ghost" href="/api/admin/backup">
                   <Download size={15} /> {t("Export backup")}
-                </Link>
-                <a
-                  className="button primary-button"
+                </LinkButton>
+                <LinkButton
+                  native
+                  variant="primary"
                   href="#settings-access"
                   onClick={(event) => {
                     event.preventDefault();
@@ -804,7 +807,7 @@ export function AdminSettings({
                   }}
                 >
                   {t("Review access")}
-                </a>
+                </LinkButton>
               </div>
             </article>
             <article className="panel data-panel" id="settings-integrity">
@@ -940,13 +943,13 @@ export function AdminSettings({
                         : t("automatic approval")}
                     </p>
                   </div>
-                  <button
-                    className="icon-button"
+                  <Button
+                    variant="icon"
                     onClick={() => setEditingType(type)}
                     aria-label={`${t("Edit")} ${t(type.name)}`}
                   >
                     <Pencil size={15} />
-                  </button>
+                  </Button>
                 </article>
               ))}
             </section>
@@ -1287,9 +1290,9 @@ function SystemDefaultsSettings({
         />
       </label>
       <div className="dialog-actions span-two">
-        <button className="button primary-button" disabled={saving}>
+        <Button variant="primary" disabled={saving}>
           {saving ? t("Saving…") : t("Save defaults")}
-        </button>
+        </Button>
       </div>
     </form>
   );

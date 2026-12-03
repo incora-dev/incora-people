@@ -1,6 +1,6 @@
 import Image from "next/image";
-import Link from "next/link";
 import { getServerI18n } from "@/lib/i18n-server";
+import { LinkButton } from "@/components/ui/LinkButton";
 
 export const metadata = { title: "Sign in" };
 
@@ -44,12 +44,13 @@ export default async function LoginPage({
               : t("Google sign-in could not be completed. Please try again.")}
           </p>
         )}
-        <Link
-          className="button primary-button google-login-button"
+        <LinkButton
+          variant="primary"
+          className="google-login-button"
           href={`/api/auth/google?returnTo=${encodeURIComponent(destination)}`}
         >
           {t("Continue with Google")}
-        </Link>
+        </LinkButton>
       </section>
     </main>
   );

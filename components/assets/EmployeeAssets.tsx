@@ -1,9 +1,9 @@
 "use client";
 
-import Link from "next/link";
 import { Box, ExternalLink } from "lucide-react";
 import { useI18n } from "@/components/LocaleProvider";
 import { ProfileCardHeading } from "@/components/ProfileCardHeading";
+import { LinkButton } from "@/components/ui/LinkButton";
 
 type EmployeeAsset = {
   id: number;
@@ -36,12 +36,12 @@ export function EmployeeAssets({
         emoji="📦"
         actions={
           showManageLink ? (
-            <Link
-              className="button ghost-button"
+            <LinkButton
+              variant="ghost"
               href={ownProfile ? "/assets?scope=mine" : "/assets"}
             >
               {t("Manage assets")} <ExternalLink size={14} />
-            </Link>
+            </LinkButton>
           ) : undefined
         }
       />

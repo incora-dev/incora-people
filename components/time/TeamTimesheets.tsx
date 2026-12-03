@@ -22,6 +22,8 @@ import type {
   DataTableRowAction,
 } from "@/components/ui/DataTable/types";
 import type { TeamTimesheetRowDto } from "@/modules/time/types";
+import { Button } from "@/components/ui/Button";
+import { LinkButton } from "@/components/ui/LinkButton";
 
 type Row = TeamTimesheetRowDto;
 
@@ -267,9 +269,9 @@ export function TeamTimesheets({
           </p>
         </div>
         <div className="page-actions">
-          <Link className="button ghost-button" href="/time">
+          <LinkButton variant="ghost" href="/time">
             <ArrowLeft size={15} /> {t("My time")}
-          </Link>
+          </LinkButton>
           <form className="timesheet-month-form">
             <input
               name="month"
@@ -277,14 +279,15 @@ export function TeamTimesheets({
               defaultValue={month}
               aria-label={t("Timesheet month")}
             />
-            <button className="button primary-button">{t("Open month")}</button>
+            <Button variant="primary">{t("Open month")}</Button>
           </form>
-          <a
-            className="button ghost-button"
+          <LinkButton
+            native
+            variant="ghost"
             href={`/api/time/team-export?month=${month}`}
           >
             <Download size={15} /> {t("Export")}
-          </a>
+          </LinkButton>
         </div>
       </section>
 

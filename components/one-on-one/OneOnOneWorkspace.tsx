@@ -36,6 +36,7 @@ import {
   type OneOnOneDirectorySort,
   type OneOnOneScheduleMode,
 } from "@/modules/one-on-one/domain";
+import { Button } from "@/components/ui/Button";
 
 type Person = {
   id: number;
@@ -939,12 +940,9 @@ export function OneOnOneWorkspace({
           </p>
         </div>
         {!readOnlyPreview && people.length > 0 && (
-          <button
-            className="button primary-button"
-            onClick={() => openPlanDialog()}
-          >
+          <Button variant="primary" onClick={() => openPlanDialog()}>
             <Plus size={16} /> {t("Set up one-on-one")}
-          </button>
+          </Button>
         )}
       </section>
 
@@ -997,15 +995,15 @@ export function OneOnOneWorkspace({
                 </p>
               )}
             </div>
-            <button
-              className="button ghost-button"
+            <Button
+              variant="ghost"
               type="button"
               aria-expanded={rulesExpanded}
               aria-controls="one-on-one-cadence-rule-rows"
               onClick={() => setRulesExpanded((expanded) => !expanded)}
             >
               {rulesExpanded ? t("Collapse") : t("Edit")}
-            </button>
+            </Button>
           </header>
           {rulesExpanded && (
             <div
@@ -1032,7 +1030,7 @@ export function OneOnOneWorkspace({
                       />{" "}
                       {t("days")}
                     </label>
-                    <button className="button ghost-button">{t("Save")}</button>
+                    <Button variant="ghost">{t("Save")}</Button>
                   </form>
                 );
               })}
@@ -1061,24 +1059,24 @@ export function OneOnOneWorkspace({
           role="group"
           aria-label={t("Conversation calendar mode")}
         >
-          <button
-            className={`button ${view === "planned" ? "primary-button" : "secondary-button"}`}
+          <Button
+            variant={view === "planned" ? "primary" : "secondary"}
             onClick={() => {
               setView("planned");
               setSelectedDay(null);
             }}
           >
             {t("Scheduled")}
-          </button>
-          <button
-            className={`button ${view === "overdue" ? "primary-button" : "secondary-button"}`}
+          </Button>
+          <Button
+            variant={view === "overdue" ? "primary" : "secondary"}
             onClick={() => {
               setView("overdue");
               setSelectedDay(null);
             }}
           >
             {t("Overdue mode")}
-          </button>
+          </Button>
         </div>
         <div className="one-on-one-calendar-heading">
           <h2>
@@ -1097,21 +1095,21 @@ export function OneOnOneWorkspace({
           aria-label={monthLabel(monthKey, locale)}
         >
           <header>
-            <button
-              className="icon-button"
+            <Button
+              variant="icon"
               aria-label={t("Previous month")}
               onClick={() => setMonthKey((value) => shiftMonth(value, -1))}
             >
               <ChevronLeft size={17} />
-            </button>
+            </Button>
             <strong>{monthLabel(monthKey, locale)}</strong>
-            <button
-              className="icon-button"
+            <Button
+              variant="icon"
               aria-label={t("Next month")}
               onClick={() => setMonthKey((value) => shiftMonth(value, 1))}
             >
               <ChevronRight size={17} />
-            </button>
+            </Button>
           </header>
           <div className="one-on-one-calendar-grid">
             {["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map((day) => (
@@ -1153,12 +1151,9 @@ export function OneOnOneWorkspace({
                 </span>
               </div>
               {selectedDay && (
-                <button
-                  className="button ghost-button"
-                  onClick={() => setSelectedDay(null)}
-                >
+                <Button variant="ghost" onClick={() => setSelectedDay(null)}>
                   {t("Clear day filter")}
-                </button>
+                </Button>
               )}
             </div>
             <div className="one-on-one-overdue-grid">
@@ -1210,19 +1205,19 @@ export function OneOnOneWorkspace({
                     </div>
                   </dl>
                   <div className="one-on-one-card-actions">
-                    <button
-                      className="button ghost-button"
+                    <Button
+                      variant="ghost"
                       onClick={() => openEmployeeHistory(plan.employeeId)}
                     >
                       {t("Open employee history")}
-                    </button>
+                    </Button>
                     {plan.canEdit && (
-                      <button
-                        className="button secondary-button"
+                      <Button
+                        variant="secondary"
                         onClick={() => setEditingPlan(plan)}
                       >
                         {t("Correct schedule")}
-                      </button>
+                      </Button>
                     )}
                   </div>
                 </article>
@@ -1266,12 +1261,12 @@ export function OneOnOneWorkspace({
               </p>
             </div>
             {selectedEmployee && (
-              <button
-                className="button ghost-button"
+              <Button
+                variant="ghost"
                 onClick={() => setSelectedEmployeeId(null)}
               >
                 {t("Back to employees")}
-              </button>
+              </Button>
             )}
           </header>
           {!selectedEmployee ? (
@@ -1371,12 +1366,9 @@ export function OneOnOneWorkspace({
                   · {filteredEmployeesWithPlan} {t("with a schedule")}
                 </span>
                 {selectedDay && (
-                  <button
-                    className="button ghost-button"
-                    onClick={() => setSelectedDay(null)}
-                  >
+                  <Button variant="ghost" onClick={() => setSelectedDay(null)}>
                     {t("Clear day filter")}
-                  </button>
+                  </Button>
                 )}
               </div>
               <DataTable
@@ -1417,12 +1409,12 @@ export function OneOnOneWorkspace({
                     <option value="oldest">{t("Oldest first")}</option>
                   </select>
                   {selectedEmployee.canManage && !readOnlyPreview && (
-                    <button
-                      className="button primary-button"
+                    <Button
+                      variant="primary"
                       onClick={() => openNewMeeting(selectedEmployee.id)}
                     >
                       <Plus size={15} /> {t("Record conversation")}
-                    </button>
+                    </Button>
                   )}
                 </div>
               </div>
@@ -1521,18 +1513,18 @@ export function OneOnOneWorkspace({
                     ))}
                     {meeting.canManageMeeting && !readOnlyPreview && (
                       <div className="one-on-one-card-actions">
-                        <button
-                          className="button secondary-button"
+                        <Button
+                          variant="secondary"
                           onClick={() => openMeetingEditor(meeting)}
                         >
                           {t("Edit conversation")}
-                        </button>
-                        <button
-                          className="button danger-button"
+                        </Button>
+                        <Button
+                          variant="danger"
                           onClick={() => void deleteMeeting(meeting)}
                         >
                           {t("Remove from history")}
-                        </button>
+                        </Button>
                       </div>
                     )}
                   </article>
@@ -1586,19 +1578,19 @@ export function OneOnOneWorkspace({
               />
             </label>
             <div className="dialog-actions span-two">
-              <button
+              <Button
                 type="button"
-                className="button ghost-button"
+                variant="ghost"
                 onClick={() => {
                   setPlanOpen(false);
                   setPlanEmployeeId(null);
                 }}
               >
                 {t("Cancel")}
-              </button>
-              <button className="button primary-button" disabled={busy}>
+              </Button>
+              <Button variant="primary" disabled={busy}>
                 {busy ? t("Saving…") : t("Save")}
-              </button>
+              </Button>
             </div>
           </form>
         </DialogBackdrop>
@@ -1633,16 +1625,16 @@ export function OneOnOneWorkspace({
               />
             </label>
             <div className="dialog-actions span-two">
-              <button
+              <Button
                 type="button"
-                className="button ghost-button"
+                variant="ghost"
                 onClick={() => setEditingPlan(null)}
               >
                 {t("Cancel")}
-              </button>
-              <button className="button primary-button" disabled={busy}>
+              </Button>
+              <Button variant="primary" disabled={busy}>
                 {t("Save schedule")}
-              </button>
+              </Button>
             </div>
           </form>
         </DialogBackdrop>
@@ -1927,9 +1919,9 @@ export function OneOnOneWorkspace({
                               ? t("Sharing state saved")
                               : t("Not shared until saved")}
                           </span>
-                          <button
+                          <Button
                             type="button"
-                            className="button secondary-button"
+                            variant="secondary"
                             disabled={
                               noteSaving === type || !draft?.body.trim()
                             }
@@ -1940,7 +1932,7 @@ export function OneOnOneWorkspace({
                               : draft?.saved
                                 ? t("Save note and sharing")
                                 : t("Save note")}
-                          </button>
+                          </Button>
                         </div>
                       </div>
                     )}
@@ -1961,20 +1953,20 @@ export function OneOnOneWorkspace({
               </p>
             )}
             <div className="dialog-actions span-two">
-              <button
+              <Button
                 type="button"
-                className="button ghost-button"
+                variant="ghost"
                 onClick={resetMeetingDialog}
               >
                 {t("Close")}
-              </button>
-              <button className="button primary-button" disabled={busy}>
+              </Button>
+              <Button variant="primary" disabled={busy}>
                 {busy
                   ? t("Saving…")
                   : editingMeeting || savedMeetingId
                     ? t("Save changes")
                     : t("Save conversation")}
-              </button>
+              </Button>
             </div>
           </form>
         </DialogBackdrop>

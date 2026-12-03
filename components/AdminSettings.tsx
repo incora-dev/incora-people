@@ -58,6 +58,7 @@ import type { IntegrityCheck } from "@/modules/admin/integrity";
 import { Button } from "@/components/ui/Button";
 import { LinkButton } from "@/components/ui/LinkButton";
 import { Chip } from "@/components/ui/Chip";
+import { TabLink, TabNav } from "@/components/ui/TabNav";
 
 const permissionColumns = [
   ["managePeople", "Manage people"],
@@ -585,117 +586,127 @@ export function AdminSettings({
           </span>
         )}
       </section>
-      <nav
+      <TabNav
         className="settings-section-index"
         aria-label={t("Settings sections")}
       >
-        <a
+        <TabLink
+          native
           href="#settings-overview"
-          aria-current={activeSection === "overview" ? "page" : undefined}
+          current={activeSection === "overview"}
           onClick={(event) => {
             event.preventDefault();
             openSection("overview");
           }}
         >
           {t("Overview")}
-        </a>
-        <a
+        </TabLink>
+        <TabLink
+          native
           href="#settings-leave"
-          aria-current={activeSection === "leave" ? "page" : undefined}
+          current={activeSection === "leave"}
           onClick={(event) => {
             event.preventDefault();
             openSection("leave");
           }}
         >
           {t("Leave policies")}
-        </a>
-        <a
+        </TabLink>
+        <TabLink
+          native
           href="#settings-expenses"
-          aria-current={activeSection === "expenses" ? "page" : undefined}
+          current={activeSection === "expenses"}
           onClick={(event) => {
             event.preventDefault();
             openSection("expenses");
           }}
         >
           {t("Reimbursements")}
-        </a>
-        <a
+        </TabLink>
+        <TabLink
+          native
           href="#settings-organization"
-          aria-current={activeSection === "organization" ? "page" : undefined}
+          current={activeSection === "organization"}
           onClick={(event) => {
             event.preventDefault();
             openSection("organization");
           }}
         >
           {t("Organization")}
-        </a>
-        <a
+        </TabLink>
+        <TabLink
+          native
           href="#settings-reference-data"
-          aria-current={activeSection === "reference-data" ? "page" : undefined}
+          current={activeSection === "reference-data"}
           onClick={(event) => {
             event.preventDefault();
             openSection("reference-data");
           }}
         >
           {t("Profile dictionaries")}
-        </a>
+        </TabLink>
         {isSuperAdmin && (
-          <a
+          <TabLink
+            native
             href="#settings-access"
-            aria-current={activeSection === "access" ? "page" : undefined}
+            current={activeSection === "access"}
             onClick={(event) => {
               event.preventDefault();
               openSection("access");
             }}
           >
             {t("Roles & access")}
-          </a>
+          </TabLink>
         )}
         {currentUserRole === "super_admin" && (
-          <a
+          <TabLink
+            native
             href="#settings-defaults"
-            aria-current={activeSection === "defaults" ? "page" : undefined}
+            current={activeSection === "defaults"}
             onClick={(event) => {
               event.preventDefault();
               openSection("defaults");
             }}
           >
             {t("Employee defaults")}
-          </a>
+          </TabLink>
         )}
-        <a
+        <TabLink
+          native
           href="#settings-projects"
-          aria-current={activeSection === "projects" ? "page" : undefined}
+          current={activeSection === "projects"}
           onClick={(event) => {
             event.preventDefault();
             openSection("projects");
           }}
         >
           <Clock3 size={14} /> {t("Time projects")}
-        </a>
-        <a
+        </TabLink>
+        <TabLink
+          native
           href="#settings-bugs"
-          aria-current={activeSection === "bugs" ? "page" : undefined}
+          current={activeSection === "bugs"}
           onClick={(event) => {
             event.preventDefault();
             openSection("bugs");
           }}
         >
           <Bug size={14} /> {t("Bug tickets")}
-        </a>
+        </TabLink>
         {canViewAudit && (
-          <a
+          <TabLink
+            native
             href="#settings-audit"
-            aria-current={activeSection === "audit" ? "page" : undefined}
+            current={activeSection === "audit"}
             onClick={(event) => {
               event.preventDefault();
               openSection("audit");
             }}
           >
             <Activity size={14} /> {t("Audit log")}
-          </a>
+          </TabLink>
         )}
-      </nav>
+      </TabNav>
 
       {showSection("overview") && (
         <section className="settings-section" id="settings-overview">

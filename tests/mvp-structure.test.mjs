@@ -1314,7 +1314,8 @@ test("adds weekly review and direct day-by-day time editing", async () => {
     source("app/api/time/entries/route.ts"),
   ]);
   assert.match(tracker, /WeekOverview/);
-  assert.match(tracker, /setView\("week"\)/);
+  assert.match(tracker, /value: "week"/);
+  assert.match(tracker, /onChange=\{setView\}/);
   assert.match(tracker, /This entry may be missing a clock-out/);
   assert.match(tracker, /DayEntriesDialog/);
   assert.match(tracker, /onSelectDate={setSelectedDate}/);
@@ -1778,8 +1779,17 @@ test("keeps the next UI iteration localized, touch-friendly and semantically sel
   assert.match(directory, /hideBelow: laptop/);
   assert.match(directory, /hideBelow: phone/);
   assert.match(directory, /formatCount/);
-  assert.match(filters, /aria-pressed=\{mode === "all"\}/);
-  assert.match(tasks, /aria-pressed=\{filter === value\}/);
+  // Selection is exposed by the shared controls: aria-checked / aria-selected.
+  assert.match(filters, /<SegmentedControl[^>]*?value=\{mode\}/s);
+  assert.match(tasks, /<Tabs[^>]*?value=\{filter\}/s);
+  const [segmented, tabs] = await Promise.all([
+    source("components/ui/SegmentedControl.tsx"),
+    source("components/ui/Tabs.tsx"),
+  ]);
+  assert.match(segmented, /role="radio"/);
+  assert.match(segmented, /aria-checked=\{checked\}/);
+  assert.match(tabs, /role="tab"/);
+  assert.match(tabs, /aria-selected=\{selected\}/);
   assert.match(schedule, /formatCount/);
   assert.match(announcements, /withBlockSpacing/);
   assert.match(styles, /\.employee-mobile-context/);
@@ -1896,7 +1906,7 @@ test("People directory provides lifecycle and sorting controls without exposing 
   );
   assert.match(directory, /<option value="not_sent">/);
   assert.match(directory, /"inactive",\s*"Inactive employees"/);
-  assert.match(directory, /aria-pressed=\{lifecycleFilter === value\}/);
+  assert.match(directory, /<SegmentedControl[^>]*?value=\{lifecycleFilter\}/s);
   assert.match(directory, /setAdvancedIds\(null\)/);
   assert.match(directory, /employmentCycleFilter/);
   assert.match(directory, /employmentCycle:\s*employmentCycleFilter/);

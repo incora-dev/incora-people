@@ -58,6 +58,7 @@ import type {
 import { Button } from "@/components/ui/Button";
 import { Chip } from "@/components/ui/Chip";
 import { EmptyState } from "@/components/ui/EmptyState";
+import { Tabs } from "@/components/ui/Tabs";
 
 type IconType = ComponentType<{ size?: number }>;
 
@@ -1212,28 +1213,21 @@ function LeaveForecastDrawer({
             <X size={19} />
           </Button>
         </header>
-        <div
+        <Tabs
           className="employee-leave-drawer-tabs"
-          role="tablist"
-          aria-label={t("Accrual period")}
-        >
-          {(["current", "next"] as const).map((key) => (
-            <button
-              key={key}
-              id={`employee-leave-forecast-tab-${key}`}
-              type="button"
-              role="tab"
-              aria-selected={periodKey === key}
-              aria-controls="employee-leave-forecast-panel"
-              className={periodKey === key ? "active" : ""}
-              onClick={() => setPeriodKey(key)}
-            >
-              {key === "current"
+          ariaLabel={t("Accrual period")}
+          value={periodKey}
+          onChange={setPeriodKey}
+          items={(["current", "next"] as const).map((key) => ({
+            value: key,
+            id: `employee-leave-forecast-tab-${key}`,
+            controls: "employee-leave-forecast-panel",
+            label:
+              key === "current"
                 ? t("Current accrual period")
-                : t("Next accrual period")}
-            </button>
-          ))}
-        </div>
+                : t("Next accrual period"),
+          }))}
+        />
         <div
           id="employee-leave-forecast-panel"
           role="tabpanel"

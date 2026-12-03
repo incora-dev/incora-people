@@ -44,6 +44,7 @@ import { Button } from "@/components/ui/Button";
 import { LinkButton } from "@/components/ui/LinkButton";
 import { Chip } from "@/components/ui/Chip";
 import { EmptyState } from "@/components/ui/EmptyState";
+import { SegmentedControl } from "@/components/ui/SegmentedControl";
 
 export function EmployeeDirectory({
   employees,
@@ -679,22 +680,17 @@ export function EmployeeDirectory({
                   {includeTechnologyGroup.visible && (
                     <fieldset className="advanced-filter-group">
                       <legend>{t("Technologies to include")}</legend>
-                      <div className="filter-mode-switch" role="group">
-                        <button
-                          type="button"
-                          className={technologyMode === "all" ? "active" : ""}
-                          onClick={() => setTechnologyMode("all")}
-                        >
-                          {t("Match all")}
-                        </button>
-                        <button
-                          type="button"
-                          className={technologyMode === "any" ? "active" : ""}
-                          onClick={() => setTechnologyMode("any")}
-                        >
-                          {t("Match any")}
-                        </button>
-                      </div>
+                      <SegmentedControl
+                        block
+                        className="filter-mode-switch"
+                        ariaLabel={t("Technologies to include")}
+                        value={technologyMode}
+                        onChange={setTechnologyMode}
+                        options={[
+                          { value: "all", label: t("Match all") },
+                          { value: "any", label: t("Match any") },
+                        ]}
+                      />
                       <div className="filter-checks technology-checks">
                         {includeTechnologyGroup.options.map((item) => (
                           <label key={item}>
@@ -799,12 +795,15 @@ export function EmployeeDirectory({
               )}
             </select>
           </label>
-          <div
+          <SegmentedControl
             className="directory-quick-status"
-            role="group"
-            aria-label={t("Employee status filter")}
-          >
-            {(
+            ariaLabel={t("Employee status filter")}
+            value={lifecycleFilter}
+            onChange={(value) => {
+              setLifecycleFilter(value);
+              if (value !== "inactive") setInvitationFilter("all");
+            }}
+            options={(
               [
                 ["active", "Active employees", statusCounts.active],
                 ...(showInvitationState
@@ -823,23 +822,12 @@ export function EmployeeDirectory({
                   : []),
                 ["all", "All employees", statusCounts.all],
               ] as const
-            ).map(([value, label, count]) => (
-              <button
-                type="button"
-                key={value}
-                className={
-                  lifecycleFilter === value ? "directory-status-active" : ""
-                }
-                aria-pressed={lifecycleFilter === value}
-                onClick={() => {
-                  setLifecycleFilter(value);
-                  if (value !== "inactive") setInvitationFilter("all");
-                }}
-              >
-                {t(label)} <span>{count}</span>
-              </button>
-            ))}
-          </div>
+            ).map(([value, label, count]) => ({
+              value,
+              label: t(label),
+              count,
+            }))}
+          />
           {invitationFilterVisible && (
             <label className="directory-cycle-select directory-invitation-select">
               <span>{t("Invitation")}</span>

@@ -12,6 +12,7 @@ import type { CompensationListItem } from "@/modules/compensation/contracts";
 import { Button } from "@/components/ui/Button";
 import { Chip } from "@/components/ui/Chip";
 import { EmptyState } from "@/components/ui/EmptyState";
+import { SegmentedControl } from "@/components/ui/SegmentedControl";
 
 type RevealedAmount = { amountCents: number; currency: string };
 
@@ -292,28 +293,16 @@ export function EmployeeCompensation({
           ) : undefined
         }
       />
-      <div
+      <SegmentedControl
         className="compensation-switch"
-        role="tablist"
-        aria-label={t("Compensation type")}
-      >
-        {(["base", "additional"] as const).map((value) => (
-          <button
-            key={value}
-            type="button"
-            role="tab"
-            aria-selected={kind === value}
-            className={kind === value ? "active" : ""}
-            onClick={() => setKind(value)}
-          >
-            {t(
-              value === "base"
-                ? "Base compensation"
-                : "Additional compensation",
-            )}
-          </button>
-        ))}
-      </div>
+        ariaLabel={t("Compensation type")}
+        value={kind}
+        onChange={setKind}
+        options={[
+          { value: "base", label: t("Base compensation") },
+          { value: "additional", label: t("Additional compensation") },
+        ]}
+      />
       {visibleItems.length ? (
         <DataTable
           className={`compensation-table ${kind === "additional" ? "additional" : "base"}`}

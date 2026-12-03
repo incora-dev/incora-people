@@ -8,6 +8,7 @@ import { tenureYears } from "@/modules/people/tenure";
 import { DialogBackdrop } from "@/components/ui/DialogBackdrop";
 import { formatCount } from "@/lib/i18n";
 import { Button } from "@/components/ui/Button";
+import { SegmentedControl } from "@/components/ui/SegmentedControl";
 
 type Field =
   | "jobTitle"
@@ -138,22 +139,15 @@ export function AdvancedEmployeeFilters({
         </header>
         <div className="filter-logic">
           <span>{t("Match")}</span>
-          <button
-            type="button"
-            className={mode === "all" ? "active" : ""}
-            aria-pressed={mode === "all"}
-            onClick={() => setMode("all")}
-          >
-            {t("ALL conditions")}
-          </button>
-          <button
-            type="button"
-            className={mode === "any" ? "active" : ""}
-            aria-pressed={mode === "any"}
-            onClick={() => setMode("any")}
-          >
-            {t("ANY condition")}
-          </button>
+          <SegmentedControl
+            ariaLabel={t("Match")}
+            value={mode}
+            onChange={setMode}
+            options={[
+              { value: "all", label: t("ALL conditions") },
+              { value: "any", label: t("ANY condition") },
+            ]}
+          />
         </div>
         <label className="advanced-filter-type-search">
           <Search size={16} aria-hidden="true" />

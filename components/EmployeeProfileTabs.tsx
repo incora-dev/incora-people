@@ -3,6 +3,8 @@
 import type { ReactNode } from "react";
 import { useState } from "react";
 
+import { Tabs } from "@/components/ui/Tabs";
+
 export type EmployeeProfileTab = {
   id: string;
   label: string;
@@ -22,26 +24,18 @@ export function EmployeeProfileTabs({
 
   return (
     <section className="employee-profile-workspace">
-      <nav
+      <Tabs
         className="profile-section-navigation"
-        aria-label={ariaLabel}
-        role="tablist"
-      >
-        {tabs.map((tab) => (
-          <button
-            type="button"
-            key={tab.id}
-            id={`profile-tab-${tab.id}`}
-            className={tab.id === active.id ? "active" : ""}
-            role="tab"
-            aria-selected={tab.id === active.id}
-            aria-controls={`profile-panel-${tab.id}`}
-            onClick={() => setActiveId(tab.id)}
-          >
-            {tab.label}
-          </button>
-        ))}
-      </nav>
+        ariaLabel={ariaLabel}
+        value={active.id}
+        onChange={setActiveId}
+        items={tabs.map((tab) => ({
+          value: tab.id,
+          label: tab.label,
+          id: `profile-tab-${tab.id}`,
+          controls: `profile-panel-${tab.id}`,
+        }))}
+      />
       {tabs.map((tab) => (
         <div
           className="employee-profile-tab-content"

@@ -21,6 +21,7 @@ import type {
 
 import { formatTimeInZone } from "@/modules/shared/date";
 import { Button } from "@/components/ui/Button";
+import { SegmentedControl } from "@/components/ui/SegmentedControl";
 
 export function GlobalTimeControl() {
   const { t } = useI18n();
@@ -186,32 +187,27 @@ export function GlobalTimeControl() {
           {!entry && (
             <div className="timer-work-mode-picker">
               <span>{t("Where are you working?")}</span>
-              <div role="radiogroup" aria-label={t("Work mode")}>
-                <button
-                  className={selectedMode === "office" ? "active" : ""}
-                  type="button"
-                  role="radio"
-                  aria-checked={selectedMode === "office"}
-                  onClick={() => {
-                    setSelectedMode("office");
-                    setError("");
-                  }}
-                >
-                  <Building2 size={15} /> {t("In office")}
-                </button>
-                <button
-                  className={selectedMode === "remote" ? "active" : ""}
-                  type="button"
-                  role="radio"
-                  aria-checked={selectedMode === "remote"}
-                  onClick={() => {
-                    setSelectedMode("remote");
-                    setError("");
-                  }}
-                >
-                  <HousePlug size={15} /> {t("Remote")}
-                </button>
-              </div>
+              <SegmentedControl
+                block
+                ariaLabel={t("Work mode")}
+                value={selectedMode}
+                onChange={(mode) => {
+                  setSelectedMode(mode);
+                  setError("");
+                }}
+                options={[
+                  {
+                    value: "office",
+                    icon: <Building2 size={15} />,
+                    label: t("In office"),
+                  },
+                  {
+                    value: "remote",
+                    icon: <HousePlug size={15} />,
+                    label: t("Remote"),
+                  },
+                ]}
+              />
               <Button
                 variant="primary"
                 block

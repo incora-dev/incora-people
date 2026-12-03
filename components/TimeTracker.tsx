@@ -45,6 +45,7 @@ import {
 } from "@/modules/time/domain";
 import { Button } from "@/components/ui/Button";
 import { LinkButton } from "@/components/ui/LinkButton";
+import { SegmentedControl } from "@/components/ui/SegmentedControl";
 
 export function TimeTracker({
   openEntry,
@@ -411,28 +412,20 @@ export function TimeTracker({
             tone={monthStats.difference < 0 ? "negative" : "positive"}
           />
         </div>
-        <div
+        <SegmentedControl
           className="time-view-switch"
-          role="tablist"
-          aria-label={t("Timesheet view")}
-        >
-          <button
-            className={view === "month" ? "active" : ""}
-            onClick={() => setView("month")}
-            role="tab"
-            aria-selected={view === "month"}
-          >
-            <CalendarDays size={14} /> {t("Month")}
-          </button>
-          <button
-            className={view === "week" ? "active" : ""}
-            onClick={() => setView("week")}
-            role="tab"
-            aria-selected={view === "week"}
-          >
-            <Rows3 size={14} /> {t("Week")}
-          </button>
-        </div>
+          ariaLabel={t("Timesheet view")}
+          value={view}
+          onChange={setView}
+          options={[
+            {
+              value: "month",
+              icon: <CalendarDays size={14} />,
+              label: t("Month"),
+            },
+            { value: "week", icon: <Rows3 size={14} />, label: t("Week") },
+          ]}
+        />
         {view === "month" ? (
           <MonthCalendar
             history={history}
@@ -473,32 +466,27 @@ export function TimeTracker({
         {!readOnlyPreview && !activeEntry && (
           <div className="time-work-mode-picker">
             <span>{t("Where are you working?")}</span>
-            <div role="radiogroup" aria-label={t("Work mode")}>
-              <button
-                className={selectedWorkMode === "office" ? "active" : ""}
-                type="button"
-                role="radio"
-                aria-checked={selectedWorkMode === "office"}
-                onClick={() => {
-                  setSelectedWorkMode("office");
-                  setMessage("");
-                }}
-              >
-                <Building2 size={16} /> {t("In office")}
-              </button>
-              <button
-                className={selectedWorkMode === "remote" ? "active" : ""}
-                type="button"
-                role="radio"
-                aria-checked={selectedWorkMode === "remote"}
-                onClick={() => {
-                  setSelectedWorkMode("remote");
-                  setMessage("");
-                }}
-              >
-                <HousePlug size={16} /> {t("Remote")}
-              </button>
-            </div>
+            <SegmentedControl
+              block
+              ariaLabel={t("Work mode")}
+              value={selectedWorkMode}
+              onChange={(mode) => {
+                setSelectedWorkMode(mode);
+                setMessage("");
+              }}
+              options={[
+                {
+                  value: "office",
+                  icon: <Building2 size={16} />,
+                  label: t("In office"),
+                },
+                {
+                  value: "remote",
+                  icon: <HousePlug size={16} />,
+                  label: t("Remote"),
+                },
+              ]}
+            />
           </div>
         )}
         {activeEntry && (

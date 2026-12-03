@@ -29,6 +29,7 @@ import {
 import type { AssetRegisterItem } from "@/modules/assets/register";
 import type { EmployeeSelectOption } from "@/components/ui/SearchableEmployeeSelect";
 import { Button } from "@/components/ui/Button";
+import { SegmentedControl } from "@/components/ui/SegmentedControl";
 
 type Asset = AssetRegisterItem;
 type Scope = "company" | "mine";
@@ -223,24 +224,18 @@ export function CompanyAssetsWorkspace({
       <section className="asset-page-heading">
         <h1>{t("Assets")}</h1>
         {!ownAssetsOnly && (
-          <div className="asset-scope-switch" role="group">
-            {(
+          <SegmentedControl
+            className="asset-scope-switch"
+            ariaLabel={t("Asset scope")}
+            value={scope}
+            onChange={resetPage(setScope)}
+            options={(
               [
                 ["company", "Company"],
                 ["mine", "Mine"],
               ] as const
-            ).map(([value, label]) => (
-              <button
-                type="button"
-                key={value}
-                className={scope === value ? "active" : ""}
-                aria-pressed={scope === value}
-                onClick={() => resetPage(setScope)(value)}
-              >
-                {t(label)}
-              </button>
-            ))}
-          </div>
+            ).map(([value, label]) => ({ value, label: t(label) }))}
+          />
         )}
         {pageAccess && (
           <Button
@@ -269,32 +264,24 @@ export function CompanyAssetsWorkspace({
           empty={{ icon: Wrench, text: t("No assets in this view.") }}
           toolbar={({ viewSettings, exportMenu }) => (
             <div className="asset-toolbar" ref={toolbarRef}>
-              <div
+              <SegmentedControl
                 className="directory-quick-status"
-                role="group"
-                aria-label={t("Asset filters")}
-              >
-                <button
-                  type="button"
-                  className={
-                    lifecycle === "active" ? "directory-status-active" : ""
-                  }
-                  aria-pressed={lifecycle === "active"}
-                  onClick={() => resetPage(setLifecycle)("active")}
-                >
-                  {t("Active assets")} <span>{activeCount}</span>
-                </button>
-                <button
-                  type="button"
-                  className={
-                    lifecycle === "archived" ? "directory-status-active" : ""
-                  }
-                  aria-pressed={lifecycle === "archived"}
-                  onClick={() => resetPage(setLifecycle)("archived")}
-                >
-                  {t("Archived assets")} <span>{archivedCount}</span>
-                </button>
-              </div>
+                ariaLabel={t("Asset filters")}
+                value={lifecycle}
+                onChange={resetPage(setLifecycle)}
+                options={[
+                  {
+                    value: "active",
+                    label: t("Active assets"),
+                    count: activeCount,
+                  },
+                  {
+                    value: "archived",
+                    label: t("Archived assets"),
+                    count: archivedCount,
+                  },
+                ]}
+              />
 
               <div className="dropdown-anchor">
                 {activeFilters > 0 ? (

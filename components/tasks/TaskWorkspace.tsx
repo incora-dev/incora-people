@@ -20,6 +20,7 @@ import { SearchableEmployeeSelect } from "@/components/ui/SearchableEmployeeSele
 import type { PeopleTaskDto, TaskAssigneeDto } from "@/modules/tasks/types";
 import { Button } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
+import { Tabs } from "@/components/ui/Tabs";
 
 export function TaskWorkspace({
   tasks: initialTasks,
@@ -117,27 +118,32 @@ export function TaskWorkspace({
         />
       </section>
 
-      <nav className="section-tabs" aria-label={t("Task filters")}>
-        {[
-          ["open", "Open"],
-          ["onboarding", "Onboarding"],
-          ["offboarding", "Offboarding"],
-          ["done", "Completed"],
-        ].map(([value, label]) => (
-          <button
-            type="button"
-            className={filter === value ? "active" : ""}
-            aria-pressed={filter === value}
-            onClick={() => setFilter(value)}
-            key={value}
-          >
-            {t(label)}
-          </button>
-        ))}
-      </nav>
+      <Tabs
+        ariaLabel={t("Task filters")}
+        value={filter}
+        onChange={setFilter}
+        items={(
+          [
+            ["open", "Open"],
+            ["onboarding", "Onboarding"],
+            ["offboarding", "Offboarding"],
+            ["done", "Completed"],
+          ] as const
+        ).map(([value, label]) => ({
+          value,
+          label: t(label),
+          id: `task-tab-${value}`,
+          controls: "task-list-panel",
+        }))}
+      />
 
       <section className="task-planner-layout">
-        <div className="task-date-stream">
+        <div
+          className="task-date-stream"
+          id="task-list-panel"
+          role="tabpanel"
+          aria-labelledby={`task-tab-${filter}`}
+        >
           {grouped.map(([date, dateTasks]) => (
             <section
               className="task-date-group"

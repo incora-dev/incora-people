@@ -23,6 +23,7 @@ import type {
 import type { PollQuestion } from "@/modules/announcements/polls";
 import { Button } from "@/components/ui/Button";
 import { buttonClassName } from "@/components/ui/button-styles";
+import { SegmentedControl } from "@/components/ui/SegmentedControl";
 
 export function HomeContentSettings({
   events: initialEvents,
@@ -757,26 +758,17 @@ function PublicationMode({
   t: (value: string) => string;
 }) {
   return (
-    <span className="publication-mode-switch" role="radiogroup">
-      <button
-        className={mode === "now" ? "active" : ""}
-        type="button"
-        role="radio"
-        aria-checked={mode === "now"}
-        onClick={() => onChange("now")}
-      >
-        {t("Publish now")}
-      </button>
-      <button
-        className={mode === "scheduled" ? "active" : ""}
-        type="button"
-        role="radio"
-        aria-checked={mode === "scheduled"}
-        onClick={() => onChange("scheduled")}
-      >
-        {t("Scheduled publication")}
-      </button>
-    </span>
+    <SegmentedControl
+      block
+      className="publication-mode-switch"
+      ariaLabel={t("Publication")}
+      value={mode}
+      onChange={onChange}
+      options={[
+        { value: "now", label: t("Publish now") },
+        { value: "scheduled", label: t("Scheduled publication") },
+      ]}
+    />
   );
 }
 

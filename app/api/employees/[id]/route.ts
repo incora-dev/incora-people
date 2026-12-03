@@ -11,10 +11,8 @@ import {
   getAccessPolicy,
   getCurrentUser,
   hasRecentAuthentication,
-  isProtectedSuperAdminUserId,
   recentAuthenticationResponse,
 } from "@/lib/auth";
-import { getProtectedSuperAdminEmails } from "@/modules/settings/system";
 import {
   employmentChangeEmployeeSchema,
   employmentCorrectionEmployeeSchema,
@@ -34,13 +32,16 @@ import {
 } from "@/modules/people/employment-profile";
 import { sensitiveEmployeeMutationResponse } from "@/modules/people/privacy";
 import {
-  classifyEmployeeDeletionReference,
   deleteErroneousEmployeeSchema,
   employeeDeletionBlocker,
   employeeDeletionError,
-  employeeDeletionReferenceCategory,
-  type EmployeeDeletionForeignKey,
 } from "@/modules/people/deletion-policy";
+import { assessEmployeeDeletion } from "@/modules/people/deletion-assessment";
+import {
+  employeeDeletionAuditKey,
+  employeeDeletionAuditStatement,
+  employeeDeletionCleanupStatements,
+} from "@/modules/people/deletion-plan";
 
 export async function PATCH(
   request: Request,
@@ -543,224 +544,6 @@ export async function PATCH(
   }
 }
 
-type DeletionEmployeeRow = {
-  id: number;
-  employeeCode: string | null;
-  firstName: string;
-  lastName: string;
-  email: string;
-  status: string;
-  createdAt: string;
-};
-
-type DeletionAccountRow = {
-  id: number;
-  email: string;
-  role: string;
-};
-
-type ForeignKeyRow = {
-  table: string;
-  from: string;
-};
-
-function quoteIdentifier(identifier: string) {
-  return `"${identifier.replaceAll('"', '""')}"`;
-}
-
-async function employeeDeletionReferences(
-  d1: D1Database,
-  employeeId: number,
-  userId: number,
-  email: string,
-) {
-  // D1 exposes internal tables in sqlite_master but rejects PRAGMAs on them.
-  // All application tables still participate in the fail-closed FK scan.
-  const tables = await d1
-    .prepare(
-      "SELECT name FROM sqlite_master WHERE type='table' AND lower(substr(name,1,7))<>'sqlite_' AND lower(substr(name,1,4))<>'_cf_' ORDER BY name",
-    )
-    .all<{ name: string }>();
-  const blockers = new Map<string, EmployeeDeletionForeignKey>();
-  const blockerCategories = new Set<string>();
-  let blockedReferenceCount = 0;
-
-  const applicationTables = tables.results;
-  if (!applicationTables.length) throw new Error("Missing application schema");
-  // Batch the read-only lookups rather than issuing a D1 request per table.
-  const foreignKeys = await d1.batch<ForeignKeyRow>(
-    applicationTables.map(({ name }) =>
-      d1.prepare(`PRAGMA foreign_key_list(${quoteIdentifier(name)})`),
-    ),
-  );
-  for (const [index, { name }] of applicationTables.entries()) {
-    for (const reference of foreignKeys[index].results) {
-      if (reference.table !== "employees" && reference.table !== "users") {
-        continue;
-      }
-      const typedReference = {
-        parent: reference.table,
-        table: name,
-        column: reference.from,
-      };
-      const disposition = classifyEmployeeDeletionReference(typedReference);
-      if (
-        disposition !== "blocked" &&
-        disposition !== "routine-profile-metadata-cleanup"
-      ) {
-        continue;
-      }
-      const key = `${reference.table}.${name}.${reference.from}`;
-      blockers.set(key, typedReference);
-    }
-  }
-
-  const blockedReferences = [...blockers.values()];
-  if (blockedReferences.length) {
-    const referenceCounts = await d1.batch<{ count: number }>(
-      blockedReferences.map((reference) => {
-        const targetId = reference.parent === "employees" ? employeeId : userId;
-        const filter =
-          classifyEmployeeDeletionReference(reference) ===
-          "routine-profile-metadata-cleanup"
-            ? " AND kind<>'skill'"
-            : "";
-        return d1
-          .prepare(
-            `SELECT COUNT(*) AS count FROM ${quoteIdentifier(reference.table)} WHERE ${quoteIdentifier(reference.column)}=?${filter}`,
-          )
-          .bind(targetId);
-      }),
-    );
-    for (const [index, reference] of blockedReferences.entries()) {
-      const count = referenceCounts[index].results[0]?.count;
-      if (count === undefined) throw new Error("Missing dependency count");
-      blockedReferenceCount += count;
-      if (count > 0)
-        blockerCategories.add(employeeDeletionReferenceCategory(reference));
-    }
-  }
-
-  const pendingDelivery = await d1
-    .prepare(
-      "SELECT COUNT(*) AS count FROM notification_outbox WHERE lower(user_email)=lower(?)",
-    )
-    .bind(email)
-    .first<{ count: number }>();
-  const pendingDeliveryCount = Number(pendingDelivery?.count ?? 0);
-  blockedReferenceCount += pendingDeliveryCount;
-  if (pendingDeliveryCount > 0) {
-    blockerCategories.add("Pending notification records");
-  }
-
-  // A sent or failed invitation is a retained audit row, but a delivery that is
-  // still in flight would race the deletion, so it blocks until it settles.
-  const openInvitation = await d1
-    .prepare(
-      "SELECT COUNT(*) AS count FROM employee_invitation_attempts WHERE employee_id=? AND status IN ('sending','uncertain')",
-    )
-    .bind(employeeId)
-    .first<{ count: number }>();
-  const openInvitationCount = Number(openInvitation?.count ?? 0);
-  blockedReferenceCount += openInvitationCount;
-  if (openInvitationCount > 0) {
-    blockerCategories.add("Invitation delivery in progress");
-  }
-
-  return {
-    blockedReferenceCount,
-    blockedReferences,
-    blockerCategories: [...blockerCategories],
-  };
-}
-
-// Keep the generated SQL shallow as new foreign-key relationships are added.
-function balancedDeletionChecks(checks: string[]): string {
-  if (checks.length <= 1) return checks[0] ?? "1";
-  const middle = Math.floor(checks.length / 2);
-  return `(${balancedDeletionChecks(checks.slice(0, middle))} AND ${balancedDeletionChecks(checks.slice(middle))})`;
-}
-
-function buildDeletionGuard(
-  employeeId: number,
-  userId: number,
-  actorUserId: number,
-  employee: DeletionEmployeeRow,
-  blockedReferences: EmployeeDeletionForeignKey[],
-) {
-  const referenceChecks = blockedReferences.map((reference) => {
-    if (
-      reference.parent === "employees" &&
-      reference.table === "employee_profile_records" &&
-      reference.column === "employee_id"
-    ) {
-      return "NOT EXISTS (SELECT 1 FROM employee_profile_records linked WHERE linked.employee_id=? AND linked.kind<>'skill')";
-    }
-    return `NOT EXISTS (SELECT 1 FROM ${quoteIdentifier(reference.table)} linked WHERE linked.${quoteIdentifier(reference.column)} = ?)`;
-  });
-  const referenceValues = blockedReferences.map((reference) =>
-    reference.parent === "employees" ? employeeId : userId,
-  );
-  return {
-    sql: `EXISTS (
-      SELECT 1 FROM employees e
-      JOIN users u ON u.employee_id=e.id
-      WHERE e.id=? AND u.id=? AND u.id<>?
-        AND (SELECT COUNT(*) FROM users linked_account WHERE linked_account.employee_id=e.id)=1
-        AND e.email=? AND e.employee_code IS ? AND e.first_name=? AND e.last_name=?
-        AND u.role='employee'
-        AND lower(trim(e.email))=lower(trim(u.email))
-        AND NOT EXISTS (SELECT 1 FROM protected_admin_accounts p WHERE p.user_id=u.id)
-        AND NOT EXISTS (
-          SELECT 1 FROM system_settings setting, json_each(setting.value_json) protected_email
-          WHERE setting.key='protected_super_admin_emails'
-            AND lower(trim(CAST(protected_email.value AS TEXT)))=lower(trim(u.email))
-        )
-        AND EXISTS (
-          SELECT 1 FROM users actor_account
-          WHERE actor_account.id=? AND actor_account.role='super_admin' AND actor_account.enabled=1
-        )
-        AND (SELECT COUNT(*) FROM employment_history h WHERE h.employee_id=e.id)=1
-        AND EXISTS (
-          SELECT 1 FROM employment_history h
-          WHERE h.employee_id=e.id AND h.effective_date=e.start_date
-            AND h.job_title=e.job_title AND h.department=e.department
-            AND h.division=e.division AND h.team IS e.team
-            AND h.level IS e.level AND h.location=e.location
-            AND h.manager_id IS e.manager_id
-            AND h.employment_type=e.employment_type AND h.status=e.status
-            AND h.change_reason='Employee created'
-        )
-        AND NOT EXISTS (
-          SELECT 1 FROM leave_balances balance
-          WHERE balance.employee_id=e.id
-            AND (balance.used<>0 OR balance.adjustment<>0)
-        )
-        AND NOT EXISTS (
-          SELECT 1 FROM notification_outbox outbox
-          WHERE lower(outbox.user_email)=lower(e.email)
-        )
-        AND NOT EXISTS (
-          SELECT 1 FROM employee_invitation_attempts invitation
-          WHERE invitation.employee_id=e.id
-            AND invitation.status IN ('sending','uncertain')
-        )
-        AND ${balancedDeletionChecks(referenceChecks)}
-    )`,
-    values: [
-      employeeId,
-      userId,
-      actorUserId,
-      employee.email,
-      employee.employeeCode,
-      employee.firstName,
-      employee.lastName,
-      actorUserId,
-      ...referenceValues,
-    ],
-  };
-}
-
 export async function DELETE(
   request: Request,
   { params }: { params: Promise<{ id: string }> },
@@ -787,92 +570,41 @@ export async function DELETE(
   if (!parsed.ok) return parsed.response;
 
   const d1 = getD1();
-  const replay = await d1
-    .prepare(
-      "SELECT 1 AS found FROM audit_events WHERE action='employee.permanently_deleted' AND entity_type='employee_deletion' AND entity_id=? AND actor_email=? LIMIT 1",
-    )
-    .bind(parsed.data.requestId, actor.email)
-    .first<{ found: number }>();
-  if (replay) return Response.json({ ok: true, replayed: true });
-
-  const employee = await d1
-    .prepare(
-      "SELECT id,employee_code AS employeeCode,first_name AS firstName,last_name AS lastName,email,status,created_at AS createdAt FROM employees WHERE id=? LIMIT 1",
-    )
-    .bind(employeeId)
-    .first<DeletionEmployeeRow>();
-  if (!employee) {
-    return Response.json({ error: "Employee not found." }, { status: 404 });
-  }
-  const linkedAccounts = await d1
-    .prepare("SELECT id,email,role FROM users WHERE employee_id=?")
-    .bind(employeeId)
-    .all<DeletionAccountRow>();
-  const account =
-    linkedAccounts.results?.length === 1 ? linkedAccounts.results[0] : null;
-  if (!account) {
-    return Response.json(
-      {
-        error: "The employee and account relationship is missing or ambiguous.",
-      },
-      { status: 409 },
+  // The audit key ties the request to this profile, so a reused request id
+  // can neither replay nor unlock the deletion of a different employee.
+  const auditKey = employeeDeletionAuditKey(employeeId, parsed.data.requestId);
+  const alreadyDeleted = async () =>
+    Boolean(
+      await d1
+        .prepare(
+          "SELECT 1 AS found FROM audit_events WHERE action='employee.permanently_deleted' AND entity_type='employee_deletion' AND entity_id=? AND actor_email=? AND NOT EXISTS (SELECT 1 FROM employees WHERE id=?) LIMIT 1",
+        )
+        .bind(auditKey, actor.email, employeeId)
+        .first<{ found: number }>(),
     );
+  if (await alreadyDeleted()) {
+    return Response.json({ ok: true, replayed: true });
   }
 
-  const configuredProtectedEmails = await getProtectedSuperAdminEmails();
-  const protectedTarget =
-    (await isProtectedSuperAdminUserId(account.id)) ||
-    configuredProtectedEmails.includes(employee.email.trim().toLowerCase()) ||
-    configuredProtectedEmails.includes(account.email.trim().toLowerCase());
-  let references: Awaited<ReturnType<typeof employeeDeletionReferences>>;
+  let assessment: Awaited<ReturnType<typeof assessEmployeeDeletion>>;
   try {
-    references = await employeeDeletionReferences(
-      d1,
-      employeeId,
-      account.id,
-      employee.email,
-    );
+    assessment = await assessEmployeeDeletion(d1, employeeId);
   } catch {
     return Response.json(
       { error: "Could not verify employee dependencies. No data was changed." },
       { status: 500 },
     );
   }
-  const history = await d1
-    .prepare(
-      `SELECT COUNT(*) AS total,COUNT(CASE WHEN h.effective_date=e.start_date
-        AND h.job_title=e.job_title AND h.department=e.department
-        AND h.division=e.division AND h.team IS e.team AND h.level IS e.level
-        AND h.location=e.location AND h.manager_id IS e.manager_id
-        AND h.employment_type=e.employment_type AND h.status=e.status
-        AND h.change_reason='Employee created' THEN 1 END) AS pristine
-       FROM employment_history h JOIN employees e ON e.id=h.employee_id
-       WHERE e.id=?`,
-    )
-    .bind(employeeId)
-    .first<{ total: number; pristine: number }>();
-  const balances = await d1
-    .prepare(
-      `SELECT COUNT(*) AS total,COUNT(CASE WHEN used=0 AND adjustment=0 THEN 1 END) AS unused
-       FROM leave_balances WHERE employee_id=?`,
-    )
-    .bind(employeeId)
-    .first<{ total: number; unused: number }>();
-
-  const employeeName = `${employee.firstName} ${employee.lastName}`.trim();
+  if (!assessment) {
+    return Response.json({ error: "Employee not found." }, { status: 404 });
+  }
+  const { employee, employeeName, accounts } = assessment;
   const blocker = employeeDeletionBlocker({
     actorUserId: actor.userId,
-    targetUserId: account.id,
-    targetRole: account.role,
-    accountMatchesEmployee:
-      account.email.trim().toLowerCase() ===
-      employee.email.trim().toLowerCase(),
-    protectedIdentity: protectedTarget,
-    pristineInitialHistory:
-      Number(history?.total ?? 0) === 1 && Number(history?.pristine ?? 0) === 1,
-    onlyUnusedGeneratedLeaveBalances:
-      Number(balances?.total ?? 0) === Number(balances?.unused ?? 0),
-    blockedReferenceCount: references.blockedReferenceCount,
+    targetUserIds: accounts.map((account) => account.id),
+    targetRoles: accounts.map((account) => account.role),
+    protectedIdentity: assessment.protectedTarget,
+    blockedReferenceCount: assessment.blockedReferenceCount,
     confirmationName: parsed.data.confirmationName,
     employeeName,
     confirmsErroneousTestRecord:
@@ -883,101 +615,44 @@ export async function DELETE(
       {
         error: employeeDeletionError(blocker),
         ...(blocker === "linked_records"
-          ? { blockerCategories: references.blockerCategories }
+          ? { blockingRecords: assessment.blockingRecords }
           : {}),
       },
       { status: blocker === "confirmation" ? 400 : 409 },
     );
   }
 
-  const guard = buildDeletionGuard(
-    employeeId,
-    account.id,
-    actor.userId,
-    employee,
-    references.blockedReferences,
-  );
-  const now = new Date().toISOString();
-  const guardedDelete = (sqlText: string, leadingValues: unknown[]) =>
-    d1.prepare(sqlText).bind(...leadingValues, ...guard.values);
+  // ?1 employee id, ?2 email, ?3 audit key, ?4 actor email; the audit
+  // statement also takes the guard values ?5..?11.
+  const shared = [employeeId, employee.email, auditKey, actor.email];
   try {
     const results = await d1.batch([
-      guardedDelete(
-        `DELETE FROM employee_view_previews
-         WHERE (target_employee_id=? OR target_user_id=?) AND (${guard.sql})`,
-        [employeeId, account.id],
-      ),
-      guardedDelete(
-        `DELETE FROM web_sessions WHERE user_id=? AND (${guard.sql})`,
-        [account.id],
-      ),
-      guardedDelete(
-        `DELETE FROM client_sessions WHERE (user_id=? OR lower(user_email)=lower(?)) AND (${guard.sql})`,
-        [account.id, employee.email],
-      ),
-      guardedDelete(
-        `DELETE FROM oauth_authorization_codes WHERE (user_id=? OR lower(user_email)=lower(?)) AND (${guard.sql})`,
-        [account.id, employee.email],
-      ),
-      guardedDelete(
-        `DELETE FROM mobile_push_tokens WHERE (user_id=? OR lower(user_email)=lower(?)) AND (${guard.sql})`,
-        [account.id, employee.email],
-      ),
-      guardedDelete(
-        `DELETE FROM notifications WHERE (user_id=? OR lower(user_email)=lower(?)) AND (${guard.sql})`,
-        [account.id, employee.email],
-      ),
-      guardedDelete(
-        `DELETE FROM users WHERE id=? AND employee_id=? AND (${guard.sql})`,
-        [account.id, employeeId],
-      ),
       d1
-        .prepare(
-          `INSERT INTO audit_events(actor_email,action,entity_type,entity_id,details,created_at)
-           SELECT ?, 'employee.permanently_deleted', 'employee_deletion', ?, ?, ?
-           WHERE changes()=1`,
-        )
+        .prepare(employeeDeletionAuditStatement(assessment.blockingReferences))
         .bind(
-          actor.email,
-          parsed.data.requestId,
+          ...shared,
+          actor.userId,
+          employee.employeeCode,
+          employee.firstName,
+          employee.lastName,
+          accounts.length,
           JSON.stringify({
             employeeId,
             employeeCreatedAt: employee.createdAt,
             employeeStatus: employee.status,
+            accountRoles: accounts.map((account) => account.role),
           }),
-          now,
+          new Date().toISOString(),
         ),
-      d1
-        .prepare(
-          `DELETE FROM employee_profile_records WHERE employee_id=? AND kind='skill'
-         AND EXISTS (SELECT 1 FROM audit_events WHERE entity_id=? AND action='employee.permanently_deleted')
-         AND NOT EXISTS (SELECT 1 FROM employee_profile_records WHERE employee_id=? AND kind<>'skill')`,
-        )
-        .bind(employeeId, parsed.data.requestId, employeeId),
-      d1
-        .prepare(
-          `DELETE FROM employment_history WHERE employee_id=?
-           AND change_reason='Employee created'
-           AND NOT EXISTS (SELECT 1 FROM users WHERE employee_id=?)
-           AND EXISTS (SELECT 1 FROM audit_events WHERE entity_id=? AND action='employee.permanently_deleted')`,
-        )
-        .bind(employeeId, employeeId, parsed.data.requestId),
-      d1
-        .prepare(
-          `DELETE FROM leave_balances WHERE employee_id=? AND used=0 AND adjustment=0
-           AND NOT EXISTS (SELECT 1 FROM users WHERE employee_id=?)
-           AND EXISTS (SELECT 1 FROM audit_events WHERE entity_id=? AND action='employee.permanently_deleted')`,
-        )
-        .bind(employeeId, employeeId, parsed.data.requestId),
-      d1
-        .prepare(
-          `DELETE FROM employees WHERE id=?
-           AND NOT EXISTS (SELECT 1 FROM users WHERE employee_id=employees.id)
-           AND EXISTS (SELECT 1 FROM audit_events WHERE entity_id=? AND action='employee.permanently_deleted')`,
-        )
-        .bind(employeeId, parsed.data.requestId),
+      ...employeeDeletionCleanupStatements.map((sqlText) =>
+        d1.prepare(sqlText).bind(...shared),
+      ),
     ]);
-    if (Number(results[11]?.meta?.changes ?? 0) !== 1) {
+    if (Number(results.at(-1)?.meta?.changes ?? 0) !== 1) {
+      // A concurrent identical request may have completed the deletion.
+      if (await alreadyDeleted()) {
+        return Response.json({ ok: true, replayed: true });
+      }
       return Response.json(
         {
           error:
@@ -989,8 +664,10 @@ export async function DELETE(
     return Response.json({ ok: true });
   } catch (error) {
     const message = error instanceof Error ? error.message : "";
+    // Only foreign keys and deletion guards mean a record appeared meanwhile;
+    // anything else is a defect and must not look like a business blocker.
     if (
-      /foreign key|protected super administrator|constraint failed/i.test(
+      /FOREIGN KEY constraint failed|protected super administrator|append-only|are retained/i.test(
         message,
       )
     ) {
@@ -1002,6 +679,10 @@ export async function DELETE(
         { status: 409 },
       );
     }
+    console.error("Employee deletion failed", {
+      employeeId,
+      message,
+    });
     return Response.json(
       { error: "Could not safely remove the employee. No data was changed." },
       { status: 500 },

@@ -24,11 +24,23 @@ import { DateField } from "@/components/ui/DateField";
 import { OrgPlacementFields } from "@/components/OrgPlacementFields";
 import { localDateKey } from "@/modules/shared/date";
 import type { EmployeeInvitationSummary } from "@/modules/invitations/queries";
-import { isEmployeeDeletionConfirmed } from "@/modules/people/deletion-policy";
+import {
+  isEmployeeDeletionConfirmed,
+  type EmployeeDeletionBlockingRecord,
+  type EmployeeDeletionOutcome,
+} from "@/modules/people/deletion-policy";
 import { Button } from "@/components/ui/Button";
 import { buttonClassName as buttonStyles } from "@/components/ui/button-styles";
 import { LinkButton } from "@/components/ui/LinkButton";
 import { Chip } from "@/components/ui/Chip";
+
+type EmployeeDeletionPreview = {
+  deletable: boolean;
+  error: string | null;
+  blockingRecords: EmployeeDeletionBlockingRecord[];
+  removals: EmployeeDeletionOutcome[];
+  retained: EmployeeDeletionOutcome[];
+};
 
 type EditablePrivateDetails = {
   taxCode: string | null;
@@ -99,6 +111,12 @@ export function EmployeeProfileActions({
   const [confirmsErroneousTestRecord, setConfirmsErroneousTestRecord] =
     useState(false);
   const [deletionRequestId, setDeletionRequestId] = useState("");
+  const [deletionPreview, setDeletionPreview] =
+    useState<EmployeeDeletionPreview | null>(null);
+  const [deletionPreviewLoading, setDeletionPreviewLoading] = useState(false);
+  const [deletionPreviewFailed, setDeletionPreviewFailed] = useState(false);
+  // Only the latest preview request may update the dialog.
+  const deletionPreviewRequest = useRef(0);
   const menuRoot = useRef<HTMLDivElement>(null);
   const menuButton = useRef<HTMLButtonElement>(null);
   const menuPanel = useRef<HTMLDivElement>(null);
@@ -307,9 +325,57 @@ export function EmployeeProfileActions({
     }
   }
 
+  function closeDeleteDialog() {
+    deletionPreviewRequest.current += 1;
+    setDeletingEmployee(false);
+  }
+
+  async function loadDeletionPreview() {
+    const request = ++deletionPreviewRequest.current;
+    const current = () => request === deletionPreviewRequest.current;
+    setDeletionPreview(null);
+    setDeletionPreviewFailed(false);
+    setDeletionPreviewLoading(true);
+    try {
+      const response = await fetch(`/api/employees/${employee.id}/deletion`, {
+        cache: "no-store",
+      });
+      const result = (await response.json()) as Partial<
+        EmployeeDeletionPreview & { error: string }
+      >;
+      if (!current()) return;
+      if (!response.ok) {
+        setDeletionPreviewFailed(true);
+        setDeleteError(
+          t(result.error ?? "Could not verify employee dependencies."),
+        );
+        return;
+      }
+      setDeletionPreview({
+        deletable: result.deletable === true,
+        error: result.error ?? null,
+        blockingRecords: result.blockingRecords ?? [],
+        removals: result.removals ?? [],
+        retained: result.retained ?? [],
+      });
+    } catch {
+      if (!current()) return;
+      setDeletionPreviewFailed(true);
+      setDeleteError(t("Could not verify employee dependencies."));
+    } finally {
+      if (current()) setDeletionPreviewLoading(false);
+    }
+  }
+
   async function deleteErroneousEmployee(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!canDeleteEmployee || deleteBusy || !deleteConfirmed) return;
+    if (
+      !canDeleteEmployee ||
+      deleteBusy ||
+      !deleteConfirmed ||
+      !deletionPreview?.deletable
+    )
+      return;
     setDeleteBusy(true);
     setDeleteError("");
     setDeleteReauthenticateUrl("");
@@ -326,24 +392,35 @@ export function EmployeeProfileActions({
       const result = (await response.json()) as {
         ok?: boolean;
         error?: string;
-        blockerCategories?: string[];
+        blockingRecords?: EmployeeDeletionBlockingRecord[];
         reauthenticateUrl?: string;
       };
       if (response.status === 428 && result.reauthenticateUrl) {
         setDeleteReauthenticateUrl(result.reauthenticateUrl);
       }
       if (!response.ok || result.ok !== true) {
-        const blockerDetails = result.blockerCategories?.length
-          ? `${t("Related records:")} ${result.blockerCategories.map(t).join(", ")}`
-          : "";
-        setDeleteError(
-          [
+        const blockingRecords = result.blockingRecords;
+        if (blockingRecords?.length) {
+          setDeletionPreview((current) =>
+            current
+              ? {
+                  ...current,
+                  deletable: false,
+                  error: result.error ?? null,
+                  blockingRecords,
+                }
+              : current,
+          );
+        } else {
+          setDeleteError(
             t(result.error ?? "Could not safely remove the employee."),
-            blockerDetails,
-          ]
-            .filter(Boolean)
-            .join(" "),
-        );
+          );
+          // Something changed since the dialog opened: refresh what it shows,
+          // unless only re-authentication or the typed name is missing.
+          if (response.status !== 428 && response.status !== 400) {
+            void loadDeletionPreview();
+          }
+        }
         setDeleteBusy(false);
         return;
       }
@@ -567,6 +644,7 @@ export function EmployeeProfileActions({
                       setConfirmsErroneousTestRecord(false);
                       setDeletionRequestId(crypto.randomUUID());
                       setDeletingEmployee(true);
+                      void loadDeletionPreview();
                     }}
                   >
                     <Trash2 size={15} aria-hidden="true" />
@@ -632,7 +710,7 @@ export function EmployeeProfileActions({
         <DialogBackdrop
           onClose={() => {
             if (deleteBusy) return;
-            setDeletingEmployee(false);
+            closeDeleteDialog();
           }}
         >
           <form
@@ -655,6 +733,72 @@ export function EmployeeProfileActions({
                 "This is not termination or disabling system access. The employee and linked account will be removed only if no protected HR or shared business records exist.",
               )}
             </p>
+            {deletionPreviewLoading && (
+              <p className="employee-delete-loading" role="status">
+                {t("Checking linked records…")}
+              </p>
+            )}
+            {deletionPreviewFailed && !deletionPreviewLoading && (
+              <Button
+                type="button"
+                variant="ghost"
+                onClick={() => {
+                  setDeleteError("");
+                  void loadDeletionPreview();
+                }}
+              >
+                {t("Try again")}
+              </Button>
+            )}
+            {deletionPreview && !deletionPreview.deletable && (
+              <section
+                className="employee-delete-blockers"
+                aria-labelledby="delete-employee-blockers"
+              >
+                <h3 id="delete-employee-blockers">
+                  {t("Deletion is blocked")}
+                </h3>
+                {deletionPreview.error && (
+                  <p role="alert">{t(deletionPreview.error)}</p>
+                )}
+                {deletionPreview.blockingRecords.length > 0 && (
+                  <ul>
+                    {deletionPreview.blockingRecords.map((record) => (
+                      <li key={record.category}>
+                        {t(record.category)}
+                        <span>{record.count}</span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </section>
+            )}
+            {deletionPreview?.deletable && (
+              <div className="employee-delete-outcome">
+                <section aria-labelledby="delete-employee-removed">
+                  <h3 id="delete-employee-removed">{t("Will be deleted")}</h3>
+                  <ul>
+                    {deletionPreview.removals.map((item) => (
+                      <li key={item.label}>
+                        {t(item.label)}
+                        <span>{item.count}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+                <section aria-labelledby="delete-employee-retained">
+                  <h3 id="delete-employee-retained">{t("Will be kept")}</h3>
+                  <ul>
+                    {deletionPreview.retained.map((item) => (
+                      <li key={item.label}>
+                        {t(item.label)}
+                        <span>{item.count}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              </div>
+            )}
             <div className="form-grid">
               <label className="employee-delete-confirmation span-two">
                 {t("Type the employee name to confirm")}
@@ -703,14 +847,16 @@ export function EmployeeProfileActions({
                 type="button"
                 variant="ghost"
                 disabled={deleteBusy}
-                onClick={() => setDeletingEmployee(false)}
+                onClick={closeDeleteDialog}
               >
                 {t("Cancel")}
               </Button>
               <Button
                 variant="danger"
                 type="submit"
-                disabled={deleteBusy || !deleteConfirmed}
+                disabled={
+                  deleteBusy || !deleteConfirmed || !deletionPreview?.deletable
+                }
                 aria-busy={deleteBusy}
               >
                 {deleteBusy ? t("Removing…") : t("Delete permanently")}

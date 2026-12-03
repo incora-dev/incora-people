@@ -555,12 +555,6 @@
   text-underline-offset: 2px;
 }
 
-.personal-bug-report-empty {
-  justify-content: center;
-  min-height: 64px;
-  text-align: center;
-}
-
 .bug-ticket-reporter {
   display: flex;
   min-width: 0;
@@ -1394,10 +1388,6 @@
   display: inline-flex;
   gap: 5px;
   width: fit-content;
-}
-
-.home-announcement-empty {
-  min-height: 260px;
 }
 
 .home-sidebar-v2 {
@@ -4108,15 +4098,6 @@ h2 {
 
 .empty-state .empty-state-title {
   color: var(--ink);
-}
-
-/* Section layout: keep the approvals and expense empty areas their height. */
-.leave-workspace .empty-state {
-  min-height: 76px;
-}
-
-.expense-workspace .empty-state {
-  min-height: 60px;
 }
 
 .empty-state.empty-state-centered {
@@ -7875,10 +7856,6 @@ h2 {
 
 .calendar-toolbar select {
   appearance: auto;
-}
-
-.calendar-empty {
-  min-height: 120px;
 }
 
 .team-calendar-head {
@@ -12444,9 +12421,6 @@ button.setting-card-link {
   text-transform: uppercase;
   letter-spacing: 0.04em;
 }
-.knowledge-empty {
-  min-height: 220px;
-}
 .knowledge-back {
   margin-bottom: 16px;
 }
@@ -15585,10 +15559,6 @@ button.setting-card-link {
   padding: 8px 13px;
   font-size: var(--text-xs);
   line-height: 1.25;
-}
-
-.employee-profile-workspace .profile-compensation-card > .empty-state {
-  min-height: 58px;
 }
 
 .employee-profile-workspace .employee-documents-heading {

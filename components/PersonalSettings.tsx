@@ -121,9 +121,7 @@ export function PersonalSettings({
               </article>
             ))}
             {reports.length === 0 && (
-              <EmptyState className="personal-bug-report-empty">
-                {t("No bug reports yet.")}
-              </EmptyState>
+              <EmptyState>{t("No bug reports yet.")}</EmptyState>
             )}
           </div>
         </section>

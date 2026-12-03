@@ -211,7 +211,7 @@ export function CalendarWorkspace({
           );
         })}
         {visible.length === 0 && (
-          <EmptyState variant="centered" className="calendar-empty">
+          <EmptyState variant="centered">
             {t("No approved leave in this month.")}
           </EmptyState>
         )}
@@ -275,7 +275,7 @@ export function CalendarWorkspace({
           );
         })}
         {visible.length === 0 && (
-          <EmptyState variant="centered" className="calendar-empty">
+          <EmptyState variant="centered">
             {t("No approved leave in this month.")}
           </EmptyState>
         )}

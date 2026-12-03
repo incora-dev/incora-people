@@ -137,11 +137,7 @@ export default async function Home() {
               </Link>
             ))}
             {stats.announcements.length === 0 && (
-              <EmptyState
-                variant="centered"
-                icon={Megaphone}
-                className="home-announcement-empty"
-              >
+              <EmptyState variant="centered" icon={Megaphone}>
                 {t("No announcements right now.")}
               </EmptyState>
             )}

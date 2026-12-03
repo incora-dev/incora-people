@@ -210,7 +210,6 @@ export function KnowledgeSectionView({
             <EmptyState
               variant="centered"
               title={t("No articles in this section yet.")}
-              className="knowledge-empty"
             >
               {canManage && (
                 <span>{t("Create the first instruction for your team.")}</span>

@@ -144,7 +144,6 @@ export function KnowledgeWorkspace({
                 variant="centered"
                 icon={BookOpen}
                 title={t("Nothing found")}
-                className="knowledge-empty"
               >
                 <span>{t("Try a different function or problem name.")}</span>
               </EmptyState>
@@ -195,7 +194,7 @@ export function KnowledgeWorkspace({
               variant="centered"
               icon={BookOpen}
               title={t("No knowledge sections yet.")}
-              className="panel knowledge-empty"
+              className="panel"
             />
           )}
         </section>

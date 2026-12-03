@@ -284,7 +284,7 @@
   color: var(--ink);
   background: #fafaf8;
   font:
-    14px/1.5 var(--font-inter),
+    var(--text-sm)/1.5 var(--font-inter),
     sans-serif;
   resize: vertical;
 }
@@ -6231,7 +6231,7 @@ h2 {
   border-radius: 10px;
   color: #111;
   background: var(--incora-yellow);
-  font-size: var(--text-xs);
+  font-size: var(--text-badge);
   font-weight: 700;
 }
 
@@ -6723,7 +6723,7 @@ h2 {
   border-radius: 9px;
   color: #111;
   background: var(--incora-yellow);
-  font-size: var(--text-xs);
+  font-size: var(--text-badge);
 }
 
 .filter-dropdown {
@@ -8455,7 +8455,7 @@ h2 {
 .month-days small {
   display: block;
   margin-top: 8px;
-  font-size: var(--text-xs);
+  font-size: var(--text-badge);
 }
 
 .month-days .complete {
@@ -8988,6 +8988,10 @@ h2 {
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+  }
+
+  .month-days small {
+    font-size: var(--text-badge);
   }
 
   .holiday-create-form,
@@ -10227,12 +10231,12 @@ body {
 
 .org-unit-chip small {
   color: var(--muted);
-  font-size: var(--text-xs);
+  font-size: var(--text-badge);
   text-transform: uppercase;
 }
 
 .org-unit-chip strong {
-  font-size: var(--text-xs);
+  font-size: var(--text-badge);
 }
 
 .org-unit-chip.department {
@@ -13829,7 +13833,7 @@ button.setting-card-link {
   color: white;
   line-height: 16px;
   text-align: center;
-  font-size: var(--text-xs);
+  font-size: var(--text-badge);
 }
 .one-on-one-calendar-list-heading {
   display: flex;
@@ -14337,7 +14341,7 @@ button.setting-card-link {
   .one-on-one-calendar-day.has-events small {
     min-width: 14px;
     line-height: 14px;
-    font-size: var(--text-xs);
+    font-size: var(--text-badge);
   }
   .one-on-one-calendar-list-heading {
     align-items: flex-start;

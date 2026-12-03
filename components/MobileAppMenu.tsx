@@ -243,7 +243,7 @@ export function MobileAppMenu({
               </Link>
             ))}
             {results.length === 0 && (
-              <EmptyState as="p">{t("No matching people.")}</EmptyState>
+              <EmptyState>{t("No matching people.")}</EmptyState>
             )}
           </div>
         )}

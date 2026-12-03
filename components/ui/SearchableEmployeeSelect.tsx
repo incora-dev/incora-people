@@ -142,9 +142,7 @@ export function SearchableEmployeeSelect({
                 {option.id === selectedId && <Check size={15} />}
               </button>
             ))}
-            {filtered.length === 0 && (
-              <EmptyState as="p">{emptyLabel}</EmptyState>
-            )}
+            {filtered.length === 0 && <EmptyState>{emptyLabel}</EmptyState>}
           </div>
         </div>
       )}

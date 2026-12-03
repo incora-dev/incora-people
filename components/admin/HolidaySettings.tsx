@@ -104,7 +104,7 @@ export function HolidaySettings({
           </div>
         ))}
         {holidays.length === 0 && (
-          <EmptyState as="p">
+          <EmptyState>
             {t("No company non-working days configured yet.")}
           </EmptyState>
         )}

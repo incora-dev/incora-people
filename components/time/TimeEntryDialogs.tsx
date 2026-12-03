@@ -343,9 +343,7 @@ export function DayEntriesDialog({
                 </article>
               ))}
               {entries.length === 0 && (
-                <EmptyState as="p">
-                  {t("No work sessions for this day.")}
-                </EmptyState>
+                <EmptyState>{t("No work sessions for this day.")}</EmptyState>
               )}
             </div>
             {!readOnlyPreview && (

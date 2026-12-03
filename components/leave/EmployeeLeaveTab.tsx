@@ -201,7 +201,7 @@ export function EmployeeLeaveTab({
         />
       )}
       {profile.types.length === 0 && (
-        <EmptyState as="p">{t("No balance assigned.")}</EmptyState>
+        <EmptyState>{t("No balance assigned.")}</EmptyState>
       )}
     </div>
   );

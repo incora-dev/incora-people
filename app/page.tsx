@@ -187,9 +187,7 @@ export default async function Home() {
                 </Link>
               ))}
               {stats.anniversaries.length === 0 && (
-                <EmptyState as="p">
-                  {t("No upcoming anniversaries.")}
-                </EmptyState>
+                <EmptyState>{t("No upcoming anniversaries.")}</EmptyState>
               )}
             </div>
           </article>
@@ -253,7 +251,7 @@ export default async function Home() {
                 </Link>
               ))}
               {stats.personalTasks.length === 0 && (
-                <EmptyState as="p">{t("No open tasks.")}</EmptyState>
+                <EmptyState>{t("No open tasks.")}</EmptyState>
               )}
             </div>
           </article>
@@ -295,7 +293,7 @@ export default async function Home() {
                 </div>
               ))}
               {stats.plannedEvents.length === 0 && (
-                <EmptyState as="p">{t("No planned events.")}</EmptyState>
+                <EmptyState>{t("No planned events.")}</EmptyState>
               )}
             </div>
           </article>

@@ -737,7 +737,7 @@ export function EmployeeDirectory({
                     </fieldset>
                   )}
                   {!hasFilterSearchResults && (
-                    <EmptyState as="p">{t("No matching filters")}</EmptyState>
+                    <EmptyState>{t("No matching filters")}</EmptyState>
                   )}
                   <button
                     className="dropdown-reset"

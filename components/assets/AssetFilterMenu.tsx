@@ -266,14 +266,15 @@ export function AssetFilterMenu({
               />
             </label>
           )}
-          <ul className="asset-filter-list">
-            {active.options
-              .filter(matches)
-              .map((option) => renderOption(active, option))}
-            {active.options.filter(matches).length === 0 && (
-              <EmptyState as="li">{t("No values")}</EmptyState>
-            )}
-          </ul>
+          {active.options.some(matches) ? (
+            <ul className="asset-filter-list">
+              {active.options
+                .filter(matches)
+                .map((option) => renderOption(active, option))}
+            </ul>
+          ) : (
+            <EmptyState>{t("No values")}</EmptyState>
+          )}
           {active.presence && (
             <footer className="asset-filter-presence">
               {(

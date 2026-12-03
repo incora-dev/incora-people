@@ -1814,7 +1814,7 @@ test("keeps employee profile surfaces on a shared localized UI scale", async () 
   assert.match(documents, /<ProfileCardHeading/);
   assert.match(assets, /<ProfileCardHeading/);
   assert.match(profile, /ProfileCardHeading title=\{t\("Timeline"\)\}/);
-  assert.match(compensation, /<EmptyState as="p">/);
+  assert.match(compensation, /<EmptyState>/);
   for (const file of [documents, assets, compensation, profile, expenses]) {
     assert.doesNotMatch(
       file,

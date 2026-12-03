@@ -127,7 +127,7 @@ export function AnnouncementEngagement({
           </article>
         ))}
         {engagement.comments.length === 0 && (
-          <EmptyState as="p">
+          <EmptyState>
             {t("No comments yet. Be the first to respond.")}
           </EmptyState>
         )}

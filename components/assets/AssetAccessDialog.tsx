@@ -148,7 +148,7 @@ export function AssetAccessDialog({
         )}
 
         {grants.length === 0 ? (
-          <EmptyState as="p">{t("Nobody else has access yet.")}</EmptyState>
+          <EmptyState>{t("Nobody else has access yet.")}</EmptyState>
         ) : (
           <ul className="asset-access-list">
             {grants.map((grant) => (

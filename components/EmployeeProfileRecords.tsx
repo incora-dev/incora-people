@@ -167,7 +167,7 @@ export function EmployeeProfileRecords({
                   </div>
                 ))}
                 {!items.length && (
-                  <EmptyState as="p">{t("No records yet.")}</EmptyState>
+                  <EmptyState>{t("No records yet.")}</EmptyState>
                 )}
               </div>
             </article>

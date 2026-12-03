@@ -632,7 +632,7 @@ export function AppShell({
                   </Link>
                 ))}
                 {results.length === 0 && (
-                  <EmptyState as="p">{t("No matching people.")}</EmptyState>
+                  <EmptyState>{t("No matching people.")}</EmptyState>
                 )}
               </div>
             )}
@@ -742,9 +742,7 @@ export function AppShell({
                         );
                       })}
                       {notifications.length === 0 && (
-                        <EmptyState as="p">
-                          {t("No notifications yet.")}
-                        </EmptyState>
+                        <EmptyState>{t("No notifications yet.")}</EmptyState>
                       )}
                     </div>
                   )}

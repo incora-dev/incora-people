@@ -980,9 +980,7 @@ export default async function EmployeeProfile({
               />
             ) : (
               <article className="panel profile-primary-panel">
-                <EmptyState as="p">
-                  {t("Leave details are restricted.")}
-                </EmptyState>
+                <EmptyState>{t("Leave details are restricted.")}</EmptyState>
               </article>
             ),
           },
@@ -1046,7 +1044,7 @@ export default async function EmployeeProfile({
                       </div>
                     ))}
                   {!canViewSensitive && (
-                    <EmptyState as="p">
+                    <EmptyState>
                       {t("Employment history is restricted.")}
                     </EmptyState>
                   )}
@@ -1129,7 +1127,7 @@ function RelationshipList({
   }>;
   empty: string;
 }) {
-  if (!items.length) return <EmptyState as="p">{empty}</EmptyState>;
+  if (!items.length) return <EmptyState>{empty}</EmptyState>;
   return (
     <div className="profile-relationship-list">
       {items.map((person) => (

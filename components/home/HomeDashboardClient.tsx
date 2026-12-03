@@ -194,7 +194,7 @@ export function AbsenceWidget({ people }: { people: AbsentPerson[] }) {
           <AbsentPersonRow person={person} key={person.id} />
         ))}
         {people.length === 0 && (
-          <EmptyState as="p">{t("Everyone is available today.")}</EmptyState>
+          <EmptyState>{t("Everyone is available today.")}</EmptyState>
         )}
       </div>
       {people.length > 5 && (

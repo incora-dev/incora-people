@@ -72,7 +72,7 @@ export function EmployeeAssets({
           </section>
         ))}
         {assets.length === 0 && (
-          <EmptyState as="p">
+          <EmptyState>
             {t("No equipment is assigned to this employee.")}
           </EmptyState>
         )}

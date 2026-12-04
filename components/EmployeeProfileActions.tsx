@@ -33,6 +33,8 @@ import { Button } from "@/components/ui/Button";
 import { buttonClassName as buttonStyles } from "@/components/ui/button-styles";
 import { LinkButton } from "@/components/ui/LinkButton";
 import { Chip } from "@/components/ui/Chip";
+import { Field } from "@/components/ui/Field";
+import { FormError } from "@/components/ui/FormError";
 
 type EmployeeDeletionPreview = {
   deletable: boolean;
@@ -667,19 +669,19 @@ export function EmployeeProfileActions({
                 </button>
               )}
               {accountError && (
-                <p className="profile-actions-menu-error" role="alert">
+                <FormError className="profile-actions-menu-error">
                   {accountError}
-                </p>
+                </FormError>
               )}
               {invitationError && (
-                <p className="profile-actions-menu-error" role="alert">
+                <FormError className="profile-actions-menu-error">
                   {t(invitationError)}
-                </p>
+                </FormError>
               )}
               {previewError && (
-                <p className="profile-actions-menu-error" role="alert">
+                <FormError className="profile-actions-menu-error">
                   {previewError}
-                </p>
+                </FormError>
               )}
             </div>
           )}
@@ -800,8 +802,10 @@ export function EmployeeProfileActions({
               </div>
             )}
             <div className="form-grid">
-              <label className="employee-delete-confirmation span-two">
-                {t("Type the employee name to confirm")}
+              <Field
+                label={t("Type the employee name to confirm")}
+                className="employee-delete-confirmation span-two"
+              >
                 <input
                   type="text"
                   autoComplete="off"
@@ -814,7 +818,7 @@ export function EmployeeProfileActions({
                   }
                   required
                 />
-              </label>
+              </Field>
             </div>
             <label className="employee-delete-attestation">
               <input
@@ -832,11 +836,7 @@ export function EmployeeProfileActions({
                 )}
               </span>
             </label>
-            {deleteError && (
-              <p className="form-error" role="alert">
-                {deleteError}
-              </p>
-            )}
+            {deleteError && <FormError>{deleteError}</FormError>}
             {deleteReauthenticateUrl && (
               <LinkButton native variant="ghost" href={deleteReauthenticateUrl}>
                 {t("Sign in again to continue")}
@@ -1121,8 +1121,7 @@ function TerminateEmployeeDialog({
               required
               onValueChange={setLastWorkingDay}
             />
-            <label>
-              {t("Termination type")}
+            <Field label={t("Termination type")}>
               <select
                 name="terminationType"
                 value={terminationType}
@@ -1137,7 +1136,7 @@ function TerminateEmployeeDialog({
                   {t("Project completion")}
                 </option>
               </select>
-            </label>
+            </Field>
             <fieldset
               className="span-two managed-multi-select"
               id="termination-reasons"
@@ -1171,8 +1170,7 @@ function TerminateEmployeeDialog({
                 })}
               </div>
             </fieldset>
-            <label className="span-two">
-              {t("Additional description")}
+            <Field label={t("Additional description")} className="span-two">
               <textarea
                 name="description"
                 rows={3}
@@ -1180,9 +1178,8 @@ function TerminateEmployeeDialog({
                 value={description}
                 onChange={(event) => setDescription(event.target.value)}
               />
-            </label>
-            <label className="span-two">
-              {t("Transfer open tasks to")}
+            </Field>
+            <Field label={t("Transfer open tasks to")} className="span-two">
               <SearchableEmployeeSelect
                 name="taskTransferEmployeeId"
                 defaultValue={employee.managerId ?? ""}
@@ -1193,19 +1190,15 @@ function TerminateEmployeeDialog({
                 searchPlaceholder={t("Search by name or position")}
                 emptyLabel={t("No employees found.")}
               />
-            </label>
+            </Field>
             <label className="checkbox-row span-two">
               <input type="checkbox" name="rehireEligible" />{" "}
               {t("Eligible for rehire")}
             </label>
             {error && (
-              <p
-                className="form-error span-two"
-                id="termination-error"
-                role="alert"
-              >
+              <FormError className="span-two" id="termination-error">
                 {error}
-              </p>
+              </FormError>
             )}
             <div className="dialog-actions span-two">
               <Button type="button" variant="ghost" onClick={onClose}>
@@ -1336,116 +1329,104 @@ function EditEmployeeDialog({
               <div className="form-section-title span-two">
                 {t("Personal details")}
               </div>
-              <label>
-                {t("First name")}
+              <Field label={t("First name")}>
                 <input
                   name="firstName"
                   defaultValue={employee.firstName}
                   required
                 />
-              </label>
-              <label>
-                {t("Last name")}
+              </Field>
+              <Field label={t("Last name")}>
                 <input
                   name="lastName"
                   defaultValue={employee.lastName}
                   required
                 />
-              </label>
-              <label className="span-two">
-                {t("Full name in Ukrainian")}
+              </Field>
+              <Field label={t("Full name in Ukrainian")} className="span-two">
                 <input
                   name="ukrainianName"
                   defaultValue={employee.ukrainianName ?? ""}
                 />
-              </label>
-              <label className="span-two">
-                {t("Work email")}
+              </Field>
+              <Field label={t("Work email")} className="span-two">
                 <input
                   name="email"
                   type="email"
                   defaultValue={employee.email}
                   required
                 />
-              </label>
+              </Field>
               {canEditSensitive && (
                 <>
-                  <label>
-                    {t("Personal email")}
+                  <Field label={t("Personal email")}>
                     <input
                       name="personalEmail"
                       type="email"
                       defaultValue={employee.personalEmail ?? ""}
                     />
-                  </label>
-                  <label>
-                    {t("Phone")}
+                  </Field>
+                  <Field label={t("Phone")}>
                     <input
                       name="phone"
                       type="tel"
                       defaultValue={employee.phone ?? ""}
                     />
-                  </label>
+                  </Field>
                   <DateField
                     name="birthDate"
                     label={t("Birth date")}
                     value={employee.birthDate ?? ""}
                   />
-                  <label>
-                    {t("Gender")}
+                  <Field label={t("Gender")}>
                     <select name="gender" defaultValue={employee.gender ?? ""}>
                       <option value="">{t("Not specified")}</option>
                       <option value="Female">{t("Female")}</option>
                       <option value="Male">{t("Male")}</option>
                       <option value="Non-binary">{t("Non-binary")}</option>
                     </select>
-                  </label>
-                  <label className="span-two">
-                    {t("Address")}
+                  </Field>
+                  <Field label={t("Address")} className="span-two">
                     <input
                       name="address"
                       defaultValue={employee.address ?? ""}
                     />
-                  </label>
+                  </Field>
                   <div className="form-section-title span-two">
                     {t("Sensitive HR information")}
                   </div>
-                  <label>
-                    {t("Tax Code")}
+                  <Field label={t("Tax Code")}>
                     <input
                       name="taxCode"
                       defaultValue={privateDetails?.taxCode ?? ""}
                       maxLength={40}
                     />
-                  </label>
+                  </Field>
                   <DateField
                     name="contractEndDate"
                     label={t("Contract End Date")}
                     value={privateDetails?.contractEndDate ?? ""}
                   />
-                  <label>
-                    {t("Passport Number")}
+                  <Field label={t("Passport Number")}>
                     <input
                       name="passportNumber"
                       defaultValue={privateDetails?.passportNumber ?? ""}
                       maxLength={80}
                     />
-                  </label>
+                  </Field>
                   <DateField
                     name="passportDate"
                     label={t("Passport Date")}
                     value={privateDetails?.passportDate ?? ""}
                   />
-                  <label>
-                    {t("Passport Authority")}
+                  <Field label={t("Passport Authority")}>
                     <input
                       name="passportAuthority"
                       defaultValue={privateDetails?.passportAuthority ?? ""}
                       maxLength={200}
                     />
-                  </label>
-                  <label>
-                    {t("Legal Entity")}
+                  </Field>
+                  <Field label={t("Legal Entity")}>
                     <select
                       name="legalEntityValueId"
                       defaultValue={privateDetails?.legalEntityValueId ?? ""}
@@ -1461,23 +1442,21 @@ function EditEmployeeDialog({
                           </option>
                         ))}
                     </select>
-                  </label>
+                  </Field>
                 </>
               )}
             </>
           )}
           <div className="form-section-title span-two">{t("Employment")}</div>
           {mode === "profile" && (
-            <label>
-              {t("Employee ID")}
+            <Field label={t("Employee ID")}>
               <input
                 name="employeeCode"
                 defaultValue={employee.employeeCode ?? ""}
               />
-            </label>
+            </Field>
           )}
-          <label>
-            {t("Job title")}
+          <Field label={t("Job title")}>
             <select name="jobTitle" defaultValue={employee.jobTitle} required>
               {optionsWithCurrent(
                 referenceValues,
@@ -1487,7 +1466,7 @@ function EditEmployeeDialog({
                 <option key={value}>{value}</option>
               ))}
             </select>
-          </label>
+          </Field>
           <OrgPlacementFields
             units={orgUnits}
             initialDivisionId={employee.divisionUnitId}
@@ -1497,8 +1476,7 @@ function EditEmployeeDialog({
             department={employee.department}
             team={employee.team ?? ""}
           />
-          <label>
-            {t("Level")}
+          <Field label={t("Level")}>
             <select name="level" defaultValue={employee.level ?? ""}>
               <option value="">{t("Not specified")}</option>
               {optionsWithCurrent(referenceValues, "level", employee.level)
@@ -1507,11 +1485,10 @@ function EditEmployeeDialog({
                   <option key={value}>{value}</option>
                 ))}
             </select>
-          </label>
-          <label>
-            {t("Location")}
+          </Field>
+          <Field label={t("Location")}>
             <input name="location" defaultValue={employee.location} />
-          </label>
+          </Field>
           {mode === "profile" && (
             <fieldset className="span-two managed-multi-select">
               <legend>{t("Technologies")}</legend>
@@ -1535,8 +1512,7 @@ function EditEmployeeDialog({
               </div>
             </fieldset>
           )}
-          <label>
-            {t("Employment")}
+          <Field label={t("Employment")}>
             <select
               name="employmentType"
               defaultValue={employee.employmentType}
@@ -1549,9 +1525,8 @@ function EditEmployeeDialog({
                 <option key={value}>{value}</option>
               ))}
             </select>
-          </label>
-          <label className="span-two">
-            {t("Manager")}
+          </Field>
+          <Field label={t("Manager")} className="span-two">
             <SearchableEmployeeSelect
               name="managerId"
               defaultValue={employee.managerId ?? ""}
@@ -1562,17 +1537,16 @@ function EditEmployeeDialog({
               searchPlaceholder={t("Search by name or position")}
               emptyLabel={t("No employees found.")}
             />
-          </label>
+          </Field>
           {mode === "profile" ? (
             <>
-              <label>
-                {t("Status")}
+              <Field label={t("Status")}>
                 <select name="status" defaultValue={employee.status}>
                   <option value="active">{t("Active")}</option>
                   <option value="on_leave">{t("On leave")}</option>
                   <option value="inactive">{t("Inactive")}</option>
                 </select>
-              </label>
+              </Field>
               <DateField
                 name="startDate"
                 label={t("Start date")}
@@ -1595,16 +1569,15 @@ function EditEmployeeDialog({
             />
           ) : null}
           {mode === "employment-change" && (
-            <label className="span-two">
-              {t("Reason for change")}
+            <Field label={t("Reason for change")} className="span-two">
               <input
                 name="changeReason"
                 placeholder={t("Promotion, transfer, profile correction…")}
                 required
               />
-            </label>
+            </Field>
           )}
-          {error && <p className="form-error span-two">{error}</p>}
+          {error && <FormError className="span-two">{error}</FormError>}
           <div className="dialog-actions span-two">
             <Button type="button" variant="ghost" onClick={onClose}>
               {t("Cancel")}

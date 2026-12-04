@@ -7,6 +7,8 @@ import { DialogBackdrop } from "@/components/ui/DialogBackdrop";
 import { DateField } from "@/components/ui/DateField";
 import { formatCount } from "@/lib/i18n";
 import { Button } from "@/components/ui/Button";
+import { Field } from "@/components/ui/Field";
+import { FormError } from "@/components/ui/FormError";
 
 export type LeaveRequestBalance = {
   id: number;
@@ -149,8 +151,7 @@ export function LeaveRequestDialog({
           </div>
         ) : (
           <form className="form-grid" onSubmit={submit}>
-            <label className="span-two">
-              {t("Leave type")}
+            <Field label={t("Leave type")} className="span-two">
               <select
                 name="leaveTypeId"
                 required
@@ -172,11 +173,11 @@ export function LeaveRequestDialog({
                   );
                 })}
               </select>
-            </label>
+            </Field>
             {balances.length === 0 && (
-              <p className="form-error span-two" role="alert">
+              <FormError className="span-two">
                 {t("No leave types are available for you this year.")}
-              </p>
+              </FormError>
             )}
             <DateField
               name="startDate"
@@ -241,15 +242,14 @@ export function LeaveRequestDialog({
                 </strong>
               </fieldset>
             )}
-            <label className="span-two">
-              {t("Comment")}
+            <Field label={t("Comment")} className="span-two">
               <textarea
                 name="reason"
                 rows={3}
                 placeholder={t("Optional context for your manager")}
               />
-            </label>
-            {error && <p className="form-error span-two">{error}</p>}
+            </Field>
+            {error && <FormError className="span-two">{error}</FormError>}
             <div className="dialog-actions span-two">
               <Button type="button" variant="ghost" onClick={onClose}>
                 {t("Cancel")}

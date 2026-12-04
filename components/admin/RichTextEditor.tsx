@@ -12,6 +12,7 @@ import {
   Underline,
 } from "lucide-react";
 import { useI18n } from "@/components/LocaleProvider";
+import { FormError } from "@/components/ui/FormError";
 
 export function RichTextEditor({
   name,
@@ -155,7 +156,7 @@ export function RichTextEditor({
         onInput={sync}
       />
       <input ref={hidden} name={name} type="hidden" required />
-      {error && <p className="form-error rich-editor-error">{error}</p>}
+      {error && <FormError className="rich-editor-error">{error}</FormError>}
     </div>
   );
 }

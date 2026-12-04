@@ -152,7 +152,7 @@ test("includes Leave workflows and a company calendar", async () => {
   assert.match(requestDialog, /scheduledDays/);
   assert.match(workspace, /Leave request approved\./);
   assert.match(workspace, /aria-label=\{`\$\{t\("Approve leave request"\)/);
-  assert.match(workspace, /role="alert"/);
+  assert.match(workspace, /<FormError>/);
   assert.match(calendar, /Company leave and availability/);
 });
 
@@ -758,7 +758,7 @@ test("compensation form groups Amount, Currency and Period and cards before desk
   assert.match(component, /compensation-amount-fields span-two/);
   assert.match(
     component,
-    /<label className="span-two">[\s\S]*?\{t\("Payment schedule"\)\}/,
+    /<Field label=\{t\("Payment schedule"\)\} className="span-two">/,
   );
   assert.match(
     css,
@@ -1749,7 +1749,7 @@ test("keeps one-on-one task categories compatible with the task contract", async
   assert.match(route, /category:\s*["']general["']/);
   assert.match(contract, /["']general["']/);
   assert.doesNotMatch(workspace, /checkbox-label/);
-  assert.match(workspace, /role="alert"/);
+  assert.match(workspace, /<FormError>/);
   assert.match(styles, /\.form-grid input\[type="checkbox"\]/);
 });
 

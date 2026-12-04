@@ -6,6 +6,9 @@
   --black: var(--ink-deep);
   --muted: #62656b;
   --line: #e8e8e5;
+  /* Inputs, selects and search boxes. */
+  --control-height: 38px;
+  --control-radius: 6px;
   --surface: #ffffff;
   --canvas: #f5f5f2;
   --green: #27965b;

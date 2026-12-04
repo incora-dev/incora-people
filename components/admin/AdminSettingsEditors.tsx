@@ -16,6 +16,8 @@ import type {
 import { Button } from "@/components/ui/Button";
 import { Chip } from "@/components/ui/Chip";
 import { EmptyState } from "@/components/ui/EmptyState";
+import { Field } from "@/components/ui/Field";
+import { FormError } from "@/components/ui/FormError";
 
 export function LeavePolicyDialog({
   policy,
@@ -66,12 +68,10 @@ export function LeavePolicyDialog({
           </Button>
         </div>
         <form className="form-grid" onSubmit={submit}>
-          <label className="span-two">
-            {t("Name")}
+          <Field label={t("Name")} className="span-two">
             <input name="name" defaultValue={policy.name} required />
-          </label>
-          <label>
-            {t("Default days")}
+          </Field>
+          <Field label={t("Default days")}>
             <input
               name="defaultAllowance"
               type="number"
@@ -79,11 +79,10 @@ export function LeavePolicyDialog({
               defaultValue={policy.defaultAllowance}
               required
             />
-          </label>
-          <label>
-            {t("Color")}
+          </Field>
+          <Field label={t("Color")}>
             <input name="color" type="color" defaultValue={policy.color} />
-          </label>
+          </Field>
           <label className="checkbox-field span-two">
             <input
               name="requiresApproval"
@@ -97,7 +96,7 @@ export function LeavePolicyDialog({
             {t("Apply the default allowance to all existing")} {year}{" "}
             {t("balances")}
           </label>
-          {error && <p className="form-error span-two">{error}</p>}
+          {error && <FormError className="span-two">{error}</FormError>}
           <div className="dialog-actions span-two">
             <Button type="button" variant="ghost" onClick={onClose}>
               {t("Cancel")}
@@ -158,8 +157,7 @@ export function BalanceDialog({
           </Button>
         </div>
         <form className="form-grid" onSubmit={submit}>
-          <label>
-            {t("Annual allowance")}
+          <Field label={t("Annual allowance")}>
             <input
               name="allowance"
               type="number"
@@ -167,23 +165,22 @@ export function BalanceDialog({
               defaultValue={balance.allowance}
               required
             />
-          </label>
-          <label>
-            {t("Adjustment")}
+          </Field>
+          <Field label={t("Adjustment")}>
             <input
               name="adjustment"
               type="number"
               defaultValue={balance.adjustment}
               required
             />
-          </label>
+          </Field>
           <p className="muted span-two">
             {t("Used days")} ({balance.used}){" "}
             {t(
               "are calculated from approved requests and cannot be edited directly.",
             )}
           </p>
-          {error && <p className="form-error span-two">{error}</p>}
+          {error && <FormError className="span-two">{error}</FormError>}
           <div className="dialog-actions span-two">
             <Button type="button" variant="ghost" onClick={onClose}>
               {t("Cancel")}
@@ -248,20 +245,17 @@ export function ExpensePolicySettings({
         </Chip>
       </div>
       <form className="form-grid policy-form" onSubmit={submit}>
-        <label className="span-two">
-          {t("Policy name")}
+        <Field label={t("Policy name")} className="span-two">
           <input name="name" defaultValue={policy.name} required />
-        </label>
-        <label>
-          {t("Currency")}
+        </Field>
+        <Field label={t("Currency")}>
           <select name="currency" defaultValue={policy.currency}>
             <option>UAH</option>
             <option>USD</option>
             <option>EUR</option>
           </select>
-        </label>
-        <label>
-          {t("Requests per year")}
+        </Field>
+        <Field label={t("Requests per year")}>
           <input
             name="maxRequestsPerYear"
             type="number"
@@ -269,9 +263,8 @@ export function ExpensePolicySettings({
             defaultValue={policy.maxRequestsPerYear}
             required
           />
-        </label>
-        <label>
-          {t("Maximum per request")}
+        </Field>
+        <Field label={t("Maximum per request")}>
           <input
             name="perRequestLimit"
             type="number"
@@ -279,9 +272,8 @@ export function ExpensePolicySettings({
             defaultValue={policy.perRequestLimit / 100}
             required
           />
-        </label>
-        <label>
-          {t("Annual amount limit")}
+        </Field>
+        <Field label={t("Annual amount limit")}>
           <input
             name="annualLimit"
             type="number"
@@ -289,7 +281,7 @@ export function ExpensePolicySettings({
             defaultValue={policy.annualLimit / 100}
             required
           />
-        </label>
+        </Field>
         <label className="checkbox-field">
           <input
             name="requiresReceipt"
@@ -314,7 +306,7 @@ export function ExpensePolicySettings({
           />{" "}
           {t("Policy is active and employees may submit expenses")}
         </label>
-        {error && <p className="form-error span-two">{error}</p>}
+        {error && <FormError className="span-two">{error}</FormError>}
         <div className="dialog-actions span-two">
           <Button variant="primary">{t("Save reimbursement policy")}</Button>
         </div>
@@ -431,8 +423,7 @@ function AddUnitDialog({
           </Button>
         </div>
         <form className="form-grid" onSubmit={submit}>
-          <label>
-            {t("Type")}
+          <Field label={t("Type")}>
             <select
               name="type"
               value={unitType}
@@ -444,13 +435,11 @@ function AddUnitDialog({
               <option value="department">{t("Department")}</option>
               <option value="team">{t("Team")}</option>
             </select>
-          </label>
-          <label>
-            {t("Name")}
+          </Field>
+          <Field label={t("Name")}>
             <input name="name" required />
-          </label>
-          <label>
-            {t("Parent")}
+          </Field>
+          <Field label={t("Parent")}>
             <select
               name="parentId"
               required={parentType !== null}
@@ -467,9 +456,8 @@ function AddUnitDialog({
                   </option>
                 ))}
             </select>
-          </label>
-          <label>
-            {t("Lead")}
+          </Field>
+          <Field label={t("Lead")}>
             <select name="leadEmployeeId">
               <option value="">{t("No lead")}</option>
               {people.map((person) => (
@@ -478,8 +466,8 @@ function AddUnitDialog({
                 </option>
               ))}
             </select>
-          </label>
-          {error && <p className="form-error span-two">{error}</p>}
+          </Field>
+          {error && <FormError className="span-two">{error}</FormError>}
           <div className="dialog-actions span-two">
             <Button type="button" variant="ghost" onClick={onClose}>
               {t("Cancel")}

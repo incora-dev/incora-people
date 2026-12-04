@@ -21,6 +21,8 @@ import type { PeopleTaskDto, TaskAssigneeDto } from "@/modules/tasks/types";
 import { Button } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Tabs } from "@/components/ui/Tabs";
+import { Field } from "@/components/ui/Field";
+import { FormError } from "@/components/ui/FormError";
 
 export function TaskWorkspace({
   tasks: initialTasks,
@@ -375,31 +377,27 @@ function TaskDialog({
           </Button>
         </div>
         <form className="form-grid" onSubmit={submit}>
-          <label className="span-two">
-            {t("Task")}
+          <Field label={t("Task")} className="span-two">
             <input name="title" required autoFocus />
-          </label>
-          <label>
-            {t("Category")}
+          </Field>
+          <Field label={t("Category")}>
             <select name="category" defaultValue="general">
               <option value="general">{t("General")}</option>
               <option value="onboarding">{t("Onboarding")}</option>
               <option value="offboarding">{t("Offboarding")}</option>
             </select>
-          </label>
-          <label>
-            {t("Priority")}
+          </Field>
+          <Field label={t("Priority")}>
             <select name="priority" defaultValue="medium">
               <option value="low">{t("Low")}</option>
               <option value="medium">{t("Medium")}</option>
               <option value="high">{t("High")}</option>
             </select>
-          </label>
+          </Field>
           <div className="span-two">
             <DateField name="dueDate" label={t("Due date")} />
           </div>
-          <label className="span-two">
-            {t("Assignee")}
+          <Field label={t("Assignee")} className="span-two">
             <SearchableEmployeeSelect
               name="assigneeEmployeeId"
               options={assignees}
@@ -409,12 +407,11 @@ function TaskDialog({
               searchPlaceholder={t("Search by name or position")}
               emptyLabel={t("No employees found.")}
             />
-          </label>
-          <label className="span-two">
-            {t("Description")}
+          </Field>
+          <Field label={t("Description")} className="span-two">
             <textarea name="description" rows={3} />
-          </label>
-          {error && <p className="form-error span-two">{error}</p>}
+          </Field>
+          {error && <FormError className="span-two">{error}</FormError>}
           <div className="dialog-actions span-two">
             <Button type="button" variant="ghost" onClick={onClose}>
               {t("Cancel")}

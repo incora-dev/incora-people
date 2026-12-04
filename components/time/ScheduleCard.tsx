@@ -7,6 +7,7 @@ import { DialogBackdrop } from "@/components/ui/DialogBackdrop";
 import type { WorkScheduleDto } from "@/modules/time/types";
 import { formatCount } from "@/lib/i18n";
 import { Button } from "@/components/ui/Button";
+import { Field } from "@/components/ui/Field";
 
 export function ScheduleCard({
   schedule,
@@ -86,26 +87,23 @@ export function ScheduleCard({
               </Button>
             </div>
             <form className="form-grid" onSubmit={submit}>
-              <label>
-                {t("Start time")}
+              <Field label={t("Start time")}>
                 <input
                   name="startTime"
                   type="time"
                   defaultValue={schedule?.startTime ?? "09:00"}
                   required
                 />
-              </label>
-              <label>
-                {t("End time")}
+              </Field>
+              <Field label={t("End time")}>
                 <input
                   name="endTime"
                   type="time"
                   defaultValue={schedule?.endTime ?? "18:00"}
                   required
                 />
-              </label>
-              <label>
-                {t("Break, minutes")}
+              </Field>
+              <Field label={t("Break, minutes")}>
                 <input
                   name="breakMinutes"
                   type="number"
@@ -114,9 +112,8 @@ export function ScheduleCard({
                   defaultValue={schedule?.breakMinutes ?? 60}
                   required
                 />
-              </label>
-              <label>
-                {t("Timezone")}
+              </Field>
+              <Field label={t("Timezone")}>
                 <select
                   name="timezone"
                   defaultValue={schedule?.timezone ?? "Europe/Kyiv"}
@@ -125,9 +122,8 @@ export function ScheduleCard({
                   <option>Europe/Warsaw</option>
                   <option>UTC</option>
                 </select>
-              </label>
-              <label className="span-two">
-                {t("Work days")}
+              </Field>
+              <Field label={t("Work days")} className="span-two">
                 <select
                   name="workDays"
                   defaultValue={schedule?.workDays ?? "1,2,3,4,5"}
@@ -136,7 +132,7 @@ export function ScheduleCard({
                   <option value="1,2,3,4">{t("Monday–Thursday")}</option>
                   <option value="2,3,4,5,6">{t("Tuesday–Saturday")}</option>
                 </select>
-              </label>
+              </Field>
               <div className="dialog-actions span-two">
                 <Button
                   type="button"

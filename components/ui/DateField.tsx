@@ -20,6 +20,8 @@ import {
 } from "@/modules/people/dates";
 import { getDateContext } from "@/modules/shared/date";
 import { Button } from "@/components/ui/Button";
+import { FormError } from "@/components/ui/FormError";
+import { isFirstInvalid } from "@/components/ui/field-validation";
 
 type CalendarPosition = { top: number; left: number };
 type DateFieldError = "invalid" | "required" | "range" | null;
@@ -66,6 +68,19 @@ export function DateField({
   const days = calendarMonthDays(visibleMonth);
   const localeTag = locale === "uk" ? "uk-UA" : "en-GB";
 
+  // A form reset hides a shown error, like Field does.
+  useEffect(() => {
+    const input = inputRef.current;
+    const form = input?.form;
+    if (!input || !form) return;
+    const onReset = () => {
+      setError(null);
+      input.setCustomValidity("");
+    };
+    form.addEventListener("reset", onReset);
+    return () => form.removeEventListener("reset", onReset);
+  }, []);
+
   useEffect(() => {
     // Parent forms can reset or replace a value after mount (for example, when
     // editing an employee or deriving a probation date). Keep the editable
@@ -100,12 +115,9 @@ export function DateField({
   }
 
   function errorMessage(nextError: DateFieldError) {
-    if (nextError === "required") return t("This date is required.");
-    if (nextError === "range")
-      return t("Choose a date within the allowed range.");
-    return nextError === "invalid"
-      ? t("Enter a valid date in DD.MM.YYYY format.")
-      : "";
+    if (nextError === "required") return t("Required field.");
+    if (nextError === "range") return t("Date out of range.");
+    return nextError === "invalid" ? t("Use DD.MM.YYYY.") : "";
   }
 
   function notifyValueChange(nextValue: string) {
@@ -342,15 +354,9 @@ export function DateField({
   );
 
   return (
-    <div className="date-field" ref={rootRef}>
-      <label htmlFor={`${name}-manual`}>
+    <div className="field date-field" ref={rootRef}>
+      <label className="field-label" htmlFor={`${name}-manual`}>
         {label}
-        {/* Every required date shows the red asterisk. */}
-        {required && (
-          <span className="required-mark" aria-hidden="true">
-            *
-          </span>
-        )}
       </label>
       <div className="date-field-controls">
         <input type="hidden" name={name} value={iso} />
@@ -386,6 +392,13 @@ export function DateField({
                 : "invalid";
             setError(nextError);
             event.currentTarget.setCustomValidity(errorMessage(nextError));
+            // The browser tooltip is replaced, so focus the first bad field
+            // ourselves, without popping the calendar open.
+            if (isFirstInvalid(event.currentTarget)) {
+              suppressFocusOpen.current = true;
+              event.currentTarget.focus();
+              suppressFocusOpen.current = false;
+            }
           }}
           onChange={(event) =>
             validate(event.target.value, event.currentTarget, false)
@@ -412,11 +425,7 @@ export function DateField({
           </button>
         )}
       </div>
-      {error && (
-        <small id={errorId} className="form-error" role="alert">
-          {errorText}
-        </small>
-      )}
+      {error && <FormError id={errorId}>{errorText}</FormError>}
       {!readOnly &&
         open &&
         typeof document !== "undefined" &&

@@ -87,9 +87,9 @@ export function FileField({
           );
 
   return (
-    <div className="file-field">
+    <div className="field file-field">
       <div className="file-field-label-row">
-        <label className="file-field-label" htmlFor={inputId}>
+        <label className="field-label" htmlFor={inputId}>
           {label}
         </label>
         {optionalLabel && (

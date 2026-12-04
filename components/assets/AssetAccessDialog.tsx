@@ -13,6 +13,7 @@ import type { CompanyAssetsAccessGrant } from "@/modules/assets/company-assets-a
 import { Button } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Avatar } from "@/components/ui/Avatar";
+import { FormError } from "@/components/ui/FormError";
 
 export type CompanyAssetsAccessData = {
   grants: CompanyAssetsAccessGrant[];
@@ -142,11 +143,7 @@ export function AssetAccessDialog({
             <Plus size={16} /> {t("Grant access")}
           </Button>
         </form>
-        {error && (
-          <p className="form-error" role="alert">
-            {error}
-          </p>
-        )}
+        {error && <FormError>{error}</FormError>}
 
         {grants.length === 0 ? (
           <EmptyState>{t("Nobody else has access yet.")}</EmptyState>

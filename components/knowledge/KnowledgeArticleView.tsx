@@ -24,6 +24,8 @@ import {
 import { isRichKnowledgeBody } from "@/modules/knowledge/body";
 import { Button } from "@/components/ui/Button";
 import { LinkButton } from "@/components/ui/LinkButton";
+import { Field } from "@/components/ui/Field";
+import { FormError } from "@/components/ui/FormError";
 
 export function KnowledgeArticleView({
   article: initialArticle,
@@ -265,26 +267,24 @@ export function KnowledgeArticleView({
             </form>
           </section>
         )}
-        {error && <p className="form-error">{t(error)}</p>}
+        {error && <FormError>{t(error)}</FormError>}
       </article>
 
       {editing && (
         <DialogBackdrop onClose={() => setEditing(false)}>
           <form className="dialog compact-dialog form-grid" onSubmit={save}>
             <h2>{t("Edit article")}</h2>
-            <label className="span-two">
-              {t("Title")}
+            <Field label={t("Title")} className="span-two">
               <input name="title" defaultValue={article.title} required />
-            </label>
-            <label>
-              {t("Minimum access")}
+            </Field>
+            <Field label={t("Minimum access")}>
               <select name="minimumRole" defaultValue={article.minimumRole}>
                 <option value="employee">{t("employee")}</option>
                 <option value="manager">{t("manager")}</option>
                 <option value="hr_admin">{t("hr_admin")}</option>
                 <option value="super_admin">{t("super_admin")}</option>
               </select>
-            </label>
+            </Field>
             <label className="checkbox-field">
               <input
                 name="published"
@@ -321,7 +321,7 @@ export function KnowledgeArticleView({
                 onUploadImage={uploadInlineImage}
               />
             </div>
-            {error && <p className="form-error span-two">{t(error)}</p>}
+            {error && <FormError className="span-two">{t(error)}</FormError>}
             <div className="dialog-actions span-two">
               <Button
                 type="button"

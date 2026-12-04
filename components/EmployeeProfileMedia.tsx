@@ -9,6 +9,7 @@ import { DialogBackdrop } from "@/components/ui/DialogBackdrop";
 import { Button } from "@/components/ui/Button";
 import { buttonClassName } from "@/components/ui/button-styles";
 import { avatarClassName, initials } from "@/components/ui/avatar-styles";
+import { FormError } from "@/components/ui/FormError";
 
 type MediaFile = { id: string; originalName: string } | null;
 
@@ -185,7 +186,7 @@ export function EmployeeProfileMedia({
         </div>
         {children}
       </div>
-      {error && <p className="profile-media-error">{error}</p>}
+      {error && <FormError className="profile-media-error">{error}</FormError>}
       {photoDraft && (
         <ProfilePhotoEditor
           file={photoDraft}

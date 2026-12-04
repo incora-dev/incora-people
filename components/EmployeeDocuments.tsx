@@ -17,6 +17,8 @@ import { FilePreviewDialog } from "@/components/ui/FilePreviewDialog";
 import { Button } from "@/components/ui/Button";
 import { LinkButton } from "@/components/ui/LinkButton";
 import { EmptyState } from "@/components/ui/EmptyState";
+import { Field } from "@/components/ui/Field";
+import { FormError } from "@/components/ui/FormError";
 
 type DocumentRow = {
   id: string;
@@ -209,17 +211,15 @@ export function EmployeeDocuments({
 
       {folderOpen && (
         <form className="document-folder-create" onSubmit={createFolder}>
-          <label>
-            {t("Folder name")}
+          <Field label={t("Folder name")}>
             <input name="name" maxLength={80} autoFocus required />
-          </label>
-          <label>
-            {t("Access")}
+          </Field>
+          <Field label={t("Access")}>
             <select name="visibility" defaultValue="employee_hr">
               <option value="employee_hr">{t("Employee and HR")}</option>
               <option value="hr_only">{t("HR only")}</option>
             </select>
-          </label>
+          </Field>
           <Button variant="primary" disabled={busy}>
             {t("Create folder")}
           </Button>
@@ -228,8 +228,7 @@ export function EmployeeDocuments({
 
       {canUpload && folders.length > 0 && (
         <form className="document-upload-form" onSubmit={upload}>
-          <label>
-            {t("Folder")}
+          <Field label={t("Folder")}>
             <select name="folderId" defaultValue={folders[0]?.id} required>
               {folders.map((folder) => (
                 <option value={folder.id} key={folder.id}>
@@ -242,9 +241,8 @@ export function EmployeeDocuments({
                 </option>
               ))}
             </select>
-          </label>
-          <label>
-            {t("Category")}
+          </Field>
+          <Field label={t("Category")}>
             <select name="category" defaultValue="other">
               <option value="contract">{t("Contract")}</option>
               <option value="identity">{t("Identity")}</option>
@@ -252,7 +250,7 @@ export function EmployeeDocuments({
               <option value="policy">{t("Policy")}</option>
               <option value="other">{t("Other")}</option>
             </select>
-          </label>
+          </Field>
           <FileField name="file" label={t("File")} required />
           <Button variant="primary" disabled={busy}>
             <Upload size={16} /> {busy ? t("Uploading…") : t("Upload")}
@@ -269,7 +267,7 @@ export function EmployeeDocuments({
       <p className="document-upload-help">
         {t("PDF, DOCX, JPEG, PNG or WebP · maximum 10 MB.")}
       </p>
-      {error && <p className="form-error">{error}</p>}
+      {error && <FormError>{error}</FormError>}
 
       <div className="employee-document-folders">
         {groups.map((folder) => (

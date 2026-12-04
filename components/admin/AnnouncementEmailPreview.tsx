@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Mail } from "lucide-react";
 import { useI18n } from "@/components/LocaleProvider";
 import { Button } from "@/components/ui/Button";
+import { FormError } from "@/components/ui/FormError";
 
 const previewActions = {
   announcement: {
@@ -77,9 +78,7 @@ export function AnnouncementEmailPreview() {
           )}
         </p>
         {feedback?.error ? (
-          <p role="alert" className="form-error">
-            {t(feedback.error)}
-          </p>
+          <FormError>{t(feedback.error)}</FormError>
         ) : feedback?.accepted ? (
           <p role="status">
             {t(feedback.accepted)}

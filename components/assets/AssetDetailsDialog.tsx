@@ -26,6 +26,8 @@ import { csvCell } from "@/lib/csv";
 import { getDateContext } from "@/modules/shared/date";
 import { Button } from "@/components/ui/Button";
 import { Avatar } from "@/components/ui/Avatar";
+import { Field } from "@/components/ui/Field";
+import { FormError } from "@/components/ui/FormError";
 
 export type AssetDetails = {
   id: number;
@@ -309,8 +311,7 @@ export function AssetDetailsDialog({
                 onSubmit={submitAssignment}
                 noValidate
               >
-                <label>
-                  {t("Employee")}
+                <Field label={t("Employee")}>
                   <SearchableEmployeeSelect
                     name="employeeId"
                     options={people}
@@ -319,7 +320,7 @@ export function AssetDetailsDialog({
                     searchPlaceholder={t("Search employees")}
                     emptyLabel={t("No employees found.")}
                   />
-                </label>
+                </Field>
                 <DateField
                   name="assignedSince"
                   label={t("Assigned since")}
@@ -327,11 +328,7 @@ export function AssetDetailsDialog({
                   max={today}
                   required
                 />
-                {error && (
-                  <p className="form-error" role="alert">
-                    {error}
-                  </p>
-                )}
+                {error && <FormError>{error}</FormError>}
                 <div className="asset-dialog-assign-actions">
                   <Button
                     type="button"

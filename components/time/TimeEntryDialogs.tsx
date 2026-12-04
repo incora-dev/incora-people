@@ -13,6 +13,8 @@ import { DialogBackdrop } from "@/components/ui/DialogBackdrop";
 import { DateField } from "@/components/ui/DateField";
 import { Button } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
+import { Field } from "@/components/ui/Field";
+import { FormError } from "@/components/ui/FormError";
 
 export function ManualEntryDialog({
   today,
@@ -77,26 +79,22 @@ export function ManualEntryDialog({
           </Button>
         </div>
         <form className="form-grid" onSubmit={submit}>
-          <label className="span-two">
-            {t("Work mode")}
+          <Field label={t("Work mode")} className="span-two">
             <select name="workMode" defaultValue="office">
               <option value="office">{t("In office")}</option>
               <option value="remote">{t("Remote")}</option>
             </select>
-          </label>
+          </Field>
           <div className="span-two">
             <DateField name="date" label={t("Date")} value={today} required />
           </div>
-          <label>
-            {t("Clock in")}
+          <Field label={t("Clock in")}>
             <input name="clockIn" type="time" defaultValue="09:00" required />
-          </label>
-          <label>
-            {t("Clock out")}
+          </Field>
+          <Field label={t("Clock out")}>
             <input name="clockOut" type="time" defaultValue="18:00" required />
-          </label>
-          <label className="span-two">
-            {t("Project")}
+          </Field>
+          <Field label={t("Project")} className="span-two">
             <select name="projectId" defaultValue="">
               <option value="">{t("No project")}</option>
               {projects.map((project) => (
@@ -105,21 +103,19 @@ export function ManualEntryDialog({
                 </option>
               ))}
             </select>
-          </label>
-          <label className="span-two">
-            {t("Time code")}
+          </Field>
+          <Field label={t("Time code")} className="span-two">
             <select name="timeCode" defaultValue="project">
               <option value="project">{t("Project work")}</option>
               <option value="internal">{t("Internal work")}</option>
               <option value="learning">{t("Learning")}</option>
               <option value="admin">{t("Administration")}</option>
             </select>
-          </label>
-          <label className="span-two">
-            {t("Note")}
+          </Field>
+          <Field label={t("Note")} className="span-two">
             <textarea name="note" rows={3} placeholder={t("Optional note")} />
-          </label>
-          {error && <p className="form-error span-two">{error}</p>}
+          </Field>
+          {error && <FormError className="span-two">{error}</FormError>}
           <div className="dialog-actions span-two">
             <Button type="button" variant="ghost" onClick={onClose}>
               {t("Cancel")}
@@ -227,15 +223,14 @@ export function DayEntriesDialog({
               value={dateKeyInTimeZone(editing.clockIn, timeZone) ?? date}
               required
             />
-            <label>
-              {t("Clock in")}
+            <Field label={t("Clock in")}>
               <input
                 name="clockIn"
                 type="time"
                 defaultValue={timeInZone(editing.clockIn, timeZone)}
                 required
               />
-            </label>
+            </Field>
             <DateField
               name="clockOutDate"
               label={t("Clock-out date")}
@@ -246,8 +241,7 @@ export function DayEntriesDialog({
               }
               required
             />
-            <label>
-              {t("Clock out")}
+            <Field label={t("Clock out")}>
               <input
                 name="clockOut"
                 type="time"
@@ -258,16 +252,14 @@ export function DayEntriesDialog({
                 }
                 required
               />
-            </label>
-            <label>
-              {t("Work mode")}
+            </Field>
+            <Field label={t("Work mode")}>
               <select name="workMode" defaultValue={editing.workMode}>
                 <option value="office">{t("In office")}</option>
                 <option value="remote">{t("Remote")}</option>
               </select>
-            </label>
-            <label>
-              {t("Project")}
+            </Field>
+            <Field label={t("Project")}>
               <select name="projectId" defaultValue={editing.projectId ?? ""}>
                 <option value="">{t("No project")}</option>
                 {projects.map((project) => (
@@ -276,25 +268,23 @@ export function DayEntriesDialog({
                   </option>
                 ))}
               </select>
-            </label>
-            <label className="span-two">
-              {t("Time code")}
+            </Field>
+            <Field label={t("Time code")} className="span-two">
               <select name="timeCode" defaultValue={editing.timeCode}>
                 <option value="project">{t("Project work")}</option>
                 <option value="internal">{t("Internal work")}</option>
                 <option value="learning">{t("Learning")}</option>
                 <option value="admin">{t("Administration")}</option>
               </select>
-            </label>
-            <label className="span-two">
-              {t("Note")}
+            </Field>
+            <Field label={t("Note")} className="span-two">
               <textarea
                 name="note"
                 defaultValue={editing.note ?? ""}
                 rows={3}
               />
-            </label>
-            {error && <p className="form-error span-two">{error}</p>}
+            </Field>
+            {error && <FormError className="span-two">{error}</FormError>}
             <div className="dialog-actions span-two">
               <Button
                 variant="ghost"
@@ -443,34 +433,31 @@ export function CorrectionDialog({
           </Button>
         </div>
         <form className="form-grid" onSubmit={submit}>
-          <label>
-            {t("Clock in")}
+          <Field label={t("Clock in")}>
             <input
               name="clockIn"
               type="time"
               defaultValue={entry.clockIn.slice(11, 16)}
               required
             />
-          </label>
-          <label>
-            {t("Clock out")}
+          </Field>
+          <Field label={t("Clock out")}>
             <input
               name="clockOut"
               type="time"
               defaultValue={entry.clockOut?.slice(11, 16) ?? "18:00"}
               required
             />
-          </label>
-          <label className="span-two">
-            {t("Reason")}
+          </Field>
+          <Field label={t("Reason")} className="span-two">
             <textarea
               name="reason"
               rows={4}
               placeholder={t("Explain what needs to be corrected…")}
               required
             />
-          </label>
-          {error && <p className="form-error span-two">{error}</p>}
+          </Field>
+          {error && <FormError className="span-two">{error}</FormError>}
           <div className="dialog-actions span-two">
             <Button type="button" variant="ghost" onClick={onClose}>
               {t("Cancel")}

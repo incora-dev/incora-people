@@ -69,7 +69,7 @@ test("deletion form uses shared visible controls and localized, guarded feedback
   ]);
   assert.match(
     actions,
-    /className="form-grid">\s*<label className="employee-delete-confirmation span-two">[\s\S]*?<input\s+type="text"/,
+    /className="form-grid">\s*<Field\s+label=\{t\("Type the employee name to confirm"\)\}\s+className="employee-delete-confirmation span-two"\s*>\s*<input\s+type="text"/,
   );
   assert.match(
     css,

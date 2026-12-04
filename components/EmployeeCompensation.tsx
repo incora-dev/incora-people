@@ -13,6 +13,8 @@ import { Button } from "@/components/ui/Button";
 import { Chip } from "@/components/ui/Chip";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
+import { Field } from "@/components/ui/Field";
+import { FormError } from "@/components/ui/FormError";
 
 type RevealedAmount = { amountCents: number; currency: string };
 
@@ -350,7 +352,7 @@ export function EmployeeCompensation({
       ) : (
         <EmptyState>{t("No compensation records yet.")}</EmptyState>
       )}
-      {error && <p className="form-error">{t(error)}</p>}
+      {error && <FormError>{t(error)}</FormError>}
       {notice && (
         <p className="muted" role="status">
           {notice}
@@ -398,8 +400,7 @@ export function EmployeeCompensation({
               {editingItem ? (
                 <>
                   <input type="hidden" name="kind" value={editingItem.kind} />
-                  <label className="span-two">
-                    {t("Kind")}
+                  <Field label={t("Kind")} className="span-two">
                     <input
                       value={t(
                         editingItem.kind === "base"
@@ -408,25 +409,23 @@ export function EmployeeCompensation({
                       )}
                       readOnly
                     />
-                  </label>
+                  </Field>
                 </>
               ) : (
                 kind === "additional" && (
-                  <label className="span-two">
-                    {t("Name")}
+                  <Field label={t("Name")} className="span-two">
                     <input name="label" maxLength={120} />
-                  </label>
+                  </Field>
                 )
               )}
               {editingItem?.kind === "additional" && (
-                <label className="span-two">
-                  {t("Name")}
+                <Field label={t("Name")} className="span-two">
                   <input
                     name="label"
                     maxLength={120}
                     defaultValue={editingItem.label ?? ""}
                   />
-                </label>
+                </Field>
               )}
               <DateField
                 name="effectiveFrom"
@@ -435,8 +434,7 @@ export function EmployeeCompensation({
                 required
               />
               <div className="compensation-amount-fields span-two">
-                <label>
-                  {t("Amount")}
+                <Field label={t("Amount")}>
                   <input
                     name="amount"
                     type="number"
@@ -447,9 +445,8 @@ export function EmployeeCompensation({
                       editingItem ? t("Leave blank to keep current") : undefined
                     }
                   />
-                </label>
-                <label>
-                  {t("Currency")}
+                </Field>
+                <Field label={t("Currency")}>
                   <select
                     name="currency"
                     defaultValue={editingItem?.currency ?? "UAH"}
@@ -458,9 +455,8 @@ export function EmployeeCompensation({
                     <option>EUR</option>
                     <option>UAH</option>
                   </select>
-                </label>
-                <label>
-                  {t("Period")}
+                </Field>
+                <Field label={t("Period")}>
                   <select
                     name="period"
                     defaultValue={editingItem?.period ?? "month"}
@@ -471,15 +467,14 @@ export function EmployeeCompensation({
                       </option>
                     ))}
                   </select>
-                </label>
+                </Field>
               </div>
               {editingItem && (
                 <p className="muted span-two">
                   {t("Leave blank to keep the current amount.")}
                 </p>
               )}
-              <label className="span-two">
-                {t("Payment schedule")}
+              <Field label={t("Payment schedule")} className="span-two">
                 <select
                   name="paymentSchedule"
                   defaultValue={editingItem?.paymentSchedule ?? "monthly"}
@@ -488,16 +483,15 @@ export function EmployeeCompensation({
                   <option value="monthly">{t("Monthly")}</option>
                   <option value="quarterly">{t("Quarterly")}</option>
                 </select>
-              </label>
-              <label className="span-two">
-                {t("Comment")}
+              </Field>
+              <Field label={t("Comment")} className="span-two">
                 <textarea
                   name="comment"
                   rows={3}
                   maxLength={2000}
                   defaultValue={editingItem?.comment ?? ""}
                 />
-              </label>
+              </Field>
               {editingItem?.attachments.length ? (
                 <fieldset className="span-two compensation-existing-files">
                   <legend>{t("Current attachments")}</legend>
@@ -515,8 +509,10 @@ export function EmployeeCompensation({
                   ))}
                 </fieldset>
               ) : null}
-              <label className="span-two profile-record-file-picker">
-                {t("Attachments (optional)")}
+              <Field
+                label={t("Attachments (optional)")}
+                className="span-two profile-record-file-picker"
+              >
                 <input
                   name="files"
                   type="file"
@@ -526,8 +522,8 @@ export function EmployeeCompensation({
                 <small>
                   {t("PDF, DOCX, JPEG, PNG or WebP · maximum 10 MB.")}
                 </small>
-              </label>
-              {error && <p className="form-error span-two">{t(error)}</p>}
+              </Field>
+              {error && <FormError className="span-two">{t(error)}</FormError>}
               <div className="dialog-actions span-two">
                 <Button
                   type="button"

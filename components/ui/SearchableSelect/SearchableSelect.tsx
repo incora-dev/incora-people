@@ -258,9 +258,7 @@ export function SearchableSelect(props: SearchableSelectProps) {
                   onClick={() => pick(option.id)}
                 >
                   {multi && (
-                    <span className="searchable-select-checkbox" aria-hidden>
-                      {isSelected && <Check size={12} strokeWidth={3} />}
-                    </span>
+                    <span className="searchable-select-checkbox" aria-hidden />
                   )}
                   {option.avatarName && (
                     <Avatar size="sm" name={option.avatarName} />

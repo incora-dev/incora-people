@@ -1,11 +1,12 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { Check, ChevronDown, Plus, Search, Trash2, X } from "lucide-react";
+import { ChevronDown, Plus, Search, Trash2, X } from "lucide-react";
 import { useI18n } from "@/components/LocaleProvider";
 import type { EmployeeDirectoryItem } from "@/modules/people/types";
 import { tenureYears } from "@/modules/people/tenure";
 import { DialogBackdrop } from "@/components/ui/Dialog";
+import { Checkbox } from "@/components/ui/Checkbox";
 import { Button } from "@/components/ui/Button";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import { formatCount } from "@/lib/i18n";
@@ -215,30 +216,28 @@ export function AdvancedEmployeeFilters({
                 </summary>
                 <div>
                   {optionsFor(employees, condition.field).map((value) => (
-                    <label key={value}>
-                      <input
-                        type="checkbox"
-                        checked={condition.values.includes(value)}
-                        onChange={() =>
-                          setConditions((items) =>
-                            items.map((item) =>
-                              item.id === condition.id
-                                ? {
-                                    ...item,
-                                    values: item.values.includes(value)
-                                      ? item.values.filter(
-                                          (entry) => entry !== value,
-                                        )
-                                      : [...item.values, value],
-                                  }
-                                : item,
-                            ),
-                          )
-                        }
-                      />
+                    <Checkbox
+                      key={value}
+                      checked={condition.values.includes(value)}
+                      onChange={() =>
+                        setConditions((items) =>
+                          items.map((item) =>
+                            item.id === condition.id
+                              ? {
+                                  ...item,
+                                  values: item.values.includes(value)
+                                    ? item.values.filter(
+                                        (entry) => entry !== value,
+                                      )
+                                    : [...item.values, value],
+                                }
+                              : item,
+                          ),
+                        )
+                      }
+                    >
                       <span>{formatValue(value, t)}</span>
-                      {condition.values.includes(value) && <Check size={13} />}
-                    </label>
+                    </Checkbox>
                   ))}
                 </div>
               </details>

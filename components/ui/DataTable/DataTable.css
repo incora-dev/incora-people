@@ -375,10 +375,6 @@
   opacity: 0.55;
 }
 
-.data-table-select input {
-  margin: 0;
-}
-
 /* Pinned first column and actions column keep the row's background. */
 .data-table-sticky {
   position: sticky;

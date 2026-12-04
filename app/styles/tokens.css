@@ -9,6 +9,11 @@
   /* Inputs, selects and search boxes. */
   --control-height: 38px;
   --control-radius: 6px;
+  /* Checkboxes: the box size, its border, its border when checked (fill is --incora-yellow) and its focus outline. */
+  --checkbox-size: 16px;
+  --checkbox-border: #cfcfca;
+  --checkbox-border-checked: #d5a900;
+  --checkbox-focus: rgb(254 197 6 / 35%);
   --surface: #ffffff;
   --canvas: #f5f5f2;
   --green: #27965b;

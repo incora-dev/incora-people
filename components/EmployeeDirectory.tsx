@@ -26,6 +26,7 @@ import {
   DialogHeader,
 } from "@/components/ui/Dialog";
 import { DateField } from "@/components/ui/DateField";
+import { Checkbox } from "@/components/ui/Checkbox";
 import { Button } from "@/components/ui/Button";
 import { LinkButton } from "@/components/ui/LinkButton";
 import { Chip } from "@/components/ui/Chip";
@@ -634,16 +635,15 @@ export function EmployeeDirectory({
                       <legend>{t("Level")}</legend>
                       <div className="filter-checks">
                         {levelGroup.options.map((item) => (
-                          <label key={item}>
-                            <input
-                              type="checkbox"
-                              checked={levels.includes(item)}
-                              onChange={() =>
-                                setLevels(toggleValue(levels, item))
-                              }
-                            />
+                          <Checkbox
+                            key={item}
+                            checked={levels.includes(item)}
+                            onChange={() =>
+                              setLevels(toggleValue(levels, item))
+                            }
+                          >
                             {item}
-                          </label>
+                          </Checkbox>
                         ))}
                         {levelGroup.options.length === 0 && (
                           <small>{t("No values")}</small>
@@ -660,18 +660,17 @@ export function EmployeeDirectory({
                             tenureGroup.options.includes(value),
                           )
                           .map(([value, label]) => (
-                            <label key={value}>
-                              <input
-                                type="checkbox"
-                                checked={tenureRanges.includes(value)}
-                                onChange={() =>
-                                  setTenureRanges(
-                                    toggleValue(tenureRanges, value),
-                                  )
-                                }
-                              />
+                            <Checkbox
+                              key={value}
+                              checked={tenureRanges.includes(value)}
+                              onChange={() =>
+                                setTenureRanges(
+                                  toggleValue(tenureRanges, value),
+                                )
+                              }
+                            >
                               {label}
-                            </label>
+                            </Checkbox>
                           ))}
                       </div>
                     </fieldset>
@@ -692,19 +691,18 @@ export function EmployeeDirectory({
                       />
                       <div className="filter-checks technology-checks">
                         {includeTechnologyGroup.options.map((item) => (
-                          <label key={item}>
-                            <input
-                              type="checkbox"
-                              checked={includeTechnologies.includes(item)}
-                              disabled={excludeTechnologies.includes(item)}
-                              onChange={() =>
-                                setIncludeTechnologies(
-                                  toggleValue(includeTechnologies, item),
-                                )
-                              }
-                            />
+                          <Checkbox
+                            key={item}
+                            checked={includeTechnologies.includes(item)}
+                            disabled={excludeTechnologies.includes(item)}
+                            onChange={() =>
+                              setIncludeTechnologies(
+                                toggleValue(includeTechnologies, item),
+                              )
+                            }
+                          >
                             {item}
-                          </label>
+                          </Checkbox>
                         ))}
                       </div>
                     </fieldset>
@@ -714,19 +712,18 @@ export function EmployeeDirectory({
                       <legend>{t("Technologies to exclude")}</legend>
                       <div className="filter-checks technology-checks">
                         {excludeTechnologyGroup.options.map((item) => (
-                          <label key={item}>
-                            <input
-                              type="checkbox"
-                              checked={excludeTechnologies.includes(item)}
-                              disabled={includeTechnologies.includes(item)}
-                              onChange={() =>
-                                setExcludeTechnologies(
-                                  toggleValue(excludeTechnologies, item),
-                                )
-                              }
-                            />
+                          <Checkbox
+                            key={item}
+                            checked={excludeTechnologies.includes(item)}
+                            disabled={includeTechnologies.includes(item)}
+                            onChange={() =>
+                              setExcludeTechnologies(
+                                toggleValue(excludeTechnologies, item),
+                              )
+                            }
+                          >
                             {item}
-                          </label>
+                          </Checkbox>
                         ))}
                       </div>
                     </fieldset>
@@ -1103,14 +1100,13 @@ function QuickFilterGroup({
       </summary>
       <div className="filter-checks">
         {options.map((item) => (
-          <label key={item}>
-            <input
-              type="checkbox"
-              checked={values.includes(item)}
-              onChange={() => onChange(toggleValue(values, item))}
-            />
+          <Checkbox
+            key={item}
+            checked={values.includes(item)}
+            onChange={() => onChange(toggleValue(values, item))}
+          >
             {format(item)}
-          </label>
+          </Checkbox>
         ))}
         {options.length === 0 && <small>—</small>}
       </div>

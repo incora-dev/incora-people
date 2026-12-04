@@ -1683,7 +1683,7 @@ test("dismisses every popup consistently without losing edited form data", async
     "components/time/ScheduleCard.tsx",
   ];
   const [backdrop, shell, timer, ...modals] = await Promise.all([
-    source("components/ui/Dialog/DialogBackdrop.tsx"),
+    source("components/ui/Dialog/Dialog.tsx"),
     source("components/AppShell.tsx"),
     source("components/GlobalTimeControl.tsx"),
     ...modalFiles.map(source),
@@ -1704,7 +1704,7 @@ test("dismisses every popup consistently without losing edited form data", async
 test("keeps the reviewed UI surfaces keyboard-safe and responsive", async () => {
   const [backdrop, menu, settings, calendar, expenses, termination, styles] =
     await Promise.all([
-      source("components/ui/Dialog/DialogBackdrop.tsx"),
+      source("components/ui/Dialog/Dialog.tsx"),
       source("components/MobileAppMenu.tsx"),
       source("components/AdminSettings.tsx"),
       source("components/CalendarWorkspace.tsx"),

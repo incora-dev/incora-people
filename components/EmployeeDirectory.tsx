@@ -34,19 +34,19 @@ import {
   type EmployeeDirectoryLifecycleFilter,
 } from "@/modules/people/directory";
 import type { OrgUnitDto, ReferenceValueDto } from "@/modules/admin/types";
-import { DialogBackdrop } from "@/components/ui/DialogBackdrop";
+import { DialogBackdrop } from "@/components/ui/DialogBackdrop/DialogBackdrop";
 import { formatCount } from "@/lib/i18n";
-import { DateField } from "@/components/ui/DateField";
+import { DateField } from "@/components/ui/DateField/DateField";
 import { OrgPlacementFields } from "@/components/OrgPlacementFields";
 import { addCalendarMonths } from "@/modules/people/dates";
-import { Button } from "@/components/ui/Button";
-import { LinkButton } from "@/components/ui/LinkButton";
-import { Chip } from "@/components/ui/Chip";
-import { EmptyState } from "@/components/ui/EmptyState";
-import { SegmentedControl } from "@/components/ui/SegmentedControl";
-import { Avatar } from "@/components/ui/Avatar";
-import { Field } from "@/components/ui/Field";
-import { FormError } from "@/components/ui/FormError";
+import { Button } from "@/components/ui/Button/Button";
+import { LinkButton } from "@/components/ui/LinkButton/LinkButton";
+import { Chip } from "@/components/ui/Chip/Chip";
+import { EmptyState } from "@/components/ui/EmptyState/EmptyState";
+import { SegmentedControl } from "@/components/ui/SegmentedControl/SegmentedControl";
+import { Avatar } from "@/components/ui/Avatar/Avatar";
+import { Field } from "@/components/ui/Field/Field";
+import { FormError } from "@/components/ui/FormError/FormError";
 
 export function EmployeeDirectory({
   employees,

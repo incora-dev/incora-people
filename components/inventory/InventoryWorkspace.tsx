@@ -20,8 +20,8 @@ import {
   ShieldCheck,
   TriangleAlert,
 } from "lucide-react";
-import { DateField } from "@/components/ui/DateField";
-import { DialogBackdrop } from "@/components/ui/DialogBackdrop";
+import { DateField } from "@/components/ui/DateField/DateField";
+import { DialogBackdrop } from "@/components/ui/DialogBackdrop/DialogBackdrop";
 import { DataTable } from "@/components/ui/DataTable/DataTable";
 import type { DataTableColumn } from "@/components/ui/DataTable/types";
 import { useI18n } from "@/components/LocaleProvider";
@@ -35,11 +35,11 @@ import type {
 } from "@/modules/inventory/queries";
 import { getDateContext } from "@/modules/shared/date";
 import { addCalendarDays } from "@/modules/people/dates";
-import { Button } from "@/components/ui/Button";
-import { Chip } from "@/components/ui/Chip";
-import { EmptyState } from "@/components/ui/EmptyState";
-import { Field } from "@/components/ui/Field";
-import { FormError } from "@/components/ui/FormError";
+import { Button } from "@/components/ui/Button/Button";
+import { Chip } from "@/components/ui/Chip/Chip";
+import { EmptyState } from "@/components/ui/EmptyState/EmptyState";
+import { Field } from "@/components/ui/Field/Field";
+import { FormError } from "@/components/ui/FormError/FormError";
 
 type ModalKind =
   | "category"

@@ -22,10 +22,10 @@ import type {
   DataTableRowAction,
 } from "@/components/ui/DataTable/types";
 import type { TeamTimesheetRowDto } from "@/modules/time/types";
-import { Button } from "@/components/ui/Button";
-import { LinkButton } from "@/components/ui/LinkButton";
-import { Chip } from "@/components/ui/Chip";
-import { Avatar } from "@/components/ui/Avatar";
+import { Button } from "@/components/ui/Button/Button";
+import { LinkButton } from "@/components/ui/LinkButton/LinkButton";
+import { Chip } from "@/components/ui/Chip/Chip";
+import { Avatar } from "@/components/ui/Avatar/Avatar";
 
 type Row = TeamTimesheetRowDto;
 

@@ -12,8 +12,8 @@ import { useI18n } from "@/components/LocaleProvider";
 import { DataTable } from "@/components/ui/DataTable/DataTable";
 import type { DataTableColumn } from "@/components/ui/DataTable/types";
 import type { TimeProjectDto } from "@/modules/admin/types";
-import { Button } from "@/components/ui/Button";
-import { Chip } from "@/components/ui/Chip";
+import { Button } from "@/components/ui/Button/Button";
+import { Chip } from "@/components/ui/Chip/Chip";
 
 /**
  * Time projects: a form to add one and a table of all projects. Archiving or

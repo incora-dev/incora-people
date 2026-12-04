@@ -16,18 +16,19 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { useI18n } from "@/components/LocaleProvider";
-import { DateField } from "@/components/ui/DateField";
-import { DialogBackdrop } from "@/components/ui/DialogBackdrop";
+import { DateField } from "@/components/ui/DateField/DateField";
+import { DialogBackdrop } from "@/components/ui/DialogBackdrop/DialogBackdrop";
 import {
-  SearchableEmployeeSelect,
+  SearchableSelect,
+  employeeSelectOptions,
   type EmployeeSelectOption,
-} from "@/components/ui/SearchableEmployeeSelect";
+} from "@/components/ui/SearchableSelect/SearchableSelect";
 import { csvCell } from "@/lib/csv";
 import { getDateContext } from "@/modules/shared/date";
-import { Button } from "@/components/ui/Button";
-import { Avatar } from "@/components/ui/Avatar";
-import { Field } from "@/components/ui/Field";
-import { FormError } from "@/components/ui/FormError";
+import { Button } from "@/components/ui/Button/Button";
+import { Avatar } from "@/components/ui/Avatar/Avatar";
+import { Field } from "@/components/ui/Field/Field";
+import { FormError } from "@/components/ui/FormError/FormError";
 
 export type AssetDetails = {
   id: number;
@@ -312,9 +313,9 @@ export function AssetDetailsDialog({
                 noValidate
               >
                 <Field label={t("Employee")}>
-                  <SearchableEmployeeSelect
+                  <SearchableSelect
                     name="employeeId"
-                    options={people}
+                    options={employeeSelectOptions(people)}
                     required
                     placeholder={t("Select employee")}
                     searchPlaceholder={t("Search employees")}

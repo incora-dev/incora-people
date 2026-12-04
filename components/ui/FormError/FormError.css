@@ -1,0 +1,6 @@
+.form-error {
+  margin: 0;
+  color: var(--danger);
+  font-size: var(--text-xs);
+  font-weight: 400;
+}

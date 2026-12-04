@@ -14,15 +14,18 @@ import {
 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useI18n } from "@/components/LocaleProvider";
-import { DialogBackdrop } from "@/components/ui/DialogBackdrop";
+import { DialogBackdrop } from "@/components/ui/DialogBackdrop/DialogBackdrop";
 import { DataTable } from "@/components/ui/DataTable/DataTable";
 import type {
   DataTableColumn,
   DataTableRowAction,
   DataTableSort,
 } from "@/components/ui/DataTable/types";
-import { DateField } from "@/components/ui/DateField";
-import { SearchableEmployeeSelect } from "@/components/ui/SearchableEmployeeSelect";
+import { DateField } from "@/components/ui/DateField/DateField";
+import {
+  SearchableSelect,
+  employeeSelectOptions,
+} from "@/components/ui/SearchableSelect/SearchableSelect";
 import { formatCount } from "@/lib/i18n";
 import { calendarMonthDays, formatManualDate } from "@/modules/people/dates";
 import { localDateKey } from "@/modules/shared/date";
@@ -36,11 +39,11 @@ import {
   type OneOnOneDirectorySort,
   type OneOnOneScheduleMode,
 } from "@/modules/one-on-one/domain";
-import { Button } from "@/components/ui/Button";
-import { Chip } from "@/components/ui/Chip";
-import { EmptyState } from "@/components/ui/EmptyState";
-import { Field } from "@/components/ui/Field";
-import { FormError } from "@/components/ui/FormError";
+import { Button } from "@/components/ui/Button/Button";
+import { Chip } from "@/components/ui/Chip/Chip";
+import { EmptyState } from "@/components/ui/EmptyState/EmptyState";
+import { Field } from "@/components/ui/Field/Field";
+import { FormError } from "@/components/ui/FormError/FormError";
 
 type Person = {
   id: number;
@@ -1553,9 +1556,9 @@ export function OneOnOneWorkspace({
           >
             <h2>{t("Set up one-on-one")}</h2>
             <Field label={t("Employee")} className="span-two">
-              <SearchableEmployeeSelect
+              <SearchableSelect
                 name="employeeId"
-                options={people}
+                options={employeeSelectOptions(people)}
                 defaultValue={planEmployeeId}
                 required
                 placeholder={t("Select employee")}

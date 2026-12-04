@@ -1,0 +1,47 @@
+/* Field: name above its control. Contexts set placement only, never type. */
+/* Spacing comes from the name and hints, not a grid gap, so elements that
+   browser extensions inject next to the control add no space. */
+.field {
+  position: relative;
+  display: grid;
+  align-content: start;
+  min-width: 0;
+}
+
+/* The error sits in the gap under the field, so showing it never moves the
+   form. Forms keep at least 16px between rows for it. */
+.field > .form-error {
+  position: absolute;
+  top: calc(100% + 2px);
+  right: 0;
+  left: 0;
+  overflow: hidden;
+  line-height: 14px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* The label only links name and control; .field lays them out. */
+.field-body {
+  display: contents;
+}
+
+/* Every required control marks its field; the asterisk is not read aloud. */
+.field:has(:required) .field-label::after {
+  content: "*" / "";
+  margin-left: 3px;
+  color: var(--danger);
+}
+
+.field-label {
+  margin-bottom: 6px;
+  color: var(--muted);
+  font-family: var(--font-inter), sans-serif;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.field-body > small {
+  margin-top: 6px;
+}

@@ -1,0 +1,85 @@
+.file-field {
+  font-size: var(--text-xs);
+}
+
+.file-field-label-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+}
+
+.file-field-optional {
+  color: var(--muted);
+}
+
+.file-field .file-field-control {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 4px;
+  /* Leaves room for the 34px button inside the 38px control. */
+  padding: 1px;
+}
+
+.file-field .file-field-control .file-field-picker {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  cursor: pointer;
+}
+
+.file-field .file-field-control .file-field-input {
+  position: absolute;
+  width: 1px;
+  min-width: 0;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.file-field-control .button {
+  pointer-events: none;
+}
+
+.file-field-control small {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.file-field-clear {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 7px;
+  color: var(--muted);
+  background: transparent;
+  cursor: pointer;
+}
+
+.file-field-clear:hover {
+  color: var(--ink);
+  background: var(--canvas);
+}
+
+.file-field-clear:focus-visible {
+  outline: 2px solid var(--incora-yellow);
+  outline-offset: 1px;
+}
+
+.file-field-hint {
+  margin-top: 6px;
+  color: var(--muted);
+}

@@ -14,15 +14,18 @@ import {
   X,
 } from "lucide-react";
 import { useI18n } from "@/components/LocaleProvider";
-import { DialogBackdrop } from "@/components/ui/DialogBackdrop";
-import { DateField } from "@/components/ui/DateField";
-import { SearchableEmployeeSelect } from "@/components/ui/SearchableEmployeeSelect";
+import { DialogBackdrop } from "@/components/ui/DialogBackdrop/DialogBackdrop";
+import { DateField } from "@/components/ui/DateField/DateField";
+import {
+  SearchableSelect,
+  employeeSelectOptions,
+} from "@/components/ui/SearchableSelect/SearchableSelect";
 import type { PeopleTaskDto, TaskAssigneeDto } from "@/modules/tasks/types";
-import { Button } from "@/components/ui/Button";
-import { EmptyState } from "@/components/ui/EmptyState";
-import { Tabs } from "@/components/ui/Tabs";
-import { Field } from "@/components/ui/Field";
-import { FormError } from "@/components/ui/FormError";
+import { Button } from "@/components/ui/Button/Button";
+import { EmptyState } from "@/components/ui/EmptyState/EmptyState";
+import { Tabs } from "@/components/ui/Tabs/Tabs";
+import { Field } from "@/components/ui/Field/Field";
+import { FormError } from "@/components/ui/FormError/FormError";
 
 export function TaskWorkspace({
   tasks: initialTasks,
@@ -398,9 +401,9 @@ function TaskDialog({
             <DateField name="dueDate" label={t("Due date")} />
           </div>
           <Field label={t("Assignee")} className="span-two">
-            <SearchableEmployeeSelect
+            <SearchableSelect
               name="assigneeEmployeeId"
-              options={assignees}
+              options={employeeSelectOptions(assignees)}
               defaultValue={assignees[0]?.id}
               required
               placeholder={t("Select employee")}

@@ -1,0 +1,37 @@
+/* Tone rules use two classes so container rules such as `.panel span` cannot
+   recolour a chip. */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  width: fit-content;
+  padding: 4px 8px;
+  border-radius: 999px;
+  color: var(--neutral-text);
+  background: var(--neutral-bg);
+  font-family: var(--font-inter), sans-serif;
+  font-size: var(--text-badge);
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.chip.chip-success {
+  color: var(--success-text);
+  background: var(--success-bg);
+}
+
+.chip.chip-warning {
+  color: var(--warning-text);
+  background: var(--warning-bg);
+}
+
+.chip.chip-error {
+  color: var(--error-text);
+  background: var(--error-bg);
+}
+
+.chip.chip-info {
+  color: var(--info-text);
+  background: var(--info-bg);
+}

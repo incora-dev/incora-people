@@ -6,7 +6,7 @@ import { useI18n } from "@/components/LocaleProvider";
 import { DataTable } from "@/components/ui/DataTable/DataTable";
 import type { DataTableColumn } from "@/components/ui/DataTable/types";
 import type { OrgUnitDto, ReportingPersonDto } from "@/modules/admin/types";
-import { Button } from "@/components/ui/Button";
+import { Button } from "@/components/ui/Button/Button";
 
 // Select and input values; "" means none.
 type UnitDraft = {

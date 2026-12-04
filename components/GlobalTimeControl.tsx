@@ -20,8 +20,8 @@ import type {
 } from "@/modules/time/types";
 
 import { formatTimeInZone } from "@/modules/shared/date";
-import { Button } from "@/components/ui/Button";
-import { SegmentedControl } from "@/components/ui/SegmentedControl";
+import { Button } from "@/components/ui/Button/Button";
+import { SegmentedControl } from "@/components/ui/SegmentedControl/SegmentedControl";
 
 export function GlobalTimeControl() {
   const { t } = useI18n();

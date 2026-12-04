@@ -11,9 +11,9 @@ import {
   groupLeaveCalendarEvents,
   type LeaveCalendarEvent,
 } from "@/modules/leave/calendar";
-import { Button } from "@/components/ui/Button";
-import { EmptyState } from "@/components/ui/EmptyState";
-import { Avatar } from "@/components/ui/Avatar";
+import { Button } from "@/components/ui/Button/Button";
+import { EmptyState } from "@/components/ui/EmptyState/EmptyState";
+import { Avatar } from "@/components/ui/Avatar/Avatar";
 
 export function CalendarWorkspace({
   events,
@@ -101,7 +101,7 @@ export function CalendarWorkspace({
           }).format(month)}
         </strong>
         <select
-          className="compact-control push-right"
+          className="push-right"
           aria-label={t("Department")}
           value={department}
           onChange={(event) => setDepartment(event.target.value)}

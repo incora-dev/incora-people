@@ -27,10 +27,10 @@ import {
   type AssetFilters,
 } from "@/modules/assets/filter-options";
 import type { AssetRegisterItem } from "@/modules/assets/register";
-import type { EmployeeSelectOption } from "@/components/ui/SearchableEmployeeSelect";
-import { Button } from "@/components/ui/Button";
-import { SegmentedControl } from "@/components/ui/SegmentedControl";
-import { Avatar } from "@/components/ui/Avatar";
+import type { EmployeeSelectOption } from "@/components/ui/SearchableSelect/SearchableSelect";
+import { Button } from "@/components/ui/Button/Button";
+import { SegmentedControl } from "@/components/ui/SegmentedControl/SegmentedControl";
+import { Avatar } from "@/components/ui/Avatar/Avatar";
 
 type Asset = AssetRegisterItem;
 type Scope = "company" | "mine";

@@ -5,11 +5,11 @@ import { Camera, ImagePlus, Trash2, UserRound, X } from "lucide-react";
 import { ChangeEvent, useState } from "react";
 import { useI18n } from "@/components/LocaleProvider";
 import { ProfilePhotoEditor } from "@/components/profile/ProfilePhotoEditor";
-import { DialogBackdrop } from "@/components/ui/DialogBackdrop";
-import { Button } from "@/components/ui/Button";
-import { buttonClassName } from "@/components/ui/button-styles";
-import { avatarClassName, initials } from "@/components/ui/avatar-styles";
-import { FormError } from "@/components/ui/FormError";
+import { DialogBackdrop } from "@/components/ui/DialogBackdrop/DialogBackdrop";
+import { Button } from "@/components/ui/Button/Button";
+import { buttonClassName } from "@/components/ui/Button/Button";
+import { avatarClassName, initials } from "@/components/ui/Avatar/Avatar";
+import { FormError } from "@/components/ui/FormError/FormError";
 
 type MediaFile = { id: string; originalName: string } | null;
 

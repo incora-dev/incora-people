@@ -18,9 +18,12 @@ import type {
   EmployeeEditDto,
 } from "@/modules/people/types";
 import type { OrgUnitDto, ReferenceValueDto } from "@/modules/admin/types";
-import { DialogBackdrop } from "@/components/ui/DialogBackdrop";
-import { SearchableEmployeeSelect } from "@/components/ui/SearchableEmployeeSelect";
-import { DateField } from "@/components/ui/DateField";
+import { DialogBackdrop } from "@/components/ui/DialogBackdrop/DialogBackdrop";
+import {
+  SearchableSelect,
+  employeeSelectOptions,
+} from "@/components/ui/SearchableSelect/SearchableSelect";
+import { DateField } from "@/components/ui/DateField/DateField";
 import { OrgPlacementFields } from "@/components/OrgPlacementFields";
 import { localDateKey } from "@/modules/shared/date";
 import type { EmployeeInvitationSummary } from "@/modules/invitations/queries";
@@ -29,12 +32,12 @@ import {
   type EmployeeDeletionBlockingRecord,
   type EmployeeDeletionOutcome,
 } from "@/modules/people/deletion-policy";
-import { Button } from "@/components/ui/Button";
-import { buttonClassName as buttonStyles } from "@/components/ui/button-styles";
-import { LinkButton } from "@/components/ui/LinkButton";
-import { Chip } from "@/components/ui/Chip";
-import { Field } from "@/components/ui/Field";
-import { FormError } from "@/components/ui/FormError";
+import { Button } from "@/components/ui/Button/Button";
+import { buttonClassName as buttonStyles } from "@/components/ui/Button/Button";
+import { LinkButton } from "@/components/ui/LinkButton/LinkButton";
+import { Chip } from "@/components/ui/Chip/Chip";
+import { Field } from "@/components/ui/Field/Field";
+import { FormError } from "@/components/ui/FormError/FormError";
 
 type EmployeeDeletionPreview = {
   deletable: boolean;
@@ -1180,11 +1183,11 @@ function TerminateEmployeeDialog({
               />
             </Field>
             <Field label={t("Transfer open tasks to")} className="span-two">
-              <SearchableEmployeeSelect
+              <SearchableSelect
                 name="taskTransferEmployeeId"
                 defaultValue={employee.managerId ?? ""}
-                options={managerOptions.filter(
-                  (item) => item.id !== employee.id,
+                options={employeeSelectOptions(
+                  managerOptions.filter((item) => item.id !== employee.id),
                 )}
                 placeholder={t("Leave unassigned")}
                 searchPlaceholder={t("Search by name or position")}
@@ -1527,11 +1530,11 @@ function EditEmployeeDialog({
             </select>
           </Field>
           <Field label={t("Manager")} className="span-two">
-            <SearchableEmployeeSelect
+            <SearchableSelect
               name="managerId"
               defaultValue={employee.managerId ?? ""}
-              options={managerOptions.filter(
-                (person) => person.id !== employee.id,
+              options={employeeSelectOptions(
+                managerOptions.filter((person) => person.id !== employee.id),
               )}
               placeholder={t("Not assigned")}
               searchPlaceholder={t("Search by name or position")}

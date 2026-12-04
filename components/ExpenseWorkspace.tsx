@@ -17,15 +17,15 @@ import type {
   DataTableColumn,
   DataTableRowAction,
 } from "@/components/ui/DataTable/types";
-import { DialogBackdrop } from "@/components/ui/DialogBackdrop";
-import { DateField } from "@/components/ui/DateField";
+import { DialogBackdrop } from "@/components/ui/DialogBackdrop/DialogBackdrop";
+import { DateField } from "@/components/ui/DateField/DateField";
 import { formatCount } from "@/lib/i18n";
-import { Button } from "@/components/ui/Button";
-import { Chip } from "@/components/ui/Chip";
-import { EmptyState } from "@/components/ui/EmptyState";
-import { Avatar } from "@/components/ui/Avatar";
-import { Field } from "@/components/ui/Field";
-import { FormError } from "@/components/ui/FormError";
+import { Button } from "@/components/ui/Button/Button";
+import { Chip } from "@/components/ui/Chip/Chip";
+import { EmptyState } from "@/components/ui/EmptyState/EmptyState";
+import { Avatar } from "@/components/ui/Avatar/Avatar";
+import { Field } from "@/components/ui/Field/Field";
+import { FormError } from "@/components/ui/FormError/FormError";
 
 type Policy = {
   id: number;

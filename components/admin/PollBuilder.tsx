@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Plus, Trash2 } from "lucide-react";
 import { useI18n } from "@/components/LocaleProvider";
 import type { PollQuestion } from "@/modules/announcements/polls";
-import { Button } from "@/components/ui/Button";
+import { Button } from "@/components/ui/Button/Button";
 
 const id = () => crypto.randomUUID();
 const emptyOption = () => ({

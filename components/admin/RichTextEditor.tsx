@@ -12,7 +12,7 @@ import {
   Underline,
 } from "lucide-react";
 import { useI18n } from "@/components/LocaleProvider";
-import { FormError } from "@/components/ui/FormError";
+import { FormError } from "@/components/ui/FormError/FormError";
 
 export function RichTextEditor({
   name,

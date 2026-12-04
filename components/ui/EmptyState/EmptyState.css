@@ -1,0 +1,31 @@
+/* Shared EmptyState: centered muted text with
+   no border or background. Compact row by default; modifiers use two classes
+   so container rules like `.x p` cannot restyle them. */
+.empty-state {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 0;
+  margin: 0;
+  padding: 16px 10px;
+  color: var(--muted);
+  font-size: var(--text-xs);
+  line-height: 1.45;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.empty-state > svg {
+  flex: none;
+}
+
+.empty-state .empty-state-title {
+  color: var(--ink);
+}
+
+.empty-state.empty-state-centered {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+}

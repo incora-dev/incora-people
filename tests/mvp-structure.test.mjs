@@ -434,7 +434,9 @@ test("supports announcement images, inline knowledge media and file previews", a
   const knowledge = await source(
     "components/knowledge/KnowledgeArticleView.tsx",
   );
-  const preview = await source("components/ui/FilePreviewDialog.tsx");
+  const preview = await source(
+    "components/ui/FilePreviewDialog/FilePreviewDialog.tsx",
+  );
   const fileKindsMigration = await source(
     "migrations/0047_stored_file_kinds.sql",
   );
@@ -793,7 +795,7 @@ test("uses configurable calendar-month probation defaults and accessible date fi
     source("components/EmployeeDirectory.tsx"),
     source("components/EmployeeProfileActions.tsx"),
     source("components/EmployeeCompensation.tsx"),
-    source("components/ui/DateField.tsx"),
+    source("components/ui/DateField/DateField.tsx"),
     source("modules/people/dates.ts"),
   ]);
   assert.match(
@@ -1004,7 +1006,7 @@ test("includes a unified Leave workspace and the MVP completion workflows", asyn
     source("app/api/admin/backup/route.ts"),
     source("migrations/0001_mvp_completion.sql"),
     source("migrations/0045_task_priorities.sql"),
-    source("components/ui/SearchableEmployeeSelect.tsx"),
+    source("components/ui/SearchableSelect/SearchableSelect.tsx"),
   ]);
 
   assert.doesNotMatch(leave, /role="tablist"/);
@@ -1020,7 +1022,7 @@ test("includes a unified Leave workspace and the MVP completion workflows", asyn
   assert.match(holidayRoute, /companyHolidays/);
   assert.match(taskPage, /onboarding and offboarding checklists/i);
   assert.match(taskPage, /task-mini-calendar/);
-  assert.match(taskPage, /SearchableEmployeeSelect/);
+  assert.match(taskPage, /SearchableSelect/);
   assert.match(taskRoute, /createTask/);
   assert.match(taskCommand, /task\.created/);
   assert.match(backupRoute, /incora-people-backup/);
@@ -1681,7 +1683,7 @@ test("dismisses every popup consistently without losing edited form data", async
     "components/time/ScheduleCard.tsx",
   ];
   const [backdrop, shell, timer, ...modals] = await Promise.all([
-    source("components/ui/DialogBackdrop.tsx"),
+    source("components/ui/DialogBackdrop/DialogBackdrop.tsx"),
     source("components/AppShell.tsx"),
     source("components/GlobalTimeControl.tsx"),
     ...modalFiles.map(source),
@@ -1702,7 +1704,7 @@ test("dismisses every popup consistently without losing edited form data", async
 test("keeps the reviewed UI surfaces keyboard-safe and responsive", async () => {
   const [backdrop, menu, settings, calendar, expenses, termination, styles] =
     await Promise.all([
-      source("components/ui/DialogBackdrop.tsx"),
+      source("components/ui/DialogBackdrop/DialogBackdrop.tsx"),
       source("components/MobileAppMenu.tsx"),
       source("components/AdminSettings.tsx"),
       source("components/CalendarWorkspace.tsx"),
@@ -1783,8 +1785,8 @@ test("keeps the next UI iteration localized, touch-friendly and semantically sel
   assert.match(filters, /<SegmentedControl[^>]*?value=\{mode\}/s);
   assert.match(tasks, /<Tabs[^>]*?value=\{filter\}/s);
   const [segmented, tabs] = await Promise.all([
-    source("components/ui/SegmentedControl.tsx"),
-    source("components/ui/Tabs.tsx"),
+    source("components/ui/SegmentedControl/SegmentedControl.tsx"),
+    source("components/ui/Tabs/Tabs.tsx"),
   ]);
   assert.match(segmented, /role="radio"/);
   assert.match(segmented, /aria-checked=\{checked\}/);
@@ -1831,10 +1833,15 @@ test("keeps employee profile surfaces on a shared localized UI scale", async () 
       /compact-empty|profile-empty-state|variant="boxed"/,
     );
   }
-  assert.doesNotMatch(
+  for (const css of [
     styles,
-    /\.compact-empty|\.profile-empty-state|empty-state-boxed/,
-  );
+    await source("components/ui/EmptyState/EmptyState.css"),
+  ]) {
+    assert.doesNotMatch(
+      css,
+      /\.compact-empty|\.profile-empty-state|empty-state-boxed/,
+    );
+  }
   assert.match(expenses, /className="expense-workspace"/);
   assert.match(styles, /--profile-card-title-size:\s*18px/);
   assert.match(styles, /\.employee-profile-workspace \.profile-work-facts/);
@@ -1939,9 +1946,9 @@ test("People directory provides lifecycle and sorting controls without exposing 
     styles,
     /.filter-dropdown[\s\S]*max-height:[^;]+;[\s\S]*overflow-y:\s*auto/,
   );
-  assert.match(styles, /\.chip-warning/);
+  assert.match(await source("components/ui/Chip/Chip.css"), /\.chip-warning/);
   assert.match(
-    await source("components/ui/chip-tone.ts"),
+    await source("components/ui/Chip/Chip.tsx"),
     /probation: "warning"/,
   );
   assert.match(i18n, /"Name: A–Z": "Ім’я: А–Я"/);

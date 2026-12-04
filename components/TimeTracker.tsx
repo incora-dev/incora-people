@@ -43,9 +43,9 @@ import {
   netDurationMinutes,
   netDurationMinutesClipped,
 } from "@/modules/time/domain";
-import { Button } from "@/components/ui/Button";
-import { LinkButton } from "@/components/ui/LinkButton";
-import { SegmentedControl } from "@/components/ui/SegmentedControl";
+import { Button } from "@/components/ui/Button/Button";
+import { LinkButton } from "@/components/ui/LinkButton/LinkButton";
+import { SegmentedControl } from "@/components/ui/SegmentedControl/SegmentedControl";
 
 export function TimeTracker({
   openEntry,

@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import { useI18n } from "@/components/LocaleProvider";
 import type { OrgUnitDto } from "@/modules/admin/types";
-import { Field } from "@/components/ui/Field";
+import { Field } from "@/components/ui/Field/Field";
 
 export function OrgPlacementFields({
   units,

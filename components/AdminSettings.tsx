@@ -55,12 +55,12 @@ import type {
   TimeProjectDto as TimeProject,
 } from "@/modules/admin/types";
 import type { IntegrityCheck } from "@/modules/admin/integrity";
-import { Button } from "@/components/ui/Button";
-import { LinkButton } from "@/components/ui/LinkButton";
-import { Chip } from "@/components/ui/Chip";
-import { TabLink, TabNav } from "@/components/ui/TabNav";
-import { Avatar } from "@/components/ui/Avatar";
-import { Field } from "@/components/ui/Field";
+import { Button } from "@/components/ui/Button/Button";
+import { LinkButton } from "@/components/ui/LinkButton/LinkButton";
+import { Chip } from "@/components/ui/Chip/Chip";
+import { TabLink, TabNav } from "@/components/ui/TabNav/TabNav";
+import { Avatar } from "@/components/ui/Avatar/Avatar";
+import { Field } from "@/components/ui/Field/Field";
 
 const permissionColumns = [
   ["managePeople", "Manage people"],

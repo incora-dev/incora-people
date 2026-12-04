@@ -12,13 +12,13 @@ import {
 } from "lucide-react";
 import { useI18n } from "@/components/LocaleProvider";
 import { ProfileCardHeading } from "@/components/ProfileCardHeading";
-import { FileField } from "@/components/ui/FileField";
-import { FilePreviewDialog } from "@/components/ui/FilePreviewDialog";
-import { Button } from "@/components/ui/Button";
-import { LinkButton } from "@/components/ui/LinkButton";
-import { EmptyState } from "@/components/ui/EmptyState";
-import { Field } from "@/components/ui/Field";
-import { FormError } from "@/components/ui/FormError";
+import { FileField } from "@/components/ui/FileField/FileField";
+import { FilePreviewDialog } from "@/components/ui/FilePreviewDialog/FilePreviewDialog";
+import { Button } from "@/components/ui/Button/Button";
+import { LinkButton } from "@/components/ui/LinkButton/LinkButton";
+import { EmptyState } from "@/components/ui/EmptyState/EmptyState";
+import { Field } from "@/components/ui/Field/Field";
+import { FormError } from "@/components/ui/FormError/FormError";
 
 type DocumentRow = {
   id: string;

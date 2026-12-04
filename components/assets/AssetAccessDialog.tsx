@@ -3,17 +3,17 @@
 import { useMemo, useState, type FormEvent } from "react";
 import { Plus, Trash2, X } from "lucide-react";
 import { useI18n } from "@/components/LocaleProvider";
-import { DialogBackdrop } from "@/components/ui/DialogBackdrop";
-import { SearchableMultiSelect } from "@/components/ui/SearchableMultiSelect";
+import { DialogBackdrop } from "@/components/ui/DialogBackdrop/DialogBackdrop";
 import {
-  employeeMultiSelectOptions,
+  SearchableSelect,
+  employeeSelectOptions,
   type EmployeeSelectOption,
-} from "@/components/ui/SearchableEmployeeSelect";
+} from "@/components/ui/SearchableSelect/SearchableSelect";
 import type { CompanyAssetsAccessGrant } from "@/modules/assets/company-assets-access";
-import { Button } from "@/components/ui/Button";
-import { EmptyState } from "@/components/ui/EmptyState";
-import { Avatar } from "@/components/ui/Avatar";
-import { FormError } from "@/components/ui/FormError";
+import { Button } from "@/components/ui/Button/Button";
+import { EmptyState } from "@/components/ui/EmptyState/EmptyState";
+import { Avatar } from "@/components/ui/Avatar/Avatar";
+import { FormError } from "@/components/ui/FormError/FormError";
 
 export type CompanyAssetsAccessData = {
   grants: CompanyAssetsAccessGrant[];
@@ -41,7 +41,7 @@ export function AssetAccessDialog({
   const [pickerKey, setPickerKey] = useState(0);
   const candidateOptions = useMemo(() => {
     const grantedIds = new Set(grants.map((grant) => grant.employeeId));
-    return employeeMultiSelectOptions(
+    return employeeSelectOptions(
       people.filter((person) => !grantedIds.has(person.id)),
     );
   }, [grants, people]);
@@ -124,7 +124,8 @@ export function AssetAccessDialog({
         </header>
 
         <form className="asset-access-form" onSubmit={grant} noValidate>
-          <SearchableMultiSelect
+          <SearchableSelect
+            multiOptions
             key={pickerKey}
             name="employeeIds"
             options={candidateOptions}

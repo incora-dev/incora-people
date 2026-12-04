@@ -41,9 +41,9 @@ import type {
   DataTableColumn,
   DataTableRowAction,
 } from "@/components/ui/DataTable/types";
-import { DialogBackdrop } from "@/components/ui/DialogBackdrop";
-import { DateField } from "@/components/ui/DateField";
-import { FileField } from "@/components/ui/FileField";
+import { DialogBackdrop } from "@/components/ui/DialogBackdrop/DialogBackdrop";
+import { DateField } from "@/components/ui/DateField/DateField";
+import { FileField } from "@/components/ui/FileField/FileField";
 import { useDismissibleLayer } from "@/components/ui/useDismissibleLayer";
 import type {
   LeaveForecastPeriod,
@@ -55,12 +55,12 @@ import type {
   ProfileLeaveRequest,
   ProfileLeaveType,
 } from "@/modules/leave/profile";
-import { Button } from "@/components/ui/Button";
-import { Chip } from "@/components/ui/Chip";
-import { EmptyState } from "@/components/ui/EmptyState";
-import { Tabs } from "@/components/ui/Tabs";
-import { Field } from "@/components/ui/Field";
-import { FormError } from "@/components/ui/FormError";
+import { Button } from "@/components/ui/Button/Button";
+import { Chip } from "@/components/ui/Chip/Chip";
+import { EmptyState } from "@/components/ui/EmptyState/EmptyState";
+import { Tabs } from "@/components/ui/Tabs/Tabs";
+import { Field } from "@/components/ui/Field/Field";
+import { FormError } from "@/components/ui/FormError/FormError";
 
 type IconType = ComponentType<{ size?: number }>;
 

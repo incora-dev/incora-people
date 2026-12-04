@@ -70,8 +70,8 @@ test("Actions menu keeps the canonical profile editor mounted after closing", as
 test("HR date controls use one formatted field with a keyboard-accessible calendar", async () => {
   const [dateField, css, employeeRecords, leave, termination, directory] =
     await Promise.all([
-      source("components/ui/DateField.tsx"),
-      source("app/globals.css"),
+      source("components/ui/DateField/DateField.tsx"),
+      source("components/ui/DateField/DateField.css"),
       source("components/EmployeeProfileRecords.tsx"),
       source("components/LeaveRequestDialog.tsx"),
       source("components/EmployeeProfileActions.tsx"),

@@ -5,19 +5,21 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, ChevronRight, Pencil, Plus, Trash2 } from "lucide-react";
 import { useI18n } from "@/components/LocaleProvider";
-import { DialogBackdrop } from "@/components/ui/DialogBackdrop";
+import { DialogBackdrop } from "@/components/ui/DialogBackdrop/DialogBackdrop";
 import { RichTextEditor } from "@/components/admin/RichTextEditor";
-import { SearchableMultiSelect } from "@/components/ui/SearchableMultiSelect";
-import { employeeMultiSelectOptions } from "@/components/ui/SearchableEmployeeSelect";
+import {
+  SearchableSelect,
+  employeeSelectOptions,
+} from "@/components/ui/SearchableSelect/SearchableSelect";
 import {
   articleSummary,
   type KnowledgeArticle,
   type KnowledgeSection,
 } from "@/components/knowledge/KnowledgeWorkspace";
-import { Button } from "@/components/ui/Button";
-import { EmptyState } from "@/components/ui/EmptyState";
-import { Field } from "@/components/ui/Field";
-import { FormError } from "@/components/ui/FormError";
+import { Button } from "@/components/ui/Button/Button";
+import { EmptyState } from "@/components/ui/EmptyState/EmptyState";
+import { Field } from "@/components/ui/Field/Field";
+import { FormError } from "@/components/ui/FormError/FormError";
 
 type SectionDetail = Omit<
   KnowledgeSection,
@@ -44,7 +46,7 @@ export function KnowledgeSectionView({
   const { t } = useI18n();
   const router = useRouter();
   const employeeMultiSelect = useMemo(
-    () => employeeMultiSelectOptions(employeeOptions),
+    () => employeeSelectOptions(employeeOptions),
     [employeeOptions],
   );
   const [section, setSection] = useState(initialSection);
@@ -245,7 +247,8 @@ export function KnowledgeSectionView({
               {t("Publish now")}
             </label>
             <div className="span-two">
-              <SearchableMultiSelect
+              <SearchableSelect
+                multiOptions
                 name="sharedEmployeeIds"
                 options={employeeMultiSelect}
                 label={t("Share with specific people")}

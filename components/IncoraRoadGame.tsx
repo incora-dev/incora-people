@@ -4,8 +4,8 @@ import Image from "next/image";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ArrowUp, Flag, Gauge, Trophy, X } from "lucide-react";
 import { useI18n } from "@/components/LocaleProvider";
-import { DialogBackdrop } from "@/components/ui/DialogBackdrop";
-import { Button } from "@/components/ui/Button";
+import { DialogBackdrop } from "@/components/ui/DialogBackdrop/DialogBackdrop";
+import { Button } from "@/components/ui/Button/Button";
 
 type LeaderboardRow = {
   employeeId: number;

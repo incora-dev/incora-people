@@ -12,7 +12,7 @@ import {
   Upload,
 } from "lucide-react";
 import { useI18n } from "@/components/LocaleProvider";
-import { DialogBackdrop } from "@/components/ui/DialogBackdrop";
+import { DialogActions, DialogBackdrop } from "@/components/ui/Dialog";
 import { FilePreviewDialog } from "@/components/ui/FilePreviewDialog";
 import {
   SearchableSelect,
@@ -325,7 +325,7 @@ export function KnowledgeArticleView({
               />
             </div>
             {error && <FormError className="span-two">{t(error)}</FormError>}
-            <div className="dialog-actions span-two">
+            <DialogActions className="span-two">
               <Button
                 type="button"
                 variant="ghost"
@@ -334,7 +334,7 @@ export function KnowledgeArticleView({
                 {t("Cancel")}
               </Button>
               <Button variant="primary">{t("Save changes")}</Button>
-            </div>
+            </DialogActions>
           </form>
         </DialogBackdrop>
       )}

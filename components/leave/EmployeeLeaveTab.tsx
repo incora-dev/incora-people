@@ -39,7 +39,11 @@ import {
   type DataTableColumn,
   type DataTableRowAction,
 } from "@/components/ui/DataTable";
-import { DialogBackdrop } from "@/components/ui/DialogBackdrop";
+import {
+  DialogActions,
+  DialogBackdrop,
+  DialogHeader,
+} from "@/components/ui/Dialog";
 import { DateField } from "@/components/ui/DateField";
 import { FileField } from "@/components/ui/FileField";
 import { useDismissibleLayer } from "@/components/ui/useDismissibleLayer";
@@ -1013,19 +1017,15 @@ function LeaveAdjustmentDialog({
         aria-modal="true"
         aria-labelledby="leave-adjustment-title"
       >
-        <div className="dialog-header">
-          <h2 id="leave-adjustment-title">
-            {t(type.name)} {t("adjustment")}
-          </h2>
-          <Button
-            type="button"
-            variant="icon"
-            onClick={onClose}
-            aria-label={t("Close")}
-          >
-            <X size={19} />
-          </Button>
-        </div>
+        <DialogHeader
+          title={
+            <>
+              {t(type.name)} {t("adjustment")}
+            </>
+          }
+          titleId="leave-adjustment-title"
+          onClose={onClose}
+        />
         <form className="form-grid" onSubmit={submit}>
           <Field label={t("Amount")} className="span-two">
             <span className="employee-leave-amount">
@@ -1086,7 +1086,7 @@ function LeaveAdjustmentDialog({
             <FormError className="span-two">{t(fileError)}</FormError>
           )}
           {error && <FormError className="span-two">{error}</FormError>}
-          <div className="dialog-actions span-two">
+          <DialogActions className="span-two">
             <Button
               type="submit"
               variant="primary"
@@ -1094,7 +1094,7 @@ function LeaveAdjustmentDialog({
             >
               {busy ? t("Saving…") : t("Save")}
             </Button>
-          </div>
+          </DialogActions>
         </form>
       </div>
     </DialogBackdrop>

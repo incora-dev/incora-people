@@ -60,6 +60,7 @@ import type {
   TimeProjectDto as TimeProject,
 } from "@/modules/admin/types";
 import type { IntegrityCheck } from "@/modules/admin/integrity";
+import { DialogActions } from "@/components/ui/Dialog";
 
 const permissionColumns = [
   ["managePeople", "Manage people"],
@@ -1291,11 +1292,11 @@ function SystemDefaultsSettings({
           required
         />
       </Field>
-      <div className="dialog-actions span-two">
+      <DialogActions className="span-two">
         <Button variant="primary" disabled={saving}>
           {saving ? t("Saving…") : t("Save defaults")}
         </Button>
-      </div>
+      </DialogActions>
     </form>
   );
 }

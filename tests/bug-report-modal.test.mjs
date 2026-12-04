@@ -46,7 +46,7 @@ test("bug report uses the shared dialog shell and scoped, recoverable form behav
   ]);
 
   assert.match(component, /className="dialog bug-report-dialog"/);
-  assert.match(component, /className="dialog-header"/);
+  assert.match(component, /<DialogHeader/);
   assert.doesNotMatch(component, /dialog-card|dialog-heading/);
   assert.match(component, /validateBugScreenshot/);
   assert.match(component, /submissionRef\.current/);

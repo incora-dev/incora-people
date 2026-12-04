@@ -8,7 +8,7 @@ import {
   useSyncExternalStore,
 } from "react";
 import { createPortal } from "react-dom";
-import { AlertTriangle } from "lucide-react";
+import { AlertTriangle, X } from "lucide-react";
 import { useI18n } from "@/components/LocaleProvider";
 import { Button } from "../Button";
 
@@ -58,7 +58,7 @@ function ensureDialogSemantics(root: HTMLElement, closeLabel: string) {
   );
   const dialog =
     root.querySelector<HTMLElement>(
-      '[role="dialog"], [role="alertdialog"], .dialog, .dialog-card, .home-manager-dialog, .absence-dialog, .announcement-popup',
+      '[role="dialog"], [role="alertdialog"], .dialog, .home-manager-dialog, .absence-dialog, .announcement-popup',
     ) ??
     firstChild ??
     root;
@@ -84,9 +84,7 @@ function ensureDialogSemantics(root: HTMLElement, closeLabel: string) {
     }
   }
 
-  const closeButton = dialog.querySelector<HTMLElement>(
-    ".dialog-header > button, .dialog-heading > button, header > button",
-  );
+  const closeButton = dialog.querySelector<HTMLElement>("header > button");
   if (closeButton && !closeButton.getAttribute("aria-label")) {
     closeButton.setAttribute("aria-label", closeLabel);
   }
@@ -245,7 +243,7 @@ export function DialogBackdrop({
         const scope = confirming
           ? rootRef.current?.querySelector<HTMLElement>(".dialog-confirm")
           : (rootRef.current?.querySelector<HTMLElement>(
-              '[role="dialog"], [role="alertdialog"], .dialog, .dialog-card, .home-manager-dialog, .absence-dialog, .announcement-popup',
+              '[role="dialog"], [role="alertdialog"], .dialog, .home-manager-dialog, .absence-dialog, .announcement-popup',
             ) ??
             (rootRef.current?.firstElementChild instanceof HTMLElement
               ? rootRef.current.firstElementChild
@@ -304,5 +302,75 @@ export function DialogBackdrop({
       )}
     </div>,
     document.body,
+  );
+}
+
+export type DialogHeaderProps = {
+  title: ReactNode;
+  /** Id of the title, for `aria-labelledby` on the dialog. */
+  titleId?: string;
+  /** Small label above the title. */
+  eyebrow?: ReactNode;
+  /** Shown before the title, for example a `.dialog-icon` badge. */
+  icon?: ReactNode;
+  /** Close button handler; without it the header has no close button. */
+  onClose?: () => void;
+  /** Muted line under the title. */
+  description?: ReactNode;
+};
+
+/** Shows 0 as a value; plain `&&` would print a bare 0 outside the tag. */
+function hasContent(node: ReactNode) {
+  return node != null && node !== false && node !== "";
+}
+
+/** Dialog title row with an optional eyebrow and the close button. */
+export function DialogHeader({
+  title,
+  titleId,
+  eyebrow,
+  icon,
+  onClose,
+  description,
+}: DialogHeaderProps) {
+  const { t } = useI18n();
+  return (
+    <div className="dialog-header">
+      <div>
+        {icon}
+        {hasContent(eyebrow) && <p className="eyebrow">{eyebrow}</p>}
+        <h2 id={titleId}>{title}</h2>
+        {hasContent(description) && (
+          <p className="dialog-header-description">{description}</p>
+        )}
+      </div>
+      {onClose && (
+        <Button
+          type="button"
+          variant="icon"
+          onClick={onClose}
+          aria-label={t("Close")}
+        >
+          <X size={18} />
+        </Button>
+      )}
+    </div>
+  );
+}
+
+/** Row of dialog buttons, aligned right (stacked on narrow screens). */
+export function DialogActions({
+  className,
+  children,
+}: {
+  className?: string;
+  children: ReactNode;
+}) {
+  return (
+    <div
+      className={className ? `dialog-actions ${className}` : "dialog-actions"}
+    >
+      {children}
+    </div>
   );
 }

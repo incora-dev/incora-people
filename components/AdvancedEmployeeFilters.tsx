@@ -5,7 +5,7 @@ import { Check, ChevronDown, Plus, Search, Trash2, X } from "lucide-react";
 import { useI18n } from "@/components/LocaleProvider";
 import type { EmployeeDirectoryItem } from "@/modules/people/types";
 import { tenureYears } from "@/modules/people/tenure";
-import { DialogBackdrop } from "@/components/ui/DialogBackdrop";
+import { DialogBackdrop } from "@/components/ui/Dialog";
 import { Button } from "@/components/ui/Button";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import { formatCount } from "@/lib/i18n";

@@ -17,7 +17,7 @@ import {
 } from "lucide-react";
 import { useI18n } from "@/components/LocaleProvider";
 import { DateField } from "@/components/ui/DateField";
-import { DialogBackdrop } from "@/components/ui/DialogBackdrop";
+import { DialogBackdrop } from "@/components/ui/Dialog";
 import {
   SearchableSelect,
   employeeSelectOptions,

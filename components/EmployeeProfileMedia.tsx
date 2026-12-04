@@ -5,7 +5,7 @@ import { Camera, ImagePlus, Trash2, UserRound, X } from "lucide-react";
 import { ChangeEvent, useState } from "react";
 import { useI18n } from "@/components/LocaleProvider";
 import { ProfilePhotoEditor } from "@/components/profile/ProfilePhotoEditor";
-import { DialogBackdrop } from "@/components/ui/DialogBackdrop";
+import { DialogBackdrop } from "@/components/ui/Dialog";
 import { Button, buttonClassName } from "@/components/ui/Button";
 import { avatarClassName, initials } from "@/components/ui/Avatar";
 import { FormError } from "@/components/ui/FormError";

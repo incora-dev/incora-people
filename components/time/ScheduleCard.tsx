@@ -1,9 +1,13 @@
 "use client";
 
 import { FormEvent, useState } from "react";
-import { CalendarClock, PencilLine, X } from "lucide-react";
+import { CalendarClock, PencilLine } from "lucide-react";
 import { useI18n } from "@/components/LocaleProvider";
-import { DialogBackdrop } from "@/components/ui/DialogBackdrop";
+import {
+  DialogActions,
+  DialogBackdrop,
+  DialogHeader,
+} from "@/components/ui/Dialog";
 import { Button } from "@/components/ui/Button";
 import { Field } from "@/components/ui/Field";
 import type { WorkScheduleDto } from "@/modules/time/types";
@@ -73,19 +77,11 @@ export function ScheduleCard({
       {editing && !readOnlyPreview && (
         <DialogBackdrop onClose={() => setEditing(false)}>
           <div className="dialog small-dialog" role="dialog" aria-modal="true">
-            <div className="dialog-header">
-              <div>
-                <p className="eyebrow">{t("Time")}</p>
-                <h2>{t("Work schedule")}</h2>
-              </div>
-              <Button
-                variant="icon"
-                onClick={() => setEditing(false)}
-                aria-label={t("Close")}
-              >
-                <X size={20} />
-              </Button>
-            </div>
+            <DialogHeader
+              eyebrow={t("Time")}
+              title={t("Work schedule")}
+              onClose={() => setEditing(false)}
+            />
             <form className="form-grid" onSubmit={submit}>
               <Field label={t("Start time")}>
                 <input
@@ -133,7 +129,7 @@ export function ScheduleCard({
                   <option value="2,3,4,5,6">{t("Tuesday–Saturday")}</option>
                 </select>
               </Field>
-              <div className="dialog-actions span-two">
+              <DialogActions className="span-two">
                 <Button
                   type="button"
                   variant="ghost"
@@ -144,7 +140,7 @@ export function ScheduleCard({
                 <Button variant="primary" disabled={busy}>
                   {busy ? t("Saving…") : t("Save schedule")}
                 </Button>
-              </div>
+              </DialogActions>
             </form>
           </div>
         </DialogBackdrop>

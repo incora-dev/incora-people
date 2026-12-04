@@ -24,7 +24,7 @@ import {
   SlidersHorizontal,
 } from "lucide-react";
 import { useI18n } from "@/components/LocaleProvider";
-import { DialogBackdrop } from "../DialogBackdrop";
+import { DialogBackdrop } from "../Dialog";
 import { useDismissibleLayer } from "../useDismissibleLayer";
 import { csvCell } from "@/lib/csv";
 import { buildXlsx, XLSX_MIME } from "@/lib/xlsx";

@@ -11,10 +11,13 @@ import {
   Flag,
   Plus,
   UserRoundCheck,
-  X,
 } from "lucide-react";
 import { useI18n } from "@/components/LocaleProvider";
-import { DialogBackdrop } from "@/components/ui/DialogBackdrop";
+import {
+  DialogActions,
+  DialogBackdrop,
+  DialogHeader,
+} from "@/components/ui/Dialog";
 import { DateField } from "@/components/ui/DateField";
 import {
   SearchableSelect,
@@ -370,15 +373,12 @@ function TaskDialog({
         aria-modal="true"
         aria-labelledby="task-dialog-title"
       >
-        <div className="dialog-header">
-          <div>
-            <p className="eyebrow">{t("People operations")}</p>
-            <h2 id="task-dialog-title">{t("Add task")}</h2>
-          </div>
-          <Button variant="icon" onClick={onClose} aria-label={t("Close")}>
-            <X size={20} />
-          </Button>
-        </div>
+        <DialogHeader
+          eyebrow={t("People operations")}
+          title={t("Add task")}
+          titleId="task-dialog-title"
+          onClose={onClose}
+        />
         <form className="form-grid" onSubmit={submit}>
           <Field label={t("Task")} className="span-two">
             <input name="title" required autoFocus />
@@ -415,14 +415,14 @@ function TaskDialog({
             <textarea name="description" rows={3} />
           </Field>
           {error && <FormError className="span-two">{error}</FormError>}
-          <div className="dialog-actions span-two">
+          <DialogActions className="span-two">
             <Button type="button" variant="ghost" onClick={onClose}>
               {t("Cancel")}
             </Button>
             <Button variant="primary" disabled={busy}>
               {busy ? t("Creating…") : t("Create task")}
             </Button>
-          </div>
+          </DialogActions>
         </form>
       </div>
     </DialogBackdrop>

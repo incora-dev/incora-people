@@ -21,7 +21,7 @@ import {
   TriangleAlert,
 } from "lucide-react";
 import { DateField } from "@/components/ui/DateField";
-import { DialogBackdrop } from "@/components/ui/DialogBackdrop";
+import { DialogActions, DialogBackdrop } from "@/components/ui/Dialog";
 import { DataTable, type DataTableColumn } from "@/components/ui/DataTable";
 import { Button } from "@/components/ui/Button";
 import { Chip } from "@/components/ui/Chip";
@@ -2283,7 +2283,7 @@ export function InventoryWorkspace({
               </>
             )}
             {error && <FormError className="span-two">{t(error)}</FormError>}
-            <div className="dialog-actions span-two">
+            <DialogActions className="span-two">
               <Button
                 type="button"
                 variant="ghost"
@@ -2305,7 +2305,7 @@ export function InventoryWorkspace({
                     ? t("Create count draft")
                     : t("Save")}
               </Button>
-            </div>
+            </DialogActions>
           </form>
         </DialogBackdrop>
       )}
@@ -2350,7 +2350,7 @@ export function InventoryWorkspace({
                 );
               })}
             </div>
-            <div className="dialog-actions">
+            <DialogActions>
               <Button
                 type="button"
                 variant="ghost"
@@ -2371,7 +2371,7 @@ export function InventoryWorkspace({
               >
                 {t("Confirm and reconcile stock")}
               </Button>
-            </div>
+            </DialogActions>
           </section>
         </DialogBackdrop>
       )}

@@ -20,7 +20,11 @@ import {
   type DataTableColumn,
   type DataTableSort,
 } from "@/components/ui/DataTable";
-import { DialogBackdrop } from "@/components/ui/DialogBackdrop";
+import {
+  DialogActions,
+  DialogBackdrop,
+  DialogHeader,
+} from "@/components/ui/Dialog";
 import { DateField } from "@/components/ui/DateField";
 import { Button } from "@/components/ui/Button";
 import { LinkButton } from "@/components/ui/LinkButton";
@@ -986,15 +990,12 @@ function ImportEmployeesDialog({ onClose }: { onClose: () => void }) {
         aria-modal="true"
         aria-labelledby="import-people-title"
       >
-        <div className="dialog-header">
-          <div>
-            <p className="eyebrow">{t("Core HR")}</p>
-            <h2 id="import-people-title">{t("Import people")}</h2>
-          </div>
-          <Button variant="icon" onClick={onClose} aria-label={t("Close")}>
-            <X size={20} />
-          </Button>
-        </div>
+        <DialogHeader
+          eyebrow={t("Core HR")}
+          title={t("Import people")}
+          titleId="import-people-title"
+          onClose={onClose}
+        />
         <form onSubmit={submit} className="form-grid">
           <div className="import-guidance span-two">
             <FileSpreadsheet size={28} />
@@ -1019,14 +1020,14 @@ function ImportEmployeesDialog({ onClose }: { onClose: () => void }) {
           </LinkButton>
           {error && <FormError className="span-two">{error}</FormError>}
           {message && <p className="form-success span-two">{message}</p>}
-          <div className="dialog-actions span-two">
+          <DialogActions className="span-two">
             <Button type="button" variant="ghost" onClick={onClose}>
               {t("Close")}
             </Button>
             <Button variant="primary" disabled={submitting}>
               {submitting ? t("Importing…") : t("Import people")}
             </Button>
-          </div>
+          </DialogActions>
         </form>
       </div>
     </DialogBackdrop>
@@ -1261,17 +1262,12 @@ function AddEmployeeDialog({
         aria-modal="true"
         aria-labelledby="add-person-title"
       >
-        <div className="dialog-header">
-          <div>
-            <p className="eyebrow">{t("Core HR")}</p>
-            <h2 id="add-person-title">
-              {createdEmployee ? t("Employee created") : t("Add person")}
-            </h2>
-          </div>
-          <Button variant="icon" onClick={closeDialog} aria-label={t("Close")}>
-            <X size={20} />
-          </Button>
-        </div>
+        <DialogHeader
+          eyebrow={t("Core HR")}
+          title={createdEmployee ? t("Employee created") : t("Add person")}
+          titleId="add-person-title"
+          onClose={closeDialog}
+        />
         {createdEmployee ? (
           <div className="employee-invitation-created">
             <p>
@@ -1291,7 +1287,7 @@ function AddEmployeeDialog({
               </p>
             )}
             {invitationError && <FormError>{invitationError}</FormError>}
-            <div className="dialog-actions">
+            <DialogActions>
               {invitationStatus !== "sent" && (
                 <Button
                   type="button"
@@ -1315,7 +1311,7 @@ function AddEmployeeDialog({
               <Button type="button" variant="ghost" onClick={closeDialog}>
                 {t(invitationStatus === "sent" ? "Done" : "Skip invitation")}
               </Button>
-            </div>
+            </DialogActions>
           </div>
         ) : (
           <form onSubmit={submit} className="form-grid">
@@ -1375,14 +1371,14 @@ function AddEmployeeDialog({
               }}
             />
             {error && <FormError className="span-two">{error}</FormError>}
-            <div className="dialog-actions span-two">
+            <DialogActions className="span-two">
               <Button type="button" variant="ghost" onClick={onClose}>
                 {t("Cancel")}
               </Button>
               <Button variant="primary" disabled={submitting}>
                 {submitting ? t("Adding…") : t("Add person")}
               </Button>
-            </div>
+            </DialogActions>
           </form>
         )}
       </div>

@@ -1,7 +1,7 @@
 "use client";
 
 import { FormEvent, useState } from "react";
-import { Building2, HousePlug, PencilLine, Plus, X } from "lucide-react";
+import { Building2, HousePlug, PencilLine, Plus } from "lucide-react";
 import { useI18n } from "@/components/LocaleProvider";
 import { dateKeyInTimeZone, zonedDateTimeToUtc } from "@/modules/shared/date";
 import type {
@@ -9,7 +9,11 @@ import type {
   TimeEntryDto,
   TimeProjectDto,
 } from "@/modules/time/types";
-import { DialogBackdrop } from "@/components/ui/DialogBackdrop";
+import {
+  DialogActions,
+  DialogBackdrop,
+  DialogHeader,
+} from "@/components/ui/Dialog";
 import { DateField } from "@/components/ui/DateField";
 import { Button } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
@@ -69,15 +73,11 @@ export function ManualEntryDialog({
   return (
     <DialogBackdrop onClose={onClose}>
       <div className="dialog small-dialog" role="dialog" aria-modal="true">
-        <div className="dialog-header">
-          <div>
-            <p className="eyebrow">{t("Timesheet")}</p>
-            <h2>{t("Add time manually")}</h2>
-          </div>
-          <Button variant="icon" onClick={onClose} aria-label={t("Close")}>
-            <X size={19} />
-          </Button>
-        </div>
+        <DialogHeader
+          eyebrow={t("Timesheet")}
+          title={t("Add time manually")}
+          onClose={onClose}
+        />
         <form className="form-grid" onSubmit={submit}>
           <Field label={t("Work mode")} className="span-two">
             <select name="workMode" defaultValue="office">
@@ -116,14 +116,14 @@ export function ManualEntryDialog({
             <textarea name="note" rows={3} placeholder={t("Optional note")} />
           </Field>
           {error && <FormError className="span-two">{error}</FormError>}
-          <div className="dialog-actions span-two">
+          <DialogActions className="span-two">
             <Button type="button" variant="ghost" onClick={onClose}>
               {t("Cancel")}
             </Button>
             <Button variant="primary" disabled={busy}>
               {busy ? t("Adding…") : t("Add entry")}
             </Button>
-          </div>
+          </DialogActions>
         </form>
       </div>
     </DialogBackdrop>
@@ -202,19 +202,17 @@ export function DayEntriesDialog({
         role="dialog"
         aria-modal="true"
       >
-        <div className="dialog-header">
-          <div>
-            <p className="eyebrow">{t("Work sessions")}</p>
-            <h2>
+        <DialogHeader
+          eyebrow={t("Work sessions")}
+          title={
+            <>
               {new Intl.DateTimeFormat(locale === "uk" ? "uk-UA" : "en-GB", {
                 dateStyle: "long",
               }).format(new Date(`${date}T12:00:00`))}
-            </h2>
-          </div>
-          <Button variant="icon" onClick={onClose} aria-label={t("Close")}>
-            <X size={19} />
-          </Button>
-        </div>
+            </>
+          }
+          onClose={onClose}
+        />
         {editing && !readOnlyPreview ? (
           <form className="form-grid" onSubmit={save}>
             <DateField
@@ -285,7 +283,7 @@ export function DayEntriesDialog({
               />
             </Field>
             {error && <FormError className="span-two">{error}</FormError>}
-            <div className="dialog-actions span-two">
+            <DialogActions className="span-two">
               <Button
                 variant="ghost"
                 type="button"
@@ -296,7 +294,7 @@ export function DayEntriesDialog({
               <Button variant="primary" disabled={busy}>
                 {busy ? t("Saving…") : t("Save")}
               </Button>
-            </div>
+            </DialogActions>
           </form>
         ) : (
           <>
@@ -423,15 +421,11 @@ export function CorrectionDialog({
   return (
     <DialogBackdrop onClose={onClose}>
       <div className="dialog small-dialog" role="dialog" aria-modal="true">
-        <div className="dialog-header">
-          <div>
-            <p className="eyebrow">{t("Timesheet")}</p>
-            <h2>{t("Request a correction")}</h2>
-          </div>
-          <Button variant="icon" onClick={onClose} aria-label={t("Close")}>
-            <X size={20} />
-          </Button>
-        </div>
+        <DialogHeader
+          eyebrow={t("Timesheet")}
+          title={t("Request a correction")}
+          onClose={onClose}
+        />
         <form className="form-grid" onSubmit={submit}>
           <Field label={t("Clock in")}>
             <input
@@ -458,14 +452,14 @@ export function CorrectionDialog({
             />
           </Field>
           {error && <FormError className="span-two">{error}</FormError>}
-          <div className="dialog-actions span-two">
+          <DialogActions className="span-two">
             <Button type="button" variant="ghost" onClick={onClose}>
               {t("Cancel")}
             </Button>
             <Button variant="primary" disabled={busy}>
               {busy ? t("Sending…") : t("Send request")}
             </Button>
-          </div>
+          </DialogActions>
         </form>
       </div>
     </DialogBackdrop>

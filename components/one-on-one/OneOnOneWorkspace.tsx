@@ -14,7 +14,7 @@ import {
 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useI18n } from "@/components/LocaleProvider";
-import { DialogBackdrop } from "@/components/ui/DialogBackdrop";
+import { DialogActions, DialogBackdrop } from "@/components/ui/Dialog";
 import {
   DataTable,
   type DataTableColumn,
@@ -1576,7 +1576,7 @@ export function OneOnOneWorkspace({
                 required
               />
             </Field>
-            <div className="dialog-actions span-two">
+            <DialogActions className="span-two">
               <Button
                 type="button"
                 variant="ghost"
@@ -1590,7 +1590,7 @@ export function OneOnOneWorkspace({
               <Button variant="primary" disabled={busy}>
                 {busy ? t("Saving…") : t("Save")}
               </Button>
-            </div>
+            </DialogActions>
           </form>
         </DialogBackdrop>
       )}
@@ -1622,7 +1622,7 @@ export function OneOnOneWorkspace({
                 required
               />
             </Field>
-            <div className="dialog-actions span-two">
+            <DialogActions className="span-two">
               <Button
                 type="button"
                 variant="ghost"
@@ -1633,7 +1633,7 @@ export function OneOnOneWorkspace({
               <Button variant="primary" disabled={busy}>
                 {t("Save schedule")}
               </Button>
-            </div>
+            </DialogActions>
           </form>
         </DialogBackdrop>
       )}
@@ -1938,7 +1938,7 @@ export function OneOnOneWorkspace({
                 )}
               </p>
             )}
-            <div className="dialog-actions span-two">
+            <DialogActions className="span-two">
               <Button
                 type="button"
                 variant="ghost"
@@ -1953,7 +1953,7 @@ export function OneOnOneWorkspace({
                     ? t("Save changes")
                     : t("Save conversation")}
               </Button>
-            </div>
+            </DialogActions>
           </form>
         </DialogBackdrop>
       )}

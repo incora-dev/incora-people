@@ -1,9 +1,13 @@
 "use client";
 
 import { useCallback, useMemo, useState, type FormEvent } from "react";
-import { Eye, EyeOff, Plus, Pencil, Trash2, X } from "lucide-react";
+import { Eye, EyeOff, Plus, Pencil, Trash2 } from "lucide-react";
 import { DataTable, type DataTableColumn } from "@/components/ui/DataTable";
-import { DialogBackdrop } from "@/components/ui/DialogBackdrop";
+import {
+  DialogActions,
+  DialogBackdrop,
+  DialogHeader,
+} from "@/components/ui/Dialog";
 import { DateField } from "@/components/ui/DateField";
 import { Button } from "@/components/ui/Button";
 import { Chip } from "@/components/ui/Chip";
@@ -370,31 +374,21 @@ export function EmployeeCompensation({
             aria-modal="true"
             aria-labelledby="compensation-dialog-title"
           >
-            <div className="dialog-header">
-              <div>
-                <p className="eyebrow">{t("Compensation")}</p>
-                <h2 id="compensation-dialog-title">
-                  {t(
-                    editingItem
-                      ? "Edit compensation"
-                      : kind === "base"
-                        ? "Add base compensation"
-                        : "Add additional compensation",
-                  )}
-                </h2>
-              </div>
-              <Button
-                type="button"
-                variant="icon"
-                aria-label={t("Close")}
-                onClick={() => {
-                  setDialogOpen(false);
-                  setEditingItem(null);
-                }}
-              >
-                <X size={18} />
-              </Button>
-            </div>
+            <DialogHeader
+              eyebrow={t("Compensation")}
+              title={t(
+                editingItem
+                  ? "Edit compensation"
+                  : kind === "base"
+                    ? "Add base compensation"
+                    : "Add additional compensation",
+              )}
+              titleId="compensation-dialog-title"
+              onClose={() => {
+                setDialogOpen(false);
+                setEditingItem(null);
+              }}
+            />
             <form className="form-grid" onSubmit={save}>
               {editingItem ? (
                 <>
@@ -523,7 +517,7 @@ export function EmployeeCompensation({
                 </small>
               </Field>
               {error && <FormError className="span-two">{t(error)}</FormError>}
-              <div className="dialog-actions span-two">
+              <DialogActions className="span-two">
                 <Button
                   type="button"
                   variant="ghost"
@@ -535,7 +529,7 @@ export function EmployeeCompensation({
                   {t("Cancel")}
                 </Button>
                 <Button variant="primary">{t("Save")}</Button>
-              </div>
+              </DialogActions>
             </form>
           </div>
         </DialogBackdrop>

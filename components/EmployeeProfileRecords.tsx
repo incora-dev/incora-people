@@ -9,6 +9,8 @@ import { ProfileCardHeading } from "@/components/ProfileCardHeading";
 import type { ReferenceValueDto } from "@/modules/admin/types";
 import { Button } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
+import { Field } from "@/components/ui/Field";
+import { FormError } from "@/components/ui/FormError";
 
 export type ProfileRecord = {
   id: number;
@@ -267,14 +269,16 @@ function RecordDialog({
           </Button>
         </div>
         <form className="form-grid" onSubmit={submit}>
-          <label className="span-two">
-            {t(
+          <Field
+            label={t(
               kind === "skill"
                 ? "Technology"
                 : kind === "emergency_contact"
                   ? "Contact name"
                   : "Name",
             )}
+            className="span-two"
+          >
             {kind === "skill" ? (
               <select
                 name="title"
@@ -301,11 +305,13 @@ function RecordDialog({
                 defaultValue={record?.title ?? ""}
               />
             )}
-          </label>
-          <label className="span-two">
-            {t(kind === "emergency_contact" ? "Relationship" : "Details")}
+          </Field>
+          <Field
+            label={t(kind === "emergency_contact" ? "Relationship" : "Details")}
+            className="span-two"
+          >
             <input name="subtitle" defaultValue={record?.subtitle ?? ""} />
-          </label>
+          </Field>
           {["education", "certification", "experience"].includes(kind) && (
             <>
               <DateField
@@ -322,23 +328,24 @@ function RecordDialog({
             </>
           )}
           {kind === "emergency_contact" && (
-            <label className="span-two">
-              {t("Phone number")}
+            <Field label={t("Phone number")} className="span-two">
               <input
                 name="notes"
                 type="tel"
                 defaultValue={record?.notes ?? ""}
                 required
               />
-            </label>
+            </Field>
           )}
           {["skill", "education", "certification"].includes(kind) && (
-            <label className="span-two profile-record-file-picker">
-              {t(
+            <Field
+              label={t(
                 record?.attachmentName
                   ? "Replace attachment (optional)"
                   : "Attachment (optional)",
               )}
+              className="span-two profile-record-file-picker"
+            >
               <input
                 name="file"
                 type="file"
@@ -352,19 +359,18 @@ function RecordDialog({
               <small>
                 {t("PDF, DOCX, JPEG, PNG or WebP · maximum 10 MB.")}
               </small>
-            </label>
+            </Field>
           )}
           {kind !== "emergency_contact" && (
-            <label className="span-two">
-              {t("Notes")}
+            <Field label={t("Notes")} className="span-two">
               <textarea
                 name="notes"
                 rows={3}
                 defaultValue={record?.notes ?? ""}
               />
-            </label>
+            </Field>
           )}
-          {error && <p className="form-error span-two">{error}</p>}
+          {error && <FormError className="span-two">{error}</FormError>}
           <div className="dialog-actions span-two">
             <Button type="button" variant="ghost" onClick={onClose}>
               {t("Cancel")}

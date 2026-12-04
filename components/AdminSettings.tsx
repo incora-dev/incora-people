@@ -60,6 +60,7 @@ import { LinkButton } from "@/components/ui/LinkButton";
 import { Chip } from "@/components/ui/Chip";
 import { TabLink, TabNav } from "@/components/ui/TabNav";
 import { Avatar } from "@/components/ui/Avatar";
+import { Field } from "@/components/ui/Field";
 
 const permissionColumns = [
   ["managePeople", "Manage people"],
@@ -1182,8 +1183,7 @@ function SystemDefaultsSettings({
   }
   return (
     <form className="panel form-grid policy-form" onSubmit={submit}>
-      <label>
-        {t("Division")}
+      <Field label={t("Division")}>
         <select
           value={value.division}
           onChange={(event) =>
@@ -1194,9 +1194,8 @@ function SystemDefaultsSettings({
             <option key={division}>{division}</option>
           ))}
         </select>
-      </label>
-      <label>
-        {t("Location")}
+      </Field>
+      <Field label={t("Location")}>
         <input
           value={value.location}
           onChange={(event) =>
@@ -1204,9 +1203,8 @@ function SystemDefaultsSettings({
           }
           required
         />
-      </label>
-      <label>
-        {t("Employment type")}
+      </Field>
+      <Field label={t("Employment type")}>
         <select
           value={value.employmentType}
           onChange={(event) =>
@@ -1217,9 +1215,8 @@ function SystemDefaultsSettings({
             <option key={type}>{type}</option>
           ))}
         </select>
-      </label>
-      <label>
-        {t("Timezone")}
+      </Field>
+      <Field label={t("Timezone")}>
         <input
           value={value.timezone}
           onChange={(event) =>
@@ -1227,9 +1224,8 @@ function SystemDefaultsSettings({
           }
           required
         />
-      </label>
-      <label>
-        {t("Work days")}
+      </Field>
+      <Field label={t("Work days")}>
         <input
           value={value.workDays}
           onChange={(event) =>
@@ -1237,9 +1233,8 @@ function SystemDefaultsSettings({
           }
           required
         />
-      </label>
-      <label>
-        {t("Default work mode")}
+      </Field>
+      <Field label={t("Default work mode")}>
         <select
           value={value.workMode}
           onChange={(event) =>
@@ -1252,9 +1247,8 @@ function SystemDefaultsSettings({
           <option value="office">{t("Office")}</option>
           <option value="remote">{t("Remote")}</option>
         </select>
-      </label>
-      <label>
-        {t("Start time")}
+      </Field>
+      <Field label={t("Start time")}>
         <input
           type="time"
           value={value.startTime}
@@ -1263,9 +1257,8 @@ function SystemDefaultsSettings({
           }
           required
         />
-      </label>
-      <label>
-        {t("End time")}
+      </Field>
+      <Field label={t("End time")}>
         <input
           type="time"
           value={value.endTime}
@@ -1274,9 +1267,8 @@ function SystemDefaultsSettings({
           }
           required
         />
-      </label>
-      <label>
-        {t("Break minutes")}
+      </Field>
+      <Field label={t("Break minutes")}>
         <input
           type="number"
           min="0"
@@ -1287,9 +1279,8 @@ function SystemDefaultsSettings({
           }
           required
         />
-      </label>
-      <label>
-        {t("Probation period (months)")}
+      </Field>
+      <Field label={t("Probation period (months)")}>
         <input
           type="number"
           min="0"
@@ -1300,7 +1291,7 @@ function SystemDefaultsSettings({
           }
           required
         />
-      </label>
+      </Field>
       <div className="dialog-actions span-two">
         <Button variant="primary" disabled={saving}>
           {saving ? t("Saving…") : t("Save defaults")}

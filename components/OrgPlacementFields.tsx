@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import { useI18n } from "@/components/LocaleProvider";
 import type { OrgUnitDto } from "@/modules/admin/types";
+import { Field } from "@/components/ui/Field";
 
 export function OrgPlacementFields({
   units,
@@ -94,8 +95,7 @@ export function OrgPlacementFields({
       <input type="hidden" name="division" value={labels.division} />
       <input type="hidden" name="department" value={labels.department} />
       <input type="hidden" name="team" value={labels.team} />
-      <label>
-        {t("Division")}
+      <Field label={t("Division")}>
         <select
           name="divisionUnitId"
           value={divisionId}
@@ -126,9 +126,8 @@ export function OrgPlacementFields({
             </option>
           ))}
         </select>
-      </label>
-      <label>
-        {t("Department")}
+      </Field>
+      <Field label={t("Department")}>
         <select
           name="departmentUnitId"
           value={departmentId}
@@ -158,9 +157,8 @@ export function OrgPlacementFields({
             </option>
           ))}
         </select>
-      </label>
-      <label>
-        {t("Team")}
+      </Field>
+      <Field label={t("Team")}>
         <select
           name="teamUnitId"
           value={teamId}
@@ -176,7 +174,7 @@ export function OrgPlacementFields({
             </option>
           ))}
         </select>
-      </label>
+      </Field>
     </>
   );
 }

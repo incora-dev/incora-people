@@ -7,6 +7,7 @@ import { DateField } from "@/components/ui/DateField";
 import type { CompanyHolidayDto } from "@/modules/admin/types";
 import { Button } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
+import { Field } from "@/components/ui/Field";
 
 export function HolidaySettings({
   holidays: initialHolidays,
@@ -73,14 +74,13 @@ export function HolidaySettings({
       </div>
       <form className="holiday-create-form" onSubmit={addHoliday}>
         <DateField name="date" label={t("Date")} required />
-        <label>
-          {t("Holiday name")}
+        <Field label={t("Holiday name")}>
           <input
             name="name"
             placeholder={t("e.g. Company winter holiday")}
             required
           />
-        </label>
+        </Field>
         <Button variant="primary" disabled={busy}>
           <Plus size={15} /> {busy ? t("Adding…") : t("Add day")}
         </Button>

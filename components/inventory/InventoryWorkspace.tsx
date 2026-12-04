@@ -38,6 +38,8 @@ import { addCalendarDays } from "@/modules/people/dates";
 import { Button } from "@/components/ui/Button";
 import { Chip } from "@/components/ui/Chip";
 import { EmptyState } from "@/components/ui/EmptyState";
+import { Field } from "@/components/ui/Field";
+import { FormError } from "@/components/ui/FormError";
 
 type ModalKind =
   | "category"
@@ -574,18 +576,14 @@ export function InventoryWorkspace({
     required = false,
   ) {
     return (
-      <label key={name}>
-        <span>
-          {t(label)}
-          {required && <RequiredMark />}
-        </span>
+      <Field label={t(label)} key={name}>
         <input
           name={name}
           type={type}
           defaultValue={value}
           required={required}
         />
-      </label>
+      </Field>
     );
   }
 
@@ -964,11 +962,7 @@ export function InventoryWorkspace({
         </article>
       </section>
 
-      {error && (
-        <div className="form-error inventory-error" role="alert">
-          {t(error)}
-        </div>
-      )}
+      {error && <FormError className="inventory-error">{t(error)}</FormError>}
 
       <div className="inventory-browser-grid">
         <aside className="panel inventory-tree-panel">
@@ -1878,11 +1872,7 @@ export function InventoryWorkspace({
               modal === "item") && (
               <>
                 {modal === "group" && (
-                  <label>
-                    <span>
-                      {t("Category")}
-                      <RequiredMark />
-                    </span>
+                  <Field label={t("Category")}>
                     <select
                       name="categoryId"
                       defaultValue={String(selectedCategory?.id ?? "")}
@@ -1894,14 +1884,10 @@ export function InventoryWorkspace({
                         </option>
                       ))}
                     </select>
-                  </label>
+                  </Field>
                 )}
                 {modal === "item" && (
-                  <label>
-                    <span>
-                      {t("Group")}
-                      <RequiredMark />
-                    </span>
+                  <Field label={t("Group")}>
                     <select
                       name="groupId"
                       defaultValue={String(
@@ -1925,7 +1911,7 @@ export function InventoryWorkspace({
                           </option>
                         ))}
                     </select>
-                  </label>
+                  </Field>
                 )}
                 {field(
                   "Name",
@@ -1952,8 +1938,7 @@ export function InventoryWorkspace({
                   )}
                 {modal === "group" && (
                   <>
-                    <label>
-                      {t("Default storage location")}
+                    <Field label={t("Default storage location")}>
                       <select
                         name="defaultLocationId"
                         defaultValue={String(
@@ -1971,7 +1956,7 @@ export function InventoryWorkspace({
                           </option>
                         ))}
                       </select>
-                    </label>
+                    </Field>
                     {field(
                       "Notes",
                       "notes",
@@ -2049,15 +2034,13 @@ export function InventoryWorkspace({
                     {t("Current total")}: {selectedItem.totalQuantity}{" "}
                     {selectedItem.unit}
                   </p>
-                  <label>
-                    <span>
-                      {t(
-                        modal === "transfer"
-                          ? "From storage location"
-                          : "Storage location",
-                      )}
-                      <RequiredMark />
-                    </span>
+                  <Field
+                    label={t(
+                      modal === "transfer"
+                        ? "From storage location"
+                        : "Storage location",
+                    )}
+                  >
                     <select name="sourceLocationId" defaultValue="" required>
                       <option value="" disabled>
                         {t("Select location")}
@@ -2072,13 +2055,9 @@ export function InventoryWorkspace({
                         </option>
                       ))}
                     </select>
-                  </label>
+                  </Field>
                   {modal === "transfer" && (
-                    <label>
-                      <span>
-                        {t("To storage location")}
-                        <RequiredMark />
-                      </span>
+                    <Field label={t("To storage location")}>
                       <select
                         name="destinationLocationId"
                         defaultValue=""
@@ -2099,7 +2078,7 @@ export function InventoryWorkspace({
                             </option>
                           ))}
                       </select>
-                    </label>
+                    </Field>
                   )}
                   {field("Quantity", "quantity", "1", "number", true)}
                   {field("Reason", "reason", "", "text", true)}
@@ -2113,11 +2092,7 @@ export function InventoryWorkspace({
                     : `${t("Inventory count for group")}: ${countGroup?.name ?? "—"}`}
                   {countCategory ? ` · ${countCategory.name}` : ""}
                 </p>
-                <label>
-                  <span>
-                    {t("Storage location")}
-                    <RequiredMark />
-                  </span>
+                <Field label={t("Storage location")}>
                   <select
                     name="locationId"
                     value={countLocationId ?? ""}
@@ -2137,7 +2112,7 @@ export function InventoryWorkspace({
                       </option>
                     ))}
                   </select>
-                </label>
+                </Field>
                 {countScope?.type === "group" && (
                   <fieldset className="inventory-count-candidates span-two">
                     <legend>{t("Choose exactly which items to count")}</legend>
@@ -2281,10 +2256,9 @@ export function InventoryWorkspace({
                     onValueChange={setDateValue}
                   />
                 </div>
-                <label className="span-two">
-                  {t("Notes")}
+                <Field label={t("Notes")} className="span-two">
                   <textarea name="notes" rows={2} />
-                </label>
+                </Field>
               </>
             )}
             {modal === "correction" && correctionTarget && (
@@ -2299,13 +2273,9 @@ export function InventoryWorkspace({
                   "number",
                   true,
                 )}
-                <label className="span-two">
-                  <span>
-                    {t("Correction reason")}
-                    <RequiredMark />
-                  </span>
+                <Field label={t("Correction reason")} className="span-two">
                   <textarea name="reason" rows={3} required minLength={5} />
-                </label>
+                </Field>
                 <p className="inventory-dialog-hint span-two">
                   {t(
                     "The original history record stays unchanged; a compensating event is added.",
@@ -2313,7 +2283,7 @@ export function InventoryWorkspace({
                 </p>
               </>
             )}
-            {error && <p className="form-error span-two">{t(error)}</p>}
+            {error && <FormError className="span-two">{t(error)}</FormError>}
             <div className="dialog-actions span-two">
               <Button
                 type="button"
@@ -2511,27 +2481,23 @@ function InventoryAssetFields({
   return (
     <fieldset className="inventory-asset-fields span-two">
       <legend>{t("Asset details")}</legend>
-      <label>
-        {t("Serial number")}
+      <Field label={t("Serial number")}>
         <input name="serialNumber" defaultValue={asset?.serialNumber ?? ""} />
-      </label>
-      <label>
-        {t("Price")}
+      </Field>
+      <Field label={t("Price")}>
         <input name="price" defaultValue={asset?.price ?? ""} />
-      </label>
+      </Field>
       {specs.map((spec) => (
-        <label key={spec.name}>
-          {spec.label}
+        <Field label={spec.label} key={spec.name}>
           <input
             name={spec.name}
             defaultValue={
               attributes.find((item) => item.label === spec.label)?.value ?? ""
             }
           />
-        </label>
+        </Field>
       ))}
-      <label>
-        {t("Division")}
+      <Field label={t("Division")}>
         <select name="division" defaultValue={asset?.division ?? ""}>
           <option value="">{t("Not specified")}</option>
           {withCurrent(orgUnits.divisions, asset?.division).map((name) => (
@@ -2540,9 +2506,8 @@ function InventoryAssetFields({
             </option>
           ))}
         </select>
-      </label>
-      <label>
-        {t("Department")}
+      </Field>
+      <Field label={t("Department")}>
         <select name="department" defaultValue={asset?.department ?? ""}>
           <option value="">{t("Not specified")}</option>
           {withCurrent(orgUnits.departments, asset?.department).map((name) => (
@@ -2551,9 +2516,8 @@ function InventoryAssetFields({
             </option>
           ))}
         </select>
-      </label>
-      <label>
-        {t("Assigned to")}
+      </Field>
+      <Field label={t("Assigned to")}>
         <select name="holder" defaultValue={holder}>
           <option value="">{t("Not assigned")}</option>
           {holderPeople.map((person) => (
@@ -2567,25 +2531,22 @@ function InventoryAssetFields({
             </option>
           )}
         </select>
-      </label>
-      <label>
-        {t("Assigned since")}
+      </Field>
+      <Field label={t("Assigned since")}>
         <input
           name="assignedSince"
           type="date"
           defaultValue={asset?.assignedSince ?? ""}
         />
-      </label>
-      <label>
-        {t("Warranty ends")}
+      </Field>
+      <Field label={t("Warranty ends")}>
         <input
           name="warrantyEnds"
           type="date"
           defaultValue={asset?.warrantyEnds ?? ""}
         />
-      </label>
-      <label className="span-two">
-        {t("Additional characteristics")}
+      </Field>
+      <Field label={t("Additional characteristics")} className="span-two">
         <textarea
           name="attributes"
           rows={3}
@@ -2598,24 +2559,14 @@ function InventoryAssetFields({
             .map((item) => `${item.label}: ${item.value}`)
             .join("\n")}
         />
-      </label>
-      <label className="span-two">
-        {t("Repair history")}
+      </Field>
+      <Field label={t("Repair history")} className="span-two">
         <textarea
           name="repairHistory"
           rows={3}
           defaultValue={asset?.repairHistory ?? ""}
         />
-      </label>
+      </Field>
     </fieldset>
-  );
-}
-
-/** Red asterisk after the label of a required field. */
-function RequiredMark() {
-  return (
-    <span className="required-mark" aria-hidden="true">
-      *
-    </span>
   );
 }

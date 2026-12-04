@@ -24,6 +24,8 @@ import { Button } from "@/components/ui/Button";
 import { Chip } from "@/components/ui/Chip";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Avatar } from "@/components/ui/Avatar";
+import { Field } from "@/components/ui/Field";
+import { FormError } from "@/components/ui/FormError";
 
 type Policy = {
   id: number;
@@ -430,11 +432,7 @@ export function ExpenseWorkspace({
               {reviewMessage}
             </p>
           )}
-          {reviewError && (
-            <p className="form-message error" role="alert">
-              {reviewError}
-            </p>
-          )}
+          {reviewError && <FormError>{reviewError}</FormError>}
           {pending.map((item) => (
             <div className="expense-approval-row" key={item.id}>
               <span className="employee-person-cell">
@@ -577,17 +575,15 @@ function ExpenseDialog({
           </Button>
         </div>
         <form className="form-grid" onSubmit={submit}>
-          <label>
-            {t("Category")}
+          <Field label={t("Category")}>
             <select name="category">
               <option value="Sport">{t("Sport")}</option>
               <option value="Health">{t("Health")}</option>
               <option value="Education">{t("Education")}</option>
               <option value="Other">{t("Other")}</option>
             </select>
-          </label>
-          <label>
-            {t("Amount")}, {policy.currency}
+          </Field>
+          <Field label={`${t("Amount")}, ${policy.currency}`}>
             <input
               name="amount"
               type="number"
@@ -596,16 +592,14 @@ function ExpenseDialog({
               step="0.01"
               required
             />
-          </label>
+          </Field>
           <div className="span-two">
             <DateField name="expenseDate" label={t("Expense date")} required />
           </div>
-          <label className="span-two">
-            {t("Description")}
+          <Field label={t("Description")} className="span-two">
             <textarea name="description" rows={3} required />
-          </label>
-          <label className="span-two">
-            {t("Receipt file")} {policy.requiresReceipt && `(${t("required")})`}
+          </Field>
+          <Field label={t("Receipt file")} className="span-two">
             <input
               name="receipt"
               type="file"
@@ -617,13 +611,13 @@ function ExpenseDialog({
                 "PDF, DOCX, JPEG, PNG or WebP · maximum 10 MB. Stored privately.",
               )}
             </small>
-          </label>
+          </Field>
           <p className="muted span-two">
             {t("Policy")}: {money(policy.perRequestLimit, policy.currency)}{" "}
             {t("per request")}, {policy.maxRequestsPerYear}{" "}
             {t("requests per year")}.
           </p>
-          {error && <p className="form-error span-two">{error}</p>}
+          {error && <FormError className="span-two">{error}</FormError>}
           {busy && uploadNote && (
             <p className="upload-progress-note span-two">{uploadNote}</p>
           )}
@@ -682,8 +676,7 @@ function RejectReimbursementDialog({
             onSubmit(note.trim());
           }}
         >
-          <label className="span-two">
-            {t("Reason for rejection")}
+          <Field label={t("Reason for rejection")} className="span-two">
             <textarea
               value={note}
               onChange={(event) => setNote(event.target.value)}
@@ -691,7 +684,7 @@ function RejectReimbursementDialog({
               rows={4}
               required
             />
-          </label>
+          </Field>
           <div className="dialog-actions span-two">
             <Button type="button" variant="ghost" onClick={onClose}>
               {t("Cancel")}

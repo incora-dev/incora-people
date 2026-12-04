@@ -25,6 +25,7 @@ import { LinkButton } from "@/components/ui/LinkButton";
 import { Chip } from "@/components/ui/Chip";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Avatar } from "@/components/ui/Avatar";
+import { FormError } from "@/components/ui/FormError";
 
 type Balance = {
   id: number;
@@ -311,22 +312,18 @@ export function LeaveWorkspace({
             <span className="count-pill">{approvalRows.length}</span>
           </div>
           {emailIntentMissing && (
-            <p className="form-message error" role="alert">
+            <FormError>
               {t(
                 "This request has already been reviewed or is not available to you.",
               )}
-            </p>
+            </FormError>
           )}
           {reviewMessage && (
             <p className="form-message success" role="status">
               {reviewMessage}
             </p>
           )}
-          {reviewError && (
-            <p className="form-message error" role="alert">
-              {reviewError}
-            </p>
-          )}
+          {reviewError && <FormError>{reviewError}</FormError>}
           {approvalRows.length === 0 ? (
             <EmptyState icon={Check}>{t("You’re all caught up.")}</EmptyState>
           ) : (

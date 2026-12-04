@@ -24,6 +24,7 @@ import type { PollQuestion } from "@/modules/announcements/polls";
 import { Button } from "@/components/ui/Button";
 import { buttonClassName } from "@/components/ui/button-styles";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
+import { Field } from "@/components/ui/Field";
 
 export function HomeContentSettings({
   events: initialEvents,
@@ -479,8 +480,8 @@ export function HomeContentSettings({
                 imageFileId={editingAnnouncement.imageFileId}
                 t={t}
               />
-              <div className="home-admin-form-field">
-                <span>{t("Publication")}</span>
+              <div className="field">
+                <span className="field-label">{t("Publication")}</span>
                 <PublicationMode
                   mode={announcementScheduleMode}
                   onChange={setAnnouncementScheduleMode}
@@ -488,8 +489,7 @@ export function HomeContentSettings({
                 />
               </div>
               {announcementScheduleMode === "scheduled" && (
-                <label>
-                  <span>{t("Publication date and time")}</span>
+                <Field label={t("Publication date and time")}>
                   <input
                     name="publishedAt"
                     type="datetime-local"
@@ -498,16 +498,15 @@ export function HomeContentSettings({
                     )}
                     required
                   />
-                </label>
+                </Field>
               )}
-              <label>
-                <span>{t("Expire at")}</span>
+              <Field label={t("Expire at")}>
                 <input
                   name="expiresAt"
                   type="datetime-local"
                   defaultValue={inputDateTime(editingAnnouncement.expiresAt)}
                 />
-              </label>
+              </Field>
               <label className="inline-check">
                 <input
                   defaultChecked={editingAnnouncement.pinned}
@@ -542,8 +541,8 @@ export function HomeContentSettings({
               />
               <RichTextEditor name="body" />
               <AnnouncementImageField t={t} />
-              <div className="home-admin-form-field">
-                <span>{t("Publication")}</span>
+              <div className="field">
+                <span className="field-label">{t("Publication")}</span>
                 <PublicationMode
                   mode={announcementScheduleMode}
                   onChange={setAnnouncementScheduleMode}
@@ -551,8 +550,7 @@ export function HomeContentSettings({
                 />
               </div>
               {announcementScheduleMode === "scheduled" && (
-                <label>
-                  <span>{t("Publication date and time")}</span>
+                <Field label={t("Publication date and time")}>
                   <input
                     name="publishedAt"
                     type="datetime-local"
@@ -560,12 +558,11 @@ export function HomeContentSettings({
                     min={localDateTime()}
                     required
                   />
-                </label>
+                </Field>
               )}
-              <label>
-                <span>{t("Expire at")}</span>
+              <Field label={t("Expire at")}>
                 <input name="expiresAt" type="datetime-local" />
-              </label>
+              </Field>
               <label className="inline-check">
                 <input name="pinned" type="checkbox" /> {t("Pin announcement")}
               </label>

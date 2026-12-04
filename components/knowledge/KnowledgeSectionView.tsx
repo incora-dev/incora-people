@@ -16,6 +16,8 @@ import {
 } from "@/components/knowledge/KnowledgeWorkspace";
 import { Button } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
+import { Field } from "@/components/ui/Field";
+import { FormError } from "@/components/ui/FormError";
 
 type SectionDetail = Omit<
   KnowledgeSection,
@@ -218,7 +220,7 @@ export function KnowledgeSectionView({
           )}
         </div>
       </section>
-      {error && <p className="form-error">{t(error)}</p>}
+      {error && <FormError>{t(error)}</FormError>}
 
       {articleDialog && (
         <DialogBackdrop onClose={() => setArticleDialog(false)}>
@@ -227,19 +229,17 @@ export function KnowledgeSectionView({
             onSubmit={createArticle}
           >
             <h2>{t("New article")}</h2>
-            <label className="span-two">
-              {t("Title")}
+            <Field label={t("Title")} className="span-two">
               <input name="title" required autoFocus />
-            </label>
-            <label>
-              {t("Minimum access")}
+            </Field>
+            <Field label={t("Minimum access")}>
               <select name="minimumRole" defaultValue={section.minimumRole}>
                 <option value="employee">{t("employee")}</option>
                 <option value="manager">{t("manager")}</option>
                 <option value="hr_admin">{t("hr_admin")}</option>
                 <option value="super_admin">{t("super_admin")}</option>
               </select>
-            </label>
+            </Field>
             <label className="checkbox-field">
               <input name="published" type="checkbox" defaultChecked />
               {t("Publish now")}
@@ -269,7 +269,7 @@ export function KnowledgeSectionView({
                 placeholder={t("Write the article content…")}
               />
             </div>
-            {error && <p className="form-error span-two">{t(error)}</p>}
+            {error && <FormError className="span-two">{t(error)}</FormError>}
             <div className="dialog-actions span-two">
               <Button
                 type="button"
@@ -291,42 +291,38 @@ export function KnowledgeSectionView({
             onSubmit={saveSection}
           >
             <h2>{t("Edit section")}</h2>
-            <label className="span-two">
-              {t("Section title")}
+            <Field label={t("Section title")} className="span-two">
               <input
                 name="title"
                 defaultValue={section.title}
                 required
                 autoFocus
               />
-            </label>
-            <label className="span-two">
-              {t("Description")}
+            </Field>
+            <Field label={t("Description")} className="span-two">
               <textarea
                 name="description"
                 rows={3}
                 defaultValue={section.description}
               />
-            </label>
-            <label>
-              {t("Minimum access")}
+            </Field>
+            <Field label={t("Minimum access")}>
               <select name="minimumRole" defaultValue={section.minimumRole}>
                 <option value="employee">{t("employee")}</option>
                 <option value="manager">{t("manager")}</option>
                 <option value="hr_admin">{t("hr_admin")}</option>
                 <option value="super_admin">{t("super_admin")}</option>
               </select>
-            </label>
-            <label>
-              {t("Order")}
+            </Field>
+            <Field label={t("Order")}>
               <input
                 name="sortOrder"
                 type="number"
                 min="0"
                 defaultValue={section.sortOrder}
               />
-            </label>
-            {error && <p className="form-error span-two">{t(error)}</p>}
+            </Field>
+            {error && <FormError className="span-two">{t(error)}</FormError>}
             <div className="dialog-actions span-two knowledge-section-dialog-actions">
               <Button type="button" variant="danger" onClick={removeSection}>
                 <Trash2 size={15} /> {t("Delete section")}

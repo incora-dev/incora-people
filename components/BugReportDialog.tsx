@@ -6,6 +6,8 @@ import { useI18n } from "@/components/LocaleProvider";
 import { DialogBackdrop } from "@/components/ui/DialogBackdrop";
 import { validateBugScreenshot } from "@/modules/bugs/client-validation";
 import { Button } from "@/components/ui/Button";
+import { Field } from "@/components/ui/Field";
+import { FormError } from "@/components/ui/FormError";
 
 export function BugReportDialog({ onClose }: { onClose: () => void }) {
   const { t } = useI18n();
@@ -110,8 +112,7 @@ export function BugReportDialog({ onClose }: { onClose: () => void }) {
           </div>
         ) : (
           <form noValidate onSubmit={submit}>
-            <label>
-              <span>{t("Describe what happened")}</span>
+            <Field label={t("Describe what happened")}>
               <textarea
                 value={description}
                 onChange={(event) => setDescription(event.target.value)}
@@ -119,7 +120,7 @@ export function BugReportDialog({ onClose }: { onClose: () => void }) {
                 maxLength={3000}
                 required
               />
-            </label>
+            </Field>
             <div className="bug-upload-row">
               <label className="bug-upload">
                 <Camera size={18} aria-hidden="true" />
@@ -152,7 +153,7 @@ export function BugReportDialog({ onClose }: { onClose: () => void }) {
                 </Button>
               )}
             </div>
-            {message && <p className="form-message error">{message}</p>}
+            {message && <FormError>{message}</FormError>}
             <div className="dialog-actions">
               <Button type="button" variant="ghost" onClick={onClose}>
                 {t("Cancel")}

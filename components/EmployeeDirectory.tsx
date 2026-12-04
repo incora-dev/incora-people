@@ -45,6 +45,8 @@ import { Chip } from "@/components/ui/Chip";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import { Avatar } from "@/components/ui/Avatar";
+import { Field } from "@/components/ui/Field";
+import { FormError } from "@/components/ui/FormError";
 
 export function EmployeeDirectory({
   employees,
@@ -1005,10 +1007,9 @@ function ImportEmployeesDialog({ onClose }: { onClose: () => void }) {
               </span>
             </div>
           </div>
-          <label className="span-two">
-            {t("CSV file")}
+          <Field label={t("CSV file")} className="span-two">
             <input name="file" type="file" accept=".csv,text/csv" required />
-          </label>
+          </Field>
           <LinkButton
             variant="ghost"
             className="import-template-link"
@@ -1016,7 +1017,7 @@ function ImportEmployeesDialog({ onClose }: { onClose: () => void }) {
           >
             {t("Download CSV template")}
           </LinkButton>
-          {error && <p className="form-error span-two">{error}</p>}
+          {error && <FormError className="span-two">{error}</FormError>}
           {message && <p className="form-success span-two">{message}</p>}
           <div className="dialog-actions span-two">
             <Button type="button" variant="ghost" onClick={onClose}>
@@ -1289,11 +1290,7 @@ function AddEmployeeDialog({
                 {t("The email provider accepted the invitation for sending.")}
               </p>
             )}
-            {invitationError && (
-              <p className="form-error" role="alert">
-                {invitationError}
-              </p>
-            )}
+            {invitationError && <FormError>{invitationError}</FormError>}
             <div className="dialog-actions">
               {invitationStatus !== "sent" && (
                 <Button
@@ -1322,20 +1319,16 @@ function AddEmployeeDialog({
           </div>
         ) : (
           <form onSubmit={submit} className="form-grid">
-            <label>
-              {t("First name")}
+            <Field label={t("First name")}>
               <input name="firstName" required autoFocus />
-            </label>
-            <label>
-              {t("Last name")}
+            </Field>
+            <Field label={t("Last name")}>
               <input name="lastName" required />
-            </label>
-            <label className="span-two">
-              {t("Work email")}
+            </Field>
+            <Field label={t("Work email")} className="span-two">
               <input name="email" type="email" required />
-            </label>
-            <label>
-              {t("Job title")}
+            </Field>
+            <Field label={t("Job title")}>
               <select name="jobTitle" required defaultValue="">
                 <option value="" disabled>
                   {t("Select value")}
@@ -1346,10 +1339,9 @@ function AddEmployeeDialog({
                     <option key={item.id}>{item.label}</option>
                   ))}
               </select>
-            </label>
+            </Field>
             <OrgPlacementFields units={orgUnits} />
-            <label>
-              {t("Level")}
+            <Field label={t("Level")}>
               <select name="level" defaultValue="">
                 <option value="">{t("Not specified")}</option>
                 {referenceValues
@@ -1358,7 +1350,7 @@ function AddEmployeeDialog({
                     <option key={item.id}>{item.label}</option>
                   ))}
               </select>
-            </label>
+            </Field>
             <DateField
               name="startDate"
               label={t("Start date")}
@@ -1382,7 +1374,7 @@ function AddEmployeeDialog({
                 setProbationManuallySet(true);
               }}
             />
-            {error && <p className="form-error span-two">{error}</p>}
+            {error && <FormError className="span-two">{error}</FormError>}
             <div className="dialog-actions span-two">
               <Button type="button" variant="ghost" onClick={onClose}>
                 {t("Cancel")}

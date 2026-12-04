@@ -59,6 +59,8 @@ import { Button } from "@/components/ui/Button";
 import { Chip } from "@/components/ui/Chip";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Tabs } from "@/components/ui/Tabs";
+import { Field } from "@/components/ui/Field";
+import { FormError } from "@/components/ui/FormError";
 
 type IconType = ComponentType<{ size?: number }>;
 
@@ -546,11 +548,7 @@ function LeaveRequestsCard({
 
   return (
     <section className="panel employee-leave-section">
-      {error && (
-        <p className="form-message error" role="alert">
-          {error}
-        </p>
-      )}
+      {error && <FormError className="form-message">{error}</FormError>}
       <DataTable
         rows={rows}
         sizeRows={requests}
@@ -1031,13 +1029,7 @@ function LeaveAdjustmentDialog({
           </Button>
         </div>
         <form className="form-grid" onSubmit={submit}>
-          <label className="span-two">
-            <span>
-              {t("Amount")}
-              <span className="required-mark" aria-hidden="true">
-                *
-              </span>
-            </span>
+          <Field label={t("Amount")} className="span-two">
             <span className="employee-leave-amount">
               <input
                 inputMode="decimal"
@@ -1069,7 +1061,7 @@ function LeaveAdjustmentDialog({
                 "Positive adds days, negative writes them off. Whole or half days.",
               )}
             </small>
-          </label>
+          </Field>
           <div className="span-two">
             <DateField
               name="effectiveDateDisplay"
@@ -1079,10 +1071,9 @@ function LeaveAdjustmentDialog({
               onValueChange={setDate}
             />
           </div>
-          <label className="span-two">
-            {t("Comment")}
+          <Field label={t("Comment")} className="span-two">
             <textarea name="comment" rows={4} maxLength={500} />
-          </label>
+          </Field>
           <div className="span-two">
             <FileField
               name="file"
@@ -1094,15 +1085,9 @@ function LeaveAdjustmentDialog({
             />
           </div>
           {fileError && (
-            <p className="form-error span-two" role="alert">
-              {t(fileError)}
-            </p>
+            <FormError className="span-two">{t(fileError)}</FormError>
           )}
-          {error && (
-            <p className="form-error span-two" role="alert">
-              {error}
-            </p>
-          )}
+          {error && <FormError className="span-two">{error}</FormError>}
           <div className="dialog-actions span-two">
             <Button
               type="submit"

@@ -7,6 +7,8 @@ import { useI18n } from "@/components/LocaleProvider";
 import { DialogBackdrop } from "@/components/ui/DialogBackdrop";
 import { Button } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
+import { Field } from "@/components/ui/Field";
+import { FormError } from "@/components/ui/FormError";
 
 export type KnowledgeArticle = {
   id: number;
@@ -206,33 +208,29 @@ export function KnowledgeWorkspace({
             onSubmit={createSection}
           >
             <h2>{t("New section")}</h2>
-            <label className="span-two">
-              {t("Section title")}
+            <Field label={t("Section title")} className="span-two">
               <input name="title" required autoFocus />
-            </label>
-            <label className="span-two">
-              {t("Description")}
+            </Field>
+            <Field label={t("Description")} className="span-two">
               <textarea name="description" rows={3} />
-            </label>
-            <label>
-              {t("Minimum access")}
+            </Field>
+            <Field label={t("Minimum access")}>
               <select name="minimumRole" defaultValue="employee">
                 <option value="employee">{t("employee")}</option>
                 <option value="manager">{t("manager")}</option>
                 <option value="hr_admin">{t("hr_admin")}</option>
                 <option value="super_admin">{t("super_admin")}</option>
               </select>
-            </label>
-            <label>
-              {t("Order")}
+            </Field>
+            <Field label={t("Order")}>
               <input
                 name="sortOrder"
                 type="number"
                 min="0"
                 defaultValue="100"
               />
-            </label>
-            {error && <p className="form-error span-two">{t(error)}</p>}
+            </Field>
+            {error && <FormError className="span-two">{t(error)}</FormError>}
             <div className="dialog-actions span-two">
               <Button
                 type="button"

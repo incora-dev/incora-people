@@ -25,7 +25,7 @@ test("FileField renders a native named file input with hint and clear support", 
   assert.match(field, /t\("No file selected"\)/);
   assert.match(field, /"Clear selected file"/);
   assert.match(field, /addEventListener\("reset"/);
-  assert.match(css, /\.file-field-control:focus-within/);
+  assert.match(css, /\.file-field-control\):focus-within/);
   assert.match(translations, /"Clear selected file": "Очистити вибраний файл"/);
 });
 

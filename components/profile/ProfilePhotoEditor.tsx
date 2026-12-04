@@ -6,6 +6,7 @@ import { useI18n } from "@/components/LocaleProvider";
 import { DialogBackdrop } from "@/components/ui/DialogBackdrop";
 import { calculateSquareCrop } from "@/modules/files/image-crop";
 import { Button } from "@/components/ui/Button";
+import { FormError } from "@/components/ui/FormError";
 
 const OUTPUT_SIZE = 800;
 
@@ -170,7 +171,7 @@ export function ProfilePhotoEditor({
           <output>{Math.round(zoom * 100)}%</output>
         </label>
 
-        {error && <p className="form-error">{error}</p>}
+        {error && <FormError>{error}</FormError>}
         <footer>
           <Button variant="ghost" type="button" onClick={reset}>
             <RotateCcw size={15} /> {t("Reset")}

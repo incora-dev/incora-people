@@ -6,6 +6,7 @@ import { useI18n } from "@/components/LocaleProvider";
 import { Button } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Avatar } from "@/components/ui/Avatar";
+import { FormError } from "@/components/ui/FormError";
 
 export type AnnouncementEngagementDto = {
   comments: {
@@ -150,7 +151,7 @@ export function AnnouncementEngagement({
           </div>
         </form>
       )}
-      {error && <p className="form-error">{error}</p>}
+      {error && <FormError>{error}</FormError>}
     </section>
   );
 }

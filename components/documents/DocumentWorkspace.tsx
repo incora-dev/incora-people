@@ -7,6 +7,8 @@ import { FilePreviewDialog } from "@/components/ui/FilePreviewDialog";
 import { Button } from "@/components/ui/Button";
 import { LinkButton } from "@/components/ui/LinkButton";
 import { EmptyState } from "@/components/ui/EmptyState";
+import { Field } from "@/components/ui/Field";
+import { FormError } from "@/components/ui/FormError";
 type FolderRow = { id: number; name: string; description: string };
 type DocumentRow = {
   id: number;
@@ -137,19 +139,16 @@ export function DocumentWorkspace({
             <h2>{t(open === "folder" ? "New folder" : "Upload document")}</h2>
             {open === "folder" ? (
               <>
-                <label className="span-two">
-                  {t("Name")}
+                <Field label={t("Name")} className="span-two">
                   <input name="name" autoFocus required />
-                </label>
-                <label className="span-two">
-                  {t("Description")}
+                </Field>
+                <Field label={t("Description")} className="span-two">
                   <textarea name="description" rows={3} />
-                </label>
+                </Field>
               </>
             ) : (
               <>
-                <label>
-                  {t("Folder")}
+                <Field label={t("Folder")}>
                   <select name="folderId" required>
                     {folders.map((folder) => (
                       <option value={folder.id} key={folder.id}>
@@ -157,23 +156,21 @@ export function DocumentWorkspace({
                       </option>
                     ))}
                   </select>
-                </label>
-                <label>
-                  {t("Title")}
+                </Field>
+                <Field label={t("Title")}>
                   <input name="title" />
-                </label>
-                <label className="span-two">
-                  {t("File")}
+                </Field>
+                <Field label={t("File")} className="span-two">
                   <input
                     name="file"
                     type="file"
                     accept=".pdf,.docx,.jpg,.jpeg,.png,.webp"
                     required
                   />
-                </label>
+                </Field>
               </>
             )}
-            {error && <p className="form-error">{t(error)}</p>}
+            {error && <FormError>{t(error)}</FormError>}
             <div className="dialog-actions">
               <Button
                 type="button"

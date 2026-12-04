@@ -39,6 +39,8 @@ import {
 import { Button } from "@/components/ui/Button";
 import { Chip } from "@/components/ui/Chip";
 import { EmptyState } from "@/components/ui/EmptyState";
+import { Field } from "@/components/ui/Field";
+import { FormError } from "@/components/ui/FormError";
 
 type Person = {
   id: number;
@@ -1046,11 +1048,7 @@ export function OneOnOneWorkspace({
           <CheckCircle2 size={14} /> {message}
         </p>
       )}
-      {error && (
-        <p className="form-error" role="alert">
-          {t(error)}
-        </p>
-      )}
+      {error && <FormError>{t(error)}</FormError>}
 
       <section
         ref={scheduleSectionRef}
@@ -1554,8 +1552,7 @@ export function OneOnOneWorkspace({
             onSubmit={submitPlan}
           >
             <h2>{t("Set up one-on-one")}</h2>
-            <label className="span-two">
-              {t("Employee")}
+            <Field label={t("Employee")} className="span-two">
               <SearchableEmployeeSelect
                 name="employeeId"
                 options={people}
@@ -1565,9 +1562,8 @@ export function OneOnOneWorkspace({
                 searchPlaceholder={t("Search by name or position")}
                 emptyLabel={t("No employees found.")}
               />
-            </label>
-            <label>
-              {t("Cadence in days")}
+            </Field>
+            <Field label={t("Cadence in days")}>
               <input
                 name="cadenceDays"
                 type="number"
@@ -1576,7 +1572,7 @@ export function OneOnOneWorkspace({
                 defaultValue="30"
                 required
               />
-            </label>
+            </Field>
             <div className="dialog-actions span-two">
               <Button
                 type="button"
@@ -1613,8 +1609,7 @@ export function OneOnOneWorkspace({
               value={editingPlan.dueAt}
               required
             />
-            <label>
-              {t("Recurrence in days")}
+            <Field label={t("Recurrence in days")}>
               <input
                 name="cadenceDays"
                 type="number"
@@ -1623,7 +1618,7 @@ export function OneOnOneWorkspace({
                 defaultValue={editingPlan.cadenceDays}
                 required
               />
-            </label>
+            </Field>
             <div className="dialog-actions span-two">
               <Button
                 type="button"
@@ -1652,25 +1647,22 @@ export function OneOnOneWorkspace({
                 ? t("Edit conversation")
                 : t("Record conversation")}
             </h2>
-            <label className="span-two">
-              {t("Employee")}
+            <Field label={t("Employee")} className="span-two">
               <input
                 value={`${personName(activeMeetingEmployee)} · ${activeMeetingEmployee.jobTitle}`}
                 readOnly
               />
-            </label>
+            </Field>
             <DateField
               name="heldAt"
               label={t("Feedback date")}
               value={editingMeeting?.heldAt.slice(0, 10) ?? localDateKey()}
               required
             />
-            <label>
-              {t("Manager / author")}
+            <Field label={t("Manager / author")}>
               <input value={currentName} readOnly />
-            </label>
-            <label>
-              {t("Risk status")}
+            </Field>
+            <Field label={t("Risk status")}>
               <select
                 name="riskStatus"
                 defaultValue={editingMeeting?.riskStatus ?? ""}
@@ -1681,9 +1673,8 @@ export function OneOnOneWorkspace({
                 <option value="high_risk">{t("High Risk")}</option>
                 <option value="problem">{t("Problem")}</option>
               </select>
-            </label>
-            <label>
-              {t("Recurrence in days")}
+            </Field>
+            <Field label={t("Recurrence in days")}>
               <input
                 name="cadenceDays"
                 type="number"
@@ -1698,34 +1689,31 @@ export function OneOnOneWorkspace({
                 disabled={Boolean(editingMeeting)}
                 required
               />
-            </label>
-            <label className="span-two">
-              {t("Reason")}
+            </Field>
+            <Field label={t("Reason")} className="span-two">
               <textarea
                 name="reason"
                 rows={2}
                 maxLength={4000}
                 defaultValue={editingMeeting?.reason ?? ""}
               />
-            </label>
-            <label className="span-two">
-              {t("Feedback")}
+            </Field>
+            <Field label={t("Feedback")} className="span-two">
               <textarea
                 name="feedback"
                 rows={3}
                 maxLength={8000}
                 defaultValue={editingMeeting?.feedback ?? ""}
               />
-            </label>
-            <label className="span-two">
-              {t("Ways to solve")}
+            </Field>
+            <Field label={t("Ways to solve")} className="span-two">
               <textarea
                 name="waysToSolve"
                 rows={3}
                 maxLength={8000}
                 defaultValue={editingMeeting?.waysToSolve ?? ""}
               />
-            </label>
+            </Field>
             <div className="one-on-one-note-editors span-two">
               <h3>{t("Conversation notes")}</h3>
               <p>
@@ -1768,8 +1756,7 @@ export function OneOnOneWorkspace({
                                   "Choose the employee, team members and/or other people who can read this note.",
                                 )}
                         </p>
-                        <label>
-                          {t("Note text")}
+                        <Field label={t("Note text")}>
                           <textarea
                             rows={4}
                             value={draft?.body ?? ""}
@@ -1780,7 +1767,7 @@ export function OneOnOneWorkspace({
                               })
                             }
                           />
-                        </label>
+                        </Field>
                         {type === "selected_recipients" && (
                           <div className="one-on-one-recipient-list">
                             <strong>{t("Select people")}</strong>
@@ -1940,11 +1927,7 @@ export function OneOnOneWorkspace({
                 );
               })}
             </div>
-            {error && (
-              <p className="form-error span-two" role="alert">
-                {t(error)}
-              </p>
-            )}
+            {error && <FormError className="span-two">{t(error)}</FormError>}
             {savedMeetingId && !editingMeeting && (
               <p className="one-on-one-saved-hint span-two">
                 {t(

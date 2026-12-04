@@ -4,6 +4,7 @@ import { useState } from "react";
 import { ChevronDown, ChevronRight, Search, X } from "lucide-react";
 import { useI18n } from "@/components/LocaleProvider";
 import { Avatar } from "@/components/ui/Avatar";
+import { Checkbox } from "@/components/ui/Checkbox";
 import { EmptyState } from "@/components/ui/EmptyState";
 import {
   countAssetFilters,
@@ -175,16 +176,14 @@ export function AssetFilterMenu({
             ) : (
               <span className="asset-filter-expand" />
             ))}
-          <label>
-            <input
-              type="checkbox"
-              checked={selected}
-              onChange={() =>
-                update(group.key, {
-                  values: toggle(filters[group.key].values, option.value),
-                })
-              }
-            />
+          <Checkbox
+            checked={selected}
+            onChange={() =>
+              update(group.key, {
+                values: toggle(filters[group.key].values, option.value),
+              })
+            }
+          >
             {option.avatarName !== undefined && (
               <Avatar
                 size="sm"
@@ -198,7 +197,7 @@ export function AssetFilterMenu({
               {option.label}
               {option.hint && <small>{option.hint}</small>}
             </span>
-          </label>
+          </Checkbox>
         </div>
         {isOpen && children.length > 0 && (
           <ul>{children.map((child) => renderOption(group, child, true))}</ul>

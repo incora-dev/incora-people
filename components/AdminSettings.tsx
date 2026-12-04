@@ -29,6 +29,7 @@ import {
 } from "@/components/admin/AuditSettings";
 import { useI18n } from "@/components/LocaleProvider";
 import { DataTable, type DataTableColumn } from "@/components/ui/DataTable";
+import { Checkbox } from "@/components/ui/Checkbox";
 import { Button } from "@/components/ui/Button";
 import { LinkButton } from "@/components/ui/LinkButton";
 import { Chip } from "@/components/ui/Chip";
@@ -267,30 +268,26 @@ export function AdminSettings({
         grow: 1,
         align: "center",
         cell: (policy) => (
-          <label className="permission-check" data-label={t(label)}>
-            <input
-              type="checkbox"
-              checked={policy[key]}
-              aria-label={`${t(label)} · ${policy.label}`}
-              disabled={
-                policy.role === "super_admin" ||
-                (policy.role === "hr_admin" && key === "manageSettings") ||
-                (key === "manageInventory" && policy.role !== "hr_admin")
-              }
-              onChange={(event) =>
-                setPolicies((items) =>
-                  items.map((item) =>
-                    item.id === policy.id
-                      ? { ...item, [key]: event.target.checked }
-                      : item,
-                  ),
-                )
-              }
-            />
-            <span>
-              <Check size={12} />
-            </span>
-          </label>
+          <Checkbox
+            className="permission-check"
+            data-label={t(label)}
+            checked={policy[key]}
+            aria-label={`${t(label)} · ${policy.label}`}
+            disabled={
+              policy.role === "super_admin" ||
+              (policy.role === "hr_admin" && key === "manageSettings") ||
+              (key === "manageInventory" && policy.role !== "hr_admin")
+            }
+            onChange={(event) =>
+              setPolicies((items) =>
+                items.map((item) =>
+                  item.id === policy.id
+                    ? { ...item, [key]: event.target.checked }
+                    : item,
+                ),
+              )
+            }
+          />
         ),
       })),
     ],
@@ -386,26 +383,18 @@ export function AdminSettings({
         sortValue: (person) => (person.manageProjects ? 1 : 0),
         exportValue: (person) => (person.manageProjects ? t("Yes") : t("No")),
         cell: (person) => (
-          <label
+          <Checkbox
             className="project-access-toggle"
             data-label={t("Project manager access")}
-          >
-            <input
-              type="checkbox"
-              checked={person.manageProjects}
-              disabled={
-                person.role === "super_admin" &&
-                currentUserRole !== "super_admin"
-              }
-              aria-label={`${t("Project manager access for")} ${personName(person)}`}
-              onChange={(event) =>
-                changeRole(person.userId, person.role, event.target.checked)
-              }
-            />
-            <span>
-              <Check size={12} />
-            </span>
-          </label>
+            checked={person.manageProjects}
+            disabled={
+              person.role === "super_admin" && currentUserRole !== "super_admin"
+            }
+            aria-label={`${t("Project manager access for")} ${personName(person)}`}
+            onChange={(event) =>
+              changeRole(person.userId, person.role, event.target.checked)
+            }
+          />
         ),
       },
     ],

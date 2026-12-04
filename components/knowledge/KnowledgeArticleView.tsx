@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import { useI18n } from "@/components/LocaleProvider";
 import { DialogActions, DialogBackdrop } from "@/components/ui/Dialog";
+import { Checkbox } from "@/components/ui/Checkbox";
 import { FilePreviewDialog } from "@/components/ui/FilePreviewDialog";
 import {
   SearchableSelect,
@@ -287,14 +288,9 @@ export function KnowledgeArticleView({
                 <option value="super_admin">{t("super_admin")}</option>
               </select>
             </Field>
-            <label className="checkbox-field">
-              <input
-                name="published"
-                type="checkbox"
-                defaultChecked={article.published}
-              />
+            <Checkbox name="published" defaultChecked={article.published}>
               {t("Publish now")}
-            </label>
+            </Checkbox>
             <div className="span-two">
               <SearchableSelect
                 multiOptions

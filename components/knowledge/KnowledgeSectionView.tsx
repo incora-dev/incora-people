@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { ArrowLeft, ChevronRight, Pencil, Plus, Trash2 } from "lucide-react";
 import { useI18n } from "@/components/LocaleProvider";
 import { DialogActions, DialogBackdrop } from "@/components/ui/Dialog";
+import { Checkbox } from "@/components/ui/Checkbox";
 import {
   SearchableSelect,
   employeeSelectOptions,
@@ -242,10 +243,9 @@ export function KnowledgeSectionView({
                 <option value="super_admin">{t("super_admin")}</option>
               </select>
             </Field>
-            <label className="checkbox-field">
-              <input name="published" type="checkbox" defaultChecked />
+            <Checkbox name="published" defaultChecked>
               {t("Publish now")}
-            </label>
+            </Checkbox>
             <div className="span-two">
               <SearchableSelect
                 multiOptions

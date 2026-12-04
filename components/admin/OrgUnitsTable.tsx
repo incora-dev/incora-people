@@ -1,9 +1,10 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Check, Save, Search } from "lucide-react";
+import { Save, Search } from "lucide-react";
 import { useI18n } from "@/components/LocaleProvider";
 import { DataTable, type DataTableColumn } from "@/components/ui/DataTable";
+import { Checkbox } from "@/components/ui/Checkbox";
 import { Button } from "@/components/ui/Button";
 import type { OrgUnitDto, ReportingPersonDto } from "@/modules/admin/types";
 
@@ -278,21 +279,15 @@ export function OrgUnitsTable({
         align: "center",
         sortValue: (unit) => (unit.active ? 1 : 0),
         cell: (unit) => (
-          <label className="compact-switch org-unit-active">
-            <input
-              type="checkbox"
-              checked={draftOf(unit).active}
-              disabled={busy.includes(unit.id)}
-              aria-label={`${t("Active")} · ${unit.name}`}
-              onChange={(event) =>
-                update(unit, { active: event.target.checked })
-              }
-            />
-            <span className="compact-switch-box" aria-hidden="true">
-              <Check size={12} />
-            </span>
+          <Checkbox
+            className="org-unit-active"
+            checked={draftOf(unit).active}
+            disabled={busy.includes(unit.id)}
+            aria-label={`${t("Active")} · ${unit.name}`}
+            onChange={(event) => update(unit, { active: event.target.checked })}
+          >
             <span className="org-unit-active-label">{t("Active")}</span>
-          </label>
+          </Checkbox>
         ),
       },
     ],

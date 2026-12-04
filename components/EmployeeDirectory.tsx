@@ -15,11 +15,21 @@ import {
   X,
 } from "lucide-react";
 import { useI18n } from "@/components/LocaleProvider";
-import { DataTable } from "@/components/ui/DataTable/DataTable";
-import type {
-  DataTableColumn,
-  DataTableSort,
-} from "@/components/ui/DataTable/types";
+import {
+  DataTable,
+  type DataTableColumn,
+  type DataTableSort,
+} from "@/components/ui/DataTable";
+import { DialogBackdrop } from "@/components/ui/DialogBackdrop";
+import { DateField } from "@/components/ui/DateField";
+import { Button } from "@/components/ui/Button";
+import { LinkButton } from "@/components/ui/LinkButton";
+import { Chip } from "@/components/ui/Chip";
+import { EmptyState } from "@/components/ui/EmptyState";
+import { SegmentedControl } from "@/components/ui/SegmentedControl";
+import { Avatar } from "@/components/ui/Avatar";
+import { Field } from "@/components/ui/Field";
+import { FormError } from "@/components/ui/FormError";
 import type { EmployeeDirectoryItem } from "@/modules/people/types";
 import { AdvancedEmployeeFilters } from "@/components/AdvancedEmployeeFilters";
 import { formatEmployeeTenure, tenureYears } from "@/modules/people/tenure";
@@ -34,19 +44,9 @@ import {
   type EmployeeDirectoryLifecycleFilter,
 } from "@/modules/people/directory";
 import type { OrgUnitDto, ReferenceValueDto } from "@/modules/admin/types";
-import { DialogBackdrop } from "@/components/ui/DialogBackdrop";
 import { formatCount } from "@/lib/i18n";
-import { DateField } from "@/components/ui/DateField";
 import { OrgPlacementFields } from "@/components/OrgPlacementFields";
 import { addCalendarMonths } from "@/modules/people/dates";
-import { Button } from "@/components/ui/Button";
-import { LinkButton } from "@/components/ui/LinkButton";
-import { Chip } from "@/components/ui/Chip";
-import { EmptyState } from "@/components/ui/EmptyState";
-import { SegmentedControl } from "@/components/ui/SegmentedControl";
-import { Avatar } from "@/components/ui/Avatar";
-import { Field } from "@/components/ui/Field";
-import { FormError } from "@/components/ui/FormError";
 
 export function EmployeeDirectory({
   employees,

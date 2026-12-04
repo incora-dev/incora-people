@@ -21,8 +21,7 @@ import type {
   CompanyLinkDto,
 } from "@/modules/admin/types";
 import type { PollQuestion } from "@/modules/announcements/polls";
-import { Button } from "@/components/ui/Button";
-import { buttonClassName } from "@/components/ui/button-styles";
+import { Button, buttonClassName } from "@/components/ui/Button";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import { Field } from "@/components/ui/Field";
 

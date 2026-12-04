@@ -5,10 +5,10 @@ import { X } from "lucide-react";
 import { useI18n } from "@/components/LocaleProvider";
 import { DialogBackdrop } from "@/components/ui/DialogBackdrop";
 import { DateField } from "@/components/ui/DateField";
-import { formatCount } from "@/lib/i18n";
 import { Button } from "@/components/ui/Button";
 import { Field } from "@/components/ui/Field";
 import { FormError } from "@/components/ui/FormError";
+import { formatCount } from "@/lib/i18n";
 
 export type LeaveRequestBalance = {
   id: number;

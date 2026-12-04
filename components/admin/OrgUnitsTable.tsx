@@ -3,10 +3,9 @@
 import { useMemo, useState } from "react";
 import { Check, Save, Search } from "lucide-react";
 import { useI18n } from "@/components/LocaleProvider";
-import { DataTable } from "@/components/ui/DataTable/DataTable";
-import type { DataTableColumn } from "@/components/ui/DataTable/types";
-import type { OrgUnitDto, ReportingPersonDto } from "@/modules/admin/types";
+import { DataTable, type DataTableColumn } from "@/components/ui/DataTable";
 import { Button } from "@/components/ui/Button";
+import type { OrgUnitDto, ReportingPersonDto } from "@/modules/admin/types";
 
 // Select and input values; "" means none.
 type UnitDraft = {

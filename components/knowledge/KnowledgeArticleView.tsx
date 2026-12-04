@@ -13,19 +13,21 @@ import {
 } from "lucide-react";
 import { useI18n } from "@/components/LocaleProvider";
 import { DialogBackdrop } from "@/components/ui/DialogBackdrop";
-import { RichTextEditor } from "@/components/admin/RichTextEditor";
 import { FilePreviewDialog } from "@/components/ui/FilePreviewDialog";
-import { SearchableMultiSelect } from "@/components/ui/SearchableMultiSelect";
-import { employeeMultiSelectOptions } from "@/components/ui/SearchableEmployeeSelect";
+import {
+  SearchableSelect,
+  employeeSelectOptions,
+} from "@/components/ui/SearchableSelect";
+import { Button } from "@/components/ui/Button";
+import { LinkButton } from "@/components/ui/LinkButton";
+import { Field } from "@/components/ui/Field";
+import { FormError } from "@/components/ui/FormError";
+import { RichTextEditor } from "@/components/admin/RichTextEditor";
 import {
   KnowledgeArticle,
   normalizeBody,
 } from "@/components/knowledge/KnowledgeWorkspace";
 import { isRichKnowledgeBody } from "@/modules/knowledge/body";
-import { Button } from "@/components/ui/Button";
-import { LinkButton } from "@/components/ui/LinkButton";
-import { Field } from "@/components/ui/Field";
-import { FormError } from "@/components/ui/FormError";
 
 export function KnowledgeArticleView({
   article: initialArticle,
@@ -44,7 +46,7 @@ export function KnowledgeArticleView({
   const { t } = useI18n();
   const router = useRouter();
   const employeeMultiSelect = useMemo(
-    () => employeeMultiSelectOptions(employeeOptions),
+    () => employeeSelectOptions(employeeOptions),
     [employeeOptions],
   );
   const [article, setArticle] = useState(initialArticle);
@@ -294,7 +296,8 @@ export function KnowledgeArticleView({
               {t("Publish now")}
             </label>
             <div className="span-two">
-              <SearchableMultiSelect
+              <SearchableSelect
+                multiOptions
                 name="sharedEmployeeIds"
                 options={employeeMultiSelect}
                 defaultValue={article.sharedEmployeeIds}

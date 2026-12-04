@@ -101,7 +101,7 @@ export function CalendarWorkspace({
           }).format(month)}
         </strong>
         <select
-          className="compact-control push-right"
+          className="push-right"
           aria-label={t("Department")}
           value={department}
           onChange={(event) => setDepartment(event.target.value)}

@@ -14,14 +14,14 @@ import {
 } from "lucide-react";
 import { useI18n } from "@/components/LocaleProvider";
 import { useDismissibleLayer } from "@/components/ui/useDismissibleLayer";
+import { Button } from "@/components/ui/Button";
+import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import type {
   BreakEntryDto as BreakEntry,
   TimeEntryDto as Entry,
 } from "@/modules/time/types";
 
 import { formatTimeInZone } from "@/modules/shared/date";
-import { Button } from "@/components/ui/Button";
-import { SegmentedControl } from "@/components/ui/SegmentedControl";
 
 export function GlobalTimeControl() {
   const { t } = useI18n();

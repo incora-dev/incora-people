@@ -16,16 +16,16 @@ import {
   Users,
 } from "lucide-react";
 import { useI18n } from "@/components/LocaleProvider";
-import { DataTable } from "@/components/ui/DataTable/DataTable";
-import type {
-  DataTableColumn,
-  DataTableRowAction,
-} from "@/components/ui/DataTable/types";
-import type { TeamTimesheetRowDto } from "@/modules/time/types";
+import {
+  DataTable,
+  type DataTableColumn,
+  type DataTableRowAction,
+} from "@/components/ui/DataTable";
 import { Button } from "@/components/ui/Button";
 import { LinkButton } from "@/components/ui/LinkButton";
 import { Chip } from "@/components/ui/Chip";
 import { Avatar } from "@/components/ui/Avatar";
+import type { TeamTimesheetRowDto } from "@/modules/time/types";
 
 type Row = TeamTimesheetRowDto;
 

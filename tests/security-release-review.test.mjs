@@ -323,7 +323,7 @@ test("DateField calendar dates stay ISO and reject impossible dates", async () =
     contracts,
     updateRoute,
   ] = await Promise.all([
-    source("components/ui/DateField.tsx"),
+    source("components/ui/DateField/DateField.tsx"),
     source("modules/people/dates.ts"),
     source("components/EmployeeDirectory.tsx"),
     source("components/EmployeeProfileRecords.tsx"),

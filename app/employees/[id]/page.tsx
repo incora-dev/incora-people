@@ -1,5 +1,8 @@
 import type { Metadata } from "next";
 import { Avatar } from "@/components/ui/Avatar";
+import { buttonClassName } from "@/components/ui/Button";
+import { Chip } from "@/components/ui/Chip";
+import { EmptyState } from "@/components/ui/EmptyState";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import {
@@ -87,9 +90,6 @@ import {
   canReadEmployeePrivateDetails,
   toEmployeeEditDto,
 } from "@/modules/people/privacy";
-import { buttonClassName } from "@/components/ui/button-styles";
-import { Chip } from "@/components/ui/Chip";
-import { EmptyState } from "@/components/ui/EmptyState";
 
 export const metadata: Metadata = { title: "Employee profile" };
 

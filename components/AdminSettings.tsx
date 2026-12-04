@@ -28,8 +28,13 @@ import {
   type AuditEventDto,
 } from "@/components/admin/AuditSettings";
 import { useI18n } from "@/components/LocaleProvider";
-import { DataTable } from "@/components/ui/DataTable/DataTable";
-import type { DataTableColumn } from "@/components/ui/DataTable/types";
+import { DataTable, type DataTableColumn } from "@/components/ui/DataTable";
+import { Button } from "@/components/ui/Button";
+import { LinkButton } from "@/components/ui/LinkButton";
+import { Chip } from "@/components/ui/Chip";
+import { TabLink, TabNav } from "@/components/ui/TabNav";
+import { Avatar } from "@/components/ui/Avatar";
+import { Field } from "@/components/ui/Field";
 import {
   BalanceDialog,
   ExpensePolicySettings,
@@ -55,12 +60,6 @@ import type {
   TimeProjectDto as TimeProject,
 } from "@/modules/admin/types";
 import type { IntegrityCheck } from "@/modules/admin/integrity";
-import { Button } from "@/components/ui/Button";
-import { LinkButton } from "@/components/ui/LinkButton";
-import { Chip } from "@/components/ui/Chip";
-import { TabLink, TabNav } from "@/components/ui/TabNav";
-import { Avatar } from "@/components/ui/Avatar";
-import { Field } from "@/components/ui/Field";
 
 const permissionColumns = [
   ["managePeople", "Manage people"],

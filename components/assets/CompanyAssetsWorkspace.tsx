@@ -5,11 +5,15 @@ import { useRouter } from "next/navigation";
 import { Eye, Filter, Search, UserCog, Wrench, X } from "lucide-react";
 import { useI18n } from "@/components/LocaleProvider";
 import { useDismissibleLayer } from "@/components/ui/useDismissibleLayer";
-import { DataTable } from "@/components/ui/DataTable/DataTable";
-import type {
-  DataTableColumn,
-  DataTableSortOption,
-} from "@/components/ui/DataTable/types";
+import {
+  DataTable,
+  type DataTableColumn,
+  type DataTableSortOption,
+} from "@/components/ui/DataTable";
+import { type EmployeeSelectOption } from "@/components/ui/SearchableSelect";
+import { Button } from "@/components/ui/Button";
+import { SegmentedControl } from "@/components/ui/SegmentedControl";
+import { Avatar } from "@/components/ui/Avatar";
 import { AssetDetailsDialog } from "@/components/assets/AssetDetailsDialog";
 import {
   AssetAccessDialog,
@@ -27,10 +31,6 @@ import {
   type AssetFilters,
 } from "@/modules/assets/filter-options";
 import type { AssetRegisterItem } from "@/modules/assets/register";
-import type { EmployeeSelectOption } from "@/components/ui/SearchableEmployeeSelect";
-import { Button } from "@/components/ui/Button";
-import { SegmentedControl } from "@/components/ui/SegmentedControl";
-import { Avatar } from "@/components/ui/Avatar";
 
 type Asset = AssetRegisterItem;
 type Scope = "company" | "mine";

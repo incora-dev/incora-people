@@ -1,0 +1,470 @@
+.data-table-view-menu {
+  padding: 6px;
+  font-size: var(--text-xs);
+}
+
+.data-table-sort-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 4px 4px 8px;
+  border-radius: 8px;
+  background: #f5f6f8;
+  white-space: nowrap;
+}
+
+.data-table-sort-row > svg {
+  color: var(--muted);
+}
+
+.data-table-sort-row > span {
+  margin-right: auto;
+  padding-right: 16px;
+}
+
+.data-table-sort-direction {
+  display: flex;
+  gap: 2px;
+  padding: 2px;
+  border-radius: 7px;
+  background: #e9edf2;
+}
+
+.data-table-sort-direction button {
+  display: grid;
+  width: 26px;
+  height: 24px;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.data-table-sort-direction button.active {
+  background: #fff;
+  box-shadow: 0 1px 2px rgb(15 23 42 / 10%);
+  color: var(--ink);
+}
+
+.data-table-sort-field {
+  position: relative;
+}
+
+.data-table-sort-field > button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 8px 0 10px;
+  border: 0;
+  border-radius: 7px;
+  background: #e9edf2;
+  color: var(--ink);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.data-table-sort-list {
+  position: absolute;
+  z-index: 2;
+  top: calc(100% + 8px);
+  right: 0;
+  display: grid;
+  gap: 2px;
+  min-width: 190px;
+  margin: 0;
+  padding: 5px;
+  border: 1px solid #dfdfdc;
+  border-radius: 9px;
+  background: #fff;
+  box-shadow: 0 14px 40px rgba(24, 24, 26, 0.14);
+  list-style: none;
+}
+
+.data-table-sort-list button {
+  position: relative;
+  width: 100%;
+  padding: 7px 10px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.data-table-sort-list button:hover {
+  background: #f5f6f8;
+}
+
+.data-table-sort-list button.active {
+  background: #fdf6d8;
+}
+
+.data-table-sort-list button.active::before {
+  position: absolute;
+  top: 6px;
+  bottom: 6px;
+  left: -5px;
+  width: 3px;
+  border-radius: 2px;
+  background: var(--incora-yellow);
+  content: "";
+}
+
+.data-table-column-list {
+  display: grid;
+  gap: 2px;
+}
+
+.data-table-sort-row + .data-table-column-list {
+  margin-top: 6px;
+}
+
+.data-table-column-list strong {
+  padding: 4px 6px;
+  color: var(--muted);
+  font-size: var(--text-xs);
+  text-transform: uppercase;
+}
+
+.data-table-column-list button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 8px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.data-table-column-list button:hover {
+  background: #f5f5f2;
+}
+
+.data-table-check {
+  display: grid;
+  width: 16px;
+  height: 16px;
+  place-items: center;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: #fff;
+}
+
+.data-table-column-list [aria-pressed="true"] > .data-table-check {
+  border-color: var(--incora-yellow);
+  background: var(--incora-yellow);
+}
+
+.data-table-export-menu {
+  display: grid;
+  gap: 4px;
+  min-width: 200px;
+  font-size: var(--text-xs);
+}
+
+.data-table-export-menu button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 8px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.data-table-export-menu button:hover {
+  background: #f5f5f2;
+}
+
+/* DataTable (components/ui/DataTable): CSS grid with table roles. Narrow
+   screens scroll the table sideways and never turn rows into cards; a
+   column hides only where the page sets its hideBelow. */
+/* --data-table-inset: side padding of the first and last cells, so a page
+   can line the table up with its panel heading. */
+.data-table-panel {
+  --data-table-row-height: 48px;
+  min-width: 0;
+}
+
+.data-table-compact {
+  --data-table-row-height: 36px;
+}
+
+.data-table-scroll {
+  overflow-x: auto;
+}
+
+/* One grid for the whole table; header and rows are subgrids, so columns
+   size to the widest cell in any row and stay aligned. The table fills its
+   panel, but never gets narrower than its columns content: on a narrow
+   screen it scrolls sideways instead of stretching the first column, and
+   rows stay as wide as their cells. */
+.data-table {
+  display: grid;
+  width: max(100%, var(--data-table-min-width, 0px));
+  min-width: max-content;
+  font-size: var(--text-xs);
+}
+
+.data-table-head,
+.data-table-row {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  align-items: center;
+}
+
+.data-table-head > span,
+.data-table-row > span {
+  display: flex;
+  min-width: 0;
+  align-self: stretch;
+  align-items: center;
+  padding: 0 10px;
+}
+
+/* Same 15px side inset as the toolbar above. */
+.data-table-head > span:first-child,
+.data-table-row > span:first-child {
+  padding-left: var(--data-table-inset, 15px);
+}
+
+.data-table-head > span:last-child,
+.data-table-row > span:last-child,
+.data-table-row > span:has(+ .data-table-row-details) {
+  padding-right: var(--data-table-inset, 15px);
+}
+
+/* rowDetails: a line under the row across every column. Its text wraps and
+   never widens the columns. */
+.data-table-row > .data-table-row-details {
+  display: block;
+  grid-column: 1 / -1;
+  align-self: start;
+  padding: 0 var(--data-table-inset, 15px) 10px;
+  contain: inline-size;
+}
+
+.data-table-head {
+  min-height: 42px;
+  border-bottom: 1px solid var(--line);
+  background: #fafafa;
+  color: #60636a;
+  font-family: var(--font-inter), sans-serif;
+  font-size: var(--text-table-head);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.data-table-row {
+  min-height: var(--data-table-row-height);
+  border-bottom: 1px solid #f0f0ed;
+  background: #fff;
+  transition: background 140ms ease;
+}
+
+/* Invisible rows that only size the columns (see sizingRowsFor). */
+.data-table-row.data-table-sizer {
+  min-height: 0;
+  height: 0;
+  overflow: hidden;
+  border: 0;
+  visibility: hidden;
+}
+
+.data-table-sizer-cells {
+  display: contents;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+/* Same box as real cells, so the measured widths match. */
+.data-table-sizer-cells > span {
+  display: flex;
+  min-width: 0;
+  height: 0;
+  padding: 0 10px;
+  overflow: hidden;
+}
+
+.data-table-sizer-cells > span:first-child {
+  padding-left: var(--data-table-inset, 15px);
+}
+
+.data-table-sizer-cells > span:last-child {
+  padding-right: var(--data-table-inset, 15px);
+}
+
+/* The panel edge or the pagination border closes the table. */
+.data-table-row:last-child {
+  border-bottom: 0;
+}
+
+/* A row whose change is being saved. */
+.data-table-row-busy {
+  opacity: 0.55;
+  transition: opacity 140ms ease;
+}
+
+.data-table-row-link {
+  cursor: pointer;
+}
+
+.data-table-row-link:focus-visible {
+  outline: 2px solid var(--incora-yellow);
+  outline-offset: -2px;
+}
+
+/* Truncated columns do not widen the table: their text wraps or ellipsizes
+   within the column base width instead. */
+.data-table-truncate {
+  contain: inline-size;
+}
+
+.data-table-align-center {
+  justify-content: center;
+  text-align: center;
+}
+
+.data-table-align-end {
+  justify-content: flex-end;
+  text-align: right;
+}
+
+.data-table-sort {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-align: inherit;
+  text-transform: inherit;
+  cursor: pointer;
+}
+
+.data-table-sort > svg {
+  flex: none;
+  opacity: 0;
+  transition: opacity 140ms ease;
+}
+
+.data-table-sort:hover > svg,
+.data-table-sort:focus-visible > svg {
+  opacity: 0.55;
+}
+
+.data-table-select input {
+  margin: 0;
+}
+
+/* Pinned first column and actions column keep the row's background. */
+.data-table-sticky {
+  position: sticky;
+  z-index: 1;
+  left: 0;
+  background: inherit;
+}
+
+.data-table-select + .data-table-sticky {
+  left: 44px;
+}
+
+.data-table-actions {
+  position: sticky;
+  z-index: 1;
+  right: 0;
+  gap: 6px;
+  justify-content: flex-end;
+  background: inherit;
+}
+
+.data-table-overflow-start .data-table-sticky:not(.data-table-select) {
+  box-shadow: 8px 0 8px -8px rgb(15 23 42 / 18%);
+}
+
+.data-table-overflow-end .data-table-actions {
+  box-shadow: -8px 0 8px -8px rgb(15 23 42 / 18%);
+}
+
+.data-table-action {
+  flex: none;
+}
+
+.data-table-skeleton-row {
+  height: var(--data-table-row-height);
+  background: #fff;
+}
+
+.data-table-skeleton {
+  display: block;
+  width: 70%;
+  max-width: 160px;
+  height: 10px;
+  border-radius: 5px;
+  background: linear-gradient(90deg, #f0f0ed 0%, #f8f8f6 50%, #f0f0ed 100%);
+  background-size: 200% 100%;
+  animation: data-table-shimmer 1.2s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .data-table-skeleton {
+    animation: none;
+  }
+}
+
+.data-table-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px calc(var(--data-table-inset, 15px) - 1px);
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: var(--text-xs);
+}
+
+.data-table-pagination nav {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.data-table-pagination button {
+  display: grid;
+  place-items: center;
+  min-width: 26px;
+  height: 26px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+}
+
+.data-table-pagination button.active {
+  background: var(--incora-yellow);
+  font-weight: 700;
+}

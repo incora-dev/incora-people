@@ -19,15 +19,16 @@ import { useI18n } from "@/components/LocaleProvider";
 import { DateField } from "@/components/ui/DateField";
 import { DialogBackdrop } from "@/components/ui/DialogBackdrop";
 import {
-  SearchableEmployeeSelect,
+  SearchableSelect,
+  employeeSelectOptions,
   type EmployeeSelectOption,
-} from "@/components/ui/SearchableEmployeeSelect";
-import { csvCell } from "@/lib/csv";
-import { getDateContext } from "@/modules/shared/date";
+} from "@/components/ui/SearchableSelect";
 import { Button } from "@/components/ui/Button";
 import { Avatar } from "@/components/ui/Avatar";
 import { Field } from "@/components/ui/Field";
 import { FormError } from "@/components/ui/FormError";
+import { csvCell } from "@/lib/csv";
+import { getDateContext } from "@/modules/shared/date";
 
 export type AssetDetails = {
   id: number;
@@ -312,9 +313,9 @@ export function AssetDetailsDialog({
                 noValidate
               >
                 <Field label={t("Employee")}>
-                  <SearchableEmployeeSelect
+                  <SearchableSelect
                     name="employeeId"
-                    options={people}
+                    options={employeeSelectOptions(people)}
                     required
                     placeholder={t("Select employee")}
                     searchPlaceholder={t("Search employees")}

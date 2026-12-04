@@ -22,8 +22,12 @@ import {
 } from "lucide-react";
 import { DateField } from "@/components/ui/DateField";
 import { DialogBackdrop } from "@/components/ui/DialogBackdrop";
-import { DataTable } from "@/components/ui/DataTable/DataTable";
-import type { DataTableColumn } from "@/components/ui/DataTable/types";
+import { DataTable, type DataTableColumn } from "@/components/ui/DataTable";
+import { Button } from "@/components/ui/Button";
+import { Chip } from "@/components/ui/Chip";
+import { EmptyState } from "@/components/ui/EmptyState";
+import { Field } from "@/components/ui/Field";
+import { FormError } from "@/components/ui/FormError";
 import { useI18n } from "@/components/LocaleProvider";
 import type {
   InventoryCategoryDto,
@@ -35,11 +39,6 @@ import type {
 } from "@/modules/inventory/queries";
 import { getDateContext } from "@/modules/shared/date";
 import { addCalendarDays } from "@/modules/people/dates";
-import { Button } from "@/components/ui/Button";
-import { Chip } from "@/components/ui/Chip";
-import { EmptyState } from "@/components/ui/EmptyState";
-import { Field } from "@/components/ui/Field";
-import { FormError } from "@/components/ui/FormError";
 
 type ModalKind =
   | "category"

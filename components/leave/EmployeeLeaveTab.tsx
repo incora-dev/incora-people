@@ -36,15 +36,19 @@ import { GlobalLeaveRequestDialog } from "@/components/LeaveRequestDialog";
 import {
   ConfirmActionDialog,
   DataTable,
-} from "@/components/ui/DataTable/DataTable";
-import type {
-  DataTableColumn,
-  DataTableRowAction,
-} from "@/components/ui/DataTable/types";
+  type DataTableColumn,
+  type DataTableRowAction,
+} from "@/components/ui/DataTable";
 import { DialogBackdrop } from "@/components/ui/DialogBackdrop";
 import { DateField } from "@/components/ui/DateField";
 import { FileField } from "@/components/ui/FileField";
 import { useDismissibleLayer } from "@/components/ui/useDismissibleLayer";
+import { Button } from "@/components/ui/Button";
+import { Chip } from "@/components/ui/Chip";
+import { EmptyState } from "@/components/ui/EmptyState";
+import { Tabs } from "@/components/ui/Tabs";
+import { Field } from "@/components/ui/Field";
+import { FormError } from "@/components/ui/FormError";
 import type {
   LeaveForecastPeriod,
   LeaveForecastRow,
@@ -55,12 +59,6 @@ import type {
   ProfileLeaveRequest,
   ProfileLeaveType,
 } from "@/modules/leave/profile";
-import { Button } from "@/components/ui/Button";
-import { Chip } from "@/components/ui/Chip";
-import { EmptyState } from "@/components/ui/EmptyState";
-import { Tabs } from "@/components/ui/Tabs";
-import { Field } from "@/components/ui/Field";
-import { FormError } from "@/components/ui/FormError";
 
 type IconType = ComponentType<{ size?: number }>;
 

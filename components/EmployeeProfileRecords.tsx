@@ -5,12 +5,12 @@ import { Pencil, Plus, Trash2, X } from "lucide-react";
 import { useI18n } from "@/components/LocaleProvider";
 import { DateField } from "@/components/ui/DateField";
 import { DialogBackdrop } from "@/components/ui/DialogBackdrop";
-import { ProfileCardHeading } from "@/components/ProfileCardHeading";
-import type { ReferenceValueDto } from "@/modules/admin/types";
 import { Button } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Field } from "@/components/ui/Field";
 import { FormError } from "@/components/ui/FormError";
+import { ProfileCardHeading } from "@/components/ProfileCardHeading";
+import type { ReferenceValueDto } from "@/modules/admin/types";
 
 export type ProfileRecord = {
   id: number;

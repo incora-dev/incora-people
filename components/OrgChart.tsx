@@ -1,11 +1,11 @@
 "use client";
 
 import { Avatar } from "@/components/ui/Avatar";
+import { Button } from "@/components/ui/Button";
 import Link from "next/link";
 import { useRef, useState } from "react";
 import { Maximize2, Minus, Move, Plus } from "lucide-react";
 import { useI18n } from "@/components/LocaleProvider";
-import { Button } from "@/components/ui/Button";
 
 type OrgPerson = {
   id: number;

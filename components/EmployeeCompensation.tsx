@@ -2,19 +2,18 @@
 
 import { useCallback, useMemo, useState, type FormEvent } from "react";
 import { Eye, EyeOff, Plus, Pencil, Trash2, X } from "lucide-react";
-import { DataTable } from "@/components/ui/DataTable/DataTable";
-import type { DataTableColumn } from "@/components/ui/DataTable/types";
+import { DataTable, type DataTableColumn } from "@/components/ui/DataTable";
 import { DialogBackdrop } from "@/components/ui/DialogBackdrop";
 import { DateField } from "@/components/ui/DateField";
-import { ProfileCardHeading } from "@/components/ProfileCardHeading";
-import { useI18n } from "@/components/LocaleProvider";
-import type { CompensationListItem } from "@/modules/compensation/contracts";
 import { Button } from "@/components/ui/Button";
 import { Chip } from "@/components/ui/Chip";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import { Field } from "@/components/ui/Field";
 import { FormError } from "@/components/ui/FormError";
+import { ProfileCardHeading } from "@/components/ProfileCardHeading";
+import { useI18n } from "@/components/LocaleProvider";
+import type { CompensationListItem } from "@/modules/compensation/contracts";
 
 type RevealedAmount = { amountCents: number; currency: string };
 

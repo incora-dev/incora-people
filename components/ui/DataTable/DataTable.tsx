@@ -24,8 +24,8 @@ import {
   SlidersHorizontal,
 } from "lucide-react";
 import { useI18n } from "@/components/LocaleProvider";
-import { DialogBackdrop } from "@/components/ui/DialogBackdrop";
-import { useDismissibleLayer } from "@/components/ui/useDismissibleLayer";
+import { DialogBackdrop } from "../DialogBackdrop";
+import { useDismissibleLayer } from "../useDismissibleLayer";
 import { csvCell } from "@/lib/csv";
 import { buildXlsx, XLSX_MIME } from "@/lib/xlsx";
 import {
@@ -47,9 +47,9 @@ import type {
   DataTableSort,
   DataTableSortOption,
 } from "./types";
-import { Button } from "@/components/ui/Button";
-import { LinkButton } from "@/components/ui/LinkButton";
-import { EmptyState } from "@/components/ui/EmptyState";
+import { Button } from "../Button";
+import { LinkButton } from "../LinkButton";
+import { EmptyState } from "../EmptyState";
 
 const SKELETON_ROWS = 5;
 const INTERACTIVE = "a, button, input, select, textarea, label, [role=button]";

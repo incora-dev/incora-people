@@ -1,0 +1,66 @@
+/* Tabs, plus TabNav and TabLink from ../TabNav. */
+/* Tabs wrap onto the next row instead of scrolling sideways. */
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 22px;
+  min-width: 0;
+  max-width: 100%;
+  margin-bottom: 16px;
+  border-bottom: 1px solid var(--line);
+}
+
+.tab {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 6px;
+  position: relative;
+  min-height: 44px;
+  padding: 12px 1px 11px;
+  border: 0;
+  color: var(--muted);
+  background: transparent;
+  font: inherit;
+  font-size: var(--text-nav);
+  font-weight: 600;
+  line-height: var(--line-height-heading);
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.tab:hover,
+.tab.tab-active {
+  color: var(--ink);
+}
+
+.tab.tab-active::after {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 2px;
+  border-radius: 2px 2px 0 0;
+  content: "";
+  background: var(--incora-yellow);
+}
+
+.tab:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: -2px;
+  border-radius: 4px;
+}
+
+.tab .tab-count {
+  display: inline-grid;
+  place-items: center;
+  min-width: 17px;
+  height: 17px;
+  padding: 0 4px;
+  border-radius: 9px;
+  color: var(--ink-deep);
+  background: var(--incora-yellow);
+  font-size: var(--text-badge);
+  font-weight: 700;
+}

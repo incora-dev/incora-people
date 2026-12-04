@@ -1,9 +1,12 @@
 "use client";
 
 import { FormEvent, useState } from "react";
-import { X } from "lucide-react";
 import { useI18n } from "@/components/LocaleProvider";
-import { DialogBackdrop } from "@/components/ui/DialogBackdrop";
+import {
+  DialogActions,
+  DialogBackdrop,
+  DialogHeader,
+} from "@/components/ui/Dialog";
 import { Button } from "@/components/ui/Button";
 import { Chip } from "@/components/ui/Chip";
 import { EmptyState } from "@/components/ui/EmptyState";
@@ -56,17 +59,15 @@ export function LeavePolicyDialog({
   return (
     <DialogBackdrop onClose={onClose}>
       <div className="dialog small-dialog">
-        <div className="dialog-header">
-          <div>
-            <p className="eyebrow">{t("Leave policy")}</p>
-            <h2>
+        <DialogHeader
+          eyebrow={t("Leave policy")}
+          title={
+            <>
               {t("Edit")} {policy.name}
-            </h2>
-          </div>
-          <Button variant="icon" onClick={onClose}>
-            <X size={18} />
-          </Button>
-        </div>
+            </>
+          }
+          onClose={onClose}
+        />
         <form className="form-grid" onSubmit={submit}>
           <Field label={t("Name")} className="span-two">
             <input name="name" defaultValue={policy.name} required />
@@ -97,12 +98,12 @@ export function LeavePolicyDialog({
             {t("balances")}
           </label>
           {error && <FormError className="span-two">{error}</FormError>}
-          <div className="dialog-actions span-two">
+          <DialogActions className="span-two">
             <Button type="button" variant="ghost" onClick={onClose}>
               {t("Cancel")}
             </Button>
             <Button variant="primary">{t("Save policy")}</Button>
-          </div>
+          </DialogActions>
         </form>
       </div>
     </DialogBackdrop>
@@ -145,17 +146,15 @@ export function BalanceDialog({
   return (
     <DialogBackdrop onClose={onClose}>
       <div className="dialog small-dialog">
-        <div className="dialog-header">
-          <div>
-            <p className="eyebrow">{t("Individual balance")}</p>
-            <h2>
+        <DialogHeader
+          eyebrow={t("Individual balance")}
+          title={
+            <>
               {balance.firstName} {balance.lastName} · {balance.typeName}
-            </h2>
-          </div>
-          <Button variant="icon" onClick={onClose}>
-            <X size={18} />
-          </Button>
-        </div>
+            </>
+          }
+          onClose={onClose}
+        />
         <form className="form-grid" onSubmit={submit}>
           <Field label={t("Annual allowance")}>
             <input
@@ -181,12 +180,12 @@ export function BalanceDialog({
             )}
           </p>
           {error && <FormError className="span-two">{error}</FormError>}
-          <div className="dialog-actions span-two">
+          <DialogActions className="span-two">
             <Button type="button" variant="ghost" onClick={onClose}>
               {t("Cancel")}
             </Button>
             <Button variant="primary">{t("Save balance")}</Button>
-          </div>
+          </DialogActions>
         </form>
       </div>
     </DialogBackdrop>
@@ -307,9 +306,9 @@ export function ExpensePolicySettings({
           {t("Policy is active and employees may submit expenses")}
         </label>
         {error && <FormError className="span-two">{error}</FormError>}
-        <div className="dialog-actions span-two">
+        <DialogActions className="span-two">
           <Button variant="primary">{t("Save reimbursement policy")}</Button>
-        </div>
+        </DialogActions>
       </form>
     </section>
   );
@@ -413,15 +412,11 @@ function AddUnitDialog({
   return (
     <DialogBackdrop onClose={onClose}>
       <div className="dialog small-dialog">
-        <div className="dialog-header">
-          <div>
-            <p className="eyebrow">{t("Organization")}</p>
-            <h2>{t("Add organization unit")}</h2>
-          </div>
-          <Button variant="icon" onClick={onClose}>
-            <X size={18} />
-          </Button>
-        </div>
+        <DialogHeader
+          eyebrow={t("Organization")}
+          title={t("Add organization unit")}
+          onClose={onClose}
+        />
         <form className="form-grid" onSubmit={submit}>
           <Field label={t("Type")}>
             <select
@@ -468,12 +463,12 @@ function AddUnitDialog({
             </select>
           </Field>
           {error && <FormError className="span-two">{error}</FormError>}
-          <div className="dialog-actions span-two">
+          <DialogActions className="span-two">
             <Button type="button" variant="ghost" onClick={onClose}>
               {t("Cancel")}
             </Button>
             <Button variant="primary">{t("Create unit")}</Button>
-          </div>
+          </DialogActions>
         </form>
       </div>
     </DialogBackdrop>

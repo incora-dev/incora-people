@@ -1,9 +1,9 @@
 "use client";
 
 import { useMemo, useState, type FormEvent } from "react";
-import { Plus, Trash2, X } from "lucide-react";
+import { Plus, Trash2 } from "lucide-react";
 import { useI18n } from "@/components/LocaleProvider";
-import { DialogBackdrop } from "@/components/ui/DialogBackdrop";
+import { DialogBackdrop, DialogHeader } from "@/components/ui/Dialog";
 import {
   SearchableSelect,
   employeeSelectOptions,
@@ -104,24 +104,14 @@ export function AssetAccessDialog({
         aria-modal="true"
         aria-labelledby="asset-access-title"
       >
-        <header className="dialog-header">
-          <div>
-            <h2 id="asset-access-title">{t("Access to assets")}</h2>
-            <p>
-              {t(
-                "HR and super administrators always have access. Grant it to anyone else here.",
-              )}
-            </p>
-          </div>
-          <Button
-            type="button"
-            variant="icon"
-            onClick={onClose}
-            aria-label={t("Close")}
-          >
-            <X size={18} />
-          </Button>
-        </header>
+        <DialogHeader
+          title={t("Access to assets")}
+          titleId="asset-access-title"
+          onClose={onClose}
+          description={t(
+            "HR and super administrators always have access. Grant it to anyone else here.",
+          )}
+        />
 
         <form className="asset-access-form" onSubmit={grant} noValidate>
           <SearchableSelect

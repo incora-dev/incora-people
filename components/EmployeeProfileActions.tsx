@@ -10,7 +10,6 @@ import {
   Pencil,
   Trash2,
   UserMinus,
-  X,
 } from "lucide-react";
 import { useI18n } from "@/components/LocaleProvider";
 import type {
@@ -18,7 +17,11 @@ import type {
   EmployeeEditDto,
 } from "@/modules/people/types";
 import type { OrgUnitDto, ReferenceValueDto } from "@/modules/admin/types";
-import { DialogBackdrop } from "@/components/ui/DialogBackdrop";
+import {
+  DialogActions,
+  DialogBackdrop,
+  DialogHeader,
+} from "@/components/ui/Dialog";
 import {
   SearchableSelect,
   employeeSelectOptions,
@@ -847,7 +850,7 @@ export function EmployeeProfileActions({
                 {t("Sign in again to continue")}
               </LinkButton>
             )}
-            <div className="dialog-actions">
+            <DialogActions>
               <Button
                 type="button"
                 variant="ghost"
@@ -866,7 +869,7 @@ export function EmployeeProfileActions({
               >
                 {deleteBusy ? t("Removing…") : t("Delete permanently")}
               </Button>
-            </div>
+            </DialogActions>
           </form>
         </DialogBackdrop>
       )}
@@ -1061,20 +1064,12 @@ function TerminateEmployeeDialog({
         aria-modal="true"
         aria-labelledby="termination-dialog-title"
       >
-        <div className="dialog-header">
-          <div>
-            <p className="eyebrow">{t("Core HR")}</p>
-            <h2 id="termination-dialog-title">{t("End employment")}</h2>
-          </div>
-          <Button
-            type="button"
-            variant="icon"
-            onClick={onClose}
-            aria-label={t("Close")}
-          >
-            <X size={20} />
-          </Button>
-        </div>
+        <DialogHeader
+          eyebrow={t("Core HR")}
+          title={t("End employment")}
+          titleId="termination-dialog-title"
+          onClose={onClose}
+        />
         {reviewing && pendingPayload ? (
           <div
             className="termination-review"
@@ -1097,7 +1092,7 @@ function TerminateEmployeeDialog({
                 "Pending leave, reimbursement, correction and task workflows will be closed or transferred.",
               )}
             </p>
-            <div className="dialog-actions">
+            <DialogActions>
               <Button
                 type="button"
                 variant="ghost"
@@ -1114,7 +1109,7 @@ function TerminateEmployeeDialog({
               >
                 {busy ? t("Saving…") : t("Confirm and end employment")}
               </Button>
-            </div>
+            </DialogActions>
           </div>
         ) : (
           <form className="form-grid" onSubmit={submit}>
@@ -1205,7 +1200,7 @@ function TerminateEmployeeDialog({
                 {error}
               </FormError>
             )}
-            <div className="dialog-actions span-two">
+            <DialogActions className="span-two">
               <Button type="button" variant="ghost" onClick={onClose}>
                 {t("Cancel")}
               </Button>
@@ -1218,7 +1213,7 @@ function TerminateEmployeeDialog({
               >
                 {busy ? t("Saving…") : t("End employment")}
               </Button>
-            </div>
+            </DialogActions>
           </form>
         )}
       </div>
@@ -1306,28 +1301,22 @@ function EditEmployeeDialog({
         aria-modal="true"
         aria-labelledby="edit-profile-title"
       >
-        <div className="dialog-header">
-          <div>
-            <p className="eyebrow">{t("Core HR")}</p>
-            <h2 id="edit-profile-title">
-              {t(
-                mode === "employment-change"
-                  ? "Add position"
-                  : mode === "employment-edit"
-                    ? "Edit position"
-                    : "Edit employee profile",
-              )}
-            </h2>
-            {mode === "employment-change" && (
-              <p className="muted">
-                {t("Record a meaningful employment change for this employee.")}
-              </p>
-            )}
-          </div>
-          <Button variant="icon" onClick={onClose} aria-label={t("Close")}>
-            <X size={20} />
-          </Button>
-        </div>
+        <DialogHeader
+          eyebrow={t("Core HR")}
+          title={t(
+            mode === "employment-change"
+              ? "Add position"
+              : mode === "employment-edit"
+                ? "Edit position"
+                : "Edit employee profile",
+          )}
+          titleId="edit-profile-title"
+          onClose={onClose}
+          description={
+            mode === "employment-change" &&
+            t("Record a meaningful employment change for this employee.")
+          }
+        />
         <form className="form-grid" onSubmit={submit}>
           {mode === "profile" && (
             <>
@@ -1583,14 +1572,14 @@ function EditEmployeeDialog({
             </Field>
           )}
           {error && <FormError className="span-two">{error}</FormError>}
-          <div className="dialog-actions span-two">
+          <DialogActions className="span-two">
             <Button type="button" variant="ghost" onClick={onClose}>
               {t("Cancel")}
             </Button>
             <Button variant="primary" disabled={busy}>
               {busy ? t("Saving…") : t("Save changes")}
             </Button>
-          </div>
+          </DialogActions>
         </form>
       </div>
     </DialogBackdrop>

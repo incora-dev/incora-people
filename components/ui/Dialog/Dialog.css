@@ -56,3 +56,41 @@
   background: rgba(10, 10, 10, 0.64);
   backdrop-filter: blur(5px);
 }
+
+.dialog-header {
+  position: sticky;
+  z-index: 2;
+  top: -20px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 20px;
+  margin: -20px -20px 18px;
+  padding: 17px 20px 13px;
+  border-bottom: 1px solid var(--line);
+  background: #fff;
+}
+
+.dialog-header-description {
+  margin: 4px 0 0;
+  color: var(--muted);
+}
+
+.dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 5px;
+}
+
+@media (max-width: 430px) {
+  .dialog-actions {
+    align-items: stretch;
+    flex-direction: column-reverse;
+  }
+
+  .dialog-actions .button {
+    width: 100%;
+    justify-content: center;
+  }
+}

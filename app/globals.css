@@ -4,7 +4,7 @@
 @import "../components/ui/Button/Button.css";
 @import "../components/ui/Chip/Chip.css";
 @import "../components/ui/DateField/DateField.css";
-@import "../components/ui/DialogBackdrop/DialogBackdrop.css";
+@import "../components/ui/Dialog/Dialog.css";
 @import "../components/ui/EmptyState/EmptyState.css";
 @import "../components/ui/Field/Field.css";
 @import "../components/ui/FileField/FileField.css";
@@ -222,11 +222,6 @@
   display: flex;
   gap: 11px;
   min-width: 0;
-}
-
-.bug-report-dialog .dialog-header h2 {
-  margin: 0;
-  font-size: var(--text-xl);
 }
 
 .bug-report-dialog .dialog-icon {
@@ -3798,14 +3793,6 @@ h2 {
   box-shadow: 0 30px 90px rgba(0, 0, 0, 0.28);
 }
 
-.dialog-header {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 20px;
-  margin-bottom: 22px;
-}
-
 .form-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -3842,13 +3829,6 @@ h2 {
 
 .span-two {
   grid-column: span 2;
-}
-
-.dialog-actions {
-  display: flex;
-  justify-content: flex-end;
-  gap: 10px;
-  margin-top: 5px;
 }
 
 .back-link {
@@ -6225,16 +6205,6 @@ h2 {
   padding: 20px;
   border-radius: 10px;
   overflow-y: auto;
-}
-
-.dialog-header {
-  position: sticky;
-  z-index: 2;
-  top: -20px;
-  margin: -20px -20px 18px;
-  padding: 17px 20px 13px;
-  border-bottom: 1px solid var(--line);
-  background: #fff;
 }
 
 .form-grid label:not(.field-body, .field-label) {
@@ -12747,16 +12717,6 @@ button.setting-card-link {
     display: none;
   }
 
-  .dialog-actions {
-    align-items: stretch;
-    flex-direction: column-reverse;
-  }
-
-  .dialog-actions .button {
-    width: 100%;
-    justify-content: center;
-  }
-
   .profile-title {
     min-width: 0;
     width: calc(100% - 88px);
@@ -12992,25 +12952,17 @@ button.setting-card-link {
   /* Portalled dialogs and compact cards live outside .main-content. Keep
      their controls as easy to tap as the primary page actions. */
   .leave-workspace .mini-calendar-button,
-  .bug-report-dialog .icon-button,
   .bug-report-dialog .button,
   .dialog-backdrop .dialog-actions .button,
-  .dialog-backdrop .dialog-actions > button,
   .dialog-backdrop .icon-button {
     min-width: 44px;
     min-height: 44px;
   }
 
   .leave-workspace .mini-calendar-button,
-  .bug-report-dialog .icon-button,
   .dialog-backdrop .icon-button {
     width: 44px;
     height: 44px;
-  }
-
-  .bug-report-dialog .dialog-actions,
-  .dialog-backdrop .dialog-actions {
-    gap: 10px;
   }
 }
 
@@ -16207,10 +16159,6 @@ button.setting-card-link {
 .asset-access-dialog {
   width: min(520px, calc(100vw - 32px));
   font-size: var(--text-xs);
-}
-.asset-access-dialog .dialog-header p {
-  margin: 4px 0 0;
-  color: var(--muted);
 }
 .asset-access-form {
   display: flex;

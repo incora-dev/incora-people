@@ -1,10 +1,14 @@
 "use client";
 
 import { FormEvent, useState, type ReactNode } from "react";
-import { Pencil, Plus, Trash2, X } from "lucide-react";
+import { Pencil, Plus, Trash2 } from "lucide-react";
 import { useI18n } from "@/components/LocaleProvider";
 import { DateField } from "@/components/ui/DateField";
-import { DialogBackdrop } from "@/components/ui/DialogBackdrop";
+import {
+  DialogActions,
+  DialogBackdrop,
+  DialogHeader,
+} from "@/components/ui/Dialog";
 import { Button } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Field } from "@/components/ui/Field";
@@ -257,17 +261,10 @@ function RecordDialog({
   return (
     <DialogBackdrop onClose={onClose}>
       <div className="dialog compact-dialog" role="dialog" aria-modal="true">
-        <div className="dialog-header">
-          <h2>{t(record ? "Edit profile record" : "Add profile record")}</h2>
-          <Button
-            type="button"
-            variant="icon"
-            onClick={onClose}
-            aria-label={t("Close")}
-          >
-            <X size={18} />
-          </Button>
-        </div>
+        <DialogHeader
+          title={t(record ? "Edit profile record" : "Add profile record")}
+          onClose={onClose}
+        />
         <form className="form-grid" onSubmit={submit}>
           <Field
             label={t(
@@ -371,12 +368,12 @@ function RecordDialog({
             </Field>
           )}
           {error && <FormError className="span-two">{error}</FormError>}
-          <div className="dialog-actions span-two">
+          <DialogActions className="span-two">
             <Button type="button" variant="ghost" onClick={onClose}>
               {t("Cancel")}
             </Button>
             <Button variant="primary">{t("Save")}</Button>
-          </div>
+          </DialogActions>
         </form>
       </div>
     </DialogBackdrop>

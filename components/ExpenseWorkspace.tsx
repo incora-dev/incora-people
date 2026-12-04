@@ -17,7 +17,11 @@ import {
   type DataTableColumn,
   type DataTableRowAction,
 } from "@/components/ui/DataTable";
-import { DialogBackdrop } from "@/components/ui/DialogBackdrop";
+import {
+  DialogActions,
+  DialogBackdrop,
+  DialogHeader,
+} from "@/components/ui/Dialog";
 import { DateField } from "@/components/ui/DateField";
 import { Button } from "@/components/ui/Button";
 import { Chip } from "@/components/ui/Chip";
@@ -372,23 +376,13 @@ export function ExpenseWorkspace({
             aria-modal="true"
             aria-labelledby="quarterly-reimbursement-title"
           >
-            <div className="dialog-header">
-              <div>
-                <p className="eyebrow">{t("Reimbursements")}</p>
-                <h2 id="quarterly-reimbursement-title">
-                  {t("Quarterly reimbursement overview")}
-                </h2>
-                <span className="muted">{year}</span>
-              </div>
-              <Button
-                variant="icon"
-                type="button"
-                onClick={() => setQuarterlyOpen(false)}
-                aria-label={t("Close")}
-              >
-                <X size={18} />
-              </Button>
-            </div>
+            <DialogHeader
+              eyebrow={t("Reimbursements")}
+              title={t("Quarterly reimbursement overview")}
+              titleId="quarterly-reimbursement-title"
+              onClose={() => setQuarterlyOpen(false)}
+              description={year}
+            />
             <div className="reimbursement-quarter-grid">
               {liveQuarterlyStats.map((quarter) => (
                 <article key={quarter.quarter}>
@@ -565,15 +559,11 @@ function ExpenseDialog({
   return (
     <DialogBackdrop onClose={onClose}>
       <div className="dialog small-dialog">
-        <div className="dialog-header">
-          <div>
-            <p className="eyebrow">{t("Reimbursement")}</p>
-            <h2>{t("New expense")}</h2>
-          </div>
-          <Button variant="icon" onClick={onClose}>
-            <X size={18} />
-          </Button>
-        </div>
+        <DialogHeader
+          eyebrow={t("Reimbursement")}
+          title={t("New expense")}
+          onClose={onClose}
+        />
         <form className="form-grid" onSubmit={submit}>
           <Field label={t("Category")}>
             <select name="category">
@@ -621,14 +611,14 @@ function ExpenseDialog({
           {busy && uploadNote && (
             <p className="upload-progress-note span-two">{uploadNote}</p>
           )}
-          <div className="dialog-actions span-two">
+          <DialogActions className="span-two">
             <Button type="button" variant="ghost" onClick={onClose}>
               {t("Cancel")}
             </Button>
             <Button variant="primary" disabled={busy}>
               {busy ? t("Submitting…") : t("Submit expense")}
             </Button>
-          </div>
+          </DialogActions>
         </form>
       </div>
     </DialogBackdrop>
@@ -654,20 +644,12 @@ function RejectReimbursementDialog({
         aria-modal="true"
         aria-labelledby="reject-reimbursement-title"
       >
-        <div className="dialog-header">
-          <div>
-            <p className="eyebrow">{t("Reimbursements")}</p>
-            <h2 id="reject-reimbursement-title">{t("Reject reimbursement")}</h2>
-          </div>
-          <Button
-            variant="icon"
-            type="button"
-            onClick={onClose}
-            aria-label={t("Close")}
-          >
-            <X size={18} />
-          </Button>
-        </div>
+        <DialogHeader
+          eyebrow={t("Reimbursements")}
+          title={t("Reject reimbursement")}
+          titleId="reject-reimbursement-title"
+          onClose={onClose}
+        />
         <p>{employee}</p>
         <form
           className="form-grid"
@@ -685,14 +667,14 @@ function RejectReimbursementDialog({
               required
             />
           </Field>
-          <div className="dialog-actions span-two">
+          <DialogActions className="span-two">
             <Button type="button" variant="ghost" onClick={onClose}>
               {t("Cancel")}
             </Button>
             <Button type="submit" variant="danger">
               {t("Reject reimbursement")}
             </Button>
-          </div>
+          </DialogActions>
         </form>
       </section>
     </DialogBackdrop>

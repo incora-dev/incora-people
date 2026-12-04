@@ -3,7 +3,11 @@
 import { FormEvent, useRef, useState } from "react";
 import { Bug, Camera, Check, X } from "lucide-react";
 import { useI18n } from "@/components/LocaleProvider";
-import { DialogBackdrop } from "@/components/ui/DialogBackdrop";
+import {
+  DialogActions,
+  DialogBackdrop,
+  DialogHeader,
+} from "@/components/ui/Dialog";
 import { Button } from "@/components/ui/Button";
 import { Field } from "@/components/ui/Field";
 import { FormError } from "@/components/ui/FormError";
@@ -86,22 +90,16 @@ export function BugReportDialog({ onClose }: { onClose: () => void }) {
         aria-modal="true"
         aria-labelledby="bug-report-title"
       >
-        <div className="dialog-header">
-          <div>
+        <DialogHeader
+          icon={
             <span className="dialog-icon">
               <Bug size={18} aria-hidden="true" />
             </span>
-            <h2 id="bug-report-title">{t("Bug report")}</h2>
-          </div>
-          <Button
-            type="button"
-            variant="icon"
-            onClick={onClose}
-            aria-label={t("Close")}
-          >
-            <X size={17} />
-          </Button>
-        </div>
+          }
+          title={t("Bug report")}
+          titleId="bug-report-title"
+          onClose={onClose}
+        />
         {sent ? (
           <div className="bug-report-success">
             <Check size={24} />
@@ -154,14 +152,14 @@ export function BugReportDialog({ onClose }: { onClose: () => void }) {
               )}
             </div>
             {message && <FormError>{message}</FormError>}
-            <div className="dialog-actions">
+            <DialogActions>
               <Button type="button" variant="ghost" onClick={onClose}>
                 {t("Cancel")}
               </Button>
               <Button variant="primary" disabled={submitting}>
                 {submitting ? t("Sending…") : t("Send report")}
               </Button>
-            </div>
+            </DialogActions>
           </form>
         )}
       </section>

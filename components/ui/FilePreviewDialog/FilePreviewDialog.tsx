@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { Download, Eye, X } from "lucide-react";
 import { useI18n } from "@/components/LocaleProvider";
-import { DialogBackdrop } from "../DialogBackdrop";
+import { DialogBackdrop } from "../Dialog";
 import { Button } from "../Button";
 import { LinkButton } from "../LinkButton";
 import { EmptyState } from "../EmptyState";

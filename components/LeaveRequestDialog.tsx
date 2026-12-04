@@ -1,9 +1,12 @@
 "use client";
 
 import { FormEvent, useEffect, useMemo, useState } from "react";
-import { X } from "lucide-react";
 import { useI18n } from "@/components/LocaleProvider";
-import { DialogBackdrop } from "@/components/ui/DialogBackdrop";
+import {
+  DialogActions,
+  DialogBackdrop,
+  DialogHeader,
+} from "@/components/ui/Dialog";
 import { DateField } from "@/components/ui/DateField";
 import { Button } from "@/components/ui/Button";
 import { Field } from "@/components/ui/Field";
@@ -121,20 +124,19 @@ export function LeaveRequestDialog({
         aria-modal="true"
         aria-labelledby="leave-request-title"
       >
-        <div className="dialog-header">
-          <div>
-            <p className="eyebrow">{t("Leave")}</p>
-            <h2 id="leave-request-title">{t("Request leave")}</h2>
-            {employeeName && (
-              <p className="muted">
+        <DialogHeader
+          eyebrow={t("Leave")}
+          title={t("Request leave")}
+          titleId="leave-request-title"
+          onClose={onClose}
+          description={
+            employeeName && (
+              <>
                 {t("For employee")}: {employeeName}
-              </p>
-            )}
-          </div>
-          <Button variant="icon" onClick={onClose} aria-label={t("Close")}>
-            <X size={19} />
-          </Button>
-        </div>
+              </>
+            )
+          }
+        />
         {loading || loadError ? (
           <div className="form-grid">
             <p
@@ -143,11 +145,11 @@ export function LeaveRequestDialog({
             >
               {loadError || t("Loading…")}
             </p>
-            <div className="dialog-actions span-two">
+            <DialogActions className="span-two">
               <Button type="button" variant="ghost" onClick={onClose}>
                 {t("Close")}
               </Button>
-            </div>
+            </DialogActions>
           </div>
         ) : (
           <form className="form-grid" onSubmit={submit}>
@@ -250,7 +252,7 @@ export function LeaveRequestDialog({
               />
             </Field>
             {error && <FormError className="span-two">{error}</FormError>}
-            <div className="dialog-actions span-two">
+            <DialogActions className="span-two">
               <Button type="button" variant="ghost" onClick={onClose}>
                 {t("Cancel")}
               </Button>
@@ -260,7 +262,7 @@ export function LeaveRequestDialog({
               >
                 {busy ? t("Submitting…") : t("Submit request")}
               </Button>
-            </div>
+            </DialogActions>
           </form>
         )}
       </div>

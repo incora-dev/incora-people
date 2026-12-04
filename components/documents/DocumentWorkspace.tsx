@@ -2,7 +2,7 @@
 import { FormEvent, useState } from "react";
 import { Download, FileText, Folder, Plus, Upload } from "lucide-react";
 import { useI18n } from "@/components/LocaleProvider";
-import { DialogBackdrop } from "@/components/ui/DialogBackdrop";
+import { DialogActions, DialogBackdrop } from "@/components/ui/Dialog";
 import { FilePreviewDialog } from "@/components/ui/FilePreviewDialog";
 import { Button } from "@/components/ui/Button";
 import { LinkButton } from "@/components/ui/LinkButton";
@@ -171,7 +171,7 @@ export function DocumentWorkspace({
               </>
             )}
             {error && <FormError>{t(error)}</FormError>}
-            <div className="dialog-actions">
+            <DialogActions>
               <Button
                 type="button"
                 variant="ghost"
@@ -180,7 +180,7 @@ export function DocumentWorkspace({
                 {t("Cancel")}
               </Button>
               <Button variant="primary">{t("Save")}</Button>
-            </div>
+            </DialogActions>
           </form>
         </DialogBackdrop>
       )}

@@ -4,7 +4,7 @@ import { FormEvent, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { BookOpen, ChevronRight, FolderPlus, Search } from "lucide-react";
 import { useI18n } from "@/components/LocaleProvider";
-import { DialogBackdrop } from "@/components/ui/DialogBackdrop";
+import { DialogActions, DialogBackdrop } from "@/components/ui/Dialog";
 import { Button } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Field } from "@/components/ui/Field";
@@ -231,7 +231,7 @@ export function KnowledgeWorkspace({
               />
             </Field>
             {error && <FormError className="span-two">{t(error)}</FormError>}
-            <div className="dialog-actions span-two">
+            <DialogActions className="span-two">
               <Button
                 type="button"
                 variant="ghost"
@@ -240,7 +240,7 @@ export function KnowledgeWorkspace({
                 {t("Cancel")}
               </Button>
               <Button variant="primary">{t("Create section")}</Button>
-            </div>
+            </DialogActions>
           </form>
         </DialogBackdrop>
       )}

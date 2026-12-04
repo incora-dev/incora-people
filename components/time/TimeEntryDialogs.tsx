@@ -9,14 +9,12 @@ import type {
   TimeEntryDto,
   TimeProjectDto,
 } from "@/modules/time/types";
-import {
-  DialogBackdrop,
-  DateField,
-  Button,
-  EmptyState,
-  Field,
-  FormError,
-} from "@/components/ui";
+import { DialogBackdrop } from "@/components/ui/DialogBackdrop";
+import { DateField } from "@/components/ui/DateField";
+import { Button } from "@/components/ui/Button";
+import { EmptyState } from "@/components/ui/EmptyState";
+import { Field } from "@/components/ui/Field";
+import { FormError } from "@/components/ui/FormError";
 
 export function ManualEntryDialog({
   today,

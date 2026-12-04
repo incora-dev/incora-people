@@ -24,7 +24,9 @@ import {
   X,
 } from "lucide-react";
 import { useI18n } from "@/components/LocaleProvider";
-import { Button, EmptyState, Avatar } from "@/components/ui";
+import { Button } from "@/components/ui/Button";
+import { EmptyState } from "@/components/ui/EmptyState";
+import { Avatar } from "@/components/ui/Avatar";
 
 type SearchResult = {
   id: number;

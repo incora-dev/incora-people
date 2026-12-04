@@ -21,12 +21,9 @@ import type {
   CompanyLinkDto,
 } from "@/modules/admin/types";
 import type { PollQuestion } from "@/modules/announcements/polls";
-import {
-  Button,
-  buttonClassName,
-  SegmentedControl,
-  Field,
-} from "@/components/ui";
+import { Button, buttonClassName } from "@/components/ui/Button";
+import { SegmentedControl } from "@/components/ui/SegmentedControl";
+import { Field } from "@/components/ui/Field";
 
 export function HomeContentSettings({
   events: initialEvents,

@@ -3,10 +3,10 @@
 import { useState } from "react";
 import { Download, Eye, X } from "lucide-react";
 import { useI18n } from "@/components/LocaleProvider";
-import { DialogBackdrop } from "../DialogBackdrop/DialogBackdrop";
-import { Button } from "../Button/Button";
-import { LinkButton } from "../LinkButton/LinkButton";
-import { EmptyState } from "../EmptyState/EmptyState";
+import { DialogBackdrop } from "../DialogBackdrop";
+import { Button } from "../Button";
+import { LinkButton } from "../LinkButton";
+import { EmptyState } from "../EmptyState";
 
 export function FilePreviewDialog({
   fileId,

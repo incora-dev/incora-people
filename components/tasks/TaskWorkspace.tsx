@@ -14,17 +14,17 @@ import {
   X,
 } from "lucide-react";
 import { useI18n } from "@/components/LocaleProvider";
+import { DialogBackdrop } from "@/components/ui/DialogBackdrop";
+import { DateField } from "@/components/ui/DateField";
 import {
-  DialogBackdrop,
-  DateField,
   SearchableSelect,
   employeeSelectOptions,
-  Button,
-  EmptyState,
-  Tabs,
-  Field,
-  FormError,
-} from "@/components/ui";
+} from "@/components/ui/SearchableSelect";
+import { Button } from "@/components/ui/Button";
+import { EmptyState } from "@/components/ui/EmptyState";
+import { Tabs } from "@/components/ui/Tabs";
+import { Field } from "@/components/ui/Field";
+import { FormError } from "@/components/ui/FormError";
 import type { PeopleTaskDto, TaskAssigneeDto } from "@/modules/tasks/types";
 
 export function TaskWorkspace({

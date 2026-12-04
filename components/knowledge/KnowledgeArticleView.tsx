@@ -12,16 +12,16 @@ import {
   Upload,
 } from "lucide-react";
 import { useI18n } from "@/components/LocaleProvider";
+import { DialogBackdrop } from "@/components/ui/DialogBackdrop";
+import { FilePreviewDialog } from "@/components/ui/FilePreviewDialog";
 import {
-  DialogBackdrop,
-  FilePreviewDialog,
   SearchableSelect,
   employeeSelectOptions,
-  Button,
-  LinkButton,
-  Field,
-  FormError,
-} from "@/components/ui";
+} from "@/components/ui/SearchableSelect";
+import { Button } from "@/components/ui/Button";
+import { LinkButton } from "@/components/ui/LinkButton";
+import { Field } from "@/components/ui/Field";
+import { FormError } from "@/components/ui/FormError";
 import { RichTextEditor } from "@/components/admin/RichTextEditor";
 import {
   KnowledgeArticle,

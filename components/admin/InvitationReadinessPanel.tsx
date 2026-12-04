@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useI18n } from "@/components/LocaleProvider";
 import type { InvitationReadiness } from "@/modules/invitations/readiness";
-import { Chip } from "@/components/ui";
+import { Chip } from "@/components/ui/Chip";
 
 const reasonLabels: Record<string, string> = {
   employee_missing: "No linked employee profile",

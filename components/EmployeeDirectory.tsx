@@ -19,17 +19,17 @@ import {
   DataTable,
   type DataTableColumn,
   type DataTableSort,
-  DialogBackdrop,
-  DateField,
-  Button,
-  LinkButton,
-  Chip,
-  EmptyState,
-  SegmentedControl,
-  Avatar,
-  Field,
-  FormError,
-} from "@/components/ui";
+} from "@/components/ui/DataTable";
+import { DialogBackdrop } from "@/components/ui/DialogBackdrop";
+import { DateField } from "@/components/ui/DateField";
+import { Button } from "@/components/ui/Button";
+import { LinkButton } from "@/components/ui/LinkButton";
+import { Chip } from "@/components/ui/Chip";
+import { EmptyState } from "@/components/ui/EmptyState";
+import { SegmentedControl } from "@/components/ui/SegmentedControl";
+import { Avatar } from "@/components/ui/Avatar";
+import { Field } from "@/components/ui/Field";
+import { FormError } from "@/components/ui/FormError";
 import type { EmployeeDirectoryItem } from "@/modules/people/types";
 import { AdvancedEmployeeFilters } from "@/components/AdvancedEmployeeFilters";
 import { formatEmployeeTenure, tenureYears } from "@/modules/people/tenure";

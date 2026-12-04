@@ -3,7 +3,9 @@
 import { FormEvent, useState } from "react";
 import { CalendarClock, PencilLine, X } from "lucide-react";
 import { useI18n } from "@/components/LocaleProvider";
-import { DialogBackdrop, Button, Field } from "@/components/ui";
+import { DialogBackdrop } from "@/components/ui/DialogBackdrop";
+import { Button } from "@/components/ui/Button";
+import { Field } from "@/components/ui/Field";
 import type { WorkScheduleDto } from "@/modules/time/types";
 import { formatCount } from "@/lib/i18n";
 

@@ -3,7 +3,10 @@
 import { FormEvent, useState } from "react";
 import { CalendarDays, Plus, Trash2 } from "lucide-react";
 import { useI18n } from "@/components/LocaleProvider";
-import { DateField, Button, EmptyState, Field } from "@/components/ui";
+import { DateField } from "@/components/ui/DateField";
+import { Button } from "@/components/ui/Button";
+import { EmptyState } from "@/components/ui/EmptyState";
+import { Field } from "@/components/ui/Field";
 import type { CompanyHolidayDto } from "@/modules/admin/types";
 
 export function HolidaySettings({

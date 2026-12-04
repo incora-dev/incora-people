@@ -3,7 +3,8 @@
 import { FormEvent, type KeyboardEvent, useRef, useState } from "react";
 import { Check, ListPlus, Plus, Save } from "lucide-react";
 import { useI18n } from "@/components/LocaleProvider";
-import { DataTable, type DataTableColumn, Button } from "@/components/ui";
+import { DataTable, type DataTableColumn } from "@/components/ui/DataTable";
+import { Button } from "@/components/ui/Button";
 import type { ReferenceValueDto } from "@/modules/admin/types";
 
 const groups = [

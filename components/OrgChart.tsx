@@ -1,6 +1,7 @@
 "use client";
 
-import { Avatar, Button } from "@/components/ui";
+import { Avatar } from "@/components/ui/Avatar";
+import { Button } from "@/components/ui/Button";
 import Link from "next/link";
 import { useRef, useState } from "react";
 import { Maximize2, Minus, Move, Plus } from "lucide-react";

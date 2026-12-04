@@ -2,15 +2,13 @@
 import { FormEvent, useState } from "react";
 import { Download, FileText, Folder, Plus, Upload } from "lucide-react";
 import { useI18n } from "@/components/LocaleProvider";
-import {
-  DialogBackdrop,
-  FilePreviewDialog,
-  Button,
-  LinkButton,
-  EmptyState,
-  Field,
-  FormError,
-} from "@/components/ui";
+import { DialogBackdrop } from "@/components/ui/DialogBackdrop";
+import { FilePreviewDialog } from "@/components/ui/FilePreviewDialog";
+import { Button } from "@/components/ui/Button";
+import { LinkButton } from "@/components/ui/LinkButton";
+import { EmptyState } from "@/components/ui/EmptyState";
+import { Field } from "@/components/ui/Field";
+import { FormError } from "@/components/ui/FormError";
 type FolderRow = { id: number; name: string; description: string };
 type DocumentRow = {
   id: number;

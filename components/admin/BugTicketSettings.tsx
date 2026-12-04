@@ -7,8 +7,8 @@ import {
   DataTable,
   type DataTableColumn,
   type DataTableRowAction,
-  Chip,
-} from "@/components/ui";
+} from "@/components/ui/DataTable";
+import { Chip } from "@/components/ui/Chip";
 
 type BugTicket = {
   id: number;

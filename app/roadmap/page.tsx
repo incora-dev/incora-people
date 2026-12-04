@@ -28,7 +28,7 @@ import {
 import { translateRoadmap } from "@/lib/roadmap-i18n";
 import { getCurrentUser } from "@/lib/auth";
 import { redirect } from "next/navigation";
-import { Chip } from "@/components/ui";
+import { Chip } from "@/components/ui/Chip";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { locale } = await getServerI18n();

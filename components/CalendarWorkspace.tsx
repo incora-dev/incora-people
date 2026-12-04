@@ -11,7 +11,9 @@ import {
   groupLeaveCalendarEvents,
   type LeaveCalendarEvent,
 } from "@/modules/leave/calendar";
-import { Button, EmptyState, Avatar } from "@/components/ui";
+import { Button } from "@/components/ui/Button";
+import { EmptyState } from "@/components/ui/EmptyState";
+import { Avatar } from "@/components/ui/Avatar";
 
 export function CalendarWorkspace({
   events,

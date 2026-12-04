@@ -28,17 +28,13 @@ import {
   type AuditEventDto,
 } from "@/components/admin/AuditSettings";
 import { useI18n } from "@/components/LocaleProvider";
-import {
-  DataTable,
-  type DataTableColumn,
-  Button,
-  LinkButton,
-  Chip,
-  TabLink,
-  TabNav,
-  Avatar,
-  Field,
-} from "@/components/ui";
+import { DataTable, type DataTableColumn } from "@/components/ui/DataTable";
+import { Button } from "@/components/ui/Button";
+import { LinkButton } from "@/components/ui/LinkButton";
+import { Chip } from "@/components/ui/Chip";
+import { TabLink, TabNav } from "@/components/ui/TabNav";
+import { Avatar } from "@/components/ui/Avatar";
+import { Field } from "@/components/ui/Field";
 import {
   BalanceDialog,
   ExpensePolicySettings,

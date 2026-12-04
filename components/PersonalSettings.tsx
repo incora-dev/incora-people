@@ -4,7 +4,9 @@ import { useState } from "react";
 import { Bug, Check, Languages } from "lucide-react";
 import { useI18n } from "@/components/LocaleProvider";
 import type { Locale } from "@/lib/i18n";
-import { Button, Chip, EmptyState } from "@/components/ui";
+import { Button } from "@/components/ui/Button";
+import { Chip } from "@/components/ui/Chip";
+import { EmptyState } from "@/components/ui/EmptyState";
 
 type BugReportRow = {
   id: number;

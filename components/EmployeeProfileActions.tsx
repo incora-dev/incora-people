@@ -18,18 +18,20 @@ import type {
   EmployeeEditDto,
 } from "@/modules/people/types";
 import type { OrgUnitDto, ReferenceValueDto } from "@/modules/admin/types";
+import { DialogBackdrop } from "@/components/ui/DialogBackdrop";
 import {
-  DialogBackdrop,
   SearchableSelect,
   employeeSelectOptions,
-  DateField,
+} from "@/components/ui/SearchableSelect";
+import { DateField } from "@/components/ui/DateField";
+import {
   Button,
   buttonClassName as buttonStyles,
-  LinkButton,
-  Chip,
-  Field,
-  FormError,
-} from "@/components/ui";
+} from "@/components/ui/Button";
+import { LinkButton } from "@/components/ui/LinkButton";
+import { Chip } from "@/components/ui/Chip";
+import { Field } from "@/components/ui/Field";
+import { FormError } from "@/components/ui/FormError";
 import { OrgPlacementFields } from "@/components/OrgPlacementFields";
 import { localDateKey } from "@/modules/shared/date";
 import type { EmployeeInvitationSummary } from "@/modules/invitations/queries";

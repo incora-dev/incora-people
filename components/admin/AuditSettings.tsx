@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import { Activity, Search } from "lucide-react";
 import { useI18n } from "@/components/LocaleProvider";
-import { DataTable, type DataTableColumn } from "@/components/ui";
+import { DataTable, type DataTableColumn } from "@/components/ui/DataTable";
 
 export type AuditEventDto = {
   id: number;

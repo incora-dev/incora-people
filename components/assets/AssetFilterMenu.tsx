@@ -3,7 +3,8 @@
 import { useState } from "react";
 import { ChevronDown, ChevronRight, Search, X } from "lucide-react";
 import { useI18n } from "@/components/LocaleProvider";
-import { Avatar, EmptyState } from "@/components/ui";
+import { Avatar } from "@/components/ui/Avatar";
+import { EmptyState } from "@/components/ui/EmptyState";
 import {
   countAssetFilters,
   emptyAssetFilters,

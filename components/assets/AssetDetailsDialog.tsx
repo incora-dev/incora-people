@@ -16,17 +16,17 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { useI18n } from "@/components/LocaleProvider";
+import { DateField } from "@/components/ui/DateField";
+import { DialogBackdrop } from "@/components/ui/DialogBackdrop";
 import {
-  DateField,
-  DialogBackdrop,
   SearchableSelect,
   employeeSelectOptions,
   type EmployeeSelectOption,
-  Button,
-  Avatar,
-  Field,
-  FormError,
-} from "@/components/ui";
+} from "@/components/ui/SearchableSelect";
+import { Button } from "@/components/ui/Button";
+import { Avatar } from "@/components/ui/Avatar";
+import { Field } from "@/components/ui/Field";
+import { FormError } from "@/components/ui/FormError";
 import { csvCell } from "@/lib/csv";
 import { getDateContext } from "@/modules/shared/date";
 

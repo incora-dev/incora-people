@@ -13,7 +13,9 @@ import {
   Square,
 } from "lucide-react";
 import { useI18n } from "@/components/LocaleProvider";
-import { useDismissibleLayer, Button, SegmentedControl } from "@/components/ui";
+import { useDismissibleLayer } from "@/components/ui/useDismissibleLayer";
+import { Button } from "@/components/ui/Button";
+import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import type {
   BreakEntryDto as BreakEntry,
   TimeEntryDto as Entry,

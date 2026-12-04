@@ -20,17 +20,14 @@ import {
   ShieldCheck,
   TriangleAlert,
 } from "lucide-react";
-import {
-  DateField,
-  DialogBackdrop,
-  DataTable,
-  type DataTableColumn,
-  Button,
-  Chip,
-  EmptyState,
-  Field,
-  FormError,
-} from "@/components/ui";
+import { DateField } from "@/components/ui/DateField";
+import { DialogBackdrop } from "@/components/ui/DialogBackdrop";
+import { DataTable, type DataTableColumn } from "@/components/ui/DataTable";
+import { Button } from "@/components/ui/Button";
+import { Chip } from "@/components/ui/Chip";
+import { EmptyState } from "@/components/ui/EmptyState";
+import { Field } from "@/components/ui/Field";
+import { FormError } from "@/components/ui/FormError";
 import { useI18n } from "@/components/LocaleProvider";
 import type {
   InventoryCategoryDto,

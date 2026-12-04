@@ -4,7 +4,7 @@ import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { FileText, X } from "lucide-react";
 import { useI18n } from "@/components/LocaleProvider";
 import { formatCount } from "@/lib/i18n";
-import { buttonClassName } from "../Button/Button";
+import { buttonClassName } from "../Button";
 
 export const DEFAULT_FILE_ACCEPT = ".pdf,.docx,.jpg,.jpeg,.png,.webp";
 

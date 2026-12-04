@@ -1,6 +1,6 @@
 import Image from "next/image";
 import { getServerI18n } from "@/lib/i18n-server";
-import { LinkButton } from "@/components/ui";
+import { LinkButton } from "@/components/ui/LinkButton";
 
 export const metadata = { title: "Sign in" };
 

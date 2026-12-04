@@ -3,16 +3,16 @@
 import { useMemo, useState, type FormEvent } from "react";
 import { Plus, Trash2, X } from "lucide-react";
 import { useI18n } from "@/components/LocaleProvider";
+import { DialogBackdrop } from "@/components/ui/DialogBackdrop";
 import {
-  DialogBackdrop,
   SearchableSelect,
   employeeSelectOptions,
   type EmployeeSelectOption,
-  Button,
-  EmptyState,
-  Avatar,
-  FormError,
-} from "@/components/ui";
+} from "@/components/ui/SearchableSelect";
+import { Button } from "@/components/ui/Button";
+import { EmptyState } from "@/components/ui/EmptyState";
+import { Avatar } from "@/components/ui/Avatar";
+import { FormError } from "@/components/ui/FormError";
 import type { CompanyAssetsAccessGrant } from "@/modules/assets/company-assets-access";
 
 export type CompanyAssetsAccessData = {

@@ -3,14 +3,12 @@
 import { FormEvent, useState } from "react";
 import { X } from "lucide-react";
 import { useI18n } from "@/components/LocaleProvider";
-import {
-  DialogBackdrop,
-  Button,
-  Chip,
-  EmptyState,
-  Field,
-  FormError,
-} from "@/components/ui";
+import { DialogBackdrop } from "@/components/ui/DialogBackdrop";
+import { Button } from "@/components/ui/Button";
+import { Chip } from "@/components/ui/Chip";
+import { EmptyState } from "@/components/ui/EmptyState";
+import { Field } from "@/components/ui/Field";
+import { FormError } from "@/components/ui/FormError";
 import { OrgUnitsTable } from "@/components/admin/OrgUnitsTable";
 import { ReportingLinesTable } from "@/components/admin/ReportingLinesTable";
 import type {

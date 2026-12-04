@@ -4,16 +4,16 @@ import { useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Eye, Filter, Search, UserCog, Wrench, X } from "lucide-react";
 import { useI18n } from "@/components/LocaleProvider";
+import { useDismissibleLayer } from "@/components/ui/useDismissibleLayer";
 import {
-  useDismissibleLayer,
   DataTable,
   type DataTableColumn,
   type DataTableSortOption,
-  type EmployeeSelectOption,
-  Button,
-  SegmentedControl,
-  Avatar,
-} from "@/components/ui";
+} from "@/components/ui/DataTable";
+import { type EmployeeSelectOption } from "@/components/ui/SearchableSelect";
+import { Button } from "@/components/ui/Button";
+import { SegmentedControl } from "@/components/ui/SegmentedControl";
+import { Avatar } from "@/components/ui/Avatar";
 import { AssetDetailsDialog } from "@/components/assets/AssetDetailsDialog";
 import {
   AssetAccessDialog,

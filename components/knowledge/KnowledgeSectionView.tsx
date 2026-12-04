@@ -5,15 +5,15 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, ChevronRight, Pencil, Plus, Trash2 } from "lucide-react";
 import { useI18n } from "@/components/LocaleProvider";
+import { DialogBackdrop } from "@/components/ui/DialogBackdrop";
 import {
-  DialogBackdrop,
   SearchableSelect,
   employeeSelectOptions,
-  Button,
-  EmptyState,
-  Field,
-  FormError,
-} from "@/components/ui";
+} from "@/components/ui/SearchableSelect";
+import { Button } from "@/components/ui/Button";
+import { EmptyState } from "@/components/ui/EmptyState";
+import { Field } from "@/components/ui/Field";
+import { FormError } from "@/components/ui/FormError";
 import { RichTextEditor } from "@/components/admin/RichTextEditor";
 import {
   articleSummary,

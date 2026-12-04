@@ -2,18 +2,15 @@
 
 import { useCallback, useMemo, useState, type FormEvent } from "react";
 import { Eye, EyeOff, Plus, Pencil, Trash2, X } from "lucide-react";
-import {
-  DataTable,
-  type DataTableColumn,
-  DialogBackdrop,
-  DateField,
-  Button,
-  Chip,
-  EmptyState,
-  SegmentedControl,
-  Field,
-  FormError,
-} from "@/components/ui";
+import { DataTable, type DataTableColumn } from "@/components/ui/DataTable";
+import { DialogBackdrop } from "@/components/ui/DialogBackdrop";
+import { DateField } from "@/components/ui/DateField";
+import { Button } from "@/components/ui/Button";
+import { Chip } from "@/components/ui/Chip";
+import { EmptyState } from "@/components/ui/EmptyState";
+import { SegmentedControl } from "@/components/ui/SegmentedControl";
+import { Field } from "@/components/ui/Field";
+import { FormError } from "@/components/ui/FormError";
 import { ProfileCardHeading } from "@/components/ProfileCardHeading";
 import { useI18n } from "@/components/LocaleProvider";
 import type { CompensationListItem } from "@/modules/compensation/contracts";

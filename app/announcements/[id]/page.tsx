@@ -11,7 +11,7 @@ import {
   getAnnouncementEngagement,
   getPublishedAnnouncement,
 } from "@/modules/dashboard/queries";
-import { LinkButton } from "@/components/ui";
+import { LinkButton } from "@/components/ui/LinkButton";
 
 export const metadata: Metadata = { title: "Announcement" };
 export const dynamic = "force-dynamic";

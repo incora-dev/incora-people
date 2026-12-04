@@ -9,7 +9,9 @@ import {
   Search,
 } from "lucide-react";
 import { useI18n } from "@/components/LocaleProvider";
-import { DataTable, type DataTableColumn, Button, Chip } from "@/components/ui";
+import { DataTable, type DataTableColumn } from "@/components/ui/DataTable";
+import { Button } from "@/components/ui/Button";
+import { Chip } from "@/components/ui/Chip";
 import type { TimeProjectDto } from "@/modules/admin/types";
 
 /**

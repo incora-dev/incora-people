@@ -3,7 +3,8 @@
 import { useMemo, useState } from "react";
 import { Check, Save, Search } from "lucide-react";
 import { useI18n } from "@/components/LocaleProvider";
-import { DataTable, type DataTableColumn, Button } from "@/components/ui";
+import { DataTable, type DataTableColumn } from "@/components/ui/DataTable";
+import { Button } from "@/components/ui/Button";
 import type { OrgUnitDto, ReportingPersonDto } from "@/modules/admin/types";
 
 // Select and input values; "" means none.

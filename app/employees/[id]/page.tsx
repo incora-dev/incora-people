@@ -1,5 +1,8 @@
 import type { Metadata } from "next";
-import { Avatar, buttonClassName, Chip, EmptyState } from "@/components/ui";
+import { Avatar } from "@/components/ui/Avatar";
+import { buttonClassName } from "@/components/ui/Button";
+import { Chip } from "@/components/ui/Chip";
+import { EmptyState } from "@/components/ui/EmptyState";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import {

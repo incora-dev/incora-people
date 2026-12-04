@@ -3,13 +3,11 @@
 import { FormEvent, useEffect, useMemo, useState } from "react";
 import { X } from "lucide-react";
 import { useI18n } from "@/components/LocaleProvider";
-import {
-  DialogBackdrop,
-  DateField,
-  Button,
-  Field,
-  FormError,
-} from "@/components/ui";
+import { DialogBackdrop } from "@/components/ui/DialogBackdrop";
+import { DateField } from "@/components/ui/DateField";
+import { Button } from "@/components/ui/Button";
+import { Field } from "@/components/ui/Field";
+import { FormError } from "@/components/ui/FormError";
 import { formatCount } from "@/lib/i18n";
 
 export type LeaveRequestBalance = {

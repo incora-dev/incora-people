@@ -2,8 +2,8 @@
 
 import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Check, ChevronDown, Search, X } from "lucide-react";
-import { Avatar } from "../Avatar/Avatar";
-import { EmptyState } from "../EmptyState/EmptyState";
+import { Avatar } from "../Avatar";
+import { EmptyState } from "../EmptyState";
 
 export type SearchableSelectOption = {
   id: number;

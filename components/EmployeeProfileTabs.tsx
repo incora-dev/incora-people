@@ -3,7 +3,7 @@
 import type { ReactNode } from "react";
 import { useState } from "react";
 
-import { Tabs } from "@/components/ui";
+import { Tabs } from "@/components/ui/Tabs";
 
 export type EmployeeProfileTab = {
   id: string;

@@ -3,7 +3,9 @@
 import { Box, ExternalLink } from "lucide-react";
 import { useI18n } from "@/components/LocaleProvider";
 import { ProfileCardHeading } from "@/components/ProfileCardHeading";
-import { LinkButton, Chip, EmptyState } from "@/components/ui";
+import { LinkButton } from "@/components/ui/LinkButton";
+import { Chip } from "@/components/ui/Chip";
+import { EmptyState } from "@/components/ui/EmptyState";
 
 type EmployeeAsset = {
   id: number;

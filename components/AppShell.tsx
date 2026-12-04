@@ -32,12 +32,10 @@ import { IncoraRoadGame } from "@/components/IncoraRoadGame";
 import { GlobalLeaveRequestDialog } from "@/components/LeaveRequestDialog";
 import { MobileAppMenu } from "@/components/MobileAppMenu";
 import { useI18n } from "@/components/LocaleProvider";
-import {
-  useDismissibleLayer,
-  Button,
-  EmptyState,
-  Avatar,
-} from "@/components/ui";
+import { useDismissibleLayer } from "@/components/ui/useDismissibleLayer";
+import { Button } from "@/components/ui/Button";
+import { EmptyState } from "@/components/ui/EmptyState";
+import { Avatar } from "@/components/ui/Avatar";
 import { MVP2_PROGRESS } from "@/lib/product-progress";
 import { localizeNotification } from "@/lib/notification-text";
 

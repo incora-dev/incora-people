@@ -3,14 +3,12 @@
 import { FormEvent, useState, type ReactNode } from "react";
 import { Pencil, Plus, Trash2, X } from "lucide-react";
 import { useI18n } from "@/components/LocaleProvider";
-import {
-  DateField,
-  DialogBackdrop,
-  Button,
-  EmptyState,
-  Field,
-  FormError,
-} from "@/components/ui";
+import { DateField } from "@/components/ui/DateField";
+import { DialogBackdrop } from "@/components/ui/DialogBackdrop";
+import { Button } from "@/components/ui/Button";
+import { EmptyState } from "@/components/ui/EmptyState";
+import { Field } from "@/components/ui/Field";
+import { FormError } from "@/components/ui/FormError";
 import { ProfileCardHeading } from "@/components/ProfileCardHeading";
 import type { ReferenceValueDto } from "@/modules/admin/types";
 

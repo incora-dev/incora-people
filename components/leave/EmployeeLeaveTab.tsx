@@ -38,17 +38,17 @@ import {
   DataTable,
   type DataTableColumn,
   type DataTableRowAction,
-  DialogBackdrop,
-  DateField,
-  FileField,
-  useDismissibleLayer,
-  Button,
-  Chip,
-  EmptyState,
-  Tabs,
-  Field,
-  FormError,
-} from "@/components/ui";
+} from "@/components/ui/DataTable";
+import { DialogBackdrop } from "@/components/ui/DialogBackdrop";
+import { DateField } from "@/components/ui/DateField";
+import { FileField } from "@/components/ui/FileField";
+import { useDismissibleLayer } from "@/components/ui/useDismissibleLayer";
+import { Button } from "@/components/ui/Button";
+import { Chip } from "@/components/ui/Chip";
+import { EmptyState } from "@/components/ui/EmptyState";
+import { Tabs } from "@/components/ui/Tabs";
+import { Field } from "@/components/ui/Field";
+import { FormError } from "@/components/ui/FormError";
 import type {
   LeaveForecastPeriod,
   LeaveForecastRow,

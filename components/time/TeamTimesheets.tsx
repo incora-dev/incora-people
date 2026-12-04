@@ -20,11 +20,11 @@ import {
   DataTable,
   type DataTableColumn,
   type DataTableRowAction,
-  Button,
-  LinkButton,
-  Chip,
-  Avatar,
-} from "@/components/ui";
+} from "@/components/ui/DataTable";
+import { Button } from "@/components/ui/Button";
+import { LinkButton } from "@/components/ui/LinkButton";
+import { Chip } from "@/components/ui/Chip";
+import { Avatar } from "@/components/ui/Avatar";
 import type { TeamTimesheetRowDto } from "@/modules/time/types";
 
 type Row = TeamTimesheetRowDto;

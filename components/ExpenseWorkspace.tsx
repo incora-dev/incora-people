@@ -16,15 +16,15 @@ import {
   DataTable,
   type DataTableColumn,
   type DataTableRowAction,
-  DialogBackdrop,
-  DateField,
-  Button,
-  Chip,
-  EmptyState,
-  Avatar,
-  Field,
-  FormError,
-} from "@/components/ui";
+} from "@/components/ui/DataTable";
+import { DialogBackdrop } from "@/components/ui/DialogBackdrop";
+import { DateField } from "@/components/ui/DateField";
+import { Button } from "@/components/ui/Button";
+import { Chip } from "@/components/ui/Chip";
+import { EmptyState } from "@/components/ui/EmptyState";
+import { Avatar } from "@/components/ui/Avatar";
+import { Field } from "@/components/ui/Field";
+import { FormError } from "@/components/ui/FormError";
 import { formatCount } from "@/lib/i18n";
 
 type Policy = {

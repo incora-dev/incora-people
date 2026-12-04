@@ -3,10 +3,8 @@
 import { useEffect, useRef, useState } from "react";
 import { Check, RotateCcw, X } from "lucide-react";
 import { useI18n } from "@/components/LocaleProvider";
-import { DialogBackdrop } from "@/components/ui/DialogBackdrop/DialogBackdrop";
+import { DialogBackdrop, Button, FormError } from "@/components/ui";
 import { calculateSquareCrop } from "@/modules/files/image-crop";
-import { Button } from "@/components/ui/Button/Button";
-import { FormError } from "@/components/ui/FormError/FormError";
 
 const OUTPUT_SIZE = 800;
 

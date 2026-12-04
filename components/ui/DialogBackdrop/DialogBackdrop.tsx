@@ -10,7 +10,7 @@ import {
 import { createPortal } from "react-dom";
 import { AlertTriangle } from "lucide-react";
 import { useI18n } from "@/components/LocaleProvider";
-import { Button } from "@/components/ui/Button/Button";
+import { Button } from "../Button/Button";
 
 type ScrollLockSnapshot = {
   scrollY: number;

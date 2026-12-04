@@ -4,7 +4,7 @@ import { getAccessPolicy, getCurrentUser } from "@/lib/auth";
 import { getActiveTimeProjects, getTimeOverview } from "@/lib/data";
 import { TimeTracker } from "@/components/TimeTracker";
 import { getServerI18n } from "@/lib/i18n-server";
-import { LinkButton } from "@/components/ui/LinkButton/LinkButton";
+import { LinkButton } from "@/components/ui";
 
 export const metadata: Metadata = { title: "Time" };
 

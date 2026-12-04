@@ -3,11 +3,8 @@
 import { FormEvent, useRef, useState } from "react";
 import { Bug, Camera, Check, X } from "lucide-react";
 import { useI18n } from "@/components/LocaleProvider";
-import { DialogBackdrop } from "@/components/ui/DialogBackdrop/DialogBackdrop";
+import { DialogBackdrop, Button, Field, FormError } from "@/components/ui";
 import { validateBugScreenshot } from "@/modules/bugs/client-validation";
-import { Button } from "@/components/ui/Button/Button";
-import { Field } from "@/components/ui/Field/Field";
-import { FormError } from "@/components/ui/FormError/FormError";
 
 export function BugReportDialog({ onClose }: { onClose: () => void }) {
   const { t } = useI18n();

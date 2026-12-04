@@ -18,12 +18,18 @@ import type {
   EmployeeEditDto,
 } from "@/modules/people/types";
 import type { OrgUnitDto, ReferenceValueDto } from "@/modules/admin/types";
-import { DialogBackdrop } from "@/components/ui/DialogBackdrop/DialogBackdrop";
 import {
+  DialogBackdrop,
   SearchableSelect,
   employeeSelectOptions,
-} from "@/components/ui/SearchableSelect/SearchableSelect";
-import { DateField } from "@/components/ui/DateField/DateField";
+  DateField,
+  Button,
+  buttonClassName as buttonStyles,
+  LinkButton,
+  Chip,
+  Field,
+  FormError,
+} from "@/components/ui";
 import { OrgPlacementFields } from "@/components/OrgPlacementFields";
 import { localDateKey } from "@/modules/shared/date";
 import type { EmployeeInvitationSummary } from "@/modules/invitations/queries";
@@ -32,12 +38,6 @@ import {
   type EmployeeDeletionBlockingRecord,
   type EmployeeDeletionOutcome,
 } from "@/modules/people/deletion-policy";
-import { Button } from "@/components/ui/Button/Button";
-import { buttonClassName as buttonStyles } from "@/components/ui/Button/Button";
-import { LinkButton } from "@/components/ui/LinkButton/LinkButton";
-import { Chip } from "@/components/ui/Chip/Chip";
-import { Field } from "@/components/ui/Field/Field";
-import { FormError } from "@/components/ui/FormError/FormError";
 
 type EmployeeDeletionPreview = {
   deletable: boolean;

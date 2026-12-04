@@ -3,10 +3,7 @@
 import { FormEvent, useState } from "react";
 import { MessageCircle, Send } from "lucide-react";
 import { useI18n } from "@/components/LocaleProvider";
-import { Button } from "@/components/ui/Button/Button";
-import { EmptyState } from "@/components/ui/EmptyState/EmptyState";
-import { Avatar } from "@/components/ui/Avatar/Avatar";
-import { FormError } from "@/components/ui/FormError/FormError";
+import { Button, EmptyState, Avatar, FormError } from "@/components/ui";
 
 export type AnnouncementEngagementDto = {
   comments: {

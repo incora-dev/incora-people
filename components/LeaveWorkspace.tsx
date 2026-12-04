@@ -16,16 +16,16 @@ import { useI18n } from "@/components/LocaleProvider";
 import {
   ConfirmActionDialog,
   DataTable,
-} from "@/components/ui/DataTable/DataTable";
-import type { DataTableColumn } from "@/components/ui/DataTable/types";
+  type DataTableColumn,
+  Button,
+  LinkButton,
+  Chip,
+  EmptyState,
+  Avatar,
+  FormError,
+} from "@/components/ui";
 import { LeaveRequestDialog } from "@/components/LeaveRequestDialog";
 import { formatCount } from "@/lib/i18n";
-import { Button } from "@/components/ui/Button/Button";
-import { LinkButton } from "@/components/ui/LinkButton/LinkButton";
-import { Chip } from "@/components/ui/Chip/Chip";
-import { EmptyState } from "@/components/ui/EmptyState/EmptyState";
-import { Avatar } from "@/components/ui/Avatar/Avatar";
-import { FormError } from "@/components/ui/FormError/FormError";
 
 type Balance = {
   id: number;

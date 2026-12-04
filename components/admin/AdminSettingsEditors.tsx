@@ -3,7 +3,14 @@
 import { FormEvent, useState } from "react";
 import { X } from "lucide-react";
 import { useI18n } from "@/components/LocaleProvider";
-import { DialogBackdrop } from "@/components/ui/DialogBackdrop/DialogBackdrop";
+import {
+  DialogBackdrop,
+  Button,
+  Chip,
+  EmptyState,
+  Field,
+  FormError,
+} from "@/components/ui";
 import { OrgUnitsTable } from "@/components/admin/OrgUnitsTable";
 import { ReportingLinesTable } from "@/components/admin/ReportingLinesTable";
 import type {
@@ -13,11 +20,6 @@ import type {
   OrgUnitDto,
   ReportingPersonDto,
 } from "@/modules/admin/types";
-import { Button } from "@/components/ui/Button/Button";
-import { Chip } from "@/components/ui/Chip/Chip";
-import { EmptyState } from "@/components/ui/EmptyState/EmptyState";
-import { Field } from "@/components/ui/Field/Field";
-import { FormError } from "@/components/ui/FormError/FormError";
 
 export function LeavePolicyDialog({
   policy,

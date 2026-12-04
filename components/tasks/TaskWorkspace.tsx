@@ -14,18 +14,18 @@ import {
   X,
 } from "lucide-react";
 import { useI18n } from "@/components/LocaleProvider";
-import { DialogBackdrop } from "@/components/ui/DialogBackdrop/DialogBackdrop";
-import { DateField } from "@/components/ui/DateField/DateField";
 import {
+  DialogBackdrop,
+  DateField,
   SearchableSelect,
   employeeSelectOptions,
-} from "@/components/ui/SearchableSelect/SearchableSelect";
+  Button,
+  EmptyState,
+  Tabs,
+  Field,
+  FormError,
+} from "@/components/ui";
 import type { PeopleTaskDto, TaskAssigneeDto } from "@/modules/tasks/types";
-import { Button } from "@/components/ui/Button/Button";
-import { EmptyState } from "@/components/ui/EmptyState/EmptyState";
-import { Tabs } from "@/components/ui/Tabs/Tabs";
-import { Field } from "@/components/ui/Field/Field";
-import { FormError } from "@/components/ui/FormError/FormError";
 
 export function TaskWorkspace({
   tasks: initialTasks,

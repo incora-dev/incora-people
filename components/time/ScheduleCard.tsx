@@ -3,11 +3,9 @@
 import { FormEvent, useState } from "react";
 import { CalendarClock, PencilLine, X } from "lucide-react";
 import { useI18n } from "@/components/LocaleProvider";
-import { DialogBackdrop } from "@/components/ui/DialogBackdrop/DialogBackdrop";
+import { DialogBackdrop, Button, Field } from "@/components/ui";
 import type { WorkScheduleDto } from "@/modules/time/types";
 import { formatCount } from "@/lib/i18n";
-import { Button } from "@/components/ui/Button/Button";
-import { Field } from "@/components/ui/Field/Field";
 
 export function ScheduleCard({
   schedule,

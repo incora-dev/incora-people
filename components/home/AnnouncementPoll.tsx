@@ -3,7 +3,7 @@ import { FormEvent, useState } from "react";
 import Image from "next/image";
 import { useI18n } from "@/components/LocaleProvider";
 import type { PollQuestion } from "@/modules/announcements/polls";
-import { Button } from "@/components/ui/Button/Button";
+import { Button } from "@/components/ui";
 
 export function AnnouncementPoll({
   poll,

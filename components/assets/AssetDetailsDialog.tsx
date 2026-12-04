@@ -16,19 +16,19 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { useI18n } from "@/components/LocaleProvider";
-import { DateField } from "@/components/ui/DateField/DateField";
-import { DialogBackdrop } from "@/components/ui/DialogBackdrop/DialogBackdrop";
 import {
+  DateField,
+  DialogBackdrop,
   SearchableSelect,
   employeeSelectOptions,
   type EmployeeSelectOption,
-} from "@/components/ui/SearchableSelect/SearchableSelect";
+  Button,
+  Avatar,
+  Field,
+  FormError,
+} from "@/components/ui";
 import { csvCell } from "@/lib/csv";
 import { getDateContext } from "@/modules/shared/date";
-import { Button } from "@/components/ui/Button/Button";
-import { Avatar } from "@/components/ui/Avatar/Avatar";
-import { Field } from "@/components/ui/Field/Field";
-import { FormError } from "@/components/ui/FormError/FormError";
 
 export type AssetDetails = {
   id: number;

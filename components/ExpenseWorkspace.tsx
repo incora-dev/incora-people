@@ -12,20 +12,20 @@ import {
   X,
 } from "lucide-react";
 import { useI18n } from "@/components/LocaleProvider";
-import { DataTable } from "@/components/ui/DataTable/DataTable";
-import type {
-  DataTableColumn,
-  DataTableRowAction,
-} from "@/components/ui/DataTable/types";
-import { DialogBackdrop } from "@/components/ui/DialogBackdrop/DialogBackdrop";
-import { DateField } from "@/components/ui/DateField/DateField";
+import {
+  DataTable,
+  type DataTableColumn,
+  type DataTableRowAction,
+  DialogBackdrop,
+  DateField,
+  Button,
+  Chip,
+  EmptyState,
+  Avatar,
+  Field,
+  FormError,
+} from "@/components/ui";
 import { formatCount } from "@/lib/i18n";
-import { Button } from "@/components/ui/Button/Button";
-import { Chip } from "@/components/ui/Chip/Chip";
-import { EmptyState } from "@/components/ui/EmptyState/EmptyState";
-import { Avatar } from "@/components/ui/Avatar/Avatar";
-import { Field } from "@/components/ui/Field/Field";
-import { FormError } from "@/components/ui/FormError/FormError";
 
 type Policy = {
   id: number;

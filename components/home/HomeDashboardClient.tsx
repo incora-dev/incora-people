@@ -5,16 +5,18 @@ import { useState } from "react";
 import { Link2, Megaphone, Pencil, Plus, Users, X } from "lucide-react";
 import { HomeContentSettings } from "@/components/admin/HomeContentSettings";
 import { useI18n } from "@/components/LocaleProvider";
-import { DialogBackdrop } from "@/components/ui/DialogBackdrop/DialogBackdrop";
+import {
+  DialogBackdrop,
+  Button,
+  LinkButton,
+  EmptyState,
+  Avatar,
+} from "@/components/ui";
 import type {
   AnnouncementDto,
   CompanyEventDto,
   CompanyLinkDto,
 } from "@/modules/admin/types";
-import { Button } from "@/components/ui/Button/Button";
-import { LinkButton } from "@/components/ui/LinkButton/LinkButton";
-import { EmptyState } from "@/components/ui/EmptyState/EmptyState";
-import { Avatar } from "@/components/ui/Avatar/Avatar";
 
 export function HomeContentManager({
   events,

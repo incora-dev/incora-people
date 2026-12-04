@@ -12,22 +12,22 @@ import {
   Upload,
 } from "lucide-react";
 import { useI18n } from "@/components/LocaleProvider";
-import { DialogBackdrop } from "@/components/ui/DialogBackdrop/DialogBackdrop";
-import { RichTextEditor } from "@/components/admin/RichTextEditor";
-import { FilePreviewDialog } from "@/components/ui/FilePreviewDialog/FilePreviewDialog";
 import {
+  DialogBackdrop,
+  FilePreviewDialog,
   SearchableSelect,
   employeeSelectOptions,
-} from "@/components/ui/SearchableSelect/SearchableSelect";
+  Button,
+  LinkButton,
+  Field,
+  FormError,
+} from "@/components/ui";
+import { RichTextEditor } from "@/components/admin/RichTextEditor";
 import {
   KnowledgeArticle,
   normalizeBody,
 } from "@/components/knowledge/KnowledgeWorkspace";
 import { isRichKnowledgeBody } from "@/modules/knowledge/body";
-import { Button } from "@/components/ui/Button/Button";
-import { LinkButton } from "@/components/ui/LinkButton/LinkButton";
-import { Field } from "@/components/ui/Field/Field";
-import { FormError } from "@/components/ui/FormError/FormError";
 
 export function KnowledgeArticleView({
   article: initialArticle,

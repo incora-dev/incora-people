@@ -4,12 +4,16 @@ import { useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Eye, Filter, Search, UserCog, Wrench, X } from "lucide-react";
 import { useI18n } from "@/components/LocaleProvider";
-import { useDismissibleLayer } from "@/components/ui/useDismissibleLayer";
-import { DataTable } from "@/components/ui/DataTable/DataTable";
-import type {
-  DataTableColumn,
-  DataTableSortOption,
-} from "@/components/ui/DataTable/types";
+import {
+  useDismissibleLayer,
+  DataTable,
+  type DataTableColumn,
+  type DataTableSortOption,
+  type EmployeeSelectOption,
+  Button,
+  SegmentedControl,
+  Avatar,
+} from "@/components/ui";
 import { AssetDetailsDialog } from "@/components/assets/AssetDetailsDialog";
 import {
   AssetAccessDialog,
@@ -27,10 +31,6 @@ import {
   type AssetFilters,
 } from "@/modules/assets/filter-options";
 import type { AssetRegisterItem } from "@/modules/assets/register";
-import type { EmployeeSelectOption } from "@/components/ui/SearchableSelect/SearchableSelect";
-import { Button } from "@/components/ui/Button/Button";
-import { SegmentedControl } from "@/components/ui/SegmentedControl/SegmentedControl";
-import { Avatar } from "@/components/ui/Avatar/Avatar";
 
 type Asset = AssetRegisterItem;
 type Scope = "company" | "mine";

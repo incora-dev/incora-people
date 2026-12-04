@@ -3,10 +3,8 @@
 import { useMemo, useState } from "react";
 import { Save, Search } from "lucide-react";
 import { useI18n } from "@/components/LocaleProvider";
-import { DataTable } from "@/components/ui/DataTable/DataTable";
-import type { DataTableColumn } from "@/components/ui/DataTable/types";
+import { DataTable, type DataTableColumn, Avatar } from "@/components/ui";
 import type { OrgUnitDto, ReportingPersonDto } from "@/modules/admin/types";
-import { Avatar } from "@/components/ui/Avatar/Avatar";
 
 // Unit ids as select values; "" means none.
 type Placement = {

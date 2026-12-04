@@ -1,9 +1,6 @@
 import Link from "next/link";
 import type { ComponentProps } from "react";
-import {
-  buttonClassName,
-  type ButtonStyleProps,
-} from "@/components/ui/Button/Button";
+import { buttonClassName, type ButtonStyleProps } from "../Button/Button";
 
 type RoutedLinkProps = ComponentProps<typeof Link> & { native?: false };
 

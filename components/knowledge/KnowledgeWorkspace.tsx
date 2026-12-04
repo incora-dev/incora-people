@@ -4,11 +4,13 @@ import { FormEvent, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { BookOpen, ChevronRight, FolderPlus, Search } from "lucide-react";
 import { useI18n } from "@/components/LocaleProvider";
-import { DialogBackdrop } from "@/components/ui/DialogBackdrop/DialogBackdrop";
-import { Button } from "@/components/ui/Button/Button";
-import { EmptyState } from "@/components/ui/EmptyState/EmptyState";
-import { Field } from "@/components/ui/Field/Field";
-import { FormError } from "@/components/ui/FormError/FormError";
+import {
+  DialogBackdrop,
+  Button,
+  EmptyState,
+  Field,
+  FormError,
+} from "@/components/ui";
 
 export type KnowledgeArticle = {
   id: number;

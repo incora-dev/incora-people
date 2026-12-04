@@ -3,17 +3,17 @@
 import { useMemo, useState, type FormEvent } from "react";
 import { Plus, Trash2, X } from "lucide-react";
 import { useI18n } from "@/components/LocaleProvider";
-import { DialogBackdrop } from "@/components/ui/DialogBackdrop/DialogBackdrop";
 import {
+  DialogBackdrop,
   SearchableSelect,
   employeeSelectOptions,
   type EmployeeSelectOption,
-} from "@/components/ui/SearchableSelect/SearchableSelect";
+  Button,
+  EmptyState,
+  Avatar,
+  FormError,
+} from "@/components/ui";
 import type { CompanyAssetsAccessGrant } from "@/modules/assets/company-assets-access";
-import { Button } from "@/components/ui/Button/Button";
-import { EmptyState } from "@/components/ui/EmptyState/EmptyState";
-import { Avatar } from "@/components/ui/Avatar/Avatar";
-import { FormError } from "@/components/ui/FormError/FormError";
 
 export type CompanyAssetsAccessData = {
   grants: CompanyAssetsAccessGrant[];

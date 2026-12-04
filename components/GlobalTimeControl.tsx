@@ -13,15 +13,13 @@ import {
   Square,
 } from "lucide-react";
 import { useI18n } from "@/components/LocaleProvider";
-import { useDismissibleLayer } from "@/components/ui/useDismissibleLayer";
+import { useDismissibleLayer, Button, SegmentedControl } from "@/components/ui";
 import type {
   BreakEntryDto as BreakEntry,
   TimeEntryDto as Entry,
 } from "@/modules/time/types";
 
 import { formatTimeInZone } from "@/modules/shared/date";
-import { Button } from "@/components/ui/Button/Button";
-import { SegmentedControl } from "@/components/ui/SegmentedControl/SegmentedControl";
 
 export function GlobalTimeControl() {
   const { t } = useI18n();

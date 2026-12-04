@@ -34,7 +34,10 @@ test("employee documents upload uses the shared FileField", async () => {
     source("components/EmployeeDocuments.tsx"),
     source("app/globals.css"),
   ]);
-  assert.match(documents, /from "@\/components\/ui\/FileField\/FileField"/);
+  assert.match(
+    documents,
+    /import \{[^}]*\bFileField\b[^}]*\} from "@\/components\/ui"/,
+  );
   assert.match(
     documents,
     /<FileField name="file" label=\{t\("File"\)\} required \/>/,

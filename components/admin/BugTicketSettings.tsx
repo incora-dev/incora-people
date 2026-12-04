@@ -3,12 +3,12 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Bug, Check, ExternalLink, RotateCcw } from "lucide-react";
 import { useI18n } from "@/components/LocaleProvider";
-import { DataTable } from "@/components/ui/DataTable/DataTable";
-import type {
-  DataTableColumn,
-  DataTableRowAction,
-} from "@/components/ui/DataTable/types";
-import { Chip } from "@/components/ui/Chip/Chip";
+import {
+  DataTable,
+  type DataTableColumn,
+  type DataTableRowAction,
+  Chip,
+} from "@/components/ui";
 
 type BugTicket = {
   id: number;

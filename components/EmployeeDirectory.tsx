@@ -15,11 +15,21 @@ import {
   X,
 } from "lucide-react";
 import { useI18n } from "@/components/LocaleProvider";
-import { DataTable } from "@/components/ui/DataTable/DataTable";
-import type {
-  DataTableColumn,
-  DataTableSort,
-} from "@/components/ui/DataTable/types";
+import {
+  DataTable,
+  type DataTableColumn,
+  type DataTableSort,
+  DialogBackdrop,
+  DateField,
+  Button,
+  LinkButton,
+  Chip,
+  EmptyState,
+  SegmentedControl,
+  Avatar,
+  Field,
+  FormError,
+} from "@/components/ui";
 import type { EmployeeDirectoryItem } from "@/modules/people/types";
 import { AdvancedEmployeeFilters } from "@/components/AdvancedEmployeeFilters";
 import { formatEmployeeTenure, tenureYears } from "@/modules/people/tenure";
@@ -34,19 +44,9 @@ import {
   type EmployeeDirectoryLifecycleFilter,
 } from "@/modules/people/directory";
 import type { OrgUnitDto, ReferenceValueDto } from "@/modules/admin/types";
-import { DialogBackdrop } from "@/components/ui/DialogBackdrop/DialogBackdrop";
 import { formatCount } from "@/lib/i18n";
-import { DateField } from "@/components/ui/DateField/DateField";
 import { OrgPlacementFields } from "@/components/OrgPlacementFields";
 import { addCalendarMonths } from "@/modules/people/dates";
-import { Button } from "@/components/ui/Button/Button";
-import { LinkButton } from "@/components/ui/LinkButton/LinkButton";
-import { Chip } from "@/components/ui/Chip/Chip";
-import { EmptyState } from "@/components/ui/EmptyState/EmptyState";
-import { SegmentedControl } from "@/components/ui/SegmentedControl/SegmentedControl";
-import { Avatar } from "@/components/ui/Avatar/Avatar";
-import { Field } from "@/components/ui/Field/Field";
-import { FormError } from "@/components/ui/FormError/FormError";
 
 export function EmployeeDirectory({
   employees,

@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { ChevronDown, ChevronRight, Search, X } from "lucide-react";
 import { useI18n } from "@/components/LocaleProvider";
-import { Avatar } from "@/components/ui/Avatar/Avatar";
+import { Avatar, EmptyState } from "@/components/ui";
 import {
   countAssetFilters,
   emptyAssetFilters,
@@ -12,7 +12,6 @@ import {
   type AssetFilters,
   type AssetFilterValue,
 } from "@/modules/assets/filter-options";
-import { EmptyState } from "@/components/ui/EmptyState/EmptyState";
 
 type Option = {
   value: string;

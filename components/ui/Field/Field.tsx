@@ -11,7 +11,7 @@ import {
 } from "react";
 
 import { useI18n } from "@/components/LocaleProvider";
-import { FormError } from "@/components/ui/FormError/FormError";
+import { FormError } from "../FormError/FormError";
 
 /**
  * Picks the message for a control the browser marked invalid. Returns an

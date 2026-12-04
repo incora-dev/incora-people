@@ -2,7 +2,7 @@
 
 import type { KeyboardEvent, ReactNode } from "react";
 
-import { rovingIndex } from "@/components/ui/roving-focus";
+import { rovingIndex } from "../roving-focus";
 
 export type SegmentedOption<T extends string> = {
   value: T;

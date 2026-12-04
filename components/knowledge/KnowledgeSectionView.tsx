@@ -5,21 +5,21 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, ChevronRight, Pencil, Plus, Trash2 } from "lucide-react";
 import { useI18n } from "@/components/LocaleProvider";
-import { DialogBackdrop } from "@/components/ui/DialogBackdrop/DialogBackdrop";
-import { RichTextEditor } from "@/components/admin/RichTextEditor";
 import {
+  DialogBackdrop,
   SearchableSelect,
   employeeSelectOptions,
-} from "@/components/ui/SearchableSelect/SearchableSelect";
+  Button,
+  EmptyState,
+  Field,
+  FormError,
+} from "@/components/ui";
+import { RichTextEditor } from "@/components/admin/RichTextEditor";
 import {
   articleSummary,
   type KnowledgeArticle,
   type KnowledgeSection,
 } from "@/components/knowledge/KnowledgeWorkspace";
-import { Button } from "@/components/ui/Button/Button";
-import { EmptyState } from "@/components/ui/EmptyState/EmptyState";
-import { Field } from "@/components/ui/Field/Field";
-import { FormError } from "@/components/ui/FormError/FormError";
 
 type SectionDetail = Omit<
   KnowledgeSection,

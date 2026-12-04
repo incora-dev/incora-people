@@ -3,8 +3,7 @@
 import { useState } from "react";
 import { Mail } from "lucide-react";
 import { useI18n } from "@/components/LocaleProvider";
-import { Button } from "@/components/ui/Button/Button";
-import { FormError } from "@/components/ui/FormError/FormError";
+import { Button, FormError } from "@/components/ui";
 
 const previewActions = {
   announcement: {

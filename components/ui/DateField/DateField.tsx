@@ -19,9 +19,9 @@ import {
   parseManualDate,
 } from "@/modules/people/dates";
 import { getDateContext } from "@/modules/shared/date";
-import { Button } from "@/components/ui/Button/Button";
-import { FormError } from "@/components/ui/FormError/FormError";
-import { isFirstInvalid } from "@/components/ui/Field/Field";
+import { Button } from "../Button/Button";
+import { FormError } from "../FormError/FormError";
+import { isFirstInvalid } from "../Field/Field";
 
 type CalendarPosition = { top: number; left: number };
 type DateFieldError = "invalid" | "required" | "range" | null;

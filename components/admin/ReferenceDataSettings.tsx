@@ -3,10 +3,8 @@
 import { FormEvent, type KeyboardEvent, useRef, useState } from "react";
 import { Check, ListPlus, Plus, Save } from "lucide-react";
 import { useI18n } from "@/components/LocaleProvider";
-import { DataTable } from "@/components/ui/DataTable/DataTable";
-import type { DataTableColumn } from "@/components/ui/DataTable/types";
+import { DataTable, type DataTableColumn, Button } from "@/components/ui";
 import type { ReferenceValueDto } from "@/modules/admin/types";
-import { Button } from "@/components/ui/Button/Button";
 
 const groups = [
   "technology",

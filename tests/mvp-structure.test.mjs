@@ -1197,23 +1197,15 @@ test("includes private bug reports, admin resolution and user locale preferences
 });
 
 test("requires a work location for each timer session and hides audit inside superadmin settings", async () => {
-  const [
-    schema,
-    shell,
-    workModeRoute,
-    workModeService,
-    switcher,
-    settings,
-    auditPage,
-  ] = await Promise.all([
-    source("db/schema.ts"),
-    source("components/AppShell.tsx"),
-    source("app/api/work-mode/route.ts"),
-    source("modules/work-mode/service.ts"),
-    source("components/WorkModeSwitch.tsx"),
-    source("components/AdminSettings.tsx"),
-    source("app/audit/page.tsx"),
-  ]);
+  const [schema, shell, workModeRoute, workModeService, settings, auditPage] =
+    await Promise.all([
+      source("db/schema.ts"),
+      source("components/AppShell.tsx"),
+      source("app/api/work-mode/route.ts"),
+      source("modules/work-mode/service.ts"),
+      source("components/AdminSettings.tsx"),
+      source("app/audit/page.tsx"),
+    ]);
   assert.match(schema, /workModeEntries/);
   assert.match(schema, /defaultWorkMode/);
   assert.doesNotMatch(shell, /WorkModeSwitch/);
@@ -1221,7 +1213,6 @@ test("requires a work location for each timer session and hides audit inside sup
   assert.doesNotMatch(shell, /href:\s*"\/audit"/);
   assert.match(workModeRoute, /updateEmployeeWorkMode/);
   assert.match(workModeService, /work_mode\.updated/);
-  assert.match(switcher, /role="switch"/);
   assert.match(settings, /AuditSettings/);
   assert.match(auditPage, /settings\?tab=audit/);
 });
@@ -1757,6 +1748,23 @@ test("keeps one-on-one task categories compatible with the task contract", async
     /\.checkbox > \.checkbox-input \{[^}]*width: var\(--checkbox-size\)/,
   );
   assert.match(workspace, /<Checkbox\b/);
+});
+
+test("uses the shared Switch for settings that apply at once", async () => {
+  const [switchStyles, access, inventory] = await Promise.all([
+    source("components/ui/Switch/Switch.css"),
+    source("components/AdminSettings.tsx"),
+    source("components/inventory/InventoryWorkspace.tsx"),
+  ]);
+  assert.match(
+    switchStyles,
+    /\.switch > \.switch-input \{[^}]*width: var\(--switch-width\)/,
+  );
+  assert.match(switchStyles, /white-space: nowrap/);
+  for (const file of [access, inventory]) {
+    assert.match(file, /<Switch\b/);
+  }
+  assert.doesNotMatch(inventory, /aria-pressed=\{showArchived\}/);
 });
 
 test("keeps the next UI iteration localized, touch-friendly and semantically selected", async () => {

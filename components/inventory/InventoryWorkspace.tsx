@@ -22,6 +22,7 @@ import {
 } from "lucide-react";
 import { DateField } from "@/components/ui/DateField";
 import { Checkbox } from "@/components/ui/Checkbox";
+import { Switch } from "@/components/ui/Switch";
 import { DialogActions, DialogBackdrop } from "@/components/ui/Dialog";
 import { DataTable, type DataTableColumn } from "@/components/ui/DataTable";
 import { Button } from "@/components/ui/Button";
@@ -969,16 +970,12 @@ export function InventoryWorkspace({
           <header>
             <h2>{t("Categories")}</h2>
             <div>
-              <Button
-                variant="ghost"
-                className="inventory-archive-toggle"
-                aria-label={t(showArchived ? "Hide archived" : "Show archived")}
-                aria-pressed={showArchived}
-                title={t(showArchived ? "Hide archived" : "Show archived")}
-                onClick={() => setShowArchived((value) => !value)}
+              <Switch
+                checked={showArchived}
+                onChange={(event) => setShowArchived(event.target.checked)}
               >
                 {t("Archived categories")}
-              </Button>
+              </Switch>
             </div>
           </header>
           {visibleCategories.length === 0 ? (
@@ -1784,15 +1781,12 @@ export function InventoryWorkspace({
               </Button>
             </header>
             <div className="inventory-location-admin-toolbar">
-              <Button
-                type="button"
-                variant="ghost"
-                className="inventory-archive-toggle"
-                aria-pressed={showArchived}
-                onClick={() => setShowArchived((value) => !value)}
+              <Switch
+                checked={showArchived}
+                onChange={(event) => setShowArchived(event.target.checked)}
               >
-                {showArchived ? t("Hide archived") : t("Show archived")}
-              </Button>
+                {t("Show archived")}
+              </Switch>
               {canManage && (
                 <Button
                   type="button"

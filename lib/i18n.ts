@@ -684,7 +684,6 @@ const uk = {
   "Employee account required": "Потрібен профіль працівника",
   "Your authenticated account is not linked to an employee record.":
     "Ваш акаунт не прив’язаний до профілю працівника.",
-  "Time foundations": "Облік часу",
   "Track work sessions and review your recent days.":
     "Фіксуйте робочий час і переглядайте записи за останні дні.",
   "Team timesheets": "Табелі працівників",

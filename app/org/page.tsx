@@ -3,6 +3,7 @@ import { Network, Users } from "lucide-react";
 import { OrgChart } from "@/components/OrgChart";
 import { getOrgPeople, getOrgUnits } from "@/lib/data";
 import { getServerI18n } from "@/lib/i18n-server";
+import { PageHeader } from "@/components/ui/PageHeader";
 import { formatCount } from "@/lib/i18n";
 import { getAccessPolicy, getCurrentUser } from "@/lib/auth";
 import { canViewNotInvitedEmployees } from "@/modules/people/directory";
@@ -23,24 +24,21 @@ export default async function OrgPage() {
 
   return (
     <>
-      <section className="hero-row compact">
-        <div>
-          <p className="eyebrow">{t("Organization")}</p>
-          <h1>{t("Org chart")}</h1>
-          <p className="lede">
-            {t("Reporting lines and team structure across INCORA.")}
-          </p>
-        </div>
-        <span className="org-count">
-          <Users size={16} />{" "}
-          {formatCount(
-            locale,
-            visiblePeople.length,
-            { one: "людина", few: "людини", many: "людей" },
-            { one: "person", many: "people" },
-          )}
-        </span>
-      </section>
+      <PageHeader
+        title={t("Org chart")}
+        description={t("Reporting lines and team structure across INCORA.")}
+        actions={
+          <span className="org-count">
+            <Users size={16} />{" "}
+            {formatCount(
+              locale,
+              visiblePeople.length,
+              { one: "людина", few: "людини", many: "людей" },
+              { one: "person", many: "people" },
+            )}
+          </span>
+        }
+      />
 
       <section className="panel org-units-overview">
         <div>

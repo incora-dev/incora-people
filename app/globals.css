@@ -2927,10 +2927,6 @@ kbd {
   margin-bottom: 34px;
 }
 
-.hero-row.compact {
-  margin-bottom: 28px;
-}
-
 .eyebrow {
   margin: 0 0 8px;
   color: #98999c;
@@ -5316,10 +5312,6 @@ h2 {
 
 .hero-row {
   margin-bottom: 20px;
-}
-
-.hero-row.compact {
-  margin-bottom: 16px;
 }
 
 .lede {

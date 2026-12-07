@@ -22,6 +22,7 @@ import type {
 } from "@/modules/admin/types";
 import type { PollQuestion } from "@/modules/announcements/polls";
 import { Button, buttonClassName } from "@/components/ui/Button";
+import { Checkbox } from "@/components/ui/Checkbox";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import { Field } from "@/components/ui/Field";
 
@@ -506,14 +507,12 @@ export function HomeContentSettings({
                   defaultValue={inputDateTime(editingAnnouncement.expiresAt)}
                 />
               </Field>
-              <label className="inline-check">
-                <input
-                  defaultChecked={editingAnnouncement.pinned}
-                  name="pinned"
-                  type="checkbox"
-                />{" "}
+              <Checkbox
+                defaultChecked={editingAnnouncement.pinned}
+                name="pinned"
+              >
                 {t("Pin announcement")}
-              </label>
+              </Checkbox>
               <PollBuilder
                 initialQuestions={editingAnnouncement.poll?.questions ?? []}
               />
@@ -562,9 +561,7 @@ export function HomeContentSettings({
               <Field label={t("Expire at")}>
                 <input name="expiresAt" type="datetime-local" />
               </Field>
-              <label className="inline-check">
-                <input name="pinned" type="checkbox" /> {t("Pin announcement")}
-              </label>
+              <Checkbox name="pinned"> {t("Pin announcement")}</Checkbox>
               <PollBuilder />
               <AddButton
                 busy={busy}
@@ -796,10 +793,7 @@ function AnnouncementImageField({
             src={`/api/files/${imageFileId}?preview=1`}
             alt={t("Current announcement image")}
           />
-          <label className="inline-check">
-            <input name="removeImage" type="checkbox" />
-            {t("Remove current image")}
-          </label>
+          <Checkbox name="removeImage">{t("Remove current image")}</Checkbox>
         </div>
       )}
       {previewUrl && (

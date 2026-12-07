@@ -92,15 +92,31 @@
   text-align: left;
 }
 
+/* Same box as .checkbox-input: the option is a button, not a real checkbox. */
 .searchable-select-checkbox {
   display: grid;
-  place-items: center;
-  width: 16px;
-  height: 16px;
-  border: 1.5px solid #c9c8c2;
+  flex: 0 0 var(--checkbox-size);
+  place-content: center;
+  width: var(--checkbox-size);
+  height: var(--checkbox-size);
+  border: 1px solid var(--checkbox-border);
   border-radius: 4px;
+  color: var(--ink);
   background: #fff;
-  color: var(--ink-deep);
+}
+
+.searchable-select-checkbox::before {
+  width: 8px;
+  height: 4px;
+  border-bottom: 2px solid currentColor;
+  border-left: 2px solid currentColor;
+  content: "";
+  transform: translateY(-1px) rotate(-45deg) scale(0);
+  transition: transform 120ms ease;
+}
+
+[role="option"][aria-selected="true"] > .searchable-select-checkbox::before {
+  transform: translateY(-1px) rotate(-45deg) scale(1);
 }
 
 .searchable-select-menu [role="option"]:hover,
@@ -121,7 +137,7 @@
 }
 
 [role="option"][aria-selected="true"] > .searchable-select-checkbox {
-  border-color: var(--incora-yellow);
+  border-color: var(--checkbox-border-checked);
   background: var(--incora-yellow);
 }
 
@@ -144,11 +160,11 @@
 }
 
 .searchable-multi-select .searchable-select-menu [role="option"] {
-  grid-template-columns: 16px 33px minmax(0, 1fr);
+  grid-template-columns: var(--checkbox-size) 33px minmax(0, 1fr);
 }
 
 .searchable-multi-select
   .searchable-select-menu
   [role="option"].without-avatar {
-  grid-template-columns: 16px minmax(0, 1fr);
+  grid-template-columns: var(--checkbox-size) minmax(0, 1fr);
 }

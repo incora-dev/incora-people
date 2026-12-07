@@ -8,6 +8,7 @@ import {
   DialogHeader,
 } from "@/components/ui/Dialog";
 import { Button } from "@/components/ui/Button";
+import { Checkbox } from "@/components/ui/Checkbox";
 import { Chip } from "@/components/ui/Chip";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Field } from "@/components/ui/Field";
@@ -84,19 +85,17 @@ export function LeavePolicyDialog({
           <Field label={t("Color")}>
             <input name="color" type="color" defaultValue={policy.color} />
           </Field>
-          <label className="checkbox-field span-two">
-            <input
-              name="requiresApproval"
-              type="checkbox"
-              defaultChecked={policy.requiresApproval}
-            />{" "}
+          <Checkbox
+            className="span-two"
+            name="requiresApproval"
+            defaultChecked={policy.requiresApproval}
+          >
             {t("Requests require approval")}
-          </label>
-          <label className="checkbox-field span-two">
-            <input name="applyToExisting" type="checkbox" />{" "}
+          </Checkbox>
+          <Checkbox className="span-two" name="applyToExisting">
             {t("Apply the default allowance to all existing")} {year}{" "}
             {t("balances")}
-          </label>
+          </Checkbox>
           {error && <FormError className="span-two">{error}</FormError>}
           <DialogActions className="span-two">
             <Button type="button" variant="ghost" onClick={onClose}>
@@ -281,30 +280,27 @@ export function ExpensePolicySettings({
             required
           />
         </Field>
-        <label className="checkbox-field">
-          <input
-            name="requiresReceipt"
-            type="checkbox"
-            defaultChecked={policy.requiresReceipt}
-          />{" "}
+        <Checkbox
+          className="checkbox-field"
+          name="requiresReceipt"
+          defaultChecked={policy.requiresReceipt}
+        >
           {t("Receipt is required")}
-        </label>
-        <label className="checkbox-field">
-          <input
-            name="requiresApproval"
-            type="checkbox"
-            defaultChecked={policy.requiresApproval}
-          />{" "}
+        </Checkbox>
+        <Checkbox
+          className="checkbox-field"
+          name="requiresApproval"
+          defaultChecked={policy.requiresApproval}
+        >
           {t("Manager or HR approval")}
-        </label>
-        <label className="checkbox-field span-two">
-          <input
-            name="enabled"
-            type="checkbox"
-            defaultChecked={policy.enabled}
-          />{" "}
+        </Checkbox>
+        <Checkbox
+          className="checkbox-field span-two"
+          name="enabled"
+          defaultChecked={policy.enabled}
+        >
           {t("Policy is active and employees may submit expenses")}
-        </label>
+        </Checkbox>
         {error && <FormError className="span-two">{error}</FormError>}
         <DialogActions className="span-two">
           <Button variant="primary">{t("Save reimbursement policy")}</Button>

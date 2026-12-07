@@ -1741,18 +1741,22 @@ test("keeps the reviewed UI surfaces keyboard-safe and responsive", async () => 
 });
 
 test("keeps one-on-one task categories compatible with the task contract", async () => {
-  const [route, contract, workspace, styles] = await Promise.all([
+  const [route, contract, workspace, checkboxStyles] = await Promise.all([
     source("app/api/one-on-one/route.ts"),
     source("modules/tasks/contracts.ts"),
     source("components/one-on-one/OneOnOneWorkspace.tsx"),
-    source("app/globals.css"),
+    source("components/ui/Checkbox/Checkbox.css"),
   ]);
   assert.doesNotMatch(route, /category:\s*["']one_on_one["']/);
   assert.match(route, /category:\s*["']general["']/);
   assert.match(contract, /["']general["']/);
   assert.doesNotMatch(workspace, /checkbox-label/);
   assert.match(workspace, /<FormError>/);
-  assert.match(styles, /\.form-grid input\[type="checkbox"\]/);
+  assert.match(
+    checkboxStyles,
+    /\.checkbox > \.checkbox-input \{[^}]*width: var\(--checkbox-size\)/,
+  );
+  assert.match(workspace, /<Checkbox\b/);
 });
 
 test("keeps the next UI iteration localized, touch-friendly and semantically selected", async () => {

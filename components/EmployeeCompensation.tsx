@@ -3,6 +3,7 @@
 import { useCallback, useMemo, useState, type FormEvent } from "react";
 import { Eye, EyeOff, Plus, Pencil, Trash2 } from "lucide-react";
 import { DataTable, type DataTableColumn } from "@/components/ui/DataTable";
+import { Checkbox } from "@/components/ui/Checkbox";
 import {
   DialogActions,
   DialogBackdrop,
@@ -489,16 +490,15 @@ export function EmployeeCompensation({
                 <fieldset className="span-two compensation-existing-files">
                   <legend>{t("Current attachments")}</legend>
                   {editingItem.attachments.map((attachment) => (
-                    <label key={attachment.id}>
-                      <input
-                        type="checkbox"
-                        name="removeAttachmentIds"
-                        value={attachment.id}
-                      />
+                    <Checkbox
+                      key={attachment.id}
+                      name="removeAttachmentIds"
+                      value={attachment.id}
+                    >
                       <span>
                         {t("Remove")}: {attachment.name}
                       </span>
-                    </label>
+                    </Checkbox>
                   ))}
                 </fieldset>
               ) : null}

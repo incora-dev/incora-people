@@ -27,6 +27,7 @@ import {
   employeeSelectOptions,
 } from "@/components/ui/SearchableSelect";
 import { DateField } from "@/components/ui/DateField";
+import { Checkbox } from "@/components/ui/Checkbox";
 import {
   Button,
   buttonClassName as buttonStyles,
@@ -828,22 +829,21 @@ export function EmployeeProfileActions({
                 />
               </Field>
             </div>
-            <label className="employee-delete-attestation">
-              <input
-                type="checkbox"
-                required
-                disabled={deleteBusy}
-                checked={confirmsErroneousTestRecord}
-                onChange={(event) =>
-                  setConfirmsErroneousTestRecord(event.target.checked)
-                }
-              />
+            <Checkbox
+              className="employee-delete-attestation"
+              required
+              disabled={deleteBusy}
+              checked={confirmsErroneousTestRecord}
+              onChange={(event) =>
+                setConfirmsErroneousTestRecord(event.target.checked)
+              }
+            >
               <span>
                 {t(
                   "I confirm this employee was created by mistake or for testing.",
                 )}
               </span>
-            </label>
+            </Checkbox>
             {deleteError && <FormError>{deleteError}</FormError>}
             {deleteReauthenticateUrl && (
               <LinkButton native variant="ghost" href={deleteReauthenticateUrl}>
@@ -1150,22 +1150,21 @@ function TerminateEmployeeDialog({
                   const [code, label] =
                     "code" in item ? [item.code, item.label] : item;
                   return (
-                    <label key={code}>
-                      <input
-                        type="checkbox"
-                        name="reasonCodes"
-                        value={code}
-                        checked={selectedReasons.includes(code)}
-                        onChange={(event) =>
-                          setSelectedReasons((current) =>
-                            event.target.checked
-                              ? [...current, code]
-                              : current.filter((item) => item !== code),
-                          )
-                        }
-                      />{" "}
+                    <Checkbox
+                      key={code}
+                      name="reasonCodes"
+                      value={code}
+                      checked={selectedReasons.includes(code)}
+                      onChange={(event) =>
+                        setSelectedReasons((current) =>
+                          event.target.checked
+                            ? [...current, code]
+                            : current.filter((item) => item !== code),
+                        )
+                      }
+                    >
                       <span>{label}</span>
-                    </label>
+                    </Checkbox>
                   );
                 })}
               </div>
@@ -1191,10 +1190,9 @@ function TerminateEmployeeDialog({
                 emptyLabel={t("No employees found.")}
               />
             </Field>
-            <label className="checkbox-row span-two">
-              <input type="checkbox" name="rehireEligible" />{" "}
+            <Checkbox className="span-two" name="rehireEligible">
               {t("Eligible for rehire")}
-            </label>
+            </Checkbox>
             {error && (
               <FormError className="span-two" id="termination-error">
                 {error}
@@ -1493,15 +1491,14 @@ function EditEmployeeDialog({
                 {referenceValues
                   .filter((item) => item.kind === "technology" && item.active)
                   .map((item) => (
-                    <label key={item.id}>
-                      <input
-                        name="technologies"
-                        type="checkbox"
-                        value={item.label}
-                        defaultChecked={technologies.includes(item.label)}
-                      />
+                    <Checkbox
+                      key={item.id}
+                      name="technologies"
+                      value={item.label}
+                      defaultChecked={technologies.includes(item.label)}
+                    >
                       <span>{item.label}</span>
-                    </label>
+                    </Checkbox>
                   ))}
               </div>
             </fieldset>

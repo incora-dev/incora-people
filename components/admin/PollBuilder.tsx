@@ -5,6 +5,7 @@ import { Plus, Trash2 } from "lucide-react";
 import { useI18n } from "@/components/LocaleProvider";
 import type { PollQuestion } from "@/modules/announcements/polls";
 import { Button } from "@/components/ui/Button";
+import { Checkbox } from "@/components/ui/Checkbox";
 
 const id = () => crypto.randomUUID();
 const emptyOption = () => ({
@@ -101,18 +102,16 @@ export function PollBuilder({
               <option value="multiple">{t("Multiple choice")}</option>
               <option value="text">{t("Text answer")}</option>
             </select>
-            <label className="inline-check">
-              <input
-                type="checkbox"
-                checked={question.required}
-                onChange={(event) =>
-                  updateQuestion(questionIndex, {
-                    required: event.target.checked,
-                  })
-                }
-              />{" "}
+            <Checkbox
+              checked={question.required}
+              onChange={(event) =>
+                updateQuestion(questionIndex, {
+                  required: event.target.checked,
+                })
+              }
+            >
               {t("Required")}
-            </label>
+            </Checkbox>
           </div>
           {question.type !== "text" && (
             <div className="poll-options-editor">

@@ -15,6 +15,7 @@ import {
 import { useRouter } from "next/navigation";
 import { useI18n } from "@/components/LocaleProvider";
 import { DialogActions, DialogBackdrop } from "@/components/ui/Dialog";
+import { Checkbox } from "@/components/ui/Checkbox";
 import {
   DataTable,
   type DataTableColumn,
@@ -1784,33 +1785,30 @@ export function OneOnOneWorkspace({
                               aria-label={t("Search employees")}
                             />
                             {filteredRecipientOptions.map((option) => (
-                              <label key={option.userId}>
-                                <input
-                                  type="checkbox"
-                                  checked={
-                                    draft?.recipientUserIds.includes(
-                                      option.userId,
-                                    ) ?? false
-                                  }
-                                  onChange={(event) =>
-                                    setDraft(type, {
-                                      recipientUserIds: event.target.checked
-                                        ? [
-                                            ...(draft?.recipientUserIds ?? []),
-                                            option.userId,
-                                          ]
-                                        : (
-                                            draft?.recipientUserIds ?? []
-                                          ).filter(
-                                            (id) => id !== option.userId,
-                                          ),
-                                      saved: false,
-                                    })
-                                  }
-                                />
+                              <Checkbox
+                                key={option.userId}
+                                checked={
+                                  draft?.recipientUserIds.includes(
+                                    option.userId,
+                                  ) ?? false
+                                }
+                                onChange={(event) =>
+                                  setDraft(type, {
+                                    recipientUserIds: event.target.checked
+                                      ? [
+                                          ...(draft?.recipientUserIds ?? []),
+                                          option.userId,
+                                        ]
+                                      : (draft?.recipientUserIds ?? []).filter(
+                                          (id) => id !== option.userId,
+                                        ),
+                                    saved: false,
+                                  })
+                                }
+                              >
                                 {option.firstName} {option.lastName} ·{" "}
                                 {option.jobTitle}
-                              </label>
+                              </Checkbox>
                             ))}
                           </div>
                         )}
@@ -1829,39 +1827,36 @@ export function OneOnOneWorkspace({
                             {directory.find(
                               (person) => person.id === meetingEmployeeId,
                             )?.userId && (
-                              <label>
-                                <input
-                                  type="checkbox"
-                                  checked={draft?.includeEmployee ?? false}
-                                  onChange={(event) =>
-                                    setDraft(type, {
-                                      includeEmployee: event.target.checked,
-                                      saved: false,
-                                    })
-                                  }
-                                />
+                              <Checkbox
+                                checked={draft?.includeEmployee ?? false}
+                                onChange={(event) =>
+                                  setDraft(type, {
+                                    includeEmployee: event.target.checked,
+                                    saved: false,
+                                  })
+                                }
+                              >
                                 {t("Conversation employee")}:{" "}
                                 {personName(activeMeetingEmployee)}
-                              </label>
+                              </Checkbox>
                             )}
                             {teams.map((team) => (
-                              <label key={team.id}>
-                                <input
-                                  type="checkbox"
-                                  checked={
-                                    draft?.teamIds.includes(team.id) ?? false
-                                  }
-                                  onChange={(event) =>
-                                    setDraft(type, {
-                                      teamIds: event.target.checked
-                                        ? [...(draft?.teamIds ?? []), team.id]
-                                        : (draft?.teamIds ?? []).filter(
-                                            (id) => id !== team.id,
-                                          ),
-                                      saved: false,
-                                    })
-                                  }
-                                />
+                              <Checkbox
+                                key={team.id}
+                                checked={
+                                  draft?.teamIds.includes(team.id) ?? false
+                                }
+                                onChange={(event) =>
+                                  setDraft(type, {
+                                    teamIds: event.target.checked
+                                      ? [...(draft?.teamIds ?? []), team.id]
+                                      : (draft?.teamIds ?? []).filter(
+                                          (id) => id !== team.id,
+                                        ),
+                                    saved: false,
+                                  })
+                                }
+                              >
                                 {t("Team")}: {team.name} · {team.memberCount}{" "}
                                 {t("people")} —{" "}
                                 {team.recipientUserIds
@@ -1870,36 +1865,33 @@ export function OneOnOneWorkspace({
                                   )
                                   .filter(Boolean)
                                   .join(", ")}
-                              </label>
+                              </Checkbox>
                             ))}
                             {filteredRecipientOptions.map((option) => (
-                              <label key={option.userId}>
-                                <input
-                                  type="checkbox"
-                                  checked={
-                                    draft?.recipientUserIds.includes(
-                                      option.userId,
-                                    ) ?? false
-                                  }
-                                  onChange={(event) =>
-                                    setDraft(type, {
-                                      recipientUserIds: event.target.checked
-                                        ? [
-                                            ...(draft?.recipientUserIds ?? []),
-                                            option.userId,
-                                          ]
-                                        : (
-                                            draft?.recipientUserIds ?? []
-                                          ).filter(
-                                            (id) => id !== option.userId,
-                                          ),
-                                      saved: false,
-                                    })
-                                  }
-                                />
+                              <Checkbox
+                                key={option.userId}
+                                checked={
+                                  draft?.recipientUserIds.includes(
+                                    option.userId,
+                                  ) ?? false
+                                }
+                                onChange={(event) =>
+                                  setDraft(type, {
+                                    recipientUserIds: event.target.checked
+                                      ? [
+                                          ...(draft?.recipientUserIds ?? []),
+                                          option.userId,
+                                        ]
+                                      : (draft?.recipientUserIds ?? []).filter(
+                                          (id) => id !== option.userId,
+                                        ),
+                                    saved: false,
+                                  })
+                                }
+                              >
                                 {t("Other person")}: {option.firstName}{" "}
                                 {option.lastName}
-                              </label>
+                              </Checkbox>
                             ))}
                           </div>
                         )}

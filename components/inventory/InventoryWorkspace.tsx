@@ -21,6 +21,7 @@ import {
   TriangleAlert,
 } from "lucide-react";
 import { DateField } from "@/components/ui/DateField";
+import { Checkbox } from "@/components/ui/Checkbox";
 import { DialogActions, DialogBackdrop } from "@/components/ui/Dialog";
 import { DataTable, type DataTableColumn } from "@/components/ui/DataTable";
 import { Button } from "@/components/ui/Button";
@@ -1543,22 +1544,19 @@ export function InventoryWorkspace({
                             )}
                           </div>
                           {draftCountCandidates.map((item) => (
-                            <label
+                            <Checkbox
                               className="inventory-count-select-option"
                               key={item.id}
+                              checked={draftSelectionIds.includes(item.id)}
+                              disabled={selectedCount.scopeType === "item"}
+                              onChange={(event) =>
+                                setDraftSelectionIds((current) =>
+                                  event.target.checked
+                                    ? [...current, item.id]
+                                    : current.filter((id) => id !== item.id),
+                                )
+                              }
                             >
-                              <input
-                                type="checkbox"
-                                checked={draftSelectionIds.includes(item.id)}
-                                disabled={selectedCount.scopeType === "item"}
-                                onChange={(event) =>
-                                  setDraftSelectionIds((current) =>
-                                    event.target.checked
-                                      ? [...current, item.id]
-                                      : current.filter((id) => id !== item.id),
-                                  )
-                                }
-                              />
                               <span>
                                 {item.name} ·{" "}
                                 {item.stocks.find(
@@ -1568,7 +1566,7 @@ export function InventoryWorkspace({
                                 )?.quantity ?? 0}{" "}
                                 {item.unit}
                               </span>
-                            </label>
+                            </Checkbox>
                           ))}
                           {selectedCount.scopeType !== "item" && (
                             <Button
@@ -2005,22 +2003,17 @@ export function InventoryWorkspace({
                     )}
                   </>
                 )}
-                <label
+                <Checkbox
                   className={`inventory-active-field ${modal === "category" ? "inventory-category-active-field span-two" : ""}`}
+                  name="active"
+                  defaultChecked={
+                    Number(
+                      (currentEdit as { active?: number } | null)?.active ?? 1,
+                    ) === 1
+                  }
                 >
-                  {modal !== "category" && <span>{t("Active status")}</span>}
-                  <input
-                    name="active"
-                    type="checkbox"
-                    defaultChecked={
-                      Number(
-                        (currentEdit as { active?: number } | null)?.active ??
-                          1,
-                      ) === 1
-                    }
-                  />
-                  {modal === "category" && <span>{t("Active status")}</span>}
-                </label>
+                  <span>{t("Active status")}</span>
+                </Checkbox>
               </>
             )}
             {(modal === "receipt" ||
@@ -2150,21 +2143,18 @@ export function InventoryWorkspace({
                               className="inventory-count-candidate"
                               key={item.id}
                             >
-                              <label className="inventory-count-select-option">
-                                <input
-                                  type="checkbox"
-                                  checked={countItemIds.includes(item.id)}
-                                  disabled={!item.active}
-                                  onChange={(event) =>
-                                    setCountItemIds((current) =>
-                                      event.target.checked
-                                        ? [...current, item.id]
-                                        : current.filter(
-                                            (id) => id !== item.id,
-                                          ),
-                                    )
-                                  }
-                                />
+                              <Checkbox
+                                className="inventory-count-select-option"
+                                checked={countItemIds.includes(item.id)}
+                                disabled={!item.active}
+                                onChange={(event) =>
+                                  setCountItemIds((current) =>
+                                    event.target.checked
+                                      ? [...current, item.id]
+                                      : current.filter((id) => id !== item.id),
+                                  )
+                                }
+                              >
                                 <span>
                                   <strong>{item.name}</strong>
                                   <small>
@@ -2175,7 +2165,7 @@ export function InventoryWorkspace({
                                     {stock?.minimumQuantity ?? 0} {item.unit}
                                   </small>
                                 </span>
-                              </label>
+                              </Checkbox>
                               <details>
                                 <summary>{t("Item details")}</summary>
                                 <p>

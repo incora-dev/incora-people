@@ -1,9 +1,10 @@
 "use client";
 
 import { FormEvent, type KeyboardEvent, useRef, useState } from "react";
-import { Check, ListPlus, Plus, Save } from "lucide-react";
+import { ListPlus, Plus, Save } from "lucide-react";
 import { useI18n } from "@/components/LocaleProvider";
 import { DataTable, type DataTableColumn } from "@/components/ui/DataTable";
+import { Checkbox } from "@/components/ui/Checkbox";
 import { Button } from "@/components/ui/Button";
 import type { ReferenceValueDto } from "@/modules/admin/types";
 
@@ -327,18 +328,12 @@ function ReferenceValuesTable({
       align: "center",
       sortValue: (item) => (item.active ? 1 : 0),
       cell: (item) => (
-        <label className="compact-switch">
-          <input
-            type="checkbox"
-            checked={draftOf(item).active}
-            disabled={busy.includes(item.id)}
-            aria-label={`${t("Active")} · ${item.label}`}
-            onChange={(event) => update(item, { active: event.target.checked })}
-          />
-          <span className="compact-switch-box" aria-hidden="true">
-            <Check size={12} />
-          </span>
-        </label>
+        <Checkbox
+          checked={draftOf(item).active}
+          disabled={busy.includes(item.id)}
+          aria-label={`${t("Active")} · ${item.label}`}
+          onChange={(event) => update(item, { active: event.target.checked })}
+        />
       ),
     },
   ];

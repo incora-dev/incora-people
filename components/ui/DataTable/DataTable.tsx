@@ -48,6 +48,7 @@ import type {
   DataTableSortOption,
 } from "./types";
 import { Button } from "../Button";
+import { Checkbox } from "../Checkbox";
 import { LinkButton } from "../LinkButton";
 import { EmptyState } from "../EmptyState";
 
@@ -252,13 +253,10 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
                 className={`data-table-select${stickyColumn ? " data-table-sticky" : ""}`}
                 role="columnheader"
               >
-                <input
-                  type="checkbox"
+                <Checkbox
                   aria-label={t("Select all")}
                   checked={table.allSelected}
-                  ref={(input) => {
-                    if (input) input.indeterminate = table.someSelected;
-                  }}
+                  indeterminate={table.someSelected}
                   onChange={table.toggleAll}
                 />
               </span>
@@ -401,8 +399,7 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
                         className={`data-table-select${stickyColumn ? " data-table-sticky" : ""}`}
                         role="cell"
                       >
-                        <input
-                          type="checkbox"
+                        <Checkbox
                           aria-label={t("Select row")}
                           checked={selected}
                           onChange={() => table.toggleRow(key)}

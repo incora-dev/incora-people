@@ -73,7 +73,7 @@ test("deletion form uses shared visible controls and localized, guarded feedback
   );
   assert.match(
     css,
-    /\.form-grid input,[\s\S]*?border: 1px solid var\(--line\)/,
+    /\.form-grid input,[\s\S]*?border: 1px solid var\(--neutral-bg\)/,
   );
   assert.match(
     actions,

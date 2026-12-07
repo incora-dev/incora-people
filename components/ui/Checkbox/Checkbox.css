@@ -20,9 +20,9 @@
   margin: 0;
   padding: 0;
   appearance: none;
-  border: 1px solid var(--checkbox-border);
+  border: 1px solid var(--switch-track);
   border-radius: 4px;
-  color: var(--ink);
+  color: var(--black);
   background: #fff;
   cursor: inherit;
 }
@@ -47,7 +47,7 @@
 }
 
 .checkbox-input:is(:checked, :indeterminate) {
-  border-color: var(--checkbox-border-checked);
+  border-color: var(--incora-yellow-strong);
   background: var(--incora-yellow);
 }
 
@@ -63,7 +63,7 @@
 }
 
 .checkbox > input:focus-visible {
-  outline: 3px solid var(--checkbox-focus);
+  outline: 3px solid var(--incora-yellow-focus);
   outline-offset: 2px;
 }
 

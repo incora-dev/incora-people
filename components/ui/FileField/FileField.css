@@ -70,8 +70,8 @@
 }
 
 .file-field-clear:hover {
-  color: var(--ink);
-  background: var(--canvas);
+  color: var(--black);
+  background: var(--neutral-bg);
 }
 
 .file-field-clear:focus-visible {

@@ -21,7 +21,7 @@
 }
 
 .empty-state .empty-state-title {
-  color: var(--ink);
+  color: var(--black);
 }
 
 .empty-state.empty-state-centered {

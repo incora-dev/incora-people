@@ -2,6 +2,7 @@
 
 import type { KeyboardEvent, ReactNode } from "react";
 
+import { CountBadge } from "../CountBadge";
 import { rovingIndex } from "../roving-focus";
 
 export type TabItem<T extends string> = {
@@ -73,9 +74,7 @@ export function Tabs<T extends string>({
             onClick={() => onChange(item.value)}
           >
             {item.label}
-            {item.count !== undefined && (
-              <span className="tab-count">{item.count}</span>
-            )}
+            {item.count !== undefined && <CountBadge>{item.count}</CountBadge>}
           </button>
         );
       })}

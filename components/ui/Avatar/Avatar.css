@@ -4,8 +4,8 @@
   flex: 0 0 auto;
   place-items: center;
   overflow: hidden;
-  color: var(--ink);
-  background: var(--incora-yellow-soft);
+  color: var(--black);
+  background: var(--incora-yellow-light);
   font-family: var(--font-inter), sans-serif;
   font-weight: 700;
 }

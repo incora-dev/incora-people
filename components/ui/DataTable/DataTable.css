@@ -9,7 +9,7 @@
   gap: 8px;
   padding: 4px 4px 4px 8px;
   border-radius: 8px;
-  background: #f5f6f8;
+  background: var(--neutral-bg);
   white-space: nowrap;
 }
 
@@ -45,8 +45,8 @@
 
 .data-table-sort-direction button.active {
   background: #fff;
-  box-shadow: 0 1px 2px rgb(15 23 42 / 10%);
-  color: var(--ink);
+  box-shadow: 0 1px 2px rgb(15 23 42 / 16%);
+  color: var(--black);
 }
 
 .data-table-sort-field {
@@ -62,7 +62,7 @@
   border: 0;
   border-radius: 7px;
   background: #e9edf2;
-  color: var(--ink);
+  color: var(--black);
   font: inherit;
   font-weight: 600;
   cursor: pointer;
@@ -78,7 +78,7 @@
   min-width: 190px;
   margin: 0;
   padding: 5px;
-  border: 1px solid #dfdfdc;
+  border: 1px solid var(--switch-track);
   border-radius: 9px;
   background: #fff;
   box-shadow: 0 14px 40px rgba(24, 24, 26, 0.14);
@@ -92,18 +92,18 @@
   border: 0;
   border-radius: 6px;
   background: transparent;
-  color: var(--ink);
+  color: var(--black);
   font: inherit;
   text-align: left;
   cursor: pointer;
 }
 
 .data-table-sort-list button:hover {
-  background: #f5f6f8;
+  background: var(--neutral-bg);
 }
 
 .data-table-sort-list button.active {
-  background: #fdf6d8;
+  background: var(--incora-yellow-light);
 }
 
 .data-table-sort-list button.active::before {
@@ -141,14 +141,14 @@
   border: 0;
   border-radius: 6px;
   background: transparent;
-  color: var(--ink);
+  color: var(--black);
   font: inherit;
   text-align: left;
   cursor: pointer;
 }
 
 .data-table-column-list button:hover {
-  background: #f5f5f2;
+  background: var(--neutral-bg);
 }
 
 .data-table-check {
@@ -156,7 +156,7 @@
   width: 16px;
   height: 16px;
   place-items: center;
-  border: 1px solid var(--line);
+  border: 1px solid var(--neutral-bg);
   border-radius: 4px;
   background: #fff;
 }
@@ -187,7 +187,7 @@
 }
 
 .data-table-export-menu button:hover {
-  background: #f5f5f2;
+  background: var(--neutral-bg);
 }
 
 /* DataTable (components/ui/DataTable): CSS grid with table roles. Narrow
@@ -261,9 +261,9 @@
 
 .data-table-head {
   min-height: 42px;
-  border-bottom: 1px solid var(--line);
+  border-bottom: 1px solid var(--neutral-bg);
   background: #fafafa;
-  color: #60636a;
+  color: var(--muted);
   font-family: var(--font-inter), sans-serif;
   font-size: var(--text-table-head);
   font-weight: 600;
@@ -273,7 +273,7 @@
 
 .data-table-row {
   min-height: var(--data-table-row-height);
-  border-bottom: 1px solid #f0f0ed;
+  border-bottom: 1px solid var(--neutral-bg);
   background: #fff;
   transition: background 140ms ease;
 }
@@ -397,11 +397,11 @@
 }
 
 .data-table-overflow-start .data-table-sticky:not(.data-table-select) {
-  box-shadow: 8px 0 8px -8px rgb(15 23 42 / 18%);
+  box-shadow: 8px 0 8px -8px rgb(15 23 42 / 16%);
 }
 
 .data-table-overflow-end .data-table-actions {
-  box-shadow: -8px 0 8px -8px rgb(15 23 42 / 18%);
+  box-shadow: -8px 0 8px -8px rgb(15 23 42 / 16%);
 }
 
 .data-table-action {
@@ -419,7 +419,7 @@
   max-width: 160px;
   height: 10px;
   border-radius: 5px;
-  background: linear-gradient(90deg, #f0f0ed 0%, #f8f8f6 50%, #f0f0ed 100%);
+  background: linear-gradient(90deg, var(--neutral-bg) 0%, #f8f8f6 50%, var(--neutral-bg) 100%);
   background-size: 200% 100%;
   animation: data-table-shimmer 1.2s ease-in-out infinite;
 }
@@ -436,7 +436,7 @@
   justify-content: space-between;
   gap: 12px;
   padding: 10px calc(var(--data-table-inset, 15px) - 1px);
-  border-top: 1px solid var(--line);
+  border-top: 1px solid var(--neutral-bg);
   color: var(--muted);
   font-size: var(--text-xs);
 }
@@ -455,7 +455,7 @@
   border: 0;
   border-radius: 6px;
   background: transparent;
-  color: var(--ink);
+  color: var(--black);
   font: inherit;
   cursor: pointer;
 }

@@ -6,7 +6,7 @@
   gap: 14px;
   min-height: 68px;
   padding: 14px 18px;
-  border-bottom: 1px solid #e7e7e2;
+  border-bottom: 1px solid var(--neutral-bg);
 }
 
 .data-panel-heading > div {
@@ -17,20 +17,17 @@
 
 .data-panel-heading h2 {
   margin: 0;
-  color: var(--ink);
+  color: var(--black);
   font-size: var(--text-lg);
   font-weight: 650;
   line-height: 1.35;
   letter-spacing: -0.01em;
 }
 
-.data-panel-heading span:not(.chip) {
+.data-panel-heading span:not(.chip, .count-badge) {
   margin: 0;
   color: var(--muted);
   font-size: var(--text-xs);
-}
-
-.data-panel-heading span:not(.chip):not(.count-pill) {
   line-height: 1.45;
 }
 

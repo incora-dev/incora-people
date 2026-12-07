@@ -9,6 +9,7 @@ import {
   type DataTableRowAction,
 } from "@/components/ui/DataTable";
 import { Chip } from "@/components/ui/Chip";
+import { CountBadge } from "@/components/ui/CountBadge";
 import { PanelHeading } from "@/components/ui/PanelHeading";
 
 type BugTicket = {
@@ -138,10 +139,10 @@ export function BugTicketSettings() {
         title={t("Bug tickets")}
         description={t("Reported product issues")}
         actions={
-          <span className="ticket-count">
+          <CountBadge variant="tag">
             <Bug size={15} />{" "}
             {reports.filter((item) => item.status === "open").length}
-          </span>
+          </CountBadge>
         }
       />
       {message && <p className="settings-inline-message">{message}</p>}

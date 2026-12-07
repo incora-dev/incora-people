@@ -1,0 +1,41 @@
+/* Variant rules use two classes so container rules such as `.panel span`
+   cannot restyle a badge. */
+.count-badge {
+  display: inline-grid;
+  place-items: center;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.count-badge.count-badge-solid {
+  min-width: 17px;
+  height: 17px;
+  padding: 0 4px;
+  border-radius: 9px;
+  color: var(--black);
+  background: var(--incora-yellow);
+  font-size: var(--text-badge);
+}
+
+.count-badge.count-badge-soft {
+  min-width: 25px;
+  height: 22px;
+  border-radius: 12px;
+  color: var(--black);
+  background: var(--incora-yellow-light);
+  font-size: var(--text-xs);
+  line-height: 1.45;
+}
+
+.count-badge.count-badge-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border-radius: 999px;
+  color: var(--muted);
+  background: var(--incora-yellow-light);
+  font-size: var(--text-xs);
+  font-weight: 400;
+  line-height: 1.45;
+}

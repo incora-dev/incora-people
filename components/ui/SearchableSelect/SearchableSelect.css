@@ -16,10 +16,10 @@
   gap: 4px;
   max-width: 100%;
   padding: 5px 7px;
-  border: 1px solid var(--line);
+  border: 1px solid var(--neutral-bg);
   border-radius: 999px;
-  color: var(--ink);
-  background: #f7f6f1;
+  color: var(--black);
+  background: var(--neutral-bg);
   cursor: pointer;
   font: inherit;
   font-size: var(--text-xs);
@@ -27,7 +27,7 @@
 
 .searchable-select-chips button:hover {
   border-color: var(--yellow);
-  background: #fff9dc;
+  background: var(--incora-yellow-light);
 }
 
 .searchable-select-trigger {
@@ -49,7 +49,7 @@
   right: 0;
   left: 0;
   overflow: hidden;
-  border: 1px solid var(--line);
+  border: 1px solid var(--neutral-bg);
   border-radius: 12px;
   background: #fff;
   box-shadow: 0 16px 42px rgba(24, 24, 26, 0.18);
@@ -61,7 +61,7 @@
   align-items: center;
   gap: 8px;
   padding: 9px 10px;
-  border-bottom: 1px solid var(--line);
+  border-bottom: 1px solid var(--neutral-bg);
 }
 
 .searchable-select-menu > label input {
@@ -99,9 +99,9 @@
   place-content: center;
   width: var(--checkbox-size);
   height: var(--checkbox-size);
-  border: 1px solid var(--checkbox-border);
+  border: 1px solid var(--switch-track);
   border-radius: 4px;
-  color: var(--ink);
+  color: var(--black);
   background: #fff;
 }
 
@@ -121,7 +121,7 @@
 
 .searchable-select-menu [role="option"]:hover,
 .searchable-select-menu [role="option"][aria-selected="true"] {
-  background: #f7f6f1;
+  background: var(--neutral-bg);
 }
 
 .searchable-select-menu [role="option"] strong,
@@ -137,7 +137,7 @@
 }
 
 [role="option"][aria-selected="true"] > .searchable-select-checkbox {
-  border-color: var(--checkbox-border-checked);
+  border-color: var(--incora-yellow-strong);
   background: var(--incora-yellow);
 }
 

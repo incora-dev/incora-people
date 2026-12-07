@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import { Activity, Search } from "lucide-react";
 import { useI18n } from "@/components/LocaleProvider";
 import { DataTable, type DataTableColumn } from "@/components/ui/DataTable";
+import { PanelHeading } from "@/components/ui/PanelHeading";
 
 export type AuditEventDto = {
   id: number;
@@ -80,24 +81,24 @@ export function AuditSettings({ events }: { events: AuditEventDto[] }) {
   );
   return (
     <section className="panel audit-panel admin-audit-panel">
-      <div className="data-panel-heading">
-        <div>
-          <h2>{t("Audit log")}</h2>
-          <span>{t("A trace of important changes in the workspace.")}</span>
-        </div>
-        <label className="admin-table-search">
-          <Search size={14} />
-          <input
-            value={query}
-            onChange={(event) => {
-              setQuery(event.target.value);
-              setPage(1);
-            }}
-            placeholder={t("Search recent events")}
-            aria-label={t("Search recent events")}
-          />
-        </label>
-      </div>
+      <PanelHeading
+        title={t("Audit log")}
+        description={t("A trace of important changes in the workspace.")}
+        actions={
+          <label className="admin-table-search">
+            <Search size={14} />
+            <input
+              value={query}
+              onChange={(event) => {
+                setQuery(event.target.value);
+                setPage(1);
+              }}
+              placeholder={t("Search recent events")}
+              aria-label={t("Search recent events")}
+            />
+          </label>
+        }
+      />
       <DataTable
         className="audit-table"
         rows={visibleEvents}

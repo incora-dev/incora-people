@@ -31,6 +31,7 @@ import { Field } from "@/components/ui/Field";
 import { FormError } from "@/components/ui/FormError";
 import { formatCount } from "@/lib/i18n";
 import { PageHeader } from "@/components/ui/PageHeader";
+import { PanelHeading } from "@/components/ui/PanelHeading";
 
 type Policy = {
   id: number;
@@ -326,19 +327,15 @@ export function ExpenseWorkspace({
         />
       </section>
       <section className="panel data-panel expense-section">
-        <div className="data-panel-heading">
-          <div>
-            <h2>{t("My reimbursements")}</h2>
-            <span>
-              {formatCount(
-                locale,
-                requests.length,
-                { one: "запит", few: "запити", many: "запитів" },
-                { one: "request", many: "requests" },
-              )}
-            </span>
-          </div>
-        </div>
+        <PanelHeading
+          title={t("My reimbursements")}
+          description={formatCount(
+            locale,
+            requests.length,
+            { one: "запит", few: "запити", many: "запитів" },
+            { one: "request", many: "requests" },
+          )}
+        />
         <DataTable
           rows={requests}
           rowKey={(item) => item.id}
@@ -414,14 +411,14 @@ export function ExpenseWorkspace({
       )}
       {canApprove && (
         <section className="panel data-panel expense-section">
-          <div className="data-panel-heading">
-            <div>
-              <h2>{t("Needs approval")}</h2>
-              <span>
+          <PanelHeading
+            title={t("Needs approval")}
+            description={
+              <>
                 {pending.length} {t("pending")}
-              </span>
-            </div>
-          </div>
+              </>
+            }
+          />
           {reviewMessage && (
             <p className="form-message success" role="status">
               {reviewMessage}

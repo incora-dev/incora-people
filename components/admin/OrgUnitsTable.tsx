@@ -6,6 +6,7 @@ import { useI18n } from "@/components/LocaleProvider";
 import { DataTable, type DataTableColumn } from "@/components/ui/DataTable";
 import { Checkbox } from "@/components/ui/Checkbox";
 import { Button } from "@/components/ui/Button";
+import { PanelHeading } from "@/components/ui/PanelHeading";
 import type { OrgUnitDto, ReportingPersonDto } from "@/modules/admin/types";
 
 // Select and input values; "" means none.
@@ -298,29 +299,29 @@ export function OrgUnitsTable({
 
   return (
     <section className="panel data-panel">
-      <div className="data-panel-heading">
-        <div>
-          <h2>{t("Organization units")}</h2>
-          <span>{t("Company, divisions, departments and teams")}</span>
-        </div>
-        <div className="org-units-heading-actions">
-          <label className="admin-table-search">
-            <Search size={14} />
-            <input
-              value={query}
-              onChange={(event) => {
-                setQuery(event.target.value);
-                setPage(1);
-              }}
-              placeholder={t("Search units or leads")}
-              aria-label={t("Search units or leads")}
-            />
-          </label>
-          <Button variant="primary" onClick={onAdd}>
-            <span aria-hidden="true">＋</span> {t("Add unit")}
-          </Button>
-        </div>
-      </div>
+      <PanelHeading
+        title={t("Organization units")}
+        description={t("Company, divisions, departments and teams")}
+        actions={
+          <div className="org-units-heading-actions">
+            <label className="admin-table-search">
+              <Search size={14} />
+              <input
+                value={query}
+                onChange={(event) => {
+                  setQuery(event.target.value);
+                  setPage(1);
+                }}
+                placeholder={t("Search units or leads")}
+                aria-label={t("Search units or leads")}
+              />
+            </label>
+            <Button variant="primary" onClick={onAdd}>
+              <span aria-hidden="true">＋</span> {t("Add unit")}
+            </Button>
+          </div>
+        }
+      />
       <DataTable
         className="org-units-table"
         rows={visibleUnits}

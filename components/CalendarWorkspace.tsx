@@ -15,6 +15,7 @@ import { Button } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Avatar } from "@/components/ui/Avatar";
 import { PageHeader } from "@/components/ui/PageHeader";
+import { PanelHeading } from "@/components/ui/PanelHeading";
 
 export function CalendarWorkspace({
   events,
@@ -223,12 +224,10 @@ export function CalendarWorkspace({
         className="panel calendar-agenda"
         aria-label={t("Calendar events")}
       >
-        <div className="data-panel-heading">
-          <div>
-            <h2>{t("Calendar events")}</h2>
-            <span>{t("Absence by person and date range")}</span>
-          </div>
-        </div>
+        <PanelHeading
+          title={t("Calendar events")}
+          description={t("Absence by person and date range")}
+        />
         {visible.map((person) => {
           const absenceSummary = person.absences
             .map(

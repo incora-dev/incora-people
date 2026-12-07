@@ -5,6 +5,7 @@ import { Save, Search } from "lucide-react";
 import { useI18n } from "@/components/LocaleProvider";
 import { DataTable, type DataTableColumn } from "@/components/ui/DataTable";
 import { Avatar } from "@/components/ui/Avatar";
+import { PanelHeading } from "@/components/ui/PanelHeading";
 import type { OrgUnitDto, ReportingPersonDto } from "@/modules/admin/types";
 
 // Unit ids as select values; "" means none.
@@ -385,24 +386,24 @@ export function ReportingLinesTable({
 
   return (
     <section className="panel data-panel">
-      <div className="data-panel-heading">
-        <div>
-          <h2>{t("Reporting lines & placement")}</h2>
-          <span>{t("Changes reach the org chart when a row is saved")}</span>
-        </div>
-        <label className="admin-table-search">
-          <Search size={14} />
-          <input
-            value={query}
-            onChange={(event) => {
-              setQuery(event.target.value);
-              setPage(1);
-            }}
-            placeholder={t("Search people or units")}
-            aria-label={t("Search people or units")}
-          />
-        </label>
-      </div>
+      <PanelHeading
+        title={t("Reporting lines & placement")}
+        description={t("Changes reach the org chart when a row is saved")}
+        actions={
+          <label className="admin-table-search">
+            <Search size={14} />
+            <input
+              value={query}
+              onChange={(event) => {
+                setQuery(event.target.value);
+                setPage(1);
+              }}
+              placeholder={t("Search people or units")}
+              aria-label={t("Search people or units")}
+            />
+          </label>
+        }
+      />
       <DataTable
         className="reporting-table"
         rows={visiblePeople}

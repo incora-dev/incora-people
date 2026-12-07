@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useI18n } from "@/components/LocaleProvider";
 import type { InvitationReadiness } from "@/modules/invitations/readiness";
 import { Chip } from "@/components/ui/Chip";
+import { PanelHeading } from "@/components/ui/PanelHeading";
 
 const reasonLabels: Record<string, string> = {
   employee_missing: "No linked employee profile",
@@ -36,19 +37,19 @@ export function InvitationReadinessPanel({
       className="panel data-panel invitation-readiness"
       id="settings-invitation-readiness"
     >
-      <div className="data-panel-heading">
-        <div>
-          <h2>{t("Invitation access readiness")}</h2>
-          <span>
-            {enforced
-              ? t("Sign-in requires an accepted invitation.")
-              : t("Check before requiring an accepted invitation for sign-in.")}
-          </span>
-        </div>
-        <Chip status={ready ? "active" : "pending"}>
-          {ready ? t("Ready") : t("Attention required")}
-        </Chip>
-      </div>
+      <PanelHeading
+        title={t("Invitation access readiness")}
+        description={
+          enforced
+            ? t("Sign-in requires an accepted invitation.")
+            : t("Check before requiring an accepted invitation for sign-in.")
+        }
+        actions={
+          <Chip status={ready ? "active" : "pending"}>
+            {ready ? t("Ready") : t("Attention required")}
+          </Chip>
+        }
+      />
       <div className="integrity-check-list">
         <div>
           <span>{t("Can sign in now")}</span>

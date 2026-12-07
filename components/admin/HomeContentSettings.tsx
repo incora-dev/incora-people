@@ -25,6 +25,7 @@ import { Button, buttonClassName } from "@/components/ui/Button";
 import { Checkbox } from "@/components/ui/Checkbox";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import { Field } from "@/components/ui/Field";
+import { PanelHeading } from "@/components/ui/PanelHeading";
 
 export function HomeContentSettings({
   events: initialEvents,
@@ -720,14 +721,14 @@ function ContentPanel({
 }) {
   return (
     <section className="panel data-panel home-admin-panel">
-      <div className="data-panel-heading">
-        <div>
-          <h2>
+      <PanelHeading
+        title={
+          <>
             {icon} {title}
-          </h2>
-          <span>{subtitle}</span>
-        </div>
-      </div>
+          </>
+        }
+        description={subtitle}
+      />
       {children}
     </section>
   );

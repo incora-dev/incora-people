@@ -1712,7 +1712,6 @@ test("keeps the reviewed UI surfaces keyboard-safe and responsive", async () => 
   assert.match(settings, /showSection\("overview"\)/);
   assert.match(settings, /isSuperAdmin/);
   assert.match(settings, /settings-toast-error/);
-  assert.match(settings, /data-label=\{t\("Employee"\)\}/);
   assert.match(calendar, /calendar-agenda/);
   assert.match(calendar, /role="group"/);
   assert.match(expenses, /Reason for rejection/);
@@ -1786,6 +1785,25 @@ test("uses the shared PageHeader for page title rows", async () => {
         /className="page-heading-row/,
         `${dir}/${file}`,
       );
+    }
+  }
+});
+
+test("uses the shared PanelHeading for panel title rows", async () => {
+  const [heading, globals, leave] = await Promise.all([
+    source("components/ui/PanelHeading/PanelHeading.tsx"),
+    source("app/globals.css"),
+    source("components/LeaveWorkspace.tsx"),
+  ]);
+  assert.match(heading, /className=\{\["data-panel-heading", className\]/);
+  assert.match(heading, /<h2>\{title\}<\/h2>/);
+  assert.doesNotMatch(globals, /^\.data-panel-heading \{/m);
+  assert.match(leave, /<PanelHeading\b/);
+  for (const dir of ["app", "components"]) {
+    for (const file of await readdir(new URL(dir, root), { recursive: true })) {
+      if (!file.endsWith(".tsx") || file.includes("PanelHeading")) continue;
+      const text = await source(`${dir}/${file}`);
+      assert.doesNotMatch(text, /data-panel-heading/, `${dir}/${file}`);
     }
   }
 });

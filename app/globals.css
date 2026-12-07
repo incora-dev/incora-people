@@ -12,6 +12,7 @@
 @import "../components/ui/FilePreviewDialog/FilePreviewDialog.css";
 @import "../components/ui/FormError/FormError.css";
 @import "../components/ui/PageHeader/PageHeader.css";
+@import "../components/ui/PanelHeading/PanelHeading.css";
 @import "../components/ui/SearchableSelect/SearchableSelect.css";
 @import "../components/ui/SegmentedControl/SegmentedControl.css";
 @import "../components/ui/Switch/Switch.css";
@@ -4312,18 +4313,6 @@ h2 {
   color: var(--muted);
 }
 
-/* On phones the heading search gets its own row, here and on /projects. */
-@media (max-width: 760px) {
-  .time-project-settings .data-panel-heading {
-    flex-wrap: wrap;
-    gap: 10px;
-  }
-
-  .time-project-settings .data-panel-heading .admin-table-search {
-    flex: 1 1 100%;
-  }
-}
-
 .time-project-create {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 130px auto;
@@ -6721,11 +6710,6 @@ h2 {
   grid-template-columns: repeat(4, minmax(0, 1fr));
 }
 
-/* The table lines up with the 16px panel heading. */
-.team-timesheet-panel .data-table-panel {
-  --data-table-inset: 16px;
-}
-
 .team-timesheet-panel .employee-person-cell {
   color: var(--ink);
 }
@@ -6784,25 +6768,6 @@ h2 {
   margin-top: 12px;
   padding: 0;
   overflow: hidden;
-}
-
-.data-panel-heading {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  min-height: 54px;
-  padding: 0 16px;
-  border-bottom: 1px solid var(--line);
-}
-
-.data-panel-heading h2,
-.data-panel-heading span:not(.chip) {
-  margin: 0;
-}
-
-.data-panel-heading span:not(.chip) {
-  color: var(--muted);
-  font-size: var(--text-xs);
 }
 
 .leave-type-cell {
@@ -7758,37 +7723,6 @@ h2 {
   margin-top: 0;
 }
 
-.settings-section .data-panel-heading,
-.leave-workspace .data-panel-heading {
-  min-height: 68px;
-  padding: 14px 18px;
-  gap: 14px;
-  border-bottom-color: #e7e7e2;
-}
-
-.settings-section .data-panel-heading > div,
-.leave-workspace .data-panel-heading > div {
-  display: grid;
-  gap: 3px;
-  min-width: 0;
-}
-
-.settings-section .data-panel-heading h2,
-.leave-workspace .data-panel-heading h2 {
-  color: var(--ink);
-  font-size: var(--text-lg);
-  font-weight: 650;
-  line-height: 1.35;
-  letter-spacing: -0.01em;
-}
-
-.settings-section .data-panel-heading span:not(.chip):not(.count-pill),
-.leave-workspace .data-panel-heading span:not(.chip):not(.count-pill) {
-  color: var(--muted);
-  font-size: var(--text-xs);
-  line-height: 1.45;
-}
-
 .settings-grid {
   gap: 12px;
 }
@@ -7980,13 +7914,6 @@ h2 {
     font-size: var(--text-lg);
   }
 
-  .settings-section .data-panel-heading,
-  .leave-workspace .data-panel-heading {
-    align-items: flex-start;
-    min-height: 0;
-    padding: 15px;
-  }
-
   .leave-workspace .data-table-panel,
   .settings-section .data-table-panel {
     --data-table-inset: 15px;
@@ -8128,7 +8055,7 @@ body {
   align-items: center;
   gap: 12px;
   min-height: 64px;
-  padding: 12px 16px;
+  padding: 12px 18px;
   border-top: 1px solid var(--line);
 }
 
@@ -12390,7 +12317,7 @@ button.setting-card-link {
   align-items: center;
   gap: 12px;
   min-height: 64px;
-  padding: 12px 16px;
+  padding: 12px 18px;
   border-top: 1px solid var(--line);
 }
 
@@ -12514,6 +12441,7 @@ button.setting-card-link {
 
   .calendar-agenda-item {
     grid-template-columns: 8px minmax(0, 1fr);
+    padding-inline: 15px;
   }
 
   .calendar-agenda-item time {
@@ -13628,35 +13556,10 @@ button.setting-card-link {
   border-radius: 16px;
 }
 
-.expense-workspace .data-panel-heading {
-  min-height: 68px;
-  padding: 12px 22px;
-}
-
-.expense-workspace .data-panel-heading > div {
-  display: grid;
-  gap: 4px;
-}
-
-.expense-workspace .data-panel-heading h2 {
-  font-size: var(--text-lg);
-  font-weight: 650;
-  line-height: 1.3;
-}
-
-.expense-workspace .data-panel-heading span {
-  font-size: var(--text-xs);
-  line-height: 1.35;
-}
-
-/* The table lines up with the 22px panel heading. */
-.expense-workspace .data-table-panel {
-  --data-table-inset: 22px;
-}
-
+/* Rows line up with the 18px panel heading. */
 .expense-workspace .expense-approval-row {
   min-height: 64px;
-  padding: 10px 22px;
+  padding: 10px 18px;
 }
 
 @media (min-width: 761px) {
@@ -13751,19 +13654,10 @@ button.setting-card-link {
     gap: 14px;
   }
 
-  .expense-workspace .data-panel-heading {
-    min-height: 64px;
-    padding: 12px 16px;
-  }
-
-  .expense-workspace .data-table-panel {
-    --data-table-inset: 16px;
-  }
-
   .expense-workspace .expense-approval-row {
     grid-template-columns: minmax(0, 1fr) auto;
     gap: 8px 12px;
-    padding: 10px 16px;
+    padding: 10px 15px;
   }
 
   .expense-workspace .expense-approval-row > .employee-person-cell {
@@ -15064,19 +14958,6 @@ button.setting-card-link {
 
 .user-role-select {
   width: 100%;
-}
-
-/* Phones: a panel heading with a search puts the search on its own row. */
-@media (max-width: 760px) {
-  .settings-section .data-panel-heading:has(.admin-table-search) {
-    flex-wrap: wrap;
-    gap: 10px;
-    padding-block: 12px;
-  }
-
-  .settings-section .data-panel-heading .admin-table-search {
-    flex: 1 1 100%;
-  }
 }
 
 @media (max-width: 760px) {

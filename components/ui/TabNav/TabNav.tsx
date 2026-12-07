@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { ComponentProps, ReactNode } from "react";
+import { CountBadge } from "../CountBadge";
 
 /** Underlined strip of navigation links. Works in server components. */
 export function TabNav({ className, ...props }: ComponentProps<"nav">) {
@@ -44,7 +45,7 @@ export function TabLink({
   const content = (
     <>
       {children}
-      {count !== undefined && <span className="tab-count">{count}</span>}
+      {count !== undefined && <CountBadge>{count}</CountBadge>}
     </>
   );
   if (native) {

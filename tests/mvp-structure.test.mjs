@@ -25,7 +25,7 @@ test("ships the INCORA branded application shell", async () => {
   assert.match(shell, /Time/);
   assert.match(css, /styles\/tokens\.css/);
   assert.match(tokens, /--incora-yellow:\s*#fec506/i);
-  assert.match(tokens, /--black:\s*var\(--ink-deep\)/i);
+  assert.match(tokens, /--black:\s*#18181a/i);
 });
 
 test("profile emergency contacts are labeled and localized in Ukrainian", async () => {
@@ -1804,6 +1804,42 @@ test("uses the shared PanelHeading for panel title rows", async () => {
       if (!file.endsWith(".tsx") || file.includes("PanelHeading")) continue;
       const text = await source(`${dir}/${file}`);
       assert.doesNotMatch(text, /data-panel-heading/, `${dir}/${file}`);
+    }
+  }
+});
+
+test("uses the shared CountBadge for number badges", async () => {
+  const [badge, styles, globals, tabs, leave, bugs, shell] = await Promise.all([
+    source("components/ui/CountBadge/CountBadge.tsx"),
+    source("components/ui/CountBadge/CountBadge.css"),
+    source("app/globals.css"),
+    source("components/ui/Tabs/Tabs.css"),
+    source("components/LeaveWorkspace.tsx"),
+    source("components/admin/BugTicketSettings.tsx"),
+    source("components/AppShell.tsx"),
+  ]);
+  for (const css of [globals, tabs]) {
+    assert.doesNotMatch(css, /\.(count-pill|ticket-count|tab-count)\b/);
+  }
+  assert.match(leave, /<CountBadge variant="soft">/);
+  assert.match(bugs, /<CountBadge variant="tag">/);
+  assert.match(shell, /<CountBadge className="notification-count">/);
+  assert.match(badge, /"count-badge", `count-badge-\$\{variant\}`/);
+  for (const variant of ["solid", "soft", "tag"]) {
+    assert.match(
+      styles,
+      new RegExp(`\\.count-badge\\.count-badge-${variant} \\{`),
+    );
+  }
+  for (const dir of ["app", "components"]) {
+    for (const file of await readdir(new URL(dir, root), { recursive: true })) {
+      if (!file.endsWith(".tsx")) continue;
+      const text = await source(`${dir}/${file}`);
+      assert.doesNotMatch(
+        text,
+        /count-pill|tab-count|ticket-count|<span className="notification-count"/,
+        `${dir}/${file}`,
+      );
     }
   }
 });

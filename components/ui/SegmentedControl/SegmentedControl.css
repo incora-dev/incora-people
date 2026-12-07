@@ -5,9 +5,9 @@
   min-width: 0;
   max-width: 100%;
   padding: 2px;
-  border: 1px solid var(--line);
+  border: 1px solid var(--neutral-bg);
   border-radius: 9px;
-  background: var(--canvas);
+  background: var(--neutral-bg);
 }
 
 .segmented.segmented-block {
@@ -41,7 +41,7 @@
 
 .segmented-option:hover,
 .segmented-option.segmented-option-active {
-  color: var(--ink);
+  color: var(--black);
 }
 
 .segmented-option.segmented-option-active {
@@ -50,11 +50,11 @@
 }
 
 .segmented-option:focus-visible {
-  outline: 2px solid var(--focus-ring);
+  outline: 2px solid var(--incora-yellow-strong);
   outline-offset: 1px;
 }
 
 .segmented-option .segmented-count {
-  color: var(--neutral-text);
+  color: var(--muted);
   font-variant-numeric: tabular-nums;
 }

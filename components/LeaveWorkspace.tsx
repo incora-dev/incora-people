@@ -27,6 +27,7 @@ import { FormError } from "@/components/ui/FormError";
 import { LeaveRequestDialog } from "@/components/LeaveRequestDialog";
 import { formatCount } from "@/lib/i18n";
 import { PageHeader } from "@/components/ui/PageHeader";
+import { CountBadge } from "@/components/ui/CountBadge";
 import { PanelHeading } from "@/components/ui/PanelHeading";
 
 type Balance = {
@@ -307,7 +308,9 @@ export function LeaveWorkspace({
           <PanelHeading
             title={t("Needs your approval")}
             description={t("Direct reports and HR scope")}
-            actions={<span className="count-pill">{approvalRows.length}</span>}
+            actions={
+              <CountBadge variant="soft">{approvalRows.length}</CountBadge>
+            }
           />
           {emailIntentMissing && (
             <FormError>

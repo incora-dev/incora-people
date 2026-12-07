@@ -29,8 +29,8 @@
 
 .date-field-picker:hover,
 .date-field-picker:focus-visible {
-  background: var(--surface-muted, #f3f4f6);
-  color: var(--text-primary, #1f2937);
+  background: var(--neutral-bg);
+  color: var(--black);
 }
 
 .date-field-calendar {
@@ -41,8 +41,8 @@
   border: 1px solid var(--border, #d8dee8);
   border-radius: 12px;
   background: var(--surface, #fff);
-  color: var(--text-primary, #202939);
-  box-shadow: 0 16px 44px rgb(15 23 42 / 20%);
+  color: var(--black);
+  box-shadow: 0 16px 44px rgb(15 23 42 / 16%);
 }
 
 .date-field-calendar-heading {
@@ -80,7 +80,7 @@
   display: grid;
   min-height: 28px;
   place-items: center;
-  color: var(--text-muted, #687386);
+  color: var(--text-muted, var(--muted));
   font-size: var(--text-xs);
   font-weight: 650;
   text-transform: lowercase;
@@ -95,7 +95,7 @@
   border: 1px solid transparent;
   border-radius: 8px;
   background: transparent;
-  color: var(--text-primary, #202939);
+  color: var(--black);
   font: inherit;
   font-size: var(--text-sm);
   cursor: pointer;
@@ -105,5 +105,5 @@
 .date-field-calendar-day:focus-visible {
   outline: none;
   border-color: var(--border, #d8dee8);
-  background: var(--surface-muted, #f3f4f6);
+  background: var(--neutral-bg);
 }

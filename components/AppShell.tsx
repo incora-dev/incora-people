@@ -36,6 +36,7 @@ import { useDismissibleLayer } from "@/components/ui/useDismissibleLayer";
 import { Button } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Avatar } from "@/components/ui/Avatar";
+import { CountBadge } from "@/components/ui/CountBadge";
 import { MVP2_PROGRESS } from "@/lib/product-progress";
 import { localizeNotification } from "@/lib/notification-text";
 
@@ -703,7 +704,9 @@ export function AppShell({
                   >
                     <Bell size={18} />
                     {unread > 0 && (
-                      <span className="notification-count">{unread}</span>
+                      <CountBadge className="notification-count">
+                        {unread}
+                      </CountBadge>
                     )}
                   </Button>
                   {notificationsOpen && (

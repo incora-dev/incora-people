@@ -7,7 +7,7 @@
   min-width: 0;
   max-width: 100%;
   margin-bottom: 16px;
-  border-bottom: 1px solid var(--line);
+  border-bottom: 1px solid var(--neutral-bg);
 }
 
 .tab {
@@ -32,7 +32,7 @@
 
 .tab:hover,
 .tab.tab-active {
-  color: var(--ink);
+  color: var(--black);
 }
 
 .tab.tab-active::after {
@@ -47,20 +47,7 @@
 }
 
 .tab:focus-visible {
-  outline: 2px solid var(--focus-ring);
+  outline: 2px solid var(--incora-yellow-strong);
   outline-offset: -2px;
   border-radius: 4px;
-}
-
-.tab .tab-count {
-  display: inline-grid;
-  place-items: center;
-  min-width: 17px;
-  height: 17px;
-  padding: 0 4px;
-  border-radius: 9px;
-  color: var(--ink-deep);
-  background: var(--incora-yellow);
-  font-size: var(--text-badge);
-  font-weight: 700;
 }

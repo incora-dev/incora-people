@@ -11,6 +11,7 @@ import {
   hasOrganizationScope,
 } from "@/lib/auth";
 import { getServerI18n } from "@/lib/i18n-server";
+import { PageHeader } from "@/components/ui/PageHeader";
 import { getEmployeeDefaults } from "@/modules/settings/system";
 import { getDateContext } from "@/modules/shared/date";
 import {
@@ -77,15 +78,10 @@ export default async function EmployeesPage({
 
   return (
     <>
-      <section className="hero-row compact">
-        <div>
-          <p className="eyebrow">{t("Core HR")}</p>
-          <h1>{t("People")}</h1>
-          <p className="lede">
-            {t("One reliable directory for every person at INCORA.")}
-          </p>
-        </div>
-      </section>
+      <PageHeader
+        title={t("People")}
+        description={t("One reliable directory for every person at INCORA.")}
+      />
       {user.role === "super_admin" &&
         !user.isPreview &&
         (await searchParams).notice === "employee-deleted" && (

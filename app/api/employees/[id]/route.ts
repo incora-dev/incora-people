@@ -7,12 +7,7 @@ import {
   referenceValues,
   users,
 } from "@/db/schema";
-import {
-  getAccessPolicy,
-  getCurrentUser,
-  hasRecentAuthentication,
-  recentAuthenticationResponse,
-} from "@/lib/auth";
+import { getAccessPolicy, getCurrentUser } from "@/lib/auth";
 import {
   employmentChangeEmployeeSchema,
   employmentCorrectionEmployeeSchema,
@@ -562,9 +557,6 @@ export async function DELETE(
   const employeeId = Number((await params).id);
   if (!Number.isSafeInteger(employeeId) || employeeId <= 0) {
     return Response.json({ error: "Invalid employee id." }, { status: 400 });
-  }
-  if (!hasRecentAuthentication(actor)) {
-    return recentAuthenticationResponse(`/employees/${employeeId}`);
   }
   const parsed = await parseJsonRequest(request, deleteErroneousEmployeeSchema);
   if (!parsed.ok) return parsed.response;

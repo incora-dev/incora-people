@@ -747,9 +747,6 @@ const uk = {
   "Employee permanently deleted.": "Працівника видалено назавжди.",
   "Could not safely remove the employee.":
     "Не вдалося безпечно видалити працівника.",
-  "Recent re-authentication is required for this action.":
-    "Повторно увійдіть, щоб підтвердити цю дію.",
-  "Sign in again to continue": "Увійти повторно",
   "You are about to permanently remove":
     "Ви збираєтеся назавжди видалити працівника",
   "This is not termination or disabling system access. The employee and linked account will be removed only if no protected HR or shared business records exist.":

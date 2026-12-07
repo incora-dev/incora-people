@@ -4,9 +4,7 @@ import { employees, users } from "@/db/schema";
 import {
   getAccessPolicy,
   getCurrentUser,
-  hasRecentAuthentication,
   isProtectedSuperAdminUserId,
-  recentAuthenticationResponse,
 } from "@/lib/auth";
 import {
   accountAccessRevocationStatements,
@@ -29,9 +27,6 @@ export async function PATCH(
       { error: "Account administrator access required." },
       { status: 403 },
     );
-  }
-  if (!hasRecentAuthentication(actor)) {
-    return recentAuthenticationResponse("/employees");
   }
 
   const employeeId = Number((await params).id);

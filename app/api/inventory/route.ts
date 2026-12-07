@@ -1,10 +1,5 @@
 import { getD1 } from "@/db";
-import {
-  getAccessPolicy,
-  getCurrentUser,
-  hasRecentAuthentication,
-  recentAuthenticationResponse,
-} from "@/lib/auth";
+import { getAccessPolicy, getCurrentUser } from "@/lib/auth";
 import { getOfficeInventory } from "@/modules/inventory/queries";
 import { canManageInventory } from "@/modules/inventory/domain";
 import { inventoryAssignmentStatements } from "@/modules/inventory/assignment";
@@ -137,9 +132,6 @@ export async function POST(request: Request) {
       { error: "Only a Super Admin may correct inventory history." },
       { status: 403 },
     );
-  }
-  if (command.action === "history.correct" && !hasRecentAuthentication(user)) {
-    return recentAuthenticationResponse("/inventory");
   }
   const holderError = await validateItemHolder(command);
   if (holderError)

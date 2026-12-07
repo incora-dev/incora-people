@@ -4,9 +4,7 @@ import { auditEvents, users } from "@/db/schema";
 import {
   getAccessPolicy,
   getCurrentUser,
-  hasRecentAuthentication,
   isProtectedSuperAdminEmail,
-  recentAuthenticationResponse,
   type Role,
 } from "@/lib/auth";
 
@@ -24,8 +22,6 @@ export async function PATCH(
       { status: 403 },
     );
   }
-  if (!hasRecentAuthentication(actor))
-    return recentAuthenticationResponse("/settings");
   const { id } = await params;
   const userId = Number(id);
   const body = (await request.json()) as Record<string, unknown>;

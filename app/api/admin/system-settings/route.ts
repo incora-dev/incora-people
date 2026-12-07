@@ -2,12 +2,7 @@ import { z } from "zod";
 import { and, eq } from "drizzle-orm";
 import { getD1, getDb } from "@/db";
 import { employmentTypes, orgUnits, users } from "@/db/schema";
-import {
-  getAccessPolicy,
-  getCurrentUser,
-  hasRecentAuthentication,
-  recentAuthenticationResponse,
-} from "@/lib/auth";
+import { getAccessPolicy, getCurrentUser } from "@/lib/auth";
 import { parseJsonRequest } from "@/modules/shared/http";
 import { parseScheduleClockMinutes } from "@/modules/time/contracts";
 import { employeeDefaultsSchema } from "@/modules/settings/contracts";
@@ -35,8 +30,6 @@ export async function PATCH(request: Request) {
       { error: "Super administrator access required." },
       { status: 403 },
     );
-  if (!hasRecentAuthentication(user))
-    return recentAuthenticationResponse("/settings");
   const parsed = await parseJsonRequest(request, commandSchema);
   if (!parsed.ok) return parsed.response;
   if (parsed.data.key === "employee_defaults") {

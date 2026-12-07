@@ -1,12 +1,7 @@
 import { eq } from "drizzle-orm";
 import { getDb } from "@/db";
 import { accessPolicies, auditEvents } from "@/db/schema";
-import {
-  getAccessPolicy,
-  getApiClientUser,
-  hasRecentAuthentication,
-  recentAuthenticationResponse,
-} from "@/lib/auth";
+import { getAccessPolicy, getApiClientUser } from "@/lib/auth";
 
 export async function PATCH(
   request: Request,
@@ -26,8 +21,6 @@ export async function PATCH(
       { error: "Settings administrator access required." },
       { status: 403 },
     );
-  if (!hasRecentAuthentication(client.user))
-    return recentAuthenticationResponse("/settings");
   const { id } = await params;
   const policyId = Number(id);
   const [current] = await getDb()

@@ -1,12 +1,7 @@
 import { eq } from "drizzle-orm";
 import { getDb } from "@/db";
 import { accessPolicies, auditEvents } from "@/db/schema";
-import {
-  getAccessPolicy,
-  getCurrentUser,
-  hasRecentAuthentication,
-  recentAuthenticationResponse,
-} from "@/lib/auth";
+import { getAccessPolicy, getCurrentUser } from "@/lib/auth";
 
 export async function PATCH(
   request: Request,
@@ -20,8 +15,6 @@ export async function PATCH(
       { status: 403 },
     );
   }
-  if (!hasRecentAuthentication(user))
-    return recentAuthenticationResponse("/settings");
   const { id } = await params;
   const policyId = Number(id);
   const body = (await request.json()) as Record<string, unknown>;

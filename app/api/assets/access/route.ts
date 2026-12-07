@@ -2,11 +2,7 @@ import { z } from "zod";
 import { inArray } from "drizzle-orm";
 import { getD1, getDb } from "@/db";
 import { employees } from "@/db/schema";
-import {
-  getCurrentUser,
-  hasRecentAuthentication,
-  recentAuthenticationResponse,
-} from "@/lib/auth";
+import { getCurrentUser } from "@/lib/auth";
 import {
   canManageCompanyAssetsAccess,
   getCompanyAssetsAccessGrants,
@@ -37,8 +33,6 @@ export async function POST(request: Request) {
   const user = await getCurrentUser();
   if (user.isPreview || !canManageCompanyAssetsAccess(user.role))
     return forbidden();
-  if (!hasRecentAuthentication(user))
-    return recentAuthenticationResponse("/assets");
   const parsed = await parseJsonRequest(request, updateAccessSchema);
   if (!parsed.ok) return parsed.response;
   const { granted } = parsed.data;

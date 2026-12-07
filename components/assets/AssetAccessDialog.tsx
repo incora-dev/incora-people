@@ -58,12 +58,7 @@ export function AssetAccessDialog({
       const result = (await response.json().catch(() => ({}))) as {
         grants?: CompanyAssetsAccessGrant[];
         error?: unknown;
-        reauthenticateUrl?: string;
       };
-      if (response.status === 428 && result.reauthenticateUrl) {
-        window.location.assign(result.reauthenticateUrl);
-        return false;
-      }
       if (!response.ok || !result.grants) {
         setError(
           typeof result.error === "string"

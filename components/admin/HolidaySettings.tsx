@@ -7,6 +7,7 @@ import { DateField } from "@/components/ui/DateField";
 import { Button } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Field } from "@/components/ui/Field";
+import { PanelHeading } from "@/components/ui/PanelHeading";
 import type { CompanyHolidayDto } from "@/modules/admin/types";
 
 export function HolidaySettings({
@@ -62,16 +63,12 @@ export function HolidaySettings({
 
   return (
     <section className="panel data-panel holiday-settings">
-      <div className="data-panel-heading">
-        <div>
-          <h2>{t("Company non-working days")}</h2>
-          <span>
-            {t(
-              "These dates are excluded automatically from Leave calculations.",
-            )}
-          </span>
-        </div>
-      </div>
+      <PanelHeading
+        title={t("Company non-working days")}
+        description={t(
+          "These dates are excluded automatically from Leave calculations.",
+        )}
+      />
       <form className="holiday-create-form" onSubmit={addHoliday}>
         <DateField name="date" label={t("Date")} required />
         <Field label={t("Holiday name")}>

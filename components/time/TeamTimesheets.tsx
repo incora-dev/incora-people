@@ -27,6 +27,7 @@ import { Chip } from "@/components/ui/Chip";
 import { Avatar } from "@/components/ui/Avatar";
 import type { TeamTimesheetRowDto } from "@/modules/time/types";
 import { PageHeader } from "@/components/ui/PageHeader";
+import { PanelHeading } from "@/components/ui/PanelHeading";
 
 type Row = TeamTimesheetRowDto;
 
@@ -322,25 +323,25 @@ export function TeamTimesheets({
       </section>
 
       <section className="panel data-panel team-timesheet-panel">
-        <div className="data-panel-heading">
-          <div>
-            <h2>{formatMonth(month, locale)}</h2>
-            <span>
-              {t("Locking prevents entries and corrections in this month.")}
-            </span>
-          </div>
-          <label className="admin-table-search">
-            <Search size={14} />
-            <input
-              value={query}
-              onChange={(event) => {
-                setQuery(event.target.value);
-                setPage(1);
-              }}
-              placeholder={t("Search person or team")}
-            />
-          </label>
-        </div>
+        <PanelHeading
+          title={formatMonth(month, locale)}
+          description={t(
+            "Locking prevents entries and corrections in this month.",
+          )}
+          actions={
+            <label className="admin-table-search">
+              <Search size={14} />
+              <input
+                value={query}
+                onChange={(event) => {
+                  setQuery(event.target.value);
+                  setPage(1);
+                }}
+                placeholder={t("Search person or team")}
+              />
+            </label>
+          }
+        />
         <DataTable
           rows={filtered}
           sizeRows={rows}

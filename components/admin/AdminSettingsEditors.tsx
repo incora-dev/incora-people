@@ -13,6 +13,7 @@ import { Chip } from "@/components/ui/Chip";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Field } from "@/components/ui/Field";
 import { FormError } from "@/components/ui/FormError";
+import { PanelHeading } from "@/components/ui/PanelHeading";
 import { OrgUnitsTable } from "@/components/admin/OrgUnitsTable";
 import { ReportingLinesTable } from "@/components/admin/ReportingLinesTable";
 import type {
@@ -233,15 +234,15 @@ export function ExpensePolicySettings({
   }
   return (
     <section className="panel policy-editor">
-      <div className="data-panel-heading">
-        <div>
-          <h2>{t("Reimbursement policy")}</h2>
-          <span>{t("Limits apply to every active employee account")}</span>
-        </div>
-        <Chip status={policy.enabled ? "active" : "inactive"}>
-          {policy.enabled ? t("Enabled") : t("Disabled")}
-        </Chip>
-      </div>
+      <PanelHeading
+        title={t("Reimbursement policy")}
+        description={t("Limits apply to every active employee account")}
+        actions={
+          <Chip status={policy.enabled ? "active" : "inactive"}>
+            {policy.enabled ? t("Enabled") : t("Disabled")}
+          </Chip>
+        }
+      />
       <form className="form-grid policy-form" onSubmit={submit}>
         <Field label={t("Policy name")} className="span-two">
           <input name="name" defaultValue={policy.name} required />

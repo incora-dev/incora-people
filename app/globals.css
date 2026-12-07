@@ -12,6 +12,7 @@
 @import "../components/ui/FilePreviewDialog/FilePreviewDialog.css";
 @import "../components/ui/FormError/FormError.css";
 @import "../components/ui/PageHeader/PageHeader.css";
+@import "../components/ui/PanelHeading/PanelHeading.css";
 @import "../components/ui/SearchableSelect/SearchableSelect.css";
 @import "../components/ui/SegmentedControl/SegmentedControl.css";
 @import "../components/ui/Switch/Switch.css";
@@ -6786,25 +6787,6 @@ h2 {
   overflow: hidden;
 }
 
-.data-panel-heading {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  min-height: 54px;
-  padding: 0 16px;
-  border-bottom: 1px solid var(--line);
-}
-
-.data-panel-heading h2,
-.data-panel-heading span:not(.chip) {
-  margin: 0;
-}
-
-.data-panel-heading span:not(.chip) {
-  color: var(--muted);
-  font-size: var(--text-xs);
-}
-
 .leave-type-cell {
   display: flex;
   align-items: center;
@@ -7784,8 +7766,6 @@ h2 {
 
 .settings-section .data-panel-heading span:not(.chip):not(.count-pill),
 .leave-workspace .data-panel-heading span:not(.chip):not(.count-pill) {
-  color: var(--muted);
-  font-size: var(--text-xs);
   line-height: 1.45;
 }
 
@@ -13645,7 +13625,6 @@ button.setting-card-link {
 }
 
 .expense-workspace .data-panel-heading span {
-  font-size: var(--text-xs);
   line-height: 1.35;
 }
 

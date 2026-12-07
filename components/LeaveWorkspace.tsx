@@ -27,6 +27,7 @@ import { FormError } from "@/components/ui/FormError";
 import { LeaveRequestDialog } from "@/components/LeaveRequestDialog";
 import { formatCount } from "@/lib/i18n";
 import { PageHeader } from "@/components/ui/PageHeader";
+import { PanelHeading } from "@/components/ui/PanelHeading";
 
 type Balance = {
   id: number;
@@ -263,24 +264,22 @@ export function LeaveWorkspace({
       </section>
 
       <section className="panel data-panel" id="requests">
-        <div className="data-panel-heading">
-          <div>
-            <h2>{t("My requests")}</h2>
-            <span>
-              {formatCount(
-                locale,
-                requestRows.length,
-                { one: "запис", few: "записи", many: "записів" },
-                { one: "record", many: "records" },
-              )}
-            </span>
-          </div>
-          {!readOnlyPreview && (
-            <LinkButton native variant="ghost" href="/api/leave/export">
-              <Download size={15} /> {t("Export")}
-            </LinkButton>
+        <PanelHeading
+          title={t("My requests")}
+          description={formatCount(
+            locale,
+            requestRows.length,
+            { one: "запис", few: "записи", many: "записів" },
+            { one: "record", many: "records" },
           )}
-        </div>
+          actions={
+            !readOnlyPreview && (
+              <LinkButton native variant="ghost" href="/api/leave/export">
+                <Download size={15} /> {t("Export")}
+              </LinkButton>
+            )
+          }
+        />
         <DataTable
           rows={requestRows}
           rowKey={(item) => item.id}
@@ -305,13 +304,11 @@ export function LeaveWorkspace({
 
       {canApprove && (
         <section className="panel data-panel" id="approvals">
-          <div className="data-panel-heading">
-            <div>
-              <h2>{t("Needs your approval")}</h2>
-              <span>{t("Direct reports and HR scope")}</span>
-            </div>
-            <span className="count-pill">{approvalRows.length}</span>
-          </div>
+          <PanelHeading
+            title={t("Needs your approval")}
+            description={t("Direct reports and HR scope")}
+            actions={<span className="count-pill">{approvalRows.length}</span>}
+          />
           {emailIntentMissing && (
             <FormError>
               {t(

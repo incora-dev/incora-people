@@ -9,6 +9,7 @@ import {
   type DataTableRowAction,
 } from "@/components/ui/DataTable";
 import { Chip } from "@/components/ui/Chip";
+import { PanelHeading } from "@/components/ui/PanelHeading";
 
 type BugTicket = {
   id: number;
@@ -133,16 +134,16 @@ export function BugTicketSettings() {
 
   return (
     <section className="panel data-panel bug-ticket-panel">
-      <div className="data-panel-heading">
-        <div>
-          <h2>{t("Bug tickets")}</h2>
-          <span>{t("Reported product issues")}</span>
-        </div>
-        <span className="ticket-count">
-          <Bug size={15} />{" "}
-          {reports.filter((item) => item.status === "open").length}
-        </span>
-      </div>
+      <PanelHeading
+        title={t("Bug tickets")}
+        description={t("Reported product issues")}
+        actions={
+          <span className="ticket-count">
+            <Bug size={15} />{" "}
+            {reports.filter((item) => item.status === "open").length}
+          </span>
+        }
+      />
       {message && <p className="settings-inline-message">{message}</p>}
       <DataTable
         rows={reports}

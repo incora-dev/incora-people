@@ -1,0 +1,19 @@
+/* Panel title row. Section rules in globals only adjust size and placement. */
+.data-panel-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 54px;
+  padding: 0 16px;
+  border-bottom: 1px solid var(--line);
+}
+
+.data-panel-heading h2,
+.data-panel-heading span:not(.chip) {
+  margin: 0;
+}
+
+.data-panel-heading span:not(.chip) {
+  color: var(--muted);
+  font-size: var(--text-xs);
+}

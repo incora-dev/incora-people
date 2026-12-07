@@ -12,6 +12,7 @@ import { useI18n } from "@/components/LocaleProvider";
 import { DataTable, type DataTableColumn } from "@/components/ui/DataTable";
 import { Button } from "@/components/ui/Button";
 import { Chip } from "@/components/ui/Chip";
+import { PanelHeading } from "@/components/ui/PanelHeading";
 import type { TimeProjectDto } from "@/modules/admin/types";
 
 /**
@@ -152,30 +153,30 @@ export function TimeProjectSettings({
 
   return (
     <section className="panel data-panel time-project-settings">
-      <div className="data-panel-heading">
-        <div>
-          <h2>
+      <PanelHeading
+        title={
+          <>
             <BriefcaseBusiness size={18} /> {t("Time projects")}
-          </h2>
-          <span>
-            {t(
-              "Projects available for time tracking. Archived projects stay in historical entries.",
-            )}
-          </span>
-        </div>
-        <label className="admin-table-search">
-          <Search size={14} />
-          <input
-            value={query}
-            onChange={(event) => {
-              setQuery(event.target.value);
-              setPage(1);
-            }}
-            placeholder={t("Search projects")}
-            aria-label={t("Search projects")}
-          />
-        </label>
-      </div>
+          </>
+        }
+        description={t(
+          "Projects available for time tracking. Archived projects stay in historical entries.",
+        )}
+        actions={
+          <label className="admin-table-search">
+            <Search size={14} />
+            <input
+              value={query}
+              onChange={(event) => {
+                setQuery(event.target.value);
+                setPage(1);
+              }}
+              placeholder={t("Search projects")}
+              aria-label={t("Search projects")}
+            />
+          </label>
+        }
+      />
       {localMessage && (
         <p
           className={`settings-toast inline-toast${localMessage.kind === "error" ? " settings-toast-error" : ""}`}

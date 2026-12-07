@@ -64,6 +64,7 @@ import type {
 import type { IntegrityCheck } from "@/modules/admin/integrity";
 import { DialogActions } from "@/components/ui/Dialog";
 import { PageHeader } from "@/components/ui/PageHeader";
+import { PanelHeading } from "@/components/ui/PanelHeading";
 
 const permissionColumns = [
   ["managePeople", "Manage people"],
@@ -815,17 +816,17 @@ export function AdminSettings({
               </div>
             </article>
             <article className="panel data-panel" id="settings-integrity">
-              <div className="data-panel-heading">
-                <div>
-                  <h2>{t("Data integrity")}</h2>
-                  <span data-label={t("Employee")}>
-                    {t("Automatic checks across all persistent modules")}
-                  </span>
-                </div>
-                <Chip tone={integrity.healthy ? "success" : "warning"}>
-                  {integrity.healthy ? t("Healthy") : t("Attention required")}
-                </Chip>
-              </div>
+              <PanelHeading
+                title={t("Data integrity")}
+                description={t(
+                  "Automatic checks across all persistent modules",
+                )}
+                actions={
+                  <Chip tone={integrity.healthy ? "success" : "warning"}>
+                    {integrity.healthy ? t("Healthy") : t("Attention required")}
+                  </Chip>
+                }
+              />
               <div className="integrity-check-list">
                 {integrity.checks.map((check) => (
                   <div key={check.key}>
@@ -956,25 +957,27 @@ export function AdminSettings({
               ))}
             </section>
             <section className="panel data-panel">
-              <div className="data-panel-heading">
-                <div>
-                  <h2>
+              <PanelHeading
+                title={
+                  <>
                     {t("Employee balances")} · {year}
-                  </h2>
-                  <span>{t("Allowance + adjustment − used = available")}</span>
-                </div>
-                <label className="admin-table-search">
-                  <Search size={14} />
-                  <input
-                    value={query}
-                    onChange={(event) => {
-                      setQuery(event.target.value);
-                      setBalancePage(1);
-                    }}
-                    placeholder={t("Search employee or policy")}
-                  />
-                </label>
-              </div>
+                  </>
+                }
+                description={t("Allowance + adjustment − used = available")}
+                actions={
+                  <label className="admin-table-search">
+                    <Search size={14} />
+                    <input
+                      value={query}
+                      onChange={(event) => {
+                        setQuery(event.target.value);
+                        setBalancePage(1);
+                      }}
+                      placeholder={t("Search employee or policy")}
+                    />
+                  </label>
+                }
+              />
               <DataTable
                 rows={visibleBalances}
                 sizeRows={balances}
@@ -1011,12 +1014,10 @@ export function AdminSettings({
           {isSuperAdmin ? (
             <>
               <section className="panel access-matrix">
-                <div className="data-panel-heading">
-                  <div>
-                    <h2>{t("Access matrix")}</h2>
-                    <span>{t("Permissions granted to each user group")}</span>
-                  </div>
-                </div>
+                <PanelHeading
+                  title={t("Access matrix")}
+                  description={t("Permissions granted to each user group")}
+                />
                 <DataTable
                   className="access-matrix-table"
                   rows={policies}
@@ -1050,26 +1051,26 @@ export function AdminSettings({
                 />
               </section>
               <section className="panel data-panel">
-                <div className="data-panel-heading">
-                  <div>
-                    <h2>{t("User access groups")}</h2>
-                    <span>
-                      {t("Assign a role to each mapped employee account")}
-                    </span>
-                  </div>
-                  <label className="admin-table-search">
-                    <Search size={14} />
-                    <input
-                      value={userQuery}
-                      onChange={(event) => {
-                        setUserQuery(event.target.value);
-                        setUserPage(1);
-                      }}
-                      placeholder={t("Search people or role")}
-                      aria-label={t("Search people or role")}
-                    />
-                  </label>
-                </div>
+                <PanelHeading
+                  title={t("User access groups")}
+                  description={t(
+                    "Assign a role to each mapped employee account",
+                  )}
+                  actions={
+                    <label className="admin-table-search">
+                      <Search size={14} />
+                      <input
+                        value={userQuery}
+                        onChange={(event) => {
+                          setUserQuery(event.target.value);
+                          setUserPage(1);
+                        }}
+                        placeholder={t("Search people or role")}
+                        aria-label={t("Search people or role")}
+                      />
+                    </label>
+                  }
+                />
                 <DataTable
                   className="user-access-table"
                   rows={visiblePeople}

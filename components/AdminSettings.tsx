@@ -30,6 +30,7 @@ import {
 import { useI18n } from "@/components/LocaleProvider";
 import { DataTable, type DataTableColumn } from "@/components/ui/DataTable";
 import { Checkbox } from "@/components/ui/Checkbox";
+import { Switch } from "@/components/ui/Switch";
 import { Button } from "@/components/ui/Button";
 import { LinkButton } from "@/components/ui/LinkButton";
 import { Chip } from "@/components/ui/Chip";
@@ -383,7 +384,7 @@ export function AdminSettings({
         sortValue: (person) => (person.manageProjects ? 1 : 0),
         exportValue: (person) => (person.manageProjects ? t("Yes") : t("No")),
         cell: (person) => (
-          <Checkbox
+          <Switch
             className="project-access-toggle"
             data-label={t("Project manager access")}
             checked={person.manageProjects}

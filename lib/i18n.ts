@@ -1136,7 +1136,6 @@ const uk = {
   "Active status": "Активність",
   "Archived categories": "Архівні",
   "Show archived": "Показати архівні",
-  "Hide archived": "Приховати архівні",
   "Migrated from office inventory":
     "Перенесено з попереднього обліку офісного інвентарю",
   Unit: "Одиниця виміру",
@@ -1819,7 +1818,6 @@ const uk = {
   "No company non-working days configured yet.":
     "Неробочі дні компанії ще не налаштовано.",
   "Work mode": "Формат роботи",
-  "Working today": "Сьогодні працюю",
   "In office": "В офісі",
   "Default work mode": "Формат роботи за замовчуванням",
   "Used at the start of each workday.":

@@ -11,6 +11,7 @@
 @import "../components/ui/FileField/FileField.css";
 @import "../components/ui/FilePreviewDialog/FilePreviewDialog.css";
 @import "../components/ui/FormError/FormError.css";
+@import "../components/ui/PageHeader/PageHeader.css";
 @import "../components/ui/SearchableSelect/SearchableSelect.css";
 @import "../components/ui/SegmentedControl/SegmentedControl.css";
 @import "../components/ui/Switch/Switch.css";
@@ -5332,8 +5333,7 @@ h2 {
   margin-bottom: 16px;
 }
 
-.lede,
-.page-heading-row p {
+.lede {
   font-size: var(--text-sm);
 }
 
@@ -5535,24 +5535,6 @@ h2 {
 .sidebar-user-menu-divider {
   border-top: 1px solid var(--line);
   margin: 3px 4px;
-}
-
-.page-heading-row {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 20px;
-  margin-bottom: 14px;
-}
-
-.page-heading-row h1,
-.page-heading-row p {
-  margin: 0;
-}
-
-.page-heading-row p {
-  margin-top: 4px;
-  color: var(--muted);
 }
 
 .page-actions {
@@ -7637,8 +7619,7 @@ h2 {
     grid-column: auto;
   }
 
-  .time-summary-heading,
-  .page-heading-row {
+  .time-summary-heading {
     align-items: flex-start;
     flex-direction: column;
   }

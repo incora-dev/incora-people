@@ -29,6 +29,7 @@ import { Tabs } from "@/components/ui/Tabs";
 import { Field } from "@/components/ui/Field";
 import { FormError } from "@/components/ui/FormError";
 import type { PeopleTaskDto, TaskAssigneeDto } from "@/modules/tasks/types";
+import { PageHeader } from "@/components/ui/PageHeader";
 
 export function TaskWorkspace({
   tasks: initialTasks,
@@ -95,18 +96,17 @@ export function TaskWorkspace({
 
   return (
     <>
-      <section className="page-heading-row">
-        <div>
-          <p className="eyebrow">{t("People operations")}</p>
-          <h1>{t("Tasks")}</h1>
-          <p>{t("Personal work, onboarding and offboarding checklists.")}</p>
-        </div>
-        {canCreate && (
-          <Button variant="primary" onClick={() => setDialogOpen(true)}>
-            <Plus size={16} /> {t("Add task")}
-          </Button>
-        )}
-      </section>
+      <PageHeader
+        title={t("Tasks")}
+        description={t("Personal work, onboarding and offboarding checklists.")}
+        actions={
+          canCreate && (
+            <Button variant="primary" onClick={() => setDialogOpen(true)}>
+              <Plus size={16} /> {t("Add task")}
+            </Button>
+          )
+        }
+      />
 
       <section className="task-summary-grid">
         <TaskSummary

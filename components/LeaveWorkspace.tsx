@@ -26,6 +26,7 @@ import { Avatar } from "@/components/ui/Avatar";
 import { FormError } from "@/components/ui/FormError";
 import { LeaveRequestDialog } from "@/components/LeaveRequestDialog";
 import { formatCount } from "@/lib/i18n";
+import { PageHeader } from "@/components/ui/PageHeader";
 
 type Balance = {
   id: number;
@@ -202,22 +203,22 @@ export function LeaveWorkspace({
 
   return (
     <div className="leave-workspace">
-      <section className="page-heading-row">
-        <div>
-          <h1>{t("Leave")}</h1>
-          <p>{t("Balances, requests and manager approvals.")}</p>
-        </div>
-        <div className="page-actions">
-          <LinkButton variant="ghost" href="/calendar">
-            <CalendarDays size={16} /> {t("Team calendar")}
-          </LinkButton>
-          {!readOnlyPreview && (
-            <Button variant="primary" onClick={() => setDialogOpen(true)}>
-              <Plus size={16} /> {t("Request leave")}
-            </Button>
-          )}
-        </div>
-      </section>
+      <PageHeader
+        title={t("Leave")}
+        description={t("Balances, requests and manager approvals.")}
+        actions={
+          <div className="page-actions">
+            <LinkButton variant="ghost" href="/calendar">
+              <CalendarDays size={16} /> {t("Team calendar")}
+            </LinkButton>
+            {!readOnlyPreview && (
+              <Button variant="primary" onClick={() => setDialogOpen(true)}>
+                <Plus size={16} /> {t("Request leave")}
+              </Button>
+            )}
+          </div>
+        }
+      />
 
       <section className="leave-balance-grid" id="balances">
         {balances.map((balance) => {

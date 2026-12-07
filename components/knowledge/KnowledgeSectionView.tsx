@@ -21,6 +21,7 @@ import {
   type KnowledgeArticle,
   type KnowledgeSection,
 } from "@/components/knowledge/KnowledgeWorkspace";
+import { PageHeader } from "@/components/ui/PageHeader";
 
 type SectionDetail = Omit<
   KnowledgeSection,
@@ -139,26 +140,25 @@ export function KnowledgeSectionView({
         <ArrowLeft size={17} />
         {t("Back to knowledge sections")}
       </Link>
-      <section className="page-heading-row knowledge-section-heading">
-        <div>
-          <p className="eyebrow">{t("Knowledge section")}</p>
-          <h1>{section.title}</h1>
-          <p>
-            {section.description ||
-              t("Company instructions and useful materials.")}
-          </p>
-        </div>
-        {canManage && (
-          <div className="button-row">
-            <Button variant="ghost" onClick={() => setSectionDialog(true)}>
-              <Pencil size={16} /> {t("Edit section")}
-            </Button>
-            <Button variant="primary" onClick={() => setArticleDialog(true)}>
-              <Plus size={16} /> {t("New article")}
-            </Button>
-          </div>
-        )}
-      </section>
+      <PageHeader
+        className="knowledge-section-heading"
+        title={section.title}
+        description={
+          section.description || t("Company instructions and useful materials.")
+        }
+        actions={
+          canManage && (
+            <div className="button-row">
+              <Button variant="ghost" onClick={() => setSectionDialog(true)}>
+                <Pencil size={16} /> {t("Edit section")}
+              </Button>
+              <Button variant="primary" onClick={() => setArticleDialog(true)}>
+                <Plus size={16} /> {t("New article")}
+              </Button>
+            </div>
+          )
+        }
+      />
 
       {section.childSections.length > 0 && (
         <section

@@ -41,6 +41,7 @@ import type {
 } from "@/modules/inventory/queries";
 import { getDateContext } from "@/modules/shared/date";
 import { addCalendarDays } from "@/modules/people/dates";
+import { PageHeader } from "@/components/ui/PageHeader";
 
 type ModalKind =
   | "category"
@@ -900,24 +901,27 @@ export function InventoryWorkspace({
   ];
   return (
     <div className="inventory-workspace">
-      <section className="page-heading-row">
-        <div>
-          <h1>{t("Inventory management")}</h1>
-        </div>
-        <div className="inventory-heading-actions">
-          <Button variant="ghost" onClick={() => setLocationsDialogOpen(true)}>
-            <MapPin size={14} /> {t("Storage locations")}
-          </Button>
-          <Button variant="ghost" onClick={() => setCountsDialogOpen(true)}>
-            <ClipboardCheck size={14} /> {t("Inventory counts")}
-          </Button>
-          {canManage && (
-            <Button variant="secondary" onClick={() => openModal("category")}>
-              <FolderPlus size={15} /> {t("Add category")}
+      <PageHeader
+        title={t("Inventory management")}
+        actions={
+          <div className="inventory-heading-actions">
+            <Button
+              variant="ghost"
+              onClick={() => setLocationsDialogOpen(true)}
+            >
+              <MapPin size={14} /> {t("Storage locations")}
             </Button>
-          )}
-        </div>
-      </section>
+            <Button variant="ghost" onClick={() => setCountsDialogOpen(true)}>
+              <ClipboardCheck size={14} /> {t("Inventory counts")}
+            </Button>
+            {canManage && (
+              <Button variant="secondary" onClick={() => openModal("category")}>
+                <FolderPlus size={15} /> {t("Add category")}
+              </Button>
+            )}
+          </div>
+        }
+      />
 
       <section className="inventory-kpi-grid">
         <article className="panel inventory-kpi">

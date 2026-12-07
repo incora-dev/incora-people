@@ -63,6 +63,7 @@ import type {
 } from "@/modules/admin/types";
 import type { IntegrityCheck } from "@/modules/admin/integrity";
 import { DialogActions } from "@/components/ui/Dialog";
+import { PageHeader } from "@/components/ui/PageHeader";
 
 const permissionColumns = [
   ["managePeople", "Manage people"],
@@ -554,31 +555,29 @@ export function AdminSettings({
 
   return (
     <>
-      <section className="page-heading-row settings-heading">
-        <div>
-          <p className="eyebrow">{t("Workspace administration")}</p>
-          <h1>{t("Settings")}</h1>
-          <p>
-            {t(
-              "Manage leave rules, individual balances, roles and data access.",
-            )}
-          </p>
-        </div>
-        {message && (
-          <span
-            className={`settings-toast ${messageKind === "error" ? "settings-toast-error" : ""}`}
-            role={messageKind === "error" ? "alert" : "status"}
-            aria-live="polite"
-          >
-            {messageKind === "error" ? (
-              <AlertCircle size={14} aria-hidden="true" />
-            ) : (
-              <Check size={14} aria-hidden="true" />
-            )}{" "}
-            {message}
-          </span>
+      <PageHeader
+        className="settings-heading"
+        title={t("Settings")}
+        description={t(
+          "Manage leave rules, individual balances, roles and data access.",
         )}
-      </section>
+        actions={
+          message && (
+            <span
+              className={`settings-toast ${messageKind === "error" ? "settings-toast-error" : ""}`}
+              role={messageKind === "error" ? "alert" : "status"}
+              aria-live="polite"
+            >
+              {messageKind === "error" ? (
+                <AlertCircle size={14} aria-hidden="true" />
+              ) : (
+                <Check size={14} aria-hidden="true" />
+              )}{" "}
+              {message}
+            </span>
+          )
+        }
+      />
       <TabNav
         className="settings-section-index"
         aria-label={t("Settings sections")}

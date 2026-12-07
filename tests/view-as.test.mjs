@@ -259,7 +259,6 @@ test("preview UI uses target permissions and exposes a persistent read-only exit
   assert.match(search, /canViewInactiveEmployees\(user\.role\)/);
   assert.match(search, /ne\(employees\.status, "inactive"\)/);
   assert.match(startRoute, /getGoogleSessionIdentity\(/);
-  assert.match(startRoute, /hasRecentAuthentication\(actor\)/);
   assert.match(exitRoute, /endEmployeePreview\(/);
   assert.match(worker, /trustedHeaders\.delete\(header\)/);
   assert.match(profile, /canReadEmployeeSensitiveData\(/);

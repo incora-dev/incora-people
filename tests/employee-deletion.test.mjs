@@ -254,7 +254,7 @@ test("blocking records are grouped by category with counts", () => {
   }
 });
 
-test("deletion routes recheck Super Admin, fresh auth and the guarded batch", async () => {
+test("deletion routes recheck Super Admin and the guarded batch", async () => {
   const read = (path) => readFile(new URL(path, root), "utf8");
   const [route, assessment, preview] = await Promise.all([
     read("app/api/employees/[id]/route.ts"),
@@ -266,7 +266,6 @@ test("deletion routes recheck Super Admin, fresh auth and the guarded batch", as
   assert.doesNotMatch(preview, /DELETE FROM|employeeDeletionCleanupStatements/);
   assert.match(route, /export async function DELETE/);
   assert.match(route, /actor\.role !== "super_admin"/);
-  assert.match(route, /hasRecentAuthentication\(actor\)/);
   assert.match(route, /assessEmployeeDeletion\(d1, employeeId\)/);
   assert.match(
     route,

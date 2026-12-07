@@ -1,8 +1,4 @@
 import { z } from "zod";
-import {
-  hasRecentAuthentication,
-  recentAuthenticationResponse,
-} from "@/lib/auth";
 import { getGoogleSessionIdentity } from "@/lib/google-auth";
 import {
   createEmployeePreview,
@@ -27,7 +23,6 @@ export async function POST(request: Request) {
     email: identity.account.email,
     role: identity.account.role,
     employeeId: identity.account.employeeId,
-    authenticatedAt: identity.authenticatedAt,
   };
   const body = await request.json().catch(() => null);
   const parsed = startSchema.safeParse(body);
@@ -51,9 +46,6 @@ export async function POST(request: Request) {
       { error: "Only a Super Admin can start an employee preview." },
       { status: 403, headers: noStore },
     );
-  }
-  if (!hasRecentAuthentication(actor)) {
-    return recentAuthenticationResponse("/employees");
   }
   try {
     const preview = await createEmployeePreview({

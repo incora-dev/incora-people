@@ -68,12 +68,7 @@ import {
   workModeEntries,
   workSchedules,
 } from "@/db/schema";
-import {
-  getAccessPolicy,
-  getCurrentUser,
-  hasRecentAuthentication,
-  recentAuthenticationResponse,
-} from "@/lib/auth";
+import { getAccessPolicy, getCurrentUser } from "@/lib/auth";
 
 export async function GET() {
   const user = await getCurrentUser();
@@ -84,8 +79,6 @@ export async function GET() {
       { status: 403 },
     );
   }
-  if (!hasRecentAuthentication(user))
-    return recentAuthenticationResponse("/settings");
 
   const db = getDb();
   const [

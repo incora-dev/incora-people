@@ -123,7 +123,6 @@ test("/assets shows company assets with access and own assets otherwise", async 
     route.match(/user\.isPreview \|\| !canManageCompanyAssetsAccess/g)?.length,
     2,
   );
-  assert.match(route, /hasRecentAuthentication\(user\)/);
   assert.match(route, /current employees only/);
   assert.match(me, /viewAssets/);
   // The menu item is for company assets; own assets open from the profile.

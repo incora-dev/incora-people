@@ -117,7 +117,6 @@ export function EmployeeProfileActions({
   const [deletingEmployee, setDeletingEmployee] = useState(false);
   const [deleteBusy, setDeleteBusy] = useState(false);
   const [deleteError, setDeleteError] = useState("");
-  const [deleteReauthenticateUrl, setDeleteReauthenticateUrl] = useState("");
   const [deleteConfirmationName, setDeleteConfirmationName] = useState("");
   const [confirmsErroneousTestRecord, setConfirmsErroneousTestRecord] =
     useState(false);
@@ -215,12 +214,7 @@ export function EmployeeProfileActions({
       const result = (await response.json()) as {
         returnPath?: string;
         error?: string;
-        reauthenticateUrl?: string;
       };
-      if (response.status === 428 && result.reauthenticateUrl) {
-        window.location.assign(result.reauthenticateUrl);
-        return;
-      }
       if (!response.ok) {
         setPreviewError(t(result.error ?? "Could not start employee preview."));
         setPreviewBusy(false);
@@ -389,7 +383,6 @@ export function EmployeeProfileActions({
       return;
     setDeleteBusy(true);
     setDeleteError("");
-    setDeleteReauthenticateUrl("");
     try {
       const response = await fetch(`/api/employees/${employee.id}`, {
         method: "DELETE",
@@ -404,11 +397,7 @@ export function EmployeeProfileActions({
         ok?: boolean;
         error?: string;
         blockingRecords?: EmployeeDeletionBlockingRecord[];
-        reauthenticateUrl?: string;
       };
-      if (response.status === 428 && result.reauthenticateUrl) {
-        setDeleteReauthenticateUrl(result.reauthenticateUrl);
-      }
       if (!response.ok || result.ok !== true) {
         const blockingRecords = result.blockingRecords;
         if (blockingRecords?.length) {
@@ -427,8 +416,8 @@ export function EmployeeProfileActions({
             t(result.error ?? "Could not safely remove the employee."),
           );
           // Something changed since the dialog opened: refresh what it shows,
-          // unless only re-authentication or the typed name is missing.
-          if (response.status !== 428 && response.status !== 400) {
+          // unless only the typed name is missing.
+          if (response.status !== 400) {
             void loadDeletionPreview();
           }
         }
@@ -650,7 +639,6 @@ export function EmployeeProfileActions({
                     onClick={() => {
                       setMenuOpen(false);
                       setDeleteError("");
-                      setDeleteReauthenticateUrl("");
                       setDeleteConfirmationName("");
                       setConfirmsErroneousTestRecord(false);
                       setDeletionRequestId(crypto.randomUUID());
@@ -845,11 +833,6 @@ export function EmployeeProfileActions({
               </span>
             </Checkbox>
             {deleteError && <FormError>{deleteError}</FormError>}
-            {deleteReauthenticateUrl && (
-              <LinkButton native variant="ghost" href={deleteReauthenticateUrl}>
-                {t("Sign in again to continue")}
-              </LinkButton>
-            )}
             <DialogActions>
               <Button
                 type="button"

@@ -4,9 +4,7 @@ import { auditEvents, users } from "@/db/schema";
 import {
   getAccessPolicy,
   getApiClientUser,
-  hasRecentAuthentication,
   isProtectedSuperAdminEmail,
-  recentAuthenticationResponse,
   type Role,
 } from "@/lib/auth";
 
@@ -28,8 +26,6 @@ export async function PATCH(
       { error: "Settings administrator access required." },
       { status: 403 },
     );
-  if (!hasRecentAuthentication(client.user))
-    return recentAuthenticationResponse("/settings");
   const { id } = await params;
   const userId = Number(id);
   const role = String(

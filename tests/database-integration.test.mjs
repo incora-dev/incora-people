@@ -1872,15 +1872,13 @@ test("preview commands enforce actor and target eligibility, preserve the admin 
     );
     const sessionId = "synthetic-command-admin-session";
     const now = new Date().toISOString();
+    const sessionExpiresAt = new Date(
+      Date.now() + 60 * 60 * 1000,
+    ).toISOString();
     db.prepare(
       `INSERT INTO web_sessions(id,user_id,provider_subject,expires_at)
        VALUES(?,?,?,?)`,
-    ).run(
-      sessionId,
-      actorUserId,
-      "synthetic-google-subject",
-      new Date(Date.now() + 60 * 60 * 1000).toISOString(),
-    );
+    ).run(sessionId, actorUserId, "synthetic-google-subject", sessionExpiresAt);
 
     const d1 = asD1(db);
     const actor = { userId: actorUserId, role: "super_admin" };
@@ -1891,7 +1889,8 @@ test("preview commands enforce actor and target eligibility, preserve the admin 
     });
     assert.equal(started.targetName, "Synthetic Viewer");
     assert.equal(started.returnPath, `/employees/${targetEmployeeId}`);
-    assert.ok(Date.parse(started.expiresAt) - Date.now() <= 15 * 60 * 1000);
+    // No separate preview time limit: it ends with the admin's session.
+    assert.equal(started.expiresAt, sessionExpiresAt);
     const active = await resolvePreviewSession(d1, actorUserId, sessionId);
     assert.equal(active?.actorUserId, actorUserId);
     assert.equal(active?.targetUserId, targetUserId);

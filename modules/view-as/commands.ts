@@ -5,8 +5,6 @@ import {
 } from "./policy.ts";
 import { safeReturnPath } from "./session.ts";
 
-const PREVIEW_TTL_MS = 15 * 60 * 1000;
-
 type TargetRow = {
   user_id: number;
   email: string;
@@ -36,7 +34,7 @@ export async function createEmployeePreview(
 
   const actorAdmission = await db
     .prepare(
-      `SELECT u.id
+      `SELECT u.id, ws.expires_at
          FROM users u
          JOIN web_sessions ws ON ws.user_id = u.id
         WHERE u.id = ? AND u.role = 'super_admin' AND u.enabled = 1
@@ -44,7 +42,7 @@ export async function createEmployeePreview(
         LIMIT 1`,
     )
     .bind(input.actor.userId, input.sessionId, new Date().toISOString())
-    .first<{ id: number }>();
+    .first<{ id: number; expires_at: string }>();
   if (!actorAdmission) {
     await recordPreviewAttempt(db, {
       actorUserId: input.actor.userId,
@@ -118,9 +116,8 @@ export async function createEmployeePreview(
   const previewId = crypto.randomUUID();
   const startedAt = new Date();
   const timestamp = startedAt.toISOString();
-  const expiresAt = new Date(
-    startedAt.getTime() + PREVIEW_TTL_MS,
-  ).toISOString();
+  // No separate time limit: the preview ends with the admin's web session.
+  const expiresAt = actorAdmission.expires_at;
   const returnPath = safeReturnPath(
     `/employees/${input.employeeId}`,
     input.employeeId,

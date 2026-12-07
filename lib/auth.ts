@@ -233,31 +233,6 @@ export function hasOrganizationScope(user: Pick<CurrentUser, "role">) {
   return user.role === "super_admin" || user.role === "hr_admin";
 }
 
-/** Sensitive exports and access administration require a fresh sign-in. */
-export function hasRecentAuthentication(
-  user: Pick<CurrentUser, "authenticatedAt">,
-  maxAgeSeconds = 15 * 60,
-) {
-  if (getAppMode() === "demo") return true;
-  if (!user.authenticatedAt) return false;
-  const age = Date.now() - new Date(user.authenticatedAt).getTime();
-  return Number.isFinite(age) && age >= 0 && age <= maxAgeSeconds * 1000;
-}
-
-export function recentAuthenticationResponse(returnTo: string) {
-  const reauthenticateUrl =
-    getAuthProvider() === "cloudflare"
-      ? `/cdn-cgi/access/login?redirect_url=${encodeURIComponent(returnTo)}`
-      : `/api/auth/google?reauth=1&returnTo=${encodeURIComponent(returnTo)}`;
-  return Response.json(
-    {
-      error: "Recent re-authentication is required for this action.",
-      reauthenticateUrl,
-    },
-    { status: 428 },
-  );
-}
-
 export async function isProtectedSuperAdminEmail(email: string) {
   const [account] = await getDb()
     .select({ userId: protectedAdminAccounts.userId })

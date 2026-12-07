@@ -52,14 +52,13 @@ test("Google login resolves one exact normalized email without a domain gate", a
   assert.doesNotMatch(google, /ALLOWED_EMAIL_DOMAIN|allowedDomain/);
 });
 
-test("employee access disable requires reauthentication and revokes sessions", async () => {
+test("employee access disable revokes sessions", async () => {
   const [route, policy] = await Promise.all([
     source("app/api/employees/[id]/account-access/route.ts"),
     source("modules/people/identity-policy.ts"),
   ]);
   assert.match(route, /canManageSystemAccess\(/);
   assert.match(policy, /role === "super_admin" && manageSettings/);
-  assert.match(route, /hasRecentAuthentication\(actor\)/);
   assert.match(route, /isSelfAccount\(actor\.userId, account\.id\)/);
   assert.match(route, /isProtectedSuperAdminUserId\(account\.id\)/);
   assert.match(route, /accountAccessRevocationStatements\(account\.id, now\)/);
@@ -139,8 +138,6 @@ test("restricts sensitive account and policy administration to super administrat
   assert.match(access, /user\.role !== "super_admin"/);
   assert.match(mobileUsers, /client\.user\.role !== "super_admin"/);
   assert.match(mobileAccess, /client\.user\.role !== "super_admin"/);
-  assert.match(backup, /hasRecentAuthentication/);
-  assert.match(users, /recentAuthenticationResponse/);
   assert.match(access, /manageSettings: current\.role === "hr_admin"/);
   assert.match(mobileAccess, /manageSettings: current\.role === "hr_admin"/);
 });
@@ -151,7 +148,6 @@ test("does not treat stale Cloudflare Access tokens as recent authentication", a
   assert.match(auth, /payload\.iat/);
   assert.match(auth, /authenticatedAt: new Date\(authTimestamp \* 1000\)/);
   assert.match(auth, /getAppMode\(\) === "demo"/);
-  assert.match(auth, /cdn-cgi\/access\/login/);
   assert.doesNotMatch(auth, /getAuthProvider\(\) !== "google"\) return true/);
 });
 

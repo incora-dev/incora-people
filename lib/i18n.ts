@@ -138,7 +138,6 @@ const uk = {
   "Describe the issue in at least 10 characters.":
     "Опишіть проблему щонайменше 10 символами.",
   "Choose an image file.": "Оберіть файл зображення.",
-  "Account settings": "Налаштування профілю",
   "Language and personal shortcuts": "Мова та персональні параметри",
   "Interface language": "Мова інтерфейсу",
   Ukrainian: "Українська",
@@ -653,7 +652,6 @@ const uk = {
   "Uploading securely…": "Захищене завантаження…",
   "Creating…": "Створення…",
   "Create task": "Створити завдання",
-  "Workspace administration": "Керування системою",
   "Manage leave rules, individual balances, roles and data access.":
     "Керуйте правилами відпусток, балансами, ролями та доступом до даних.",
   Overview: "Огляд",
@@ -1199,7 +1197,6 @@ const uk = {
   "An inventory item with this code already exists.":
     "Позиція з таким обліковим кодом уже існує.",
   "One-on-one": "Зустрічі 1:1",
-  "People development": "Розвиток команди",
   "One-on-one meetings": "Зустрічі 1:1",
   "Due-by dates, recorded conversations and private/shared feedback.":
     "Строки проведення, записи розмов і приватний або поширений зворотний зв’язок.",
@@ -1564,9 +1561,7 @@ const uk = {
   monitor: "Монітор",
   vacuum: "Пилосос",
   written_off: "Списано",
-  "Company resources": "Ресурси компанії",
   "Knowledge base": "База знань",
-  "INCORA People guide": "Путівник INCORA People",
   "Policies, guides and practical answers for the whole team.":
     "Політики, інструкції та практичні відповіді для всієї команди.",
   "Choose a section and open the instruction you need.":
@@ -1707,7 +1702,6 @@ const uk = {
   "PDF, JPEG, PNG or WebP · maximum 10 MB.":
     "PDF, JPEG, PNG або WebP · до 10 МБ.",
   "No private documents uploaded.": "Приватних документів ще немає.",
-  "Time management": "Керування часом",
   "Review monthly totals and close completed payroll periods.":
     "Перевіряйте підсумки за місяць і закривайте завершені розрахункові періоди.",
   "Timesheet month": "Місяць табеля",

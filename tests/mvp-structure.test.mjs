@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { access, readFile } from "node:fs/promises";
+import { access, readdir, readFile } from "node:fs/promises";
 import test from "node:test";
 
 const root = new URL("../", import.meta.url);
@@ -1765,6 +1765,29 @@ test("uses the shared Switch for settings that apply at once", async () => {
     assert.match(file, /<Switch\b/);
   }
   assert.doesNotMatch(inventory, /aria-pressed=\{showArchived\}/);
+});
+
+test("uses the shared PageHeader for page title rows", async () => {
+  const [header, globals, leave] = await Promise.all([
+    source("components/ui/PageHeader/PageHeader.tsx"),
+    source("app/globals.css"),
+    source("components/LeaveWorkspace.tsx"),
+  ]);
+  assert.match(header, /className=\{\["page-heading-row", className\]/);
+  assert.match(header, /<h1>\{title\}<\/h1>/);
+  assert.doesNotMatch(globals, /^\.page-heading-row \{/m);
+  assert.match(leave, /<PageHeader\b/);
+  for (const dir of ["app", "components"]) {
+    for (const file of await readdir(new URL(dir, root), { recursive: true })) {
+      if (!file.endsWith(".tsx") || file.includes("PageHeader")) continue;
+      const text = await source(`${dir}/${file}`);
+      assert.doesNotMatch(
+        text,
+        /className="page-heading-row/,
+        `${dir}/${file}`,
+      );
+    }
+  }
 });
 
 test("keeps the next UI iteration localized, touch-friendly and semantically selected", async () => {

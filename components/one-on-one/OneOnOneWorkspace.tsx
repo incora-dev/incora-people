@@ -45,6 +45,7 @@ import {
   type OneOnOneDirectorySort,
   type OneOnOneScheduleMode,
 } from "@/modules/one-on-one/domain";
+import { PageHeader } from "@/components/ui/PageHeader";
 
 type Person = {
   id: number;
@@ -937,22 +938,20 @@ export function OneOnOneWorkspace({
 
   return (
     <>
-      <section className="page-heading-row">
-        <div>
-          <p className="eyebrow">{t("People development")}</p>
-          <h1>{t("One-on-one meetings")}</h1>
-          <p>
-            {t(
-              "Due-by dates, recorded conversations and private/shared feedback.",
-            )}
-          </p>
-        </div>
-        {!readOnlyPreview && people.length > 0 && (
-          <Button variant="primary" onClick={() => openPlanDialog()}>
-            <Plus size={16} /> {t("Set up one-on-one")}
-          </Button>
+      <PageHeader
+        title={t("One-on-one meetings")}
+        description={t(
+          "Due-by dates, recorded conversations and private/shared feedback.",
         )}
-      </section>
+        actions={
+          !readOnlyPreview &&
+          people.length > 0 && (
+            <Button variant="primary" onClick={() => openPlanDialog()}>
+              <Plus size={16} /> {t("Set up one-on-one")}
+            </Button>
+          )
+        }
+      />
 
       <section className="one-on-one-summary">
         <button

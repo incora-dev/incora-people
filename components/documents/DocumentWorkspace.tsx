@@ -9,6 +9,7 @@ import { LinkButton } from "@/components/ui/LinkButton";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Field } from "@/components/ui/Field";
 import { FormError } from "@/components/ui/FormError";
+import { PageHeader } from "@/components/ui/PageHeader";
 type FolderRow = { id: number; name: string; description: string };
 type DocumentRow = {
   id: number;
@@ -63,25 +64,25 @@ export function DocumentWorkspace({
   }
   return (
     <>
-      <section className="page-heading-row">
-        <div>
-          <p className="eyebrow">{t("Company resources")}</p>
-          <h1>{t("Documents")}</h1>
-          <p>{t("Shared policies, templates and company files.")}</p>
-        </div>
-        {canManage && !readOnlyPreview && (
-          <div className="button-row">
-            <Button variant="ghost" onClick={() => setOpen("folder")}>
-              <Plus size={16} />
-              {t("New folder")}
-            </Button>
-            <Button variant="primary" onClick={() => setOpen("upload")}>
-              <Upload size={16} />
-              {t("Upload document")}
-            </Button>
-          </div>
-        )}
-      </section>
+      <PageHeader
+        title={t("Documents")}
+        description={t("Shared policies, templates and company files.")}
+        actions={
+          canManage &&
+          !readOnlyPreview && (
+            <div className="button-row">
+              <Button variant="ghost" onClick={() => setOpen("folder")}>
+                <Plus size={16} />
+                {t("New folder")}
+              </Button>
+              <Button variant="primary" onClick={() => setOpen("upload")}>
+                <Upload size={16} />
+                {t("Upload document")}
+              </Button>
+            </div>
+          )
+        }
+      />
       <section className="document-folder-grid">
         {folders.map((folder) => (
           <article className="panel document-folder" key={folder.id}>

@@ -30,6 +30,7 @@ import { Avatar } from "@/components/ui/Avatar";
 import { Field } from "@/components/ui/Field";
 import { FormError } from "@/components/ui/FormError";
 import { formatCount } from "@/lib/i18n";
+import { PageHeader } from "@/components/ui/PageHeader";
 
 type Policy = {
   id: number;
@@ -282,34 +283,34 @@ export function ExpenseWorkspace({
   const currency = policy?.currency ?? "UAH";
   return (
     <div className="expense-workspace">
-      <section className="page-heading-row">
-        <div>
-          <h1>{t("Reimbursements")}</h1>
-          <p>{t("Submit work expenses and track repayment decisions.")}</p>
-        </div>
-        <div className="page-actions">
-          {canViewQuarterly && (
-            <Button
-              variant="ghost"
-              type="button"
-              onClick={() => setQuarterlyOpen(true)}
-              aria-haspopup="dialog"
-              aria-expanded={quarterlyOpen}
-            >
-              <BarChart3 size={16} /> {t("Statistics")}
-            </Button>
-          )}
-          {!readOnlyPreview && (
-            <Button
-              variant="primary"
-              onClick={() => setDialogOpen(true)}
-              disabled={!policy}
-            >
-              <Plus size={16} /> {t("New expense")}
-            </Button>
-          )}
-        </div>
-      </section>
+      <PageHeader
+        title={t("Reimbursements")}
+        description={t("Submit work expenses and track repayment decisions.")}
+        actions={
+          <div className="page-actions">
+            {canViewQuarterly && (
+              <Button
+                variant="ghost"
+                type="button"
+                onClick={() => setQuarterlyOpen(true)}
+                aria-haspopup="dialog"
+                aria-expanded={quarterlyOpen}
+              >
+                <BarChart3 size={16} /> {t("Statistics")}
+              </Button>
+            )}
+            {!readOnlyPreview && (
+              <Button
+                variant="primary"
+                onClick={() => setDialogOpen(true)}
+                disabled={!policy}
+              >
+                <Plus size={16} /> {t("New expense")}
+              </Button>
+            )}
+          </div>
+        }
+      />
       <section className="expense-summary-grid">
         <Summary
           icon={<WalletCards />}

@@ -7,6 +7,7 @@ import type { Locale } from "@/lib/i18n";
 import { Button } from "@/components/ui/Button";
 import { Chip } from "@/components/ui/Chip";
 import { EmptyState } from "@/components/ui/EmptyState";
+import { PageHeader } from "@/components/ui/PageHeader";
 
 type BugReportRow = {
   id: number;
@@ -40,13 +41,10 @@ export function PersonalSettings({
 
   return (
     <div className="personal-settings-page">
-      <section className="page-heading-row">
-        <div>
-          <p className="eyebrow">{t("Account settings")}</p>
-          <h1>{t("Personal settings")}</h1>
-          <p>{t("Language and personal shortcuts")}</p>
-        </div>
-      </section>
+      <PageHeader
+        title={t("Personal settings")}
+        description={t("Language and personal shortcuts")}
+      />
       <div className="personal-settings-content">
         <article className="panel personal-setting-card">
           <Languages size={20} aria-hidden="true" />

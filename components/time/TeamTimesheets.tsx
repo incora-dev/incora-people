@@ -26,6 +26,7 @@ import { LinkButton } from "@/components/ui/LinkButton";
 import { Chip } from "@/components/ui/Chip";
 import { Avatar } from "@/components/ui/Avatar";
 import type { TeamTimesheetRowDto } from "@/modules/time/types";
+import { PageHeader } from "@/components/ui/PageHeader";
 
 type Row = TeamTimesheetRowDto;
 
@@ -261,36 +262,35 @@ export function TeamTimesheets({
 
   return (
     <>
-      <section className="page-heading-row">
-        <div>
-          <p className="eyebrow">{t("Time management")}</p>
-          <h1>{t("Team timesheets")}</h1>
-          <p>
-            {t("Review monthly totals and close completed payroll periods.")}
-          </p>
-        </div>
-        <div className="page-actions">
-          <LinkButton variant="ghost" href="/time">
-            <ArrowLeft size={15} /> {t("My time")}
-          </LinkButton>
-          <form className="timesheet-month-form">
-            <input
-              name="month"
-              type="month"
-              defaultValue={month}
-              aria-label={t("Timesheet month")}
-            />
-            <Button variant="primary">{t("Open month")}</Button>
-          </form>
-          <LinkButton
-            native
-            variant="ghost"
-            href={`/api/time/team-export?month=${month}`}
-          >
-            <Download size={15} /> {t("Export")}
-          </LinkButton>
-        </div>
-      </section>
+      <PageHeader
+        title={t("Team timesheets")}
+        description={t(
+          "Review monthly totals and close completed payroll periods.",
+        )}
+        actions={
+          <div className="page-actions">
+            <LinkButton variant="ghost" href="/time">
+              <ArrowLeft size={15} /> {t("My time")}
+            </LinkButton>
+            <form className="timesheet-month-form">
+              <input
+                name="month"
+                type="month"
+                defaultValue={month}
+                aria-label={t("Timesheet month")}
+              />
+              <Button variant="primary">{t("Open month")}</Button>
+            </form>
+            <LinkButton
+              native
+              variant="ghost"
+              href={`/api/time/team-export?month=${month}`}
+            >
+              <Download size={15} /> {t("Export")}
+            </LinkButton>
+          </div>
+        }
+      />
 
       {message && (
         <div className="settings-toast timesheet-toast">

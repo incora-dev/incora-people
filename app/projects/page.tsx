@@ -4,6 +4,7 @@ import { canManageProjects, getCurrentUser } from "@/lib/auth";
 import { getDb } from "@/db";
 import { timeProjects } from "@/db/schema";
 import { getServerI18n } from "@/lib/i18n-server";
+import { PageHeader } from "@/components/ui/PageHeader";
 
 export const dynamic = "force-dynamic";
 
@@ -24,12 +25,7 @@ export default async function ProjectsPage() {
     .orderBy(timeProjects.name);
   return (
     <>
-      <section className="page-heading-row">
-        <div>
-          <p className="eyebrow">PM</p>
-          <h1>{t("Time projects")}</h1>
-        </div>
-      </section>
+      <PageHeader title={t("Time projects")} />
       <TimeProjectSettings projects={projects} />
     </>
   );

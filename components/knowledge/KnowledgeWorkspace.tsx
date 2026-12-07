@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Field } from "@/components/ui/Field";
 import { FormError } from "@/components/ui/FormError";
+import { PageHeader } from "@/components/ui/PageHeader";
 
 export type KnowledgeArticle = {
   id: number;
@@ -96,19 +97,19 @@ export function KnowledgeWorkspace({
 
   return (
     <>
-      <section className="page-heading-row knowledge-page-heading">
-        <div>
-          <p className="eyebrow">{t("INCORA People guide")}</p>
-          <h1>{t("Knowledge base")}</h1>
-          <p>{t("Choose a section and open the instruction you need.")}</p>
-        </div>
-        {canManage && (
-          <Button variant="primary" onClick={() => setOpen(true)}>
-            <FolderPlus size={16} />
-            {t("New section")}
-          </Button>
-        )}
-      </section>
+      <PageHeader
+        className="knowledge-page-heading"
+        title={t("Knowledge base")}
+        description={t("Choose a section and open the instruction you need.")}
+        actions={
+          canManage && (
+            <Button variant="primary" onClick={() => setOpen(true)}>
+              <FolderPlus size={16} />
+              {t("New section")}
+            </Button>
+          )
+        }
+      />
 
       <section className="knowledge-search panel">
         <Search size={18} aria-hidden="true" />

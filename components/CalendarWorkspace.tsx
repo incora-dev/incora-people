@@ -14,6 +14,7 @@ import {
 import { Button } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Avatar } from "@/components/ui/Avatar";
+import { PageHeader } from "@/components/ui/PageHeader";
 
 export function CalendarWorkspace({
   events,
@@ -58,21 +59,21 @@ export function CalendarWorkspace({
 
   return (
     <>
-      <section className="page-heading-row">
-        <div>
-          <h1>{t("Calendar")}</h1>
-          <p>{t("Company leave and availability.")}</p>
-        </div>
-        {!readOnlyPreview && (
-          <Button
-            type="button"
-            variant="primary"
-            onClick={() => setLeaveDialogOpen(true)}
-          >
-            <Plus size={16} /> {t("Request leave")}
-          </Button>
-        )}
-      </section>
+      <PageHeader
+        title={t("Calendar")}
+        description={t("Company leave and availability.")}
+        actions={
+          !readOnlyPreview && (
+            <Button
+              type="button"
+              variant="primary"
+              onClick={() => setLeaveDialogOpen(true)}
+            >
+              <Plus size={16} /> {t("Request leave")}
+            </Button>
+          )
+        }
+      />
       <div className="calendar-toolbar">
         <Button
           variant="ghost"

@@ -22,7 +22,7 @@ The flag defaults to false. The API key is never emitted into the browser bundle
 ## Behavior and safeguards
 
 - Eligible targets are an enabled, non-terminated employee and exactly one linked, non-protected employee/manager/HR account whose normalized email matches the employee work email.
-- HR users with the existing `managePeople` permission can send. Preview sessions are rejected server-side.
+- HR users with the existing `managePeople` permission can send. An administrator signed in as an employee can send only if that employee could; the audit row credits the administrator.
 - Employee creation succeeds independently of optional invitation delivery.
 - Delivery attempts are retained with actor, target, request, status, and provider acceptance/failure information. They contain no credentials or OAuth tokens.
 - Sending is rate-limited to one attempt per employee per minute, five per employee per hour, and thirty per actor per hour. Provider retries reuse the same idempotency key and stored payload. An uncertain result is only retried inside a 23-hour safety window; after that, an operator must reconcile the provider result before a new invitation can be created.

@@ -60,6 +60,7 @@ export function TimeTracker({
   periodLocked,
   holidayDates,
   projects,
+  readOnly = false,
 }: {
   openEntry: TimeEntry | undefined;
   openBreak: BreakEntry | undefined;
@@ -73,6 +74,8 @@ export function TimeTracker({
   periodLocked: boolean;
   holidayDates: string[];
   projects: TimeProject[];
+  // Another employee's timesheet: the time APIs act on the signed-in user only.
+  readOnly?: boolean;
 }) {
   const { locale, t } = useI18n();
   const [activeEntry, setActiveEntry] = useState(openEntry);
@@ -98,10 +101,13 @@ export function TimeTracker({
   const date = initialDate;
   const monthDays = new Date(Date.UTC(date.year, date.month, 0)).getUTCDate();
 
+  // The ticking clock is only shown to the owner while a session runs.
+  const ticking = !readOnly && Boolean(activeEntry);
   useEffect(() => {
+    if (!ticking) return;
     const timer = window.setInterval(() => setNow(Date.now()), 1000);
     return () => window.clearInterval(timer);
-  }, []);
+  }, [ticking]);
 
   const duration = activeEntry
     ? formatDuration(now - new Date(activeEntry.clockIn).getTime())
@@ -329,32 +335,34 @@ export function TimeTracker({
             <p className="eyebrow">{formatMonth(date, locale)}</p>
             <h2>{t("Monthly summary")}</h2>
           </div>
-          <div className="page-actions">
-            <LinkButton native variant="ghost" href="/api/time/export">
-              <Download size={15} /> {t("Export")}
-            </LinkButton>
-            <Button
-              variant="primary"
-              id="manual"
-              onClick={() => {
-                setManualDate(date.today);
-                setManualOpen(true);
-              }}
-              disabled={periodLocked}
-            >
-              <Plus size={15} /> {t("Add time")}
-            </Button>
-            {!activeEntry && !periodLocked && (
+          {!readOnly && (
+            <div className="page-actions">
+              <LinkButton native variant="ghost" href="/api/time/export">
+                <Download size={15} /> {t("Export")}
+              </LinkButton>
               <Button
-                variant="ghost"
-                onClick={autofillToday}
-                disabled={busy}
-                title={t("Adds today’s standard workday from your schedule.")}
+                variant="primary"
+                id="manual"
+                onClick={() => {
+                  setManualDate(date.today);
+                  setManualOpen(true);
+                }}
+                disabled={periodLocked}
               >
-                <WandSparkles size={15} /> {t("Fill today")}
+                <Plus size={15} /> {t("Add time")}
               </Button>
-            )}
-          </div>
+              {!activeEntry && !periodLocked && (
+                <Button
+                  variant="ghost"
+                  onClick={autofillToday}
+                  disabled={busy}
+                  title={t("Adds today’s standard workday from your schedule.")}
+                >
+                  <WandSparkles size={15} /> {t("Fill today")}
+                </Button>
+              )}
+            </div>
+          )}
         </div>
         {periodLocked && (
           <div className="time-warning">
@@ -364,7 +372,8 @@ export function TimeTracker({
             )}
           </div>
         )}
-        {activeEntry &&
+        {!readOnly &&
+          activeEntry &&
           dateKeyInZone(activeEntry.clockIn, timeZone) !== date.today && (
             <div className="time-warning">
               <AlertTriangle size={16} />{" "}
@@ -441,113 +450,127 @@ export function TimeTracker({
         )}
       </article>
 
-      <article className="panel clock-card">
-        <div className={activeEntry ? "clock-visual active" : "clock-visual"}>
-          <Clock3 size={36} />
-        </div>
-        <p className="eyebrow">
-          {activeEntry ? t("Clocked in") : t("Not tracking")}
-        </p>
-        <div className="live-time">{duration}</div>
-        <p className="muted">
-          {activeEntry
-            ? `${t("Started today at")} ${formatTimeInZone(activeEntry.clockIn, timeZone)}`
-            : t("Start when you begin your workday.")}
-        </p>
-        {!activeEntry && (
-          <div className="time-work-mode-picker">
-            <span>{t("Where are you working?")}</span>
-            <SegmentedControl
-              block
-              ariaLabel={t("Work mode")}
-              value={selectedWorkMode}
-              onChange={(mode) => {
-                setSelectedWorkMode(mode);
-                setMessage("");
-              }}
-              options={[
-                {
-                  value: "office",
-                  icon: <Building2 size={16} />,
-                  label: t("In office"),
-                },
-                {
-                  value: "remote",
-                  icon: <HousePlug size={16} />,
-                  label: t("Remote"),
-                },
-              ]}
-            />
-          </div>
-        )}
-        {activeEntry && (
-          <span className="active-work-mode">
-            {activeEntry.workMode === "remote" ? (
-              <HousePlug size={15} />
-            ) : (
-              <Building2 size={15} />
+      {!readOnly && (
+        <>
+          <article className="panel clock-card">
+            <div
+              className={activeEntry ? "clock-visual active" : "clock-visual"}
+            >
+              <Clock3 size={36} />
+            </div>
+            <p className="eyebrow">
+              {activeEntry ? t("Clocked in") : t("Not tracking")}
+            </p>
+            <div className="live-time">{duration}</div>
+            <p className="muted">
+              {activeEntry
+                ? `${t("Started today at")} ${formatTimeInZone(activeEntry.clockIn, timeZone)}`
+                : t("Start when you begin your workday.")}
+            </p>
+            {!activeEntry && (
+              <div className="time-work-mode-picker">
+                <span>{t("Where are you working?")}</span>
+                <SegmentedControl
+                  block
+                  ariaLabel={t("Work mode")}
+                  value={selectedWorkMode}
+                  onChange={(mode) => {
+                    setSelectedWorkMode(mode);
+                    setMessage("");
+                  }}
+                  options={[
+                    {
+                      value: "office",
+                      icon: <Building2 size={16} />,
+                      label: t("In office"),
+                    },
+                    {
+                      value: "remote",
+                      icon: <HousePlug size={16} />,
+                      label: t("Remote"),
+                    },
+                  ]}
+                />
+              </div>
             )}
-            {activeEntry.workMode === "remote" ? t("Remote") : t("In office")}
-          </span>
-        )}
-        {activeBreak && (
-          <span className="break-indicator">
-            <Coffee size={15} /> {t("On break since")}{" "}
-            {formatTimeInZone(activeBreak.startedAt, timeZone)}
-          </span>
-        )}
-        <Button
-          variant={activeEntry ? "danger" : "primary"}
-          className="clock-button"
-          onClick={toggle}
-          disabled={busy || periodLocked || (!activeEntry && !selectedWorkMode)}
-        >
-          {activeEntry ? <LogOut size={18} /> : <LogIn size={18} />}
-          {busy ? t("Saving…") : activeEntry ? t("Clock out") : t("Clock in")}
-        </Button>
-        {!activeEntry && projects.length > 0 && (
-          <label className="time-project-picker">
-            {t("Project")}
-            <select
-              value={selectedProjectId ?? ""}
-              onChange={(event) =>
-                setSelectedProjectId(
-                  event.target.value ? Number(event.target.value) : null,
-                )
+            {activeEntry && (
+              <span className="active-work-mode">
+                {activeEntry.workMode === "remote" ? (
+                  <HousePlug size={15} />
+                ) : (
+                  <Building2 size={15} />
+                )}
+                {activeEntry.workMode === "remote"
+                  ? t("Remote")
+                  : t("In office")}
+              </span>
+            )}
+            {activeBreak && (
+              <span className="break-indicator">
+                <Coffee size={15} /> {t("On break since")}{" "}
+                {formatTimeInZone(activeBreak.startedAt, timeZone)}
+              </span>
+            )}
+            <Button
+              variant={activeEntry ? "danger" : "primary"}
+              className="clock-button"
+              onClick={toggle}
+              disabled={
+                busy || periodLocked || (!activeEntry && !selectedWorkMode)
               }
             >
-              <option value="">{t("No project")}</option>
-              {projects.map((project) => (
-                <option key={project.id} value={project.id}>
-                  {project.code} · {project.name}
-                </option>
-              ))}
-            </select>
-          </label>
-        )}
-        {activeEntry && (
-          <Button
-            variant="ghost"
-            className="clock-button"
-            onClick={toggleBreak}
-            disabled={breakBusy}
-          >
-            <Coffee size={18} />
-            {breakBusy
-              ? t("Saving…")
-              : activeBreak
-                ? t("End break")
-                : t("Start break")}
-          </Button>
-        )}
-        {message && (
-          <p className="time-message">
-            <CheckCircle2 size={16} /> {message}
-          </p>
-        )}
-      </article>
+              {activeEntry ? <LogOut size={18} /> : <LogIn size={18} />}
+              {busy
+                ? t("Saving…")
+                : activeEntry
+                  ? t("Clock out")
+                  : t("Clock in")}
+            </Button>
+            {!activeEntry && projects.length > 0 && (
+              <label className="time-project-picker">
+                {t("Project")}
+                <select
+                  value={selectedProjectId ?? ""}
+                  onChange={(event) =>
+                    setSelectedProjectId(
+                      event.target.value ? Number(event.target.value) : null,
+                    )
+                  }
+                >
+                  <option value="">{t("No project")}</option>
+                  {projects.map((project) => (
+                    <option key={project.id} value={project.id}>
+                      {project.code} · {project.name}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            )}
+            {activeEntry && (
+              <Button
+                variant="ghost"
+                className="clock-button"
+                onClick={toggleBreak}
+                disabled={breakBusy}
+              >
+                <Coffee size={18} />
+                {breakBusy
+                  ? t("Saving…")
+                  : activeBreak
+                    ? t("End break")
+                    : t("Start break")}
+              </Button>
+            )}
+            {message && (
+              <p className="time-message">
+                <CheckCircle2 size={16} /> {message}
+              </p>
+            )}
+          </article>
 
-      <ScheduleCard schedule={schedule} onSaved={setSchedule} />
+          <ScheduleCard schedule={schedule} onSaved={setSchedule} />
+        </>
+      )}
       {selectedDate && (
         <DayEntriesDialog
           date={selectedDate}
@@ -562,6 +585,7 @@ export function TimeTracker({
               items.map((item) => (item.id === updated.id ? updated : item)),
             )
           }
+          readOnly={readOnly}
           onAdd={() => {
             setManualDate(selectedDate);
             setSelectedDate(null);

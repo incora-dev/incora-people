@@ -138,6 +138,7 @@ export function DayEntriesDialog({
   onUpdated,
   onAdd,
   timeZone = "Europe/Kyiv",
+  readOnly = false,
 }: {
   date: string;
   entries: TimeEntryDto[];
@@ -146,6 +147,8 @@ export function DayEntriesDialog({
   onUpdated: (entry: TimeEntryDto) => void;
   onAdd: () => void;
   timeZone?: string;
+  // Another employee's day: the time APIs act on the signed-in user only.
+  readOnly?: boolean;
 }) {
   const { locale, t } = useI18n();
   const [editing, setEditing] = useState<TimeEntryDto | null>(null);
@@ -316,7 +319,7 @@ export function DayEntriesDialog({
                       {entry.note ? ` · ${entry.note}` : ""}
                     </small>
                   </span>
-                  {entry.clockOut && (
+                  {entry.clockOut && !readOnly && (
                     <Button
                       variant="icon"
                       onClick={() => setEditing(entry)}
@@ -331,9 +334,11 @@ export function DayEntriesDialog({
                 <EmptyState>{t("No work sessions for this day.")}</EmptyState>
               )}
             </div>
-            <Button variant="primary" block onClick={onAdd}>
-              <Plus size={15} /> {t("Add time")}
-            </Button>
+            {!readOnly && (
+              <Button variant="primary" block onClick={onAdd}>
+                <Plus size={15} /> {t("Add time")}
+              </Button>
+            )}
           </>
         )}
       </div>

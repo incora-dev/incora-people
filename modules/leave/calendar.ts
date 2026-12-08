@@ -1,3 +1,13 @@
+/** The calendar does not show or navigate to anything before this month. */
+export const CALENDAR_MIN_DATE = "2026-12-01";
+
+/** First day of the earliest month the calendar may show, local midnight. */
+export const CALENDAR_MIN_MONTH = new Date(`${CALENDAR_MIN_DATE}T00:00:00`);
+
+export function clampCalendarMonth(month: Date) {
+  return month < CALENDAR_MIN_MONTH ? CALENDAR_MIN_MONTH : month;
+}
+
 export type LeaveCalendarEvent = {
   id: number;
   employeeId: number;

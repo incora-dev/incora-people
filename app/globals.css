@@ -6514,22 +6514,6 @@ h2 {
   border-radius: 50%;
 }
 
-.calendar-toolbar {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  margin-bottom: 10px;
-}
-
-.calendar-toolbar strong {
-  margin-left: 5px;
-  font-size: var(--text-sm);
-}
-
-.push-right {
-  margin-left: auto;
-}
-
 .team-calendar {
   overflow-x: auto;
 }

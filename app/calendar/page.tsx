@@ -8,6 +8,11 @@ export const dynamic = "force-dynamic";
 
 export default async function CalendarPage() {
   // Requires a signed-in user before loading the company calendar.
-  await getCurrentUser();
-  return <CalendarWorkspace events={await getLeaveCalendar()} />;
+  const user = await getCurrentUser();
+  return (
+    <CalendarWorkspace
+      events={await getLeaveCalendar()}
+      currentEmployeeId={user.employeeId}
+    />
+  );
 }

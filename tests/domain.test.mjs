@@ -55,7 +55,11 @@ import {
   isValidInventoryDate,
 } from "../modules/inventory/domain.ts";
 import { csvCell } from "../lib/csv.ts";
-import { groupLeaveCalendarEvents } from "../modules/leave/calendar.ts";
+import {
+  CALENDAR_MIN_MONTH,
+  clampCalendarMonth,
+  groupLeaveCalendarEvents,
+} from "../modules/leave/calendar.ts";
 import {
   addCalendarDays,
   addCalendarMonths,
@@ -1525,4 +1529,16 @@ test("only people managers can see employees who were not invited yet", async ()
     await import("../modules/people/directory.ts");
   assert.equal(canViewNotInvitedEmployees({ managePeople: true }), true);
   assert.equal(canViewNotInvitedEmployees({ managePeople: false }), false);
+});
+
+test("calendar months before December 2026 clamp to December 2026", () => {
+  const december = new Date(2026, 11, 1);
+  assert.deepEqual(clampCalendarMonth(new Date(2026, 10, 1)), december);
+  assert.deepEqual(clampCalendarMonth(new Date(2025, 11, 1)), december);
+  assert.deepEqual(clampCalendarMonth(december), december);
+  assert.deepEqual(
+    clampCalendarMonth(new Date(2027, 0, 1)),
+    new Date(2027, 0, 1),
+  );
+  assert.deepEqual(CALENDAR_MIN_MONTH, december);
 });

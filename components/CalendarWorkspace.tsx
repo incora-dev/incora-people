@@ -8,6 +8,8 @@ import { useI18n } from "@/components/LocaleProvider";
 import { getDateContext } from "@/modules/shared/date";
 import { formatCount } from "@/lib/i18n";
 import {
+  CALENDAR_MIN_MONTH,
+  clampCalendarMonth,
   groupLeaveCalendarEvents,
   type LeaveCalendarEvent,
 } from "@/modules/leave/calendar";
@@ -19,15 +21,18 @@ import { PanelHeading } from "@/components/ui/PanelHeading";
 
 export function CalendarWorkspace({
   events,
+  currentEmployeeId,
 }: {
   events: LeaveCalendarEvent[];
+  currentEmployeeId: number | null;
 }) {
   const { locale, t } = useI18n();
   const current = useMemo(() => getDateContext(), []);
-  const [month, setMonth] = useState(
-    () => new Date(current.year, current.month - 1, 1),
+  const currentMonth = clampCalendarMonth(
+    new Date(current.year, current.month - 1, 1),
   );
-  const [department, setDepartment] = useState("__all__");
+  const [month, setMonth] = useState(currentMonth);
+  const [scope, setScope] = useState<"all" | "mine">("all");
   const [leaveDialogOpen, setLeaveDialogOpen] = useState(false);
   const year = month.getFullYear();
   const monthIndex = month.getMonth();
@@ -35,10 +40,6 @@ export function CalendarWorkspace({
     { length: new Date(year, monthIndex + 1, 0).getDate() },
     (_, index) => index + 1,
   );
-  const departments = [
-    "__all__",
-    ...new Set(events.map((event) => event.department)),
-  ];
   const visible = useMemo(() => {
     const monthStart = `${year}-${String(monthIndex + 1).padStart(2, "0")}-01`;
     const monthEnd = `${year}-${String(monthIndex + 1).padStart(2, "0")}-${String(days.length).padStart(2, "0")}`;
@@ -47,13 +48,14 @@ export function CalendarWorkspace({
         (event) =>
           event.startDate <= monthEnd &&
           event.endDate >= monthStart &&
-          (department === "__all__" || event.department === department),
+          (scope === "all" || event.employeeId === currentEmployeeId),
       ),
     );
-  }, [days.length, department, events, monthIndex, year]);
+  }, [currentEmployeeId, days.length, events, monthIndex, scope, year]);
+  const atMinMonth = month <= CALENDAR_MIN_MONTH;
 
   function move(delta: number) {
-    setMonth(new Date(year, monthIndex + delta, 1));
+    setMonth(clampCalendarMonth(new Date(year, monthIndex + delta, 1)));
   }
 
   return (
@@ -71,16 +73,14 @@ export function CalendarWorkspace({
           </Button>
         }
       />
-      <div className="calendar-toolbar">
-        <Button
-          variant="ghost"
-          onClick={() => setMonth(new Date(current.year, current.month - 1, 1))}
-        >
+      <div className="mb-2.5 flex items-center gap-1.5">
+        <Button variant="ghost" onClick={() => setMonth(currentMonth)}>
           {t("Current month")}
         </Button>
         <Button
           variant="icon"
           onClick={() => move(-1)}
+          disabled={atMinMonth}
           aria-label={t("Previous month")}
         >
           <ChevronLeft size={16} />
@@ -92,23 +92,20 @@ export function CalendarWorkspace({
         >
           <ChevronRight size={16} />
         </Button>
-        <strong>
+        <strong className="ml-[5px] text-(length:--text-sm)">
           {new Intl.DateTimeFormat(locale === "uk" ? "uk-UA" : "en", {
             month: "long",
             year: "numeric",
           }).format(month)}
         </strong>
         <select
-          className="push-right"
-          aria-label={t("Department")}
-          value={department}
-          onChange={(event) => setDepartment(event.target.value)}
+          className="ml-auto"
+          aria-label={t("Calendar filter")}
+          value={scope}
+          onChange={(event) => setScope(event.target.value as "all" | "mine")}
         >
-          {departments.map((item) => (
-            <option value={item} key={item}>
-              {item === "__all__" ? t("All departments") : item}
-            </option>
-          ))}
+          <option value="all">{t("All departments")}</option>
+          <option value="mine">{t("My calendar")}</option>
         </select>
       </div>
       <section className="panel team-calendar">

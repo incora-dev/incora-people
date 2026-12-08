@@ -79,7 +79,6 @@ export function LeaveWorkspace({
   holidays,
   workDays,
   canApprove,
-  readOnlyPreview = false,
   reviewIntent = null,
 }: {
   balances: Balance[];
@@ -88,7 +87,6 @@ export function LeaveWorkspace({
   holidays: { date: string; name: string }[];
   workDays: string;
   canApprove: boolean;
-  readOnlyPreview?: boolean;
   /** Approve/Reject chosen in the manager email; confirmed here first. */
   reviewIntent?: { id: number; action: "approved" | "rejected" } | null;
 }) {
@@ -104,18 +102,12 @@ export function LeaveWorkspace({
   const [emailIntent, setEmailIntent] = useState(() => {
     if (!reviewIntent) return null;
     const item = pending.find((row) => row.id === reviewIntent.id);
-    return item && canApprove && !readOnlyPreview
-      ? { item, action: reviewIntent.action }
-      : null;
+    return item && canApprove ? { item, action: reviewIntent.action } : null;
   });
   const [emailIntentMissing] = useState(
     () =>
       reviewIntent !== null &&
-      !(
-        canApprove &&
-        !readOnlyPreview &&
-        pending.some((row) => row.id === reviewIntent.id)
-      ),
+      !(canApprove && pending.some((row) => row.id === reviewIntent.id)),
   );
   useEffect(() => {
     if (reviewIntent) window.history.replaceState(null, "", "/leave");
@@ -213,11 +205,9 @@ export function LeaveWorkspace({
             <LinkButton variant="ghost" href="/calendar">
               <CalendarDays size={16} /> {t("Team calendar")}
             </LinkButton>
-            {!readOnlyPreview && (
-              <Button variant="primary" onClick={() => setDialogOpen(true)}>
-                <Plus size={16} /> {t("Request leave")}
-              </Button>
-            )}
+            <Button variant="primary" onClick={() => setDialogOpen(true)}>
+              <Plus size={16} /> {t("Request leave")}
+            </Button>
           </div>
         }
       />
@@ -249,16 +239,14 @@ export function LeaveWorkspace({
                   {available.toFixed(1)} <small>{t("days available")}</small>
                 </strong>
               </div>
-              {!readOnlyPreview && (
-                <Button
-                  variant="icon"
-                  className="mini-calendar-button"
-                  onClick={() => setDialogOpen(true)}
-                  aria-label={`${t("Request leave")}: ${t(balance.name)}`}
-                >
-                  <CalendarDays size={15} />
-                </Button>
-              )}
+              <Button
+                variant="icon"
+                className="mini-calendar-button"
+                onClick={() => setDialogOpen(true)}
+                aria-label={`${t("Request leave")}: ${t(balance.name)}`}
+              >
+                <CalendarDays size={15} />
+              </Button>
             </article>
           );
         })}
@@ -274,11 +262,9 @@ export function LeaveWorkspace({
             { one: "record", many: "records" },
           )}
           actions={
-            !readOnlyPreview && (
-              <LinkButton native variant="ghost" href="/api/leave/export">
-                <Download size={15} /> {t("Export")}
-              </LinkButton>
-            )
+            <LinkButton native variant="ghost" href="/api/leave/export">
+              <Download size={15} /> {t("Export")}
+            </LinkButton>
           }
         />
         <DataTable
@@ -289,7 +275,7 @@ export function LeaveWorkspace({
           defaultSort={{ key: "dates", direction: "desc" }}
           empty={{ icon: CalendarDays, text: t("No leave requests yet.") }}
           rowActions={(item) =>
-            !readOnlyPreview && ["pending", "approved"].includes(item.status)
+            ["pending", "approved"].includes(item.status)
               ? [
                   {
                     icon: Undo2,
@@ -406,13 +392,12 @@ export function LeaveWorkspace({
           }}
         />
       )}
-      {dialogOpen && !readOnlyPreview && (
+      {dialogOpen && (
         <LeaveRequestDialog
           balances={balances}
           holidays={holidays}
           workDays={workDays}
           onClose={() => setDialogOpen(false)}
-          readOnlyPreview={readOnlyPreview}
         />
       )}
     </div>

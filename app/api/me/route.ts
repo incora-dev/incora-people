@@ -39,13 +39,6 @@ export async function GET() {
           expiresAt: user.previewExpiresAt ?? "",
           returnPath: user.previewReturnPath ?? "/employees",
         }
-      : user.previewNotice === "expired"
-        ? {
-            state: "expired",
-            targetName: user.previewTargetName ?? "",
-            expiresAt: "",
-            returnPath: user.previewReturnPath ?? "/employees",
-          }
-        : null,
+      : null,
   });
 }

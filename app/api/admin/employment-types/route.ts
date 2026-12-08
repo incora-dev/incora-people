@@ -26,9 +26,14 @@ export async function POST(request: Request) {
         .bind(value, parsed.data.label, parsed.data.sortOrder),
       d1
         .prepare(
-          "INSERT INTO audit_events(actor_email,action,entity_type,entity_id,details) VALUES(?,'employment_type.create','employment_type',?,?)",
+          "INSERT INTO audit_events(actor_email, impersonator_email,action,entity_type,entity_id,details) VALUES(?, ?,'employment_type.create','employment_type',?,?)",
         )
-        .bind(user.email, value, parsed.data.label),
+        .bind(
+          user.email,
+          user.previewActorEmail ?? null,
+          value,
+          parsed.data.label,
+        ),
     ]);
     const [row] = await getDb()
       .select()

@@ -15,12 +15,10 @@ export function canCreateLeaveRequestFor(
   actor: {
     role: string;
     employeeId: number | null;
-    isPreview?: boolean;
   },
   access: LeaveAccess,
   target: { id: number; managerId: number | null },
 ) {
-  if (actor.isPreview) return false;
   if (actor.employeeId !== null && actor.employeeId === target.id) return true;
   if (actor.role === "super_admin" || actor.role === "hr_admin") {
     return access.viewSensitiveData;
@@ -35,14 +33,13 @@ export function canCreateLeaveRequestFor(
 
 /**
  * Manual balance adjustments and deleting requests: HR administrators and
- * Super Admins with sensitive-data access, never in preview.
+ * Super Admins with sensitive-data access.
  */
 export function canManageLeaveRecords(
-  actor: { role: string; isPreview?: boolean },
+  actor: { role: string },
   access: LeaveAccess,
 ) {
   return (
-    !actor.isPreview &&
     (actor.role === "super_admin" || actor.role === "hr_admin") &&
     access.viewSensitiveData
   );

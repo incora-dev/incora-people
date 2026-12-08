@@ -258,7 +258,6 @@ export function AppShell({
   const previewExpired = previewInfo?.state === "expired";
   const visibleNavigation = navigation.filter(
     (item) =>
-      !(previewMode && item.href === "/knowledge") &&
       // Assets appear once the session confirms access to the page.
       !(item.href === "/assets" && !session?.access.viewAssets),
   );
@@ -275,14 +274,16 @@ export function AppShell({
         error?: string;
       };
       if (!response.ok) {
-        setPreviewExitError(t(result.error ?? "Could not exit preview."));
+        setPreviewExitError(
+          t(result.error ?? "Could not return to your account."),
+        );
         return;
       }
       setPreviewInfo(null);
       setSession(null);
       window.location.assign(result.returnPath ?? "/employees");
     } catch {
-      setPreviewExitError(t("Could not exit preview."));
+      setPreviewExitError(t("Could not return to your account."));
     } finally {
       setPreviewExitBusy(false);
     }
@@ -304,7 +305,6 @@ export function AppShell({
   }
 
   async function markNotificationRead(id: number) {
-    if (previewMode) return;
     const readAt = new Date().toISOString();
     setNotifications((items) =>
       items.map((item) => (item.id === id ? { ...item, readAt } : item)),
@@ -317,7 +317,6 @@ export function AppShell({
   }
 
   async function markAllNotificationsRead() {
-    if (previewMode) return;
     const readAt = new Date().toISOString();
     setNotifications((items) => items.map((item) => ({ ...item, readAt })));
     await fetch("/api/notifications", {
@@ -328,7 +327,6 @@ export function AppShell({
   }
 
   function chargeEasterEgg() {
-    if (previewMode) return;
     if (pathname !== "/") router.push("/");
     const next = logoClickCountRef.current + 1;
     logoClickCountRef.current = next;
@@ -347,23 +345,7 @@ export function AppShell({
   }
 
   return (
-    <div
-      className={previewMode ? "app-shell view-as-preview" : "app-shell"}
-      data-preview-readonly={previewMode ? "true" : undefined}
-      onClickCapture={(event) => {
-        if (!previewMode) return;
-        const target = event.target;
-        if (!(target instanceof Element)) return;
-        const link = target.closest("a[href]");
-        if (!(link instanceof HTMLAnchorElement)) return;
-        if (
-          new URL(link.href, window.location.href).origin !==
-          window.location.origin
-        ) {
-          event.preventDefault();
-        }
-      }}
-    >
+    <div className={previewMode ? "app-shell view-as-preview" : "app-shell"}>
       {previewMode && (
         <PreviewBanner
           info={previewInfo}
@@ -451,7 +433,7 @@ export function AppShell({
         </nav>
 
         <div className="sidebar-bottom" ref={userLayerRef}>
-          {session?.access.manageProjects && !previewMode && (
+          {session?.access.manageProjects && (
             <Link className="nav-item" href="/projects">
               <Clock3 size={18} strokeWidth={1.8} />
               <span>{t("Time projects")}</span>
@@ -463,7 +445,7 @@ export function AppShell({
               <span>{t("Office inventory")}</span>
             </Link>
           )}
-          {session?.access.manageSettings && !previewMode && (
+          {session?.access.manageSettings && (
             <>
               <Link className="nav-item" href="/settings">
                 <Settings size={18} strokeWidth={1.8} />
@@ -471,61 +453,38 @@ export function AppShell({
               </Link>
             </>
           )}
-          {previewMode ? (
-            <div className="sidebar-user preview-user-identity">
-              <Avatar
-                size="sm"
-                firstName={session?.user.firstName}
-                lastName={session?.user.lastName}
-                fallback={session ? undefined : "…"}
-              />
-              <span>
-                <strong>
-                  {session
-                    ? `${session.user.firstName} ${session.user.lastName}`
-                    : previewInfo?.targetName}
-                </strong>
-                <small>
-                  {session
-                    ? t(session.user.role.replaceAll("_", " "))
-                    : t("Employee preview")}
-                </small>
-              </span>
-            </div>
-          ) : (
-            <button
-              ref={userButtonRef}
-              type="button"
-              className="sidebar-user"
-              aria-expanded={userOpen}
-              aria-controls="sidebar-user-menu"
-              onClick={() => {
-                setUserMenuPosition(null);
-                setUserOpen((open) => !open);
-              }}
-            >
-              <Avatar
-                size="sm"
-                firstName={session?.user.firstName}
-                lastName={session?.user.lastName}
-                fallback={session ? undefined : "…"}
-              />
-              <span>
-                <strong>
-                  {session
-                    ? `${session.user.firstName} ${session.user.lastName}`
-                    : t("Loading…")}
-                </strong>
-                <small>
-                  {session
-                    ? t(session.user.role.replaceAll("_", " "))
-                    : t("Workspace user")}
-                </small>
-              </span>
-              <ChevronDown size={13} />
-            </button>
-          )}
-          {!previewMode && userOpen && (
+          <button
+            ref={userButtonRef}
+            type="button"
+            className="sidebar-user"
+            aria-expanded={userOpen}
+            aria-controls="sidebar-user-menu"
+            onClick={() => {
+              setUserMenuPosition(null);
+              setUserOpen((open) => !open);
+            }}
+          >
+            <Avatar
+              size="sm"
+              firstName={session?.user.firstName}
+              lastName={session?.user.lastName}
+              fallback={session ? undefined : "…"}
+            />
+            <span>
+              <strong>
+                {session
+                  ? `${session.user.firstName} ${session.user.lastName}`
+                  : t("Loading…")}
+              </strong>
+              <small>
+                {session
+                  ? t(session.user.role.replaceAll("_", " "))
+                  : t("Workspace user")}
+              </small>
+            </span>
+            <ChevronDown size={13} />
+          </button>
+          {userOpen && (
             <div
               className="dropdown-panel sidebar-user-menu"
               id="sidebar-user-menu"
@@ -643,119 +602,104 @@ export function AppShell({
             )}
           </div>
           <div className="topbar-actions">
-            {!previewMode && (
-              <>
-                <GlobalTimeControl />
-                <div className="dropdown-anchor" ref={quickLayerRef}>
-                  <Button
-                    variant="primary"
-                    className="quick-add"
-                    onClick={() => setQuickOpen((open) => !open)}
+            <GlobalTimeControl />
+            <div className="dropdown-anchor" ref={quickLayerRef}>
+              <Button
+                variant="primary"
+                className="quick-add"
+                onClick={() => setQuickOpen((open) => !open)}
+              >
+                <Plus size={16} /> {t("Add")} <ChevronDown size={13} />
+              </Button>
+              {quickOpen && (
+                <div className="dropdown-panel quick-menu">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setQuickOpen(false);
+                      setLeaveDialogOpen(true);
+                    }}
                   >
-                    <Plus size={16} /> {t("Add")} <ChevronDown size={13} />
-                  </Button>
-                  {quickOpen && (
-                    <div className="dropdown-panel quick-menu">
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setQuickOpen(false);
-                          setLeaveDialogOpen(true);
-                        }}
-                      >
-                        <Umbrella size={16} />
-                        <span>
-                          <strong>{t("Request leave")}</strong>
-                          <small>{t("Vacation, sick or unpaid")}</small>
-                        </span>
+                    <Umbrella size={16} />
+                    <span>
+                      <strong>{t("Request leave")}</strong>
+                      <small>{t("Vacation, sick or unpaid")}</small>
+                    </span>
+                  </button>
+                  <Link href="/employees" onClick={() => setQuickOpen(false)}>
+                    <UserPlus size={16} />
+                    <span>
+                      <strong>{t("Add a person")}</strong>
+                      <small>{t("Create an employee record")}</small>
+                    </span>
+                  </Link>
+                  <Link href="/time" onClick={() => setQuickOpen(false)}>
+                    <Clock3 size={16} />
+                    <span>
+                      <strong>{t("Open timesheet")}</strong>
+                      <small>{t("Manual entries and corrections")}</small>
+                    </span>
+                  </Link>
+                  <Link href="/tasks" onClick={() => setQuickOpen(false)}>
+                    <ListTodo size={16} />
+                    <span>
+                      <strong>{t("New people task")}</strong>
+                      <small>{t("Onboarding or offboarding")}</small>
+                    </span>
+                  </Link>
+                </div>
+              )}
+            </div>
+            <div className="dropdown-anchor" ref={notificationLayerRef}>
+              <Button
+                variant="icon"
+                onClick={() => setNotificationsOpen((open) => !open)}
+                aria-label={t("Notifications")}
+              >
+                <Bell size={18} />
+                {unread > 0 && (
+                  <CountBadge className="notification-count">
+                    {unread}
+                  </CountBadge>
+                )}
+              </Button>
+              {notificationsOpen && (
+                <div className="dropdown-panel notifications-menu">
+                  <div className="dropdown-heading">
+                    <strong>{t("Notifications")}</strong>
+                    {unread > 0 ? (
+                      <button type="button" onClick={markAllNotificationsRead}>
+                        {t("Mark all read")}
                       </button>
-                      <Link
-                        href="/employees"
-                        onClick={() => setQuickOpen(false)}
-                      >
-                        <UserPlus size={16} />
-                        <span>
-                          <strong>{t("Add a person")}</strong>
-                          <small>{t("Create an employee record")}</small>
-                        </span>
-                      </Link>
-                      <Link href="/time" onClick={() => setQuickOpen(false)}>
-                        <Clock3 size={16} />
-                        <span>
-                          <strong>{t("Open timesheet")}</strong>
-                          <small>{t("Manual entries and corrections")}</small>
-                        </span>
-                      </Link>
-                      <Link href="/tasks" onClick={() => setQuickOpen(false)}>
-                        <ListTodo size={16} />
-                        <span>
-                          <strong>{t("New people task")}</strong>
-                          <small>{t("Onboarding or offboarding")}</small>
-                        </span>
-                      </Link>
-                    </div>
-                  )}
-                </div>
-                <div className="dropdown-anchor" ref={notificationLayerRef}>
-                  <Button
-                    variant="icon"
-                    onClick={() => setNotificationsOpen((open) => !open)}
-                    aria-label={t("Notifications")}
-                  >
-                    <Bell size={18} />
-                    {unread > 0 && (
-                      <CountBadge className="notification-count">
-                        {unread}
-                      </CountBadge>
+                    ) : (
+                      <span>{t("All read")}</span>
                     )}
-                  </Button>
-                  {notificationsOpen && (
-                    <div className="dropdown-panel notifications-menu">
-                      <div className="dropdown-heading">
-                        <strong>{t("Notifications")}</strong>
-                        {unread > 0 && !previewMode ? (
-                          <button
-                            type="button"
-                            onClick={markAllNotificationsRead}
-                          >
-                            {t("Mark all read")}
-                          </button>
-                        ) : (
-                          <span>
-                            {previewMode
-                              ? t("Read-only preview")
-                              : t("All read")}
-                          </span>
-                        )}
-                      </div>
-                      {notifications.slice(0, 6).map((item) => {
-                        const display = localizeNotification(item, locale);
-                        return (
-                          <Link
-                            href={item.href}
-                            key={item.id}
-                            onClick={() => {
-                              if (!previewMode)
-                                void markNotificationRead(item.id);
-                              setNotificationsOpen(false);
-                            }}
-                            className={item.readAt ? "" : "unread"}
-                          >
-                            <span>
-                              <strong>{display.title}</strong>
-                              <small>{display.message}</small>
-                            </span>
-                          </Link>
-                        );
-                      })}
-                      {notifications.length === 0 && (
-                        <EmptyState>{t("No notifications yet.")}</EmptyState>
-                      )}
-                    </div>
+                  </div>
+                  {notifications.slice(0, 6).map((item) => {
+                    const display = localizeNotification(item, locale);
+                    return (
+                      <Link
+                        href={item.href}
+                        key={item.id}
+                        onClick={() => {
+                          void markNotificationRead(item.id);
+                          setNotificationsOpen(false);
+                        }}
+                        className={item.readAt ? "" : "unread"}
+                      >
+                        <span>
+                          <strong>{display.title}</strong>
+                          <small>{display.message}</small>
+                        </span>
+                      </Link>
+                    );
+                  })}
+                  {notifications.length === 0 && (
+                    <EmptyState>{t("No notifications yet.")}</EmptyState>
                   )}
                 </div>
-              </>
-            )}
+              )}
+            </div>
             <Button
               type="button"
               variant="icon"
@@ -790,7 +734,6 @@ export function AppShell({
             setMobileMenuOpen(false);
             setLeaveDialogOpen(true);
           }}
-          readOnlyPreview={previewMode}
         />
 
         <main className="main-content">{children}</main>
@@ -800,14 +743,12 @@ export function AppShell({
             <strong>INCORA People</strong>
             <span>{t("Internal team workspace")}</span>
           </div>
-          {!previewMode && (
-            <nav className="app-footer-actions" aria-label={t("Footer links")}>
-              <button type="button" onClick={() => setBugDialogOpen(true)}>
-                <Bug size={16} />
-                <span>{t("Report a bug")}</span>
-              </button>
-            </nav>
-          )}
+          <nav className="app-footer-actions" aria-label={t("Footer links")}>
+            <button type="button" onClick={() => setBugDialogOpen(true)}>
+              <Bug size={16} />
+              <span>{t("Report a bug")}</span>
+            </button>
+          </nav>
         </footer>
 
         <nav className="mobile-nav" aria-label={t("Mobile navigation")}>
@@ -831,15 +772,13 @@ export function AppShell({
           })}
         </nav>
       </div>
-      {!previewMode && bugDialogOpen && (
+      {bugDialogOpen && (
         <BugReportDialog onClose={() => setBugDialogOpen(false)} />
       )}
-      {!previewMode && leaveDialogOpen && (
+      {leaveDialogOpen && (
         <GlobalLeaveRequestDialog onClose={() => setLeaveDialogOpen(false)} />
       )}
-      {!previewMode && gameOpen && (
-        <IncoraRoadGame onClose={() => setGameOpen(false)} />
-      )}
+      {gameOpen && <IncoraRoadGame onClose={() => setGameOpen(false)} />}
     </div>
   );
 }
@@ -863,17 +802,17 @@ function PreviewBanner({
     <aside className="view-as-banner" role="status" aria-live="polite">
       <div className="view-as-banner-copy">
         <strong>
-          {expired
-            ? t("Employee preview expired")
-            : `${t("Preview mode")}: ${info.targetName}`}
+          {expired ? (
+            t("Employee session ended")
+          ) : (
+            <>
+              {t("You are signed in as")} <b>{info.targetName}</b>
+            </>
+          )}
         </strong>
-        <span>
-          {expired
-            ? t("Exit preview to return to the original administrator screen.")
-            : t(
-                "You are seeing INCORA People with this employee’s permissions. Changes are unavailable.",
-              )}
-        </span>
+        {expired && (
+          <span>{t("Return to your account to continue working.")}</span>
+        )}
         {error && <small role="alert">{error}</small>}
       </div>
       <Button
@@ -883,7 +822,7 @@ function PreviewBanner({
         onClick={onExit}
         disabled={busy}
       >
-        {busy ? t("Exiting preview…") : t("Exit preview")}
+        {busy ? t("Returning…") : t("Return to my account")}
       </Button>
     </aside>
   );

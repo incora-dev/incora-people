@@ -37,8 +37,7 @@ export default async function TimePage() {
         title={t("My time")}
         description={t("Track work sessions and review your recent days.")}
         actions={
-          access.approveTime &&
-          !user.isPreview && (
+          access.approveTime && (
             <div className="page-actions">
               <LinkButton variant="ghost" href="/time/team">
                 <UsersRound size={16} /> {t("Team timesheets")}
@@ -60,7 +59,6 @@ export default async function TimePage() {
         periodLocked={overview.periodLocked}
         holidayDates={overview.holidayDates}
         projects={projects}
-        readOnlyPreview={user.isPreview === true}
       />
     </>
   );

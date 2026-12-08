@@ -105,12 +105,13 @@ export async function createLeaveBalanceAdjustment(
       d1
         .prepare(
           `INSERT INTO audit_events
-             (actor_email, action, entity_type, entity_id, details)
-           VALUES (?, 'leave.balance_adjusted', 'leave_balance_adjustment',
+             (actor_email, impersonator_email, action, entity_type, entity_id, details)
+           VALUES (?, ?, 'leave.balance_adjusted', 'leave_balance_adjustment',
                    CAST(last_insert_rowid() AS TEXT), ?)`,
         )
         .bind(
           user.email,
+          user.previewActorEmail ?? null,
           `${type.name} ${year}: ${input.amount > 0 ? "+" : ""}${input.amount} from ${input.effectiveDate}`,
         ),
       // A year without a balance row starts from the regular allowance.

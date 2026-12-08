@@ -73,6 +73,7 @@ export async function POST(request: Request) {
     .insert(auditEvents)
     .values({
       actorEmail: user.email,
+      impersonatorEmail: user.previewActorEmail ?? null,
       action: "knowledge.article_created",
       entityType: "knowledge_article",
       entityId: String(article.id),
@@ -129,6 +130,7 @@ export async function DELETE(request: Request) {
     .insert(auditEvents)
     .values({
       actorEmail: user.email,
+      impersonatorEmail: user.previewActorEmail ?? null,
       action: "knowledge.article_deleted",
       entityType: "knowledge_article",
       entityId: String(id),
@@ -205,6 +207,7 @@ export async function PATCH(request: Request) {
     .insert(auditEvents)
     .values({
       actorEmail: user.email,
+      impersonatorEmail: user.previewActorEmail ?? null,
       action: "knowledge.article_updated",
       entityType: "knowledge_article",
       entityId: String(id),

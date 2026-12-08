@@ -28,10 +28,8 @@ export default async function ExpensesPage() {
       {...data}
       canApprove={
         access.approveExpenses &&
-        (hasOrganizationScope(user) || user.role === "manager") &&
-        !user.isPreview
+        (hasOrganizationScope(user) || user.role === "manager")
       }
-      readOnlyPreview={user.isPreview === true}
     />
   );
 }

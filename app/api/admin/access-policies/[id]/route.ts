@@ -58,6 +58,7 @@ export async function PATCH(
     .insert(auditEvents)
     .values({
       actorEmail: user.email,
+      impersonatorEmail: user.previewActorEmail ?? null,
       action: "settings.access_policy_updated",
       entityType: "access_policy",
       entityId: String(policyId),

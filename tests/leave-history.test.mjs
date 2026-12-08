@@ -202,10 +202,6 @@ test("leave requests may be filed by self, HR, Super Admin or the direct manager
   assert.equal(can({ role: "manager", employeeId: 4 }), false);
   assert.equal(can({ role: "employee", employeeId: 3 }), false);
   assert.equal(can({ role: "manager", employeeId: null }), false);
-  assert.equal(
-    can({ role: "hr_admin", employeeId: 1, isPreview: true }),
-    false,
-  );
   // The configurable access policy is respected, not only the role.
   assert.equal(
     can(
@@ -238,10 +234,6 @@ test("leave requests may be filed by self, HR, Super Admin or the direct manager
     false,
   );
   assert.equal(canManageLeaveRecords({ role: "manager" }, full), false);
-  assert.equal(
-    canManageLeaveRecords({ role: "super_admin", isPreview: true }, full),
-    false,
-  );
 });
 
 test("leave request delete is HR-only and never removes balance history", async () => {

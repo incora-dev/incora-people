@@ -23,16 +23,14 @@ function forbidden() {
 
 export async function GET() {
   const user = await getCurrentUser();
-  if (user.isPreview || !canManageCompanyAssetsAccess(user.role))
-    return forbidden();
+  if (!canManageCompanyAssetsAccess(user.role)) return forbidden();
   return Response.json({ grants: await getCompanyAssetsAccessGrants() });
 }
 
 /** Grants or revokes company assets access for the listed employees. */
 export async function POST(request: Request) {
   const user = await getCurrentUser();
-  if (user.isPreview || !canManageCompanyAssetsAccess(user.role))
-    return forbidden();
+  if (!canManageCompanyAssetsAccess(user.role)) return forbidden();
   const parsed = await parseJsonRequest(request, updateAccessSchema);
   if (!parsed.ok) return parsed.response;
   const { granted } = parsed.data;
@@ -71,10 +69,11 @@ export async function POST(request: Request) {
             .bind(employee.id),
       d1
         .prepare(
-          "INSERT INTO audit_events (actor_email, action, entity_type, entity_id, details) SELECT ?, ?, 'employee', ?, ? WHERE changes() > 0",
+          "INSERT INTO audit_events (actor_email, impersonator_email, action, entity_type, entity_id, details) SELECT ?, ?, ?, 'employee', ?, ? WHERE changes() > 0",
         )
         .bind(
           user.email,
+          user.previewActorEmail ?? null,
           granted ? "assets.access_granted" : "assets.access_revoked",
           String(employee.id),
           `${employee.firstName} ${employee.lastName}`,

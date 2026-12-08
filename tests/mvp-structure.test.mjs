@@ -63,7 +63,7 @@ test("profile cards share headings, Personal cards use one column, and Work keep
   assert.match(profile, /latestEmploymentStateChangeDate/);
   assert.match(profile, /Effective since/);
   assert.doesNotMatch(profile, /Employment dates|Experience and exit/);
-  assert.match(profile, /items={visibleRelationships\.teammates}/);
+  assert.match(profile, /items={relationships\.teammates}/);
   assert.doesNotMatch(profile, /profile-team-name/);
   assert.match(records, /profile-record-grid-personal/);
   assert.match(heading, /aria-hidden="true"/);
@@ -186,7 +186,6 @@ test("header quick add opens the leave request dialog in place", async () => {
   assert.match(dialog, /disabled=\{busy \|\| balances\.length === 0/);
   assert.match(dialog, /response\.json\(\)\.catch\(\(\) => \(\{\}\)\)/);
   assert.match(optionsRoute, /getLeaveRequestOptions\(user\.employeeId\)/);
-  assert.match(optionsRoute, /user\.isPreview/);
   const options = queries.slice(
     queries.indexOf("export async function getLeaveRequestOptions"),
     queries.indexOf("export async function getLeaveOverview"),

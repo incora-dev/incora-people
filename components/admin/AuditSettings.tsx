@@ -9,6 +9,8 @@ import { PanelHeading } from "@/components/ui/PanelHeading";
 export type AuditEventDto = {
   id: number;
   actorEmail: string;
+  /** The administrator who acted while signed in as actorEmail. */
+  impersonatorEmail: string | null;
   action: string;
   entityType: string;
   entityId: string;
@@ -27,11 +29,11 @@ export function AuditSettings({ events }: { events: AuditEventDto[] }) {
       (event) =>
         !term ||
         // Matches what the row shows, the date included.
-        `${humanize(event.action)} ${event.action} ${eventDetails(event)} ${event.actorEmail} ${formatDateTime(event.createdAt, locale)}`
+        `${humanize(event.action)} ${event.action} ${eventDetails(event)} ${actorLabel(event, t)} ${formatDateTime(event.createdAt, locale)}`
           .toLocaleLowerCase()
           .includes(term),
     );
-  }, [events, locale, query]);
+  }, [events, locale, query, t]);
   const columns = useMemo<DataTableColumn<AuditEventDto>[]>(
     () => [
       {
@@ -58,10 +60,10 @@ export function AuditSettings({ events }: { events: AuditEventDto[] }) {
         minWidth: 160,
         grow: 0.8,
         truncate: true,
-        sortValue: (event) => event.actorEmail,
+        sortValue: (event) => actorLabel(event, t),
         cell: (event) => (
           <span className="audit-actor" data-label={t("Actor")}>
-            {event.actorEmail}
+            {actorLabel(event, t)}
           </span>
         ),
       },
@@ -125,6 +127,13 @@ function humanize(value: string) {
   return value
     .replaceAll(".", " ")
     .replace(/\b\w/g, (letter) => letter.toUpperCase());
+}
+
+/** "manager@… (via admin@…)" when an administrator acted as the employee. */
+function actorLabel(event: AuditEventDto, t: (key: string) => string) {
+  return event.impersonatorEmail
+    ? `${event.actorEmail} (${t("via")} ${event.impersonatorEmail})`
+    : event.actorEmail;
 }
 
 function eventDetails(event: AuditEventDto) {

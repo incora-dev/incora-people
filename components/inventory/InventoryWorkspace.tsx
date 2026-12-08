@@ -83,14 +83,12 @@ export function InventoryWorkspace({
   initialData,
   canManage,
   isSuperAdmin,
-  readOnlyPreview = false,
   people = [],
   orgUnits = { divisions: [], departments: [] },
 }: {
   initialData: InventorySnapshot;
   canManage: boolean;
   isSuperAdmin: boolean;
-  readOnlyPreview?: boolean;
   /** Current employees an item can be handed to (managers only). */
   people?: { id: number; firstName: string; lastName: string }[];
   /** Division and department choices for the item form (managers only). */
@@ -249,7 +247,6 @@ export function InventoryWorkspace({
   }
 
   async function send(payload: Record<string, unknown>) {
-    if (readOnlyPreview) return false;
     setError("");
     setBusy(true);
     try {
@@ -280,7 +277,6 @@ export function InventoryWorkspace({
     id?: number,
     scope?: CountScope,
   ) {
-    if (readOnlyPreview) return;
     setError("");
     setEditId(id ?? null);
     if (kind === "item")
@@ -313,7 +309,6 @@ export function InventoryWorkspace({
 
   async function submitModal(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (readOnlyPreview) return;
     if (
       modal === "count" &&
       (!countScope || !countLocationId || countItemIds.length === 0)
@@ -521,13 +516,12 @@ export function InventoryWorkspace({
 
   async function saveCountLines(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (readOnlyPreview) return;
     if (!selectedCount) return;
     await persistCountLines(selectedCount, getCurrentCountLines(selectedCount));
   }
 
   async function saveDraftSelection() {
-    if (readOnlyPreview || !selectedCount || !draftSelectionIds.length) return;
+    if (!selectedCount || !draftSelectionIds.length) return;
     if (
       await send({
         action: "count.update-selection",
@@ -542,7 +536,6 @@ export function InventoryWorkspace({
   }
 
   async function finalizeCount() {
-    if (readOnlyPreview) return;
     if (!selectedCount) return;
     const count = selectedCount;
     const lines = getCurrentCountLines(count);
@@ -1523,7 +1516,7 @@ export function InventoryWorkspace({
                           : t("Draft")}
                       </Chip>
                     </div>
-                    {selectedCount.status === "draft" && !readOnlyPreview ? (
+                    {selectedCount.status === "draft" ? (
                       <>
                         <div className="inventory-count-selection">
                           <div className="inventory-count-selection-heading">
@@ -1847,14 +1840,14 @@ export function InventoryWorkspace({
         </DialogBackdrop>
       )}
 
-      {(!canManage || readOnlyPreview) && (
+      {!canManage && (
         <p className="inventory-readonly-note">
           <ShieldCheck size={14} />
           {t("You have read-only inventory access.")}
         </p>
       )}
 
-      {modal && !readOnlyPreview && (
+      {modal && (
         <DialogBackdrop onClose={() => setModal(null)}>
           <form
             className="dialog compact-dialog form-grid inventory-dialog"
@@ -2297,7 +2290,7 @@ export function InventoryWorkspace({
           </form>
         </DialogBackdrop>
       )}
-      {confirmCountFinalize && selectedCount && !readOnlyPreview && (
+      {confirmCountFinalize && selectedCount && (
         <DialogBackdrop onClose={() => setConfirmCountFinalize(false)}>
           <section
             className="dialog compact-dialog inventory-finalize-confirm"

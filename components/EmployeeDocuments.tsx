@@ -56,7 +56,6 @@ export function EmployeeDocuments({
   canUpload,
   canDelete,
   canManageFolders,
-  readOnlyPreview = false,
 }: {
   employeeId: number;
   initialDocuments: DocumentRow[];
@@ -64,7 +63,6 @@ export function EmployeeDocuments({
   canUpload: boolean;
   canDelete: boolean;
   canManageFolders: boolean;
-  readOnlyPreview?: boolean;
 }) {
   const { locale, t } = useI18n();
   const [documents, setDocuments] = useState(initialDocuments);
@@ -306,47 +304,36 @@ export function EmployeeDocuments({
                     </small>
                   </span>
                   <div className="document-row-actions">
-                    {canManageFolders &&
-                      !readOnlyPreview &&
-                      folders.length > 1 && (
-                        <select
-                          className="document-move-select"
-                          value={document.folderId ?? ""}
-                          onChange={(event) =>
-                            move(document.id, Number(event.target.value))
-                          }
-                          aria-label={t("Move to folder")}
-                        >
-                          {folders.map((option) => (
-                            <option value={option.id} key={option.id}>
-                              {folderDisplayName(option)}
-                            </option>
-                          ))}
-                        </select>
-                      )}
-                    {!readOnlyPreview && (
-                      <>
-                        <FilePreviewDialog
-                          fileId={document.id}
-                          name={document.originalName}
-                          contentType={document.contentType}
-                        />
-                        <LinkButton
-                          native
-                          variant="icon"
-                          href={`/api/files/${document.id}`}
-                          aria-label={`${t("Download")} ${document.originalName}`}
-                        >
-                          <Download size={17} />
-                        </LinkButton>
-                      </>
+                    {canManageFolders && folders.length > 1 && (
+                      <select
+                        className="document-move-select"
+                        value={document.folderId ?? ""}
+                        onChange={(event) =>
+                          move(document.id, Number(event.target.value))
+                        }
+                        aria-label={t("Move to folder")}
+                      >
+                        {folders.map((option) => (
+                          <option value={option.id} key={option.id}>
+                            {folderDisplayName(option)}
+                          </option>
+                        ))}
+                      </select>
                     )}
-                    {readOnlyPreview && (
-                      <span className="muted document-preview-restricted">
-                        {t("File access is unavailable in employee preview.")}
-                      </span>
-                    )}
-                    {canDelete && !readOnlyPreview && (
+                    <FilePreviewDialog
+                      fileId={document.id}
+                      name={document.originalName}
+                      contentType={document.contentType}
+                    />
+                    <LinkButton
+                      native
+                      variant="icon"
+                      href={`/api/files/${document.id}`}
+                      aria-label={`${t("Download")} ${document.originalName}`}
+                    >
+                      <Download size={17} />
+                    </LinkButton>
+                    {canDelete && (
                       <Button
                         variant="icon"
                         tone="danger"

@@ -209,6 +209,7 @@ export async function deleteStoredFile(
     .insert(auditEvents)
     .values({
       actorEmail: actor.email,
+      impersonatorEmail: actor.previewActorEmail ?? null,
       action: "file.deleted",
       entityType: "stored_file",
       entityId: id,

@@ -7,6 +7,7 @@ import {
 } from "@/db/schema";
 import { getD1, getDb } from "@/db";
 import { getAccessPolicy, type CurrentUser } from "@/lib/auth";
+import { isOwnRecord } from "@/modules/view-as/policy";
 import { sendMobilePush } from "@/modules/notifications/push";
 import { canReviewExpense } from "@/modules/reimbursements/access";
 
@@ -55,7 +56,7 @@ export async function reviewLeaveForClient(
     )
       throw new ApprovalError("This request cannot be withdrawn.", 403);
   } else {
-    if (user.employeeId === leave.employeeId)
+    if (isOwnRecord(user, leave.employeeId))
       throw new ApprovalError("You cannot review your own leave request.", 403);
     if (!access.approveLeave)
       throw new ApprovalError("Manager access required.", 403);
@@ -83,10 +84,11 @@ export async function reviewLeaveForClient(
       ),
     d1
       .prepare(
-        "INSERT INTO audit_events(actor_email, action, entity_type, entity_id, details) SELECT ?, ?, 'leave_request', ?, ? WHERE EXISTS (SELECT 1 FROM leave_requests WHERE id=? AND status=? AND reviewed_at=?)",
+        "INSERT INTO audit_events(actor_email, impersonator_email, action, entity_type, entity_id, details) SELECT ?, ?, ?, 'leave_request', ?, ? WHERE EXISTS (SELECT 1 FROM leave_requests WHERE id=? AND status=? AND reviewed_at=?)",
       )
       .bind(
         user.email,
+        user.previewActorEmail ?? null,
         `leave.${input.action}`,
         String(requestId),
         `${leave.typeName}: ${leave.startDate}`,
@@ -189,10 +191,11 @@ export async function reviewExpenseForClient(
         ),
       d1
         .prepare(
-          "INSERT INTO audit_events(actor_email, action, entity_type, entity_id, details) SELECT ?, ?, 'reimbursement_request', ?, ? WHERE EXISTS (SELECT 1 FROM reimbursement_requests WHERE id=? AND status=? AND reviewed_at=?)",
+          "INSERT INTO audit_events(actor_email, impersonator_email, action, entity_type, entity_id, details) SELECT ?, ?, ?, 'reimbursement_request', ?, ? WHERE EXISTS (SELECT 1 FROM reimbursement_requests WHERE id=? AND status=? AND reviewed_at=?)",
         )
         .bind(
           user.email,
+          user.previewActorEmail ?? null,
           `reimbursement.${input.action}`,
           String(requestId),
           `${expense.category}: ${expense.amountCents / 100} ${expense.currency}`,

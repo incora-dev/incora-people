@@ -56,6 +56,7 @@ export async function PATCH(
     .insert(auditEvents)
     .values({
       actorEmail: user.email,
+      impersonatorEmail: user.previewActorEmail ?? null,
       action: "settings.reimbursement_policy_updated",
       entityType: "reimbursement_policy",
       entityId: String(policyId),

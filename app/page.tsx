@@ -38,9 +38,7 @@ export default async function Home() {
   const [stats, employee, adminData] = await Promise.all([
     getDashboardData(user, date),
     user.employeeId ? getEmployee(user.employeeId) : Promise.resolve(undefined),
-    access.manageSettings && !user.isPreview
-      ? getHomeContentAdminData()
-      : Promise.resolve(null),
+    access.manageSettings ? getHomeContentAdminData() : Promise.resolve(null),
   ]);
   const hour = Number(
     new Intl.DateTimeFormat("en-GB", {
@@ -59,10 +57,7 @@ export default async function Home() {
 
   return (
     <>
-      <AnnouncementPopup
-        announcement={stats.popupAnnouncement}
-        readOnlyPreview={user.isPreview === true}
-      />
+      <AnnouncementPopup announcement={stats.popupAnnouncement} />
       <section className="hero-row home-hero-v2">
         <div>
           <p className="eyebrow">{formatHeadingDate(date.today, locale)}</p>
@@ -122,7 +117,7 @@ export default async function Home() {
                   <span>{formatDate(announcement.publishedAt, locale)}</span>
                   {announcement.pinned && <strong>{t("Pinned")}</strong>}
                 </div>
-                {announcement.imageFileId && !user.isPreview && (
+                {announcement.imageFileId && (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img
                     className="home-announcement-image"

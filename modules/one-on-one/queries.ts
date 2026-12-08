@@ -225,9 +225,11 @@ export async function getOneOnOneWorkspace(
 
     // Preserve the exact historical sharing flags. Legacy notes are never
     // widened into the newer recipient-based note model.
+    // An administrator signed in as someone never sees that person's private
+    // notes: legacy notes they did not share, or private_author notes.
     if (
       meeting.notes.trim() &&
-      (isAuthor ||
+      ((isAuthor && !user.isPreview) ||
         (isEmployee && meeting.sharedWithEmployee) ||
         (isResponsibleManager && meeting.sharedWithManager))
     ) {
@@ -252,7 +254,8 @@ export async function getOneOnOneWorkspace(
         !canReadConversationNote(
           { authorUserId: note.authorUserId, recipientUserIds },
           user.userId,
-        )
+        ) ||
+        (user.isPreview && note.noteType === "private_author")
       )
         continue;
       notes.push({
@@ -269,7 +272,7 @@ export async function getOneOnOneWorkspace(
           : [],
         createdAt: note.createdAt,
         updatedAt: note.updatedAt,
-        canEdit: isNoteAuthor && !user.isPreview,
+        canEdit: isNoteAuthor,
       });
     }
 
@@ -281,7 +284,7 @@ export async function getOneOnOneWorkspace(
       waysToSolve: canReadStructured ? meeting.waysToSolve : "",
       notes,
       canReadStructured,
-      canManageMeeting: !user.isPreview && isAuthor,
+      canManageMeeting: isAuthor,
     };
   };
 
@@ -307,10 +310,9 @@ export async function getOneOnOneWorkspace(
       {
         ...plan,
         canEdit:
-          !user.isPreview &&
-          (access.managePeople ||
-            plan.facilitatorEmail.trim().toLowerCase() ===
-              user.email.trim().toLowerCase()),
+          access.managePeople ||
+          plan.facilitatorEmail.trim().toLowerCase() ===
+            user.email.trim().toLowerCase(),
         employee: {
           id: person.id,
           firstName: person.firstName,
@@ -359,9 +361,7 @@ export async function getOneOnOneWorkspace(
     return {
       ...person,
       userId: account?.id ?? null,
-      canManage:
-        !user.isPreview &&
-        (access.managePeople || person.managerId === user.employeeId),
+      canManage: access.managePeople || person.managerId === user.employeeId,
       manager: person.managerId
         ? (peopleById.get(person.managerId) ?? null)
         : null,
@@ -424,7 +424,6 @@ export async function getOneOnOneWorkspace(
       ? `${allPeople.find((person) => person.id === user.employeeId)?.firstName ?? ""} ${allPeople.find((person) => person.id === user.employeeId)?.lastName ?? ""}`.trim()
       : user.email,
     today,
-    readOnlyPreview: user.isPreview === true,
   };
 }
 

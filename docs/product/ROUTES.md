@@ -34,7 +34,6 @@ This file enumerates filesystem routes in the portable source snapshot. It is no
 - `/time` → `app/time/page.tsx`
 - `/time/team` → `app/time/team/page.tsx`
 - `/view-as-expired` → `app/view-as-expired/page.tsx`
-- `/view-as-unavailable` → `app/view-as-unavailable/page.tsx`
 
 ## HTTP handlers (135)
 

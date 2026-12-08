@@ -60,8 +60,7 @@ export async function getInventoryAssets(
   { heldByViewerOnly = false }: { heldByViewerOnly?: boolean } = {},
 ): Promise<AssetRegisterItem[]> {
   if (heldByViewerOnly && user.employeeId === null) return [];
-  const canManage =
-    canManageInventory(user.role, access.manageInventory) && !user.isPreview;
+  const canManage = canManageInventory(user.role, access.manageInventory);
   const groups = Object.keys(INVENTORY_ASSET_GROUPS);
   const result = await getD1()
     .prepare(

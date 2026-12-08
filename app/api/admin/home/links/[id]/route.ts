@@ -31,6 +31,7 @@ export async function PATCH(
     .insert(auditEvents)
     .values({
       actorEmail: user.email,
+      impersonatorEmail: user.previewActorEmail ?? null,
       action: "update",
       entityType: "company_link",
       entityId: String(id),
@@ -57,6 +58,7 @@ export async function DELETE(
   await db.delete(companyLinks).where(eq(companyLinks.id, id));
   await db.insert(auditEvents).values({
     actorEmail: user.email,
+    impersonatorEmail: user.previewActorEmail ?? null,
     action: "delete",
     entityType: "company_link",
     entityId: String(id),

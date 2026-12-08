@@ -31,10 +31,7 @@ export default async function EmployeesPage({
   const user = await getCurrentUser();
   const access = await getAccessPolicy(user);
   const canViewInactive = canViewInactiveEmployees(user.role);
-  // Previews load no invitation state, so they list invited people only;
-  // otherwise not-invited people would be counted as Active.
-  const canViewNotInvited =
-    canViewNotInvitedEmployees(access) && !user.isPreview;
+  const canViewNotInvited = canViewNotInvitedEmployees(access);
   const [employees, invitationStates] = await Promise.all([
     getEmployeeDirectory({
       includeInactive: canViewInactive,
@@ -65,7 +62,7 @@ export default async function EmployeesPage({
     managerId: employee.managerId,
     technologies: employee.technologies,
     lastWorkingDay: canViewInactive ? employee.lastWorkingDay : null,
-    photoFileId: user.isPreview ? null : employee.photoFileId,
+    photoFileId: employee.photoFileId,
   }));
   const { today } = getDateContext();
   const [orgUnits, referenceValues, defaults] = access.managePeople
@@ -83,7 +80,6 @@ export default async function EmployeesPage({
         description={t("One reliable directory for every person at INCORA.")}
       />
       {user.role === "super_admin" &&
-        !user.isPreview &&
         (await searchParams).notice === "employee-deleted" && (
           <p className="settings-toast" role="status">
             {t("Employee permanently deleted.")}
@@ -93,8 +89,8 @@ export default async function EmployeesPage({
         employees={directoryEmployees}
         canViewInactive={canViewInactive}
         showInvitationState={invitationStates !== null}
-        canCreate={access.managePeople && !user.isPreview}
-        canExport={hasOrganizationScope(user) && !user.isPreview}
+        canCreate={access.managePeople}
+        canExport={hasOrganizationScope(user)}
         orgUnits={orgUnits}
         referenceValues={referenceValues}
         probationMonths={defaults?.probationMonths ?? 3}

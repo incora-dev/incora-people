@@ -95,10 +95,8 @@ export function HomeContentManager({
 
 export function AnnouncementPopup({
   announcement,
-  readOnlyPreview = false,
 }: {
   announcement: AnnouncementDto | null;
-  readOnlyPreview?: boolean;
 }) {
   const { t } = useI18n();
   const [open, setOpen] = useState(Boolean(announcement));
@@ -107,7 +105,6 @@ export function AnnouncementPopup({
 
   async function dismiss() {
     setOpen(false);
-    if (readOnlyPreview) return;
     await fetch(`/api/announcements/${announcement!.id}/dismiss`, {
       method: "POST",
     }).catch(() => undefined);
@@ -139,7 +136,7 @@ export function AnnouncementPopup({
         </span>
         <span className="eyebrow">{t("Latest announcement")}</span>
         <h2 id="announcement-popup-title">{announcement.title}</h2>
-        {announcement.imageFileId && !readOnlyPreview && (
+        {announcement.imageFileId && (
           // eslint-disable-next-line @next/next/no-img-element
           <img
             className="announcement-popup-image"

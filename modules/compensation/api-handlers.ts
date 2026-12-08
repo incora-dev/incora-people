@@ -21,6 +21,7 @@ export const compensationRouteHandlers = createCompensationRouteHandlers({
       .insert(auditEvents)
       .values({
         actorEmail: user.email,
+        impersonatorEmail: user.previewActorEmail ?? null,
         action: "employee.compensation_revealed",
         entityType: "employee_compensation",
         entityId: String(record.id),

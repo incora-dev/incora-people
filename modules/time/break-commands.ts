@@ -97,13 +97,13 @@ export async function changeBreak(
         d1
           .prepare(
             `INSERT INTO audit_events
-               (actor_email, action, entity_type, entity_id, details)
-             SELECT ?, 'time.break_start', 'break_entry', CAST(id AS TEXT),
+               (actor_email, impersonator_email, action, entity_type, entity_id, details)
+             SELECT ?, ?, 'time.break_start', 'break_entry', CAST(id AS TEXT),
                'Break started'
              FROM break_entries
              WHERE time_entry_id=? AND started_at=? LIMIT 1`,
           )
-          .bind(user.email, openTime.id, now),
+          .bind(user.email, user.previewActorEmail ?? null, openTime.id, now),
       ]);
       const id = Number(
         (result.results?.[0] as { id?: number } | undefined)?.id ?? 0,
@@ -184,13 +184,19 @@ export async function changeBreak(
     d1
       .prepare(
         `INSERT INTO audit_events
-           (actor_email, action, entity_type, entity_id, details)
-         SELECT ?, 'time.break_end', 'break_entry', CAST(id AS TEXT),
+           (actor_email, impersonator_email, action, entity_type, entity_id, details)
+         SELECT ?, ?, 'time.break_end', 'break_entry', CAST(id AS TEXT),
            'Break completed'
          FROM break_entries
          WHERE id=? AND time_entry_id=? AND ended_at=? LIMIT 1`,
       )
-      .bind(user.email, input.breakId, openTime.id, now),
+      .bind(
+        user.email,
+        user.previewActorEmail ?? null,
+        input.breakId,
+        openTime.id,
+        now,
+      ),
   ]);
   const id = Number(
     (result.results?.[0] as { id?: number } | undefined)?.id ?? 0,

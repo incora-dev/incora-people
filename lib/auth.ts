@@ -33,7 +33,12 @@ export type CurrentUser = {
   previewTargetName?: string;
   previewExpiresAt?: string;
   previewReturnPath?: string;
-  previewNotice?: "expired";
+  /** The administrator signed in as this user; audit rows credit them. */
+  previewActorEmail?: string;
+  /** The administrator's own employee record, to stop self-approval. */
+  previewActorEmployeeId?: number | null;
+  /** Whether the administrator may manage projects in their own right. */
+  previewActorManageProjects?: boolean;
 };
 
 export type AccessPolicy = typeof accessPolicies.$inferSelect;
@@ -43,7 +48,9 @@ const accessKeySets = new Map<string, ReturnType<typeof createRemoteJWKSet>>();
 export async function getCurrentUser(): Promise<CurrentUser> {
   if (getAppMode() === "demo") {
     const email = getDemoUserEmail();
-    return (await getCurrentUserForEmail(email)) ?? demoUser(email);
+    const account = await findAdmittedAccount(normalizeEmail(email));
+    if (!account) return demoUser(email);
+    return withPreview(fromAccount(account), demoWebSessionId(account.userId));
   }
   if (getAuthProvider() === "google") {
     const identity = await getGoogleSessionIdentity();
@@ -52,34 +59,89 @@ export async function getCurrentUser(): Promise<CurrentUser> {
         "Google authentication is required.",
       );
     }
-    const actor = fromAccount(identity.account, identity.authenticatedAt);
-    const preview = await resolvePreviewSession(
-      getD1(),
-      identity.account.userId,
+    return withPreview(
+      fromAccount(identity.account, identity.authenticatedAt),
       identity.sessionId,
     );
-    if (preview?.state === "active") {
-      return {
-        userId: preview.targetUserId,
-        email: preview.targetEmail,
-        role: preview.targetRole as Role,
-        employeeId: preview.targetEmployeeId,
-        isPreview: true,
-        previewTargetName: preview.targetName,
-        previewExpiresAt: preview.expiresAt,
-        previewReturnPath: preview.returnPath,
-      };
-    }
-    if (preview?.state === "expired") {
-      redirect("/view-as-expired");
-    }
-    return actor;
   }
   const identity = await getCloudflareAccessIdentity();
   return requireAdmittedAccount(
     await findAdmittedAccount(normalizeEmail(identity.email)),
     identity.authenticatedAt,
   );
+}
+
+/** Returns the employee while the administrator is signed in as one. */
+async function withPreview(
+  actor: CurrentUser,
+  sessionId: string,
+): Promise<CurrentUser> {
+  if (actor.userId === null) return actor;
+  const preview = await resolvePreviewSession(getD1(), actor.userId, sessionId);
+  if (preview?.state === "active") {
+    return {
+      userId: preview.targetUserId,
+      email: preview.targetEmail,
+      role: preview.targetRole as Role,
+      employeeId: preview.targetEmployeeId,
+      isPreview: true,
+      previewTargetName: preview.targetName,
+      previewExpiresAt: preview.expiresAt,
+      previewReturnPath: preview.returnPath,
+      previewActorEmail: preview.actorEmail,
+      previewActorEmployeeId: preview.actorEmployeeId,
+      previewActorManageProjects: preview.actorManageProjects,
+    };
+  }
+  if (preview?.state === "expired") {
+    redirect("/view-as-expired");
+  }
+  return actor;
+}
+
+/**
+ * The real account and its web session, which an employee login is bound to.
+ * Demo mode has no Google sign-in, so the demo user gets a local session row,
+ * created only when a login starts.
+ */
+export async function getPreviewSessionOwner({
+  createDemoSession = false,
+}: { createDemoSession?: boolean } = {}): Promise<{
+  account: AdmittedAccount;
+  sessionId: string;
+} | null> {
+  if (getAppMode() === "demo") {
+    const account = await findAdmittedAccount(
+      normalizeEmail(getDemoUserEmail()),
+    );
+    if (!account) return null;
+    const sessionId = demoWebSessionId(account.userId);
+    if (!createDemoSession) return { account, sessionId };
+    await getD1()
+      .prepare(
+        `INSERT INTO web_sessions (id, user_id, provider_subject, expires_at)
+         VALUES (?, ?, 'demo', ?)
+         ON CONFLICT(id) DO UPDATE SET
+           expires_at = excluded.expires_at,
+           revoked_at = NULL`,
+      )
+      .bind(
+        sessionId,
+        account.userId,
+        new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString(),
+      )
+      .run();
+    return { account, sessionId };
+  }
+  if (getAuthProvider() !== "google") return null;
+  const identity = await getGoogleSessionIdentity();
+  return identity
+    ? { account: identity.account, sessionId: identity.sessionId }
+    : null;
+}
+
+function demoWebSessionId(userId: number) {
+  return `demo-session-${userId}`;
 }
 
 export async function getApiCurrentUser(
@@ -285,6 +347,8 @@ export async function getAccessPolicy(
 }
 
 export async function canManageProjects(user: CurrentUser) {
+  // Signing in as someone does not grant more than the administrator holds.
+  if (user.isPreview && !user.previewActorManageProjects) return false;
   if (user.role === "super_admin") return true;
   const [account] = await getDb()
     .select({ manageProjects: users.manageProjects })

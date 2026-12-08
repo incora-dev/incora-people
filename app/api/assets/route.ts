@@ -50,10 +50,11 @@ export async function POST(request: Request) {
       .bind(assignedEmployeeId, status, user.email, parsed.data.assetTag),
     d1
       .prepare(
-        "INSERT INTO audit_events (actor_email, action, entity_type, entity_id, details) SELECT ?, 'asset.created', 'company_asset', CAST(id AS TEXT), ? FROM company_assets WHERE asset_tag = ?",
+        "INSERT INTO audit_events (actor_email, impersonator_email, action, entity_type, entity_id, details) SELECT ?, ?, 'asset.created', 'company_asset', CAST(id AS TEXT), ? FROM company_assets WHERE asset_tag = ?",
       )
       .bind(
         user.email,
+        user.previewActorEmail ?? null,
         `${parsed.data.assetTag}: ${parsed.data.name}`,
         parsed.data.assetTag,
       ),
@@ -135,10 +136,11 @@ export async function PATCH(request: Request) {
       ),
     d1
       .prepare(
-        "INSERT INTO audit_events (actor_email, action, entity_type, entity_id, details) VALUES (?, 'asset.updated', 'company_asset', ?, ?)",
+        "INSERT INTO audit_events (actor_email, impersonator_email, action, entity_type, entity_id, details) VALUES (?, ?, 'asset.updated', 'company_asset', ?, ?)",
       )
       .bind(
         user.email,
+        user.previewActorEmail ?? null,
         String(body.id),
         `${previous.assetTag}: ${body.status}`,
       ),

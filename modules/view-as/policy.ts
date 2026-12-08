@@ -14,8 +14,32 @@ export type PreviewTarget = {
   employeeStatus: string;
 };
 
+const previewActorRoles = ["super_admin", "hr_admin"];
+
+const roleRank: Record<string, number> = {
+  employee: 0,
+  manager: 1,
+  hr_admin: 2,
+  super_admin: 3,
+};
+
 export function isEligiblePreviewActor(actor: PreviewActor) {
-  return actor.userId !== null && actor.role === "super_admin";
+  return actor.userId !== null && previewActorRoles.includes(actor.role);
+}
+
+/**
+ * An administrator may sign in as someone with the same or a lower access
+ * level, never as a Super Admin and never as themselves.
+ */
+export function canPreviewTargetRole(actorRole: string, targetRole: string) {
+  const actorRank = roleRank[actorRole];
+  const targetRank = roleRank[targetRole];
+  return (
+    actorRank !== undefined &&
+    targetRank !== undefined &&
+    targetRole !== "super_admin" &&
+    targetRank <= actorRank
+  );
 }
 
 export function isEligiblePreviewTarget(target: PreviewTarget) {
@@ -37,34 +61,7 @@ export function normalizeIdentity(value: string) {
   return value.trim().toLowerCase();
 }
 
-export type PreviewRequestDecision =
-  "allow" | "deny" | "redirect-unavailable" | "redirect-expired";
-
-const supportedPages = [
-  /^\/$/,
-  /^\/employees$/,
-  /^\/employees\/\d+$/,
-  /^\/org$/,
-  /^\/(leave|calendar|time|expenses|tasks|one-on-one|inventory|documents|assets|company-assets)$/,
-  /^\/announcements\/\d+$/,
-];
-
-const safeReadApis = [
-  /^\/api\/me$/,
-  /^\/api\/notifications$/,
-  /^\/api\/preferences$/,
-  /^\/api\/search$/,
-  /^\/api\/employees$/,
-  /^\/api\/employees\/\d+$/,
-  /^\/api\/employees\/\d+\/profile-records$/,
-  /^\/api\/employees\/\d+\/documents$/,
-  /^\/api\/employees\/\d+\/compensations$/,
-  /^\/api\/inventory$/,
-  /^\/api\/reimbursements$/,
-  /^\/api\/time\/status$/,
-  /^\/api\/time\/entries$/,
-  /^\/api\/work-mode$/,
-];
+export type PreviewRequestDecision = "allow" | "deny" | "redirect-expired";
 
 function isStaticRead(pathname: string) {
   return (
@@ -84,6 +81,12 @@ function isStaticRead(pathname: string) {
   );
 }
 
+/**
+ * An active session works as the target employee: every page and API is
+ * allowed and the application's own role and scope checks decide what that
+ * employee can see and change. Only starting a nested session is refused.
+ * An expired session can only show the expired page and exit.
+ */
 export function decidePreviewRequest(input: {
   method: string;
   pathname: string;
@@ -91,31 +94,38 @@ export function decidePreviewRequest(input: {
 }): PreviewRequestDecision {
   const method = input.method.toUpperCase();
   // Vinext/React Router requests server-rendered route data from a sibling
-  // `.rsc` path during client navigation (for example `/leave.rsc`). Treat
-  // those as the corresponding page read, while keeping the same explicit
-  // allowlist so unsupported routes remain unavailable in preview mode.
+  // `.rsc` path during client navigation (for example `/leave.rsc`).
+  const requested = input.pathname.replace(/\/+$/, "") || "/";
   const pathname =
-    !input.pathname.startsWith("/api/") && input.pathname.endsWith(".rsc")
-      ? input.pathname.slice(0, -4) || "/"
-      : input.pathname;
-  const expired = input.expired === true;
+    !requested.startsWith("/api/") && requested.endsWith(".rsc")
+      ? requested.slice(0, -4) || "/"
+      : requested;
 
   if (method === "POST" && pathname === "/api/view-as/exit") return "allow";
+  if (pathname === "/api/view-as") return "deny";
+  if (input.expired !== true) return "allow";
   if (method === "GET" || method === "HEAD") {
     if (isStaticRead(pathname)) return "allow";
-    if (expired) {
-      if (pathname === "/view-as-expired") return "allow";
-      return pathname.startsWith("/api/") ? "deny" : "redirect-expired";
-    }
-    if (pathname === "/view-as-unavailable") return "allow";
-    if (supportedPages.some((pattern) => pattern.test(pathname))) {
-      return "allow";
-    }
-    if (safeReadApis.some((pattern) => pattern.test(pathname))) {
-      return "allow";
-    }
-    if (pathname.startsWith("/api/")) return "deny";
-    return "redirect-unavailable";
+    if (pathname === "/view-as-expired") return "allow";
+    return pathname.startsWith("/api/") ? "deny" : "redirect-expired";
   }
   return "deny";
+}
+
+/**
+ * True when the record belongs to the person acting: the user, or the
+ * administrator signed in as them. Rules against reviewing your own requests
+ * must not be bypassed by signing in as someone else.
+ */
+export function isOwnRecord(
+  user: {
+    employeeId: number | null;
+    previewActorEmployeeId?: number | null;
+  },
+  employeeId: number | null | undefined,
+) {
+  if (employeeId === null || employeeId === undefined) return false;
+  return (
+    employeeId === user.employeeId || employeeId === user.previewActorEmployeeId
+  );
 }

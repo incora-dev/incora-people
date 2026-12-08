@@ -25,6 +25,7 @@ export async function POST(request: Request) {
       .insert(auditEvents)
       .values({
         actorEmail: user.email,
+        impersonatorEmail: user.previewActorEmail ?? null,
         action: "reference_value.create",
         entityType: "reference_value",
         entityId: String(item.id),

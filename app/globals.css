@@ -13787,7 +13787,7 @@ button.setting-card-link {
   justify-content: space-between;
   gap: 16px;
   min-height: var(--view-as-banner-height);
-  padding: 10px clamp(16px, 3vw, 38px);
+  padding: 6px clamp(16px, 3vw, 38px);
   border-bottom: 1px solid var(--incora-yellow-muted);
   background: var(--incora-yellow-light);
   color: var(--black);
@@ -13801,8 +13801,12 @@ button.setting-card-link {
 }
 
 .view-as-banner-copy strong {
-  font-size: var(--text-md);
-  font-weight: 700;
+  font-size: var(--text-sm);
+  font-weight: 400;
+}
+
+.view-as-banner-copy strong b {
+  font-weight: 600;
 }
 
 .view-as-banner-copy span,
@@ -13820,22 +13824,21 @@ button.setting-card-link {
 }
 
 .view-as-preview .sidebar {
-  top: var(--view-as-banner-height, 66px);
-  height: calc(100vh - var(--view-as-banner-height, 66px));
-  height: calc(100dvh - var(--view-as-banner-height, 66px));
+  top: var(--view-as-banner-height, 46px);
+  height: calc(100vh - var(--view-as-banner-height, 46px));
+  height: calc(100dvh - var(--view-as-banner-height, 46px));
 }
 
 .view-as-preview,
 .preview-expired-shell {
-  --view-as-banner-height: 66px;
+  --view-as-banner-height: 46px;
 }
 
-.view-as-preview .topbar {
-  top: var(--view-as-banner-height, 66px);
-}
-
-.preview-user-identity {
-  cursor: default;
+/* The banner takes a row above the page, so the page fills the rest of the
+   screen instead of always overflowing by the banner's height. */
+.view-as-preview .workspace {
+  min-height: calc(100vh - var(--view-as-banner-height, 46px));
+  min-height: calc(100dvh - var(--view-as-banner-height, 46px));
 }
 
 .preview-expired-shell {
@@ -13855,17 +13858,12 @@ button.setting-card-link {
 @media (max-width: 760px) {
   .view-as-preview,
   .preview-expired-shell {
-    --view-as-banner-height: 88px;
+    --view-as-banner-height: 52px;
   }
 
   .view-as-banner {
-    align-items: flex-start;
     gap: 10px;
-    padding: 10px 12px;
-  }
-
-  .view-as-banner-copy strong {
-    font-size: var(--text-sm);
+    padding: 6px 12px;
   }
 
   .view-as-banner-copy span,

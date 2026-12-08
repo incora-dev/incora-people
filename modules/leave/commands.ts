@@ -291,14 +291,15 @@ export async function createLeaveRequest(
     d1
       .prepare(
         `INSERT INTO audit_events
-           (actor_email, action, entity_type, entity_id, details)
-         SELECT ?, 'leave.requested', 'leave_request', CAST(id AS TEXT), ?
+           (actor_email, impersonator_email, action, entity_type, entity_id, details)
+         SELECT ?, ?, 'leave.requested', 'leave_request', CAST(id AS TEXT), ?
          FROM leave_requests
          WHERE employee_id=? AND idempotency_key=?
          LIMIT 1`,
       )
       .bind(
         user.email,
+        user.previewActorEmail ?? null,
         onBehalf
           ? `${type.name}: ${input.startDate}–${input.endDate} (on behalf of ${target.email})`
           : `${type.name}: ${input.startDate}–${input.endDate}`,

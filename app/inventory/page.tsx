@@ -16,12 +16,11 @@ export default async function InventoryPage() {
   const canManage =
     user.role === "super_admin" ||
     (user.role === "hr_admin" && access.manageInventory);
-  const readOnlyPreview = user.isPreview === true;
-  const showAssetForm = canManage && !readOnlyPreview;
+  const showAssetForm = canManage;
   const [initialData, people, units] = await Promise.all([
-    getOfficeInventory(canManage, undefined, canManage && !readOnlyPreview),
+    getOfficeInventory(canManage, undefined, canManage),
     // Holder choices for the item form; only inventory managers receive them.
-    canManage && !readOnlyPreview
+    canManage
       ? getDb()
           .select({
             id: employees.id,
@@ -43,9 +42,8 @@ export default async function InventoryPage() {
   return (
     <InventoryWorkspace
       initialData={initialData}
-      canManage={canManage && !readOnlyPreview}
-      isSuperAdmin={user.role === "super_admin" && !readOnlyPreview}
-      readOnlyPreview={readOnlyPreview}
+      canManage={canManage}
+      isSuperAdmin={user.role === "super_admin"}
       people={people}
       orgUnits={{
         divisions: unitNames("division"),

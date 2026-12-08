@@ -52,6 +52,7 @@ export async function PUT(request: Request) {
 
   await db.insert(auditEvents).values({
     actorEmail: user.email,
+    impersonatorEmail: user.previewActorEmail ?? null,
     action: "schedule.updated",
     entityType: "work_schedule",
     entityId: String(schedule.id),

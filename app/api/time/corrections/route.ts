@@ -107,12 +107,12 @@ export async function POST(request: Request) {
       ),
     getD1()
       .prepare(
-        `INSERT INTO audit_events(actor_email, action, entity_type, entity_id, details)
-         SELECT ?, 'time.correction_requested', 'time_correction', CAST(id AS TEXT), ?
+        `INSERT INTO audit_events(actor_email, impersonator_email, action, entity_type, entity_id, details)
+         SELECT ?, ?, 'time.correction_requested', 'time_correction', CAST(id AS TEXT), ?
          FROM time_corrections
          WHERE id=last_insert_rowid() AND changes()=1`,
       )
-      .bind(user.email, reason),
+      .bind(user.email, user.previewActorEmail ?? null, reason),
   ]);
   if (insertResult.meta.changes !== 1) return lockedTimesheetResponse();
   const insertedId = Number(

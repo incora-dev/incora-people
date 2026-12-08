@@ -56,7 +56,7 @@ export async function sendEmployeeInvitation(input: {
   employeeId: number;
   attemptId: string;
 }): Promise<InvitationCommandResult> {
-  if (input.actor.isPreview || !input.actor.userId) {
+  if (!input.actor.userId) {
     throw new ApplicationError(
       "HR administrator access is required.",
       403,
@@ -144,6 +144,7 @@ export async function sendEmployeeInvitation(input: {
       nowIso,
       input.actor.userId,
       input.actor.email,
+      input.actor.previewActorEmail ?? null,
     );
     if (!claimed) {
       const latest = await loadAttempt(input.attemptId);
@@ -221,12 +222,13 @@ export async function sendEmployeeInvitation(input: {
       ),
     d1
       .prepare(
-        `INSERT INTO audit_events (actor_email, action, entity_type, entity_id, details)
-         SELECT ?, 'employee.invitation_requested', 'employee', CAST(employee_id AS TEXT), ?
+        `INSERT INTO audit_events (actor_email, impersonator_email, action, entity_type, entity_id, details)
+         SELECT ?, ?, 'employee.invitation_requested', 'employee', CAST(employee_id AS TEXT), ?
            FROM employee_invitation_attempts WHERE id=?`,
       )
       .bind(
         input.actor.email,
+        input.actor.previewActorEmail ?? null,
         JSON.stringify({
           attemptId: input.attemptId,
           actorUserId: input.actor.userId,
@@ -341,12 +343,13 @@ async function dispatchAttempt(
         .bind(providerResult.messageId, now, now, attempt.id),
       d1
         .prepare(
-          `INSERT INTO audit_events (actor_email, action, entity_type, entity_id, details)
-           SELECT ?, 'employee.invitation_accepted', 'employee', CAST(employee_id AS TEXT), ?
+          `INSERT INTO audit_events (actor_email, impersonator_email, action, entity_type, entity_id, details)
+           SELECT ?, ?, 'employee.invitation_accepted', 'employee', CAST(employee_id AS TEXT), ?
              FROM employee_invitation_attempts WHERE id=? AND status='sent'`,
         )
         .bind(
           actor.email,
+          actor.previewActorEmail ?? null,
           JSON.stringify({ attemptId: attempt.id, actorUserId: actor.userId }),
           attempt.id,
         ),
@@ -363,12 +366,13 @@ async function dispatchAttempt(
         .bind(now, now, providerResult.failureCode, attempt.id),
       d1
         .prepare(
-          `INSERT INTO audit_events (actor_email, action, entity_type, entity_id, details)
-           SELECT ?, 'employee.invitation_failed', 'employee', CAST(employee_id AS TEXT), ?
+          `INSERT INTO audit_events (actor_email, impersonator_email, action, entity_type, entity_id, details)
+           SELECT ?, ?, 'employee.invitation_failed', 'employee', CAST(employee_id AS TEXT), ?
              FROM employee_invitation_attempts WHERE id=? AND status='failed'`,
         )
         .bind(
           actor.email,
+          actor.previewActorEmail ?? null,
           JSON.stringify({ attemptId: attempt.id, actorUserId: actor.userId }),
           attempt.id,
         ),
@@ -385,12 +389,13 @@ async function dispatchAttempt(
         .bind(now, now, providerResult.failureCode, attempt.id),
       d1
         .prepare(
-          `INSERT INTO audit_events (actor_email, action, entity_type, entity_id, details)
-           SELECT ?, 'employee.invitation_uncertain', 'employee', CAST(employee_id AS TEXT), ?
+          `INSERT INTO audit_events (actor_email, impersonator_email, action, entity_type, entity_id, details)
+           SELECT ?, ?, 'employee.invitation_uncertain', 'employee', CAST(employee_id AS TEXT), ?
              FROM employee_invitation_attempts WHERE id=? AND status='uncertain'`,
         )
         .bind(
           actor.email,
+          actor.previewActorEmail ?? null,
           JSON.stringify({ attemptId: attempt.id, actorUserId: actor.userId }),
           attempt.id,
         ),
@@ -407,6 +412,7 @@ async function claimExistingAttempt(
   now: string,
   actorUserId: number,
   actorEmail: string,
+  impersonatorEmail: string | null,
 ) {
   const d1 = getD1();
   const results = await d1.batch([
@@ -427,12 +433,13 @@ async function claimExistingAttempt(
       ),
     d1
       .prepare(
-        `INSERT INTO audit_events (actor_email, action, entity_type, entity_id, details)
-       SELECT ?, 'employee.invitation_retry', 'employee', CAST(employee_id AS TEXT), ?
+        `INSERT INTO audit_events (actor_email, impersonator_email, action, entity_type, entity_id, details)
+       SELECT ?, ?, 'employee.invitation_retry', 'employee', CAST(employee_id AS TEXT), ?
          FROM employee_invitation_attempts WHERE id=? AND status='sending'`,
       )
       .bind(
         actorEmail,
+        impersonatorEmail,
         JSON.stringify({ attemptId: attempt.id, actorUserId }),
         attempt.id,
       ),

@@ -87,6 +87,7 @@ export async function POST(
         .insert(auditEvents)
         .values({
           actorEmail: user.email,
+          impersonatorEmail: user.previewActorEmail ?? null,
           action: "employee.document_uploaded",
           entityType: "employee",
           entityId: String(employeeId),
@@ -144,6 +145,7 @@ export async function PUT(
     .insert(auditEvents)
     .values({
       actorEmail: user.email,
+      impersonatorEmail: user.previewActorEmail ?? null,
       action: "employee.document_folder_created",
       entityType: "employee",
       entityId: String(employeeId),
@@ -204,12 +206,15 @@ export async function PATCH(
     .set({ folderId: folder.id, visibility: folder.visibility })
     .where(eq(storedFiles.id, file.id))
     .returning();
-  await getDb().insert(auditEvents).values({
-    actorEmail: user.email,
-    action: "employee.document_moved",
-    entityType: "stored_file",
-    entityId: file.id,
-    details: folder.name,
-  });
+  await getDb()
+    .insert(auditEvents)
+    .values({
+      actorEmail: user.email,
+      impersonatorEmail: user.previewActorEmail ?? null,
+      action: "employee.document_moved",
+      entityType: "stored_file",
+      entityId: file.id,
+      details: folder.name,
+    });
   return Response.json({ file: updated });
 }

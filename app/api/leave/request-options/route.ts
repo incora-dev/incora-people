@@ -9,12 +9,6 @@ export const dynamic = "force-dynamic";
 
 export async function GET(request: Request) {
   const user = await getCurrentUser();
-  if (user.isPreview) {
-    return Response.json(
-      { error: "Preview mode is read-only." },
-      { status: 403 },
-    );
-  }
   const requested = new URL(request.url).searchParams.get("employeeId");
   if (requested === null || Number(requested) === user.employeeId) {
     if (!user.employeeId) {

@@ -63,10 +63,11 @@ export async function PATCH(
         ),
       d1
         .prepare(
-          "INSERT INTO audit_events(actor_email,action,entity_type,entity_id,details) VALUES(?,'employment_type.update','employment_type',?,?)",
+          "INSERT INTO audit_events(actor_email, impersonator_email,action,entity_type,entity_id,details) VALUES(?, ?,'employment_type.update','employment_type',?,?)",
         )
         .bind(
           user.email,
+          user.previewActorEmail ?? null,
           String(id),
           `${current.label} → ${parsed.data.label}`,
         ),

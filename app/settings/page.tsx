@@ -31,7 +31,7 @@ export default async function SettingsPage() {
   const [data, auditEvents, invitationReadiness] = await Promise.all([
     getAdminSettingsData(),
     access.viewAudit ? getAuditEvents() : Promise.resolve([]),
-    user.role === "super_admin" && !user.isPreview
+    user.role === "super_admin"
       ? getInvitationReadiness()
       : Promise.resolve(null),
   ]);

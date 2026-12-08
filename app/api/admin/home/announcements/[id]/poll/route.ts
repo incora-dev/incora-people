@@ -141,6 +141,7 @@ export async function PATCH(
 
   await db.insert(auditEvents).values({
     actorEmail: user.email,
+    impersonatorEmail: user.previewActorEmail ?? null,
     action: "announcement.poll_updated",
     entityType: "announcement",
     entityId: String(announcementId),

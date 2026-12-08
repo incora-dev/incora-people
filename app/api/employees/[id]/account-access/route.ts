@@ -112,10 +112,11 @@ export async function PATCH(
   statements.push(
     d1
       .prepare(
-        "INSERT INTO audit_events (actor_email,action,entity_type,entity_id,details) VALUES (?,?,?,?,?)",
+        "INSERT INTO audit_events (actor_email, impersonator_email,action,entity_type,entity_id,details) VALUES (?, ?,?,?,?,?)",
       )
       .bind(
         actor.email,
+        actor.previewActorEmail ?? null,
         body.enabled ? "user.access_enabled" : "user.access_disabled",
         "employee",
         String(employeeId),

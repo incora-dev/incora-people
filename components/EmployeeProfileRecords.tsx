@@ -53,7 +53,6 @@ export function EmployeeProfileRecords({
   cardTitle,
   intro,
   personalLayout = false,
-  readOnlyPreview = false,
 }: {
   employeeId: number;
   initialRecords: ProfileRecord[];
@@ -63,7 +62,6 @@ export function EmployeeProfileRecords({
   cardTitle?: string;
   intro?: ReactNode;
   personalLayout?: boolean;
-  readOnlyPreview?: boolean;
 }) {
   const { t } = useI18n();
   const [records, setRecords] = useState(initialRecords);
@@ -140,18 +138,13 @@ export function EmployeeProfileRecords({
                           {record.notes && <em>{record.notes}</em>}
                         </>
                       )}
-                      {record.attachmentFileId && !readOnlyPreview && (
+                      {record.attachmentFileId && (
                         <a
                           className="profile-record-attachment"
                           href={`/api/files/${record.attachmentFileId}`}
                         >
                           {t("Open attachment")}: {record.attachmentName}
                         </a>
-                      )}
-                      {record.attachmentFileId && readOnlyPreview && (
-                        <small className="muted">
-                          {t("File access is unavailable in employee preview.")}
-                        </small>
                       )}
                     </div>
                     {canEdit && (

@@ -81,8 +81,10 @@ function errorResponse(error: unknown) {
 export async function GET(request: Request) {
   const user = await getCurrentUser();
   const access = await getAccessPolicy(user);
-  const includeAssetDetails =
-    canManageInventory(user.role, access.manageInventory) && !user.isPreview;
+  const includeAssetDetails = canManageInventory(
+    user.role,
+    access.manageInventory,
+  );
   const url = new URL(request.url);
   const type = url.searchParams.get("historyType");
   const rawId = url.searchParams.get("historyId");

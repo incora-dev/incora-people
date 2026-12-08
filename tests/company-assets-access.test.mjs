@@ -115,12 +115,9 @@ test("/assets shows company assets with access and own assets otherwise", async 
   assert.match(query, /AND item\.assigned_employee_id = \?/);
   assert.match(workspace, /!ownAssetsOnly &&/);
   // Grant data and the employee list reach access managers only.
-  assert.match(
-    page,
-    /canManageCompanyAssetsAccess\(user\.role\) && !user\.isPreview/,
-  );
+  assert.match(page, /canManageCompanyAssetsAccess\(user\.role\)/);
   assert.equal(
-    route.match(/user\.isPreview \|\| !canManageCompanyAssetsAccess/g)?.length,
+    route.match(/if \(!canManageCompanyAssetsAccess\(user\.role\)\)/g)?.length,
     2,
   );
   assert.match(route, /current employees only/);

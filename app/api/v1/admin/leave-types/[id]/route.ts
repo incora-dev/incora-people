@@ -44,6 +44,7 @@ export async function PATCH(
     .insert(auditEvents)
     .values({
       actorEmail: client.user.email,
+      impersonatorEmail: client.user.previewActorEmail ?? null,
       action: "settings.leave_policy_updated",
       entityType: "leave_type",
       entityId: String(typeId),

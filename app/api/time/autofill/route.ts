@@ -188,13 +188,19 @@ export async function POST(request: Request) {
       d1
         .prepare(
           `INSERT INTO audit_events
-             (actor_email, action, entity_type, entity_id, details)
-           SELECT ?, 'time.autofill', 'time_entry', CAST(id AS TEXT),
+             (actor_email, impersonator_email, action, entity_type, entity_id, details)
+           SELECT ?, ?, 'time.autofill', 'time_entry', CAST(id AS TEXT),
              'Standard workday added with scheduled break'
            FROM time_entries
            WHERE employee_id=? AND clock_in=? AND clock_out=? LIMIT 1`,
         )
-        .bind(user.email, user.employeeId, startIso, endIso),
+        .bind(
+          user.email,
+          user.previewActorEmail ?? null,
+          user.employeeId,
+          startIso,
+          endIso,
+        ),
     );
     const results = await d1.batch(statements);
     const entryId = Number(

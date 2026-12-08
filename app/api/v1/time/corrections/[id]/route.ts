@@ -221,10 +221,11 @@ export async function PATCH(
   statements.push(
     getD1()
       .prepare(
-        "INSERT INTO audit_events(actor_email, action, entity_type, entity_id, details) SELECT ?, ?, 'time_correction', ?, ? WHERE EXISTS (SELECT 1 FROM time_corrections WHERE id=? AND status=? AND reviewed_at=?)",
+        "INSERT INTO audit_events(actor_email, impersonator_email, action, entity_type, entity_id, details) SELECT ?, ?, ?, 'time_correction', ?, ? WHERE EXISTS (SELECT 1 FROM time_corrections WHERE id=? AND status=? AND reviewed_at=?)",
       )
       .bind(
         client.user.email,
+        client.user.previewActorEmail ?? null,
         `time.correction_${parsed.data.decision}`,
         String(correctionId),
         `${parsed.data.decision} via mobile`,

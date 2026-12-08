@@ -157,18 +157,11 @@ const worker = {
         pathname: url.pathname,
         expired: preview.state === "expired",
       });
-      if (
-        decision === "redirect-expired" ||
-        decision === "redirect-unavailable"
-      ) {
-        const destination =
-          decision === "redirect-expired"
-            ? "/view-as-expired"
-            : "/view-as-unavailable";
+      if (decision === "redirect-expired") {
         return new Response(null, {
           status: 303,
           headers: {
-            location: new URL(destination, url.origin).toString(),
+            location: new URL("/view-as-expired", url.origin).toString(),
             "cache-control": "private, no-store",
             "x-request-id": requestId,
           },
@@ -178,7 +171,7 @@ const worker = {
         return Response.json(
           {
             error:
-              "This operation is unavailable in read-only employee preview.",
+              "This operation is unavailable while signed in as an employee.",
           },
           {
             status: 403,

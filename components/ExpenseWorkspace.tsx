@@ -66,7 +66,6 @@ export function ExpenseWorkspace({
   year,
   canApprove,
   quarterlyStats,
-  readOnlyPreview = false,
 }: {
   policy: Policy | undefined;
   requests: RequestRow[];
@@ -76,7 +75,6 @@ export function ExpenseWorkspace({
   year: number;
   canApprove: boolean;
   quarterlyStats: { quarter: number; totalCents: number; rows: PendingRow[] }[];
-  readOnlyPreview?: boolean;
 }) {
   const { locale, t } = useI18n();
   const [dialogOpen, setDialogOpen] = useState(false);
@@ -300,15 +298,13 @@ export function ExpenseWorkspace({
                 <BarChart3 size={16} /> {t("Statistics")}
               </Button>
             )}
-            {!readOnlyPreview && (
-              <Button
-                variant="primary"
-                onClick={() => setDialogOpen(true)}
-                disabled={!policy}
-              >
-                <Plus size={16} /> {t("New expense")}
-              </Button>
-            )}
+            <Button
+              variant="primary"
+              onClick={() => setDialogOpen(true)}
+              disabled={!policy}
+            >
+              <Plus size={16} /> {t("New expense")}
+            </Button>
           </div>
         }
       />
@@ -347,7 +343,6 @@ export function ExpenseWorkspace({
             text: t("No reimbursements submitted yet."),
           }}
           rowActions={(item) => {
-            if (readOnlyPreview) return [];
             const actions: DataTableRowAction[] = [];
             if (item.receiptUrl)
               actions.push({

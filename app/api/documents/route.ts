@@ -49,6 +49,7 @@ export async function POST(request: Request) {
         .insert(auditEvents)
         .values({
           actorEmail: user.email,
+          impersonatorEmail: user.previewActorEmail ?? null,
           action: "company_document.uploaded",
           entityType: "company_document",
           entityId: String(document.id),

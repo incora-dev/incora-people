@@ -48,7 +48,7 @@ export default async function AnnouncementPage({
           </span>
         </div>
         <h1>{announcement.title}</h1>
-        {announcement.imageFileId && !user.isPreview && (
+        {announcement.imageFileId && (
           // eslint-disable-next-line @next/next/no-img-element
           <img
             className="announcement-detail-image"
@@ -60,17 +60,11 @@ export default async function AnnouncementPage({
           className="announcement-detail-body"
           dangerouslySetInnerHTML={{ __html: announcement.body }}
         />
-        {poll && (
-          <AnnouncementPoll
-            poll={poll}
-            readOnlyPreview={user.isPreview === true}
-          />
-        )}
-        {!user.isPreview && <CopyAnnouncementLink />}
+        {poll && <AnnouncementPoll poll={poll} />}
+        <CopyAnnouncementLink />
         <AnnouncementEngagement
           announcementId={announcement.id}
           initialEngagement={engagement}
-          readOnlyPreview={user.isPreview === true}
         />
       </article>
     </section>

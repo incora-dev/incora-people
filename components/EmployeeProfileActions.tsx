@@ -216,13 +216,15 @@ export function EmployeeProfileActions({
         error?: string;
       };
       if (!response.ok) {
-        setPreviewError(t(result.error ?? "Could not start employee preview."));
+        setPreviewError(
+          t(result.error ?? "Could not sign in as this employee."),
+        );
         setPreviewBusy(false);
         return;
       }
       window.location.assign(result.returnPath ?? `/employees/${employee.id}`);
     } catch {
-      setPreviewError(t("Could not start employee preview."));
+      setPreviewError(t("Could not sign in as this employee."));
       setPreviewBusy(false);
     }
   }
@@ -476,7 +478,9 @@ export function EmployeeProfileActions({
                   disabled={previewBusy}
                 >
                   <Eye size={15} aria-hidden="true" />
-                  {previewBusy ? t("Starting preview…") : t("View as employee")}
+                  {previewBusy
+                    ? t("Signing in…")
+                    : `${t("Log in as")} ${employeeName}`}
                 </button>
               )}
               {editableEmployee && (

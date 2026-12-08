@@ -124,9 +124,14 @@ export async function PATCH(request: Request) {
       : []),
     d1
       .prepare(
-        "INSERT INTO audit_events (actor_email,action,entity_type,entity_id,details) VALUES (?,'system_setting.updated','system_setting',?,?)",
+        "INSERT INTO audit_events (actor_email, impersonator_email,action,entity_type,entity_id,details) VALUES (?, ?,'system_setting.updated','system_setting',?,?)",
       )
-      .bind(user.email, parsed.data.key, parsed.data.key),
+      .bind(
+        user.email,
+        user.previewActorEmail ?? null,
+        parsed.data.key,
+        parsed.data.key,
+      ),
   ]);
   return Response.json({ key: parsed.data.key, value: parsed.data.value });
 }

@@ -27,12 +27,6 @@ import {
 
 export async function POST(request: Request) {
   const user = await getCurrentUser();
-  if (user.isPreview) {
-    return Response.json(
-      { error: "One-on-one changes are unavailable in employee preview." },
-      { status: 403 },
-    );
-  }
   const access = await getAccessPolicy(user);
   const parsed = await parseJsonRequest(request, oneOnOneCommandSchema);
   if (!parsed.ok) return parsed.response;
@@ -101,6 +95,7 @@ export async function POST(request: Request) {
       .returning();
     await db.insert(auditEvents).values({
       actorEmail: user.email,
+      impersonatorEmail: user.previewActorEmail ?? null,
       action: "one_on_one.plan_schedule_corrected",
       entityType: "one_on_one_plan",
       entityId: String(plan.id),
@@ -145,6 +140,7 @@ export async function POST(request: Request) {
       .returning();
     await db.insert(auditEvents).values({
       actorEmail: user.email,
+      impersonatorEmail: user.previewActorEmail ?? null,
       action: "one_on_one.feedback_corrected",
       entityType: "one_on_one_meeting",
       entityId: String(meeting.id),
@@ -183,6 +179,7 @@ export async function POST(request: Request) {
         ),
       db.insert(auditEvents).values({
         actorEmail: user.email,
+        impersonatorEmail: user.previewActorEmail ?? null,
         action: "one_on_one.meeting_soft_deleted",
         entityType: "one_on_one_meeting",
         entityId: String(meeting.id),
@@ -276,6 +273,7 @@ export async function POST(request: Request) {
       .returning();
     await db.insert(auditEvents).values({
       actorEmail: user.email,
+      impersonatorEmail: user.previewActorEmail ?? null,
       action: "one_on_one.access_updated",
       entityType: "one_on_one_meeting",
       entityId: String(meeting.id),
@@ -432,11 +430,17 @@ async function recordConversation(
       ),
     d1
       .prepare(
-        `INSERT INTO audit_events(actor_email,action,entity_type,entity_id,details,created_at)
-         SELECT ?, 'one_on_one.recorded', 'one_on_one_meeting', CAST(id AS TEXT), ?, ?
+        `INSERT INTO audit_events(actor_email, impersonator_email,action,entity_type,entity_id,details,created_at)
+         SELECT ?, ?, 'one_on_one.recorded', 'one_on_one_meeting', CAST(id AS TEXT), ?, ?
            FROM one_on_one_meetings WHERE request_id=?`,
       )
-      .bind(user.email, `${employeeId}: ${command.heldAt}`, now, requestId),
+      .bind(
+        user.email,
+        user.previewActorEmail ?? null,
+        `${employeeId}: ${command.heldAt}`,
+        now,
+        requestId,
+      ),
   );
   try {
     await d1.batch(statements);
@@ -690,6 +694,14 @@ async function saveConversationNote(
     .from(oneOnOneConversationNotes)
     .where(eq(oneOnOneConversationNotes.id, noteId))
     .limit(1);
+  // Private notes stay hidden while signed in as someone, so they cannot be
+  // written or overwritten from there either.
+  if (
+    user.isPreview &&
+    (command.noteType === "private_author" ||
+      existing?.noteType === "private_author")
+  )
+    return forbidden();
   if (
     existing &&
     (existing.authorUserId !== user.userId ||
@@ -785,10 +797,11 @@ async function saveConversationNote(
   statements.push(
     d1
       .prepare(
-        "INSERT INTO audit_events(actor_email,action,entity_type,entity_id,details,created_at) VALUES(?,?,?,?,?,?)",
+        "INSERT INTO audit_events(actor_email, impersonator_email,action,entity_type,entity_id,details,created_at) VALUES(?, ?,?,?,?,?,?)",
       )
       .bind(
         user.email,
+        user.previewActorEmail ?? null,
         existing ? "one_on_one.note_updated" : "one_on_one.note_created",
         "one_on_one_note",
         noteId,

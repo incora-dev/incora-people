@@ -29,7 +29,6 @@ export function LeaveRequestDialog({
   holidays,
   workDays,
   onClose,
-  readOnlyPreview = false,
   loading = false,
   loadError = "",
   defaultLeaveTypeId,
@@ -41,7 +40,6 @@ export function LeaveRequestDialog({
   holidays: LeaveRequestHoliday[];
   workDays: string;
   onClose: () => void;
-  readOnlyPreview?: boolean;
   /** Form options are still being fetched (global header entry point). */
   loading?: boolean;
   loadError?: string;
@@ -76,7 +74,6 @@ export function LeaveRequestDialog({
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (readOnlyPreview) return;
     setBusy(true);
     setError("");
     const payload = Object.fromEntries(

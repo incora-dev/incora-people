@@ -76,6 +76,7 @@ export async function PATCH(
     .insert(auditEvents)
     .values({
       actorEmail: client.user.email,
+      impersonatorEmail: client.user.previewActorEmail ?? null,
       action: "settings.leave_balance_updated",
       entityType: "leave_balance",
       entityId: String(balanceId),

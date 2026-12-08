@@ -138,7 +138,6 @@ export function DayEntriesDialog({
   onUpdated,
   onAdd,
   timeZone = "Europe/Kyiv",
-  readOnlyPreview = false,
 }: {
   date: string;
   entries: TimeEntryDto[];
@@ -147,7 +146,6 @@ export function DayEntriesDialog({
   onUpdated: (entry: TimeEntryDto) => void;
   onAdd: () => void;
   timeZone?: string;
-  readOnlyPreview?: boolean;
 }) {
   const { locale, t } = useI18n();
   const [editing, setEditing] = useState<TimeEntryDto | null>(null);
@@ -156,7 +154,6 @@ export function DayEntriesDialog({
 
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (readOnlyPreview) return;
     if (!editing) return;
     setBusy(true);
     setError("");
@@ -213,7 +210,7 @@ export function DayEntriesDialog({
           }
           onClose={onClose}
         />
-        {editing && !readOnlyPreview ? (
+        {editing ? (
           <form className="form-grid" onSubmit={save}>
             <DateField
               name="clockInDate"
@@ -319,7 +316,7 @@ export function DayEntriesDialog({
                       {entry.note ? ` · ${entry.note}` : ""}
                     </small>
                   </span>
-                  {!readOnlyPreview && entry.clockOut && (
+                  {entry.clockOut && (
                     <Button
                       variant="icon"
                       onClick={() => setEditing(entry)}
@@ -334,11 +331,9 @@ export function DayEntriesDialog({
                 <EmptyState>{t("No work sessions for this day.")}</EmptyState>
               )}
             </div>
-            {!readOnlyPreview && (
-              <Button variant="primary" block onClick={onAdd}>
-                <Plus size={15} /> {t("Add time")}
-              </Button>
-            )}
+            <Button variant="primary" block onClick={onAdd}>
+              <Plus size={15} /> {t("Add time")}
+            </Button>
           </>
         )}
       </div>

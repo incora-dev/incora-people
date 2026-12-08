@@ -125,14 +125,15 @@ export async function POST(request: Request) {
       d1
         .prepare(
           `INSERT INTO audit_events
-             (actor_email, action, entity_type, entity_id, details)
-           SELECT ?, 'time.manual_entry_created', 'time_entry', CAST(id AS TEXT), ?
+             (actor_email, impersonator_email, action, entity_type, entity_id, details)
+           SELECT ?, ?, 'time.manual_entry_created', 'time_entry', CAST(id AS TEXT), ?
            FROM time_entries
            WHERE employee_id=? AND idempotency_key=?
            LIMIT 1`,
         )
         .bind(
           client.user.email,
+          client.user.previewActorEmail ?? null,
           `${startIso}–${endIso} via mobile`,
           client.user.employeeId,
           commandKey,

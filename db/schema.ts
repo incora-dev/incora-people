@@ -267,7 +267,7 @@ export const webSessions = sqliteTable(
   ],
 );
 
-/** A short-lived, read-only employee perspective bound to one admin web session. */
+/** An administrator signed in as an employee, bound to one admin web session. */
 export const employeeViewPreviews = sqliteTable(
   "employee_view_previews",
   {
@@ -2197,6 +2197,8 @@ export const companyLinks = sqliteTable(
 export const auditEvents = sqliteTable("audit_events", {
   id: integer("id").primaryKey({ autoIncrement: true }),
   actorEmail: text("actor_email").notNull(),
+  /** The administrator who acted while signed in as actorEmail. */
+  impersonatorEmail: text("impersonator_email"),
   action: text("action").notNull(),
   entityType: text("entity_type").notNull(),
   entityId: text("entity_id").notNull(),

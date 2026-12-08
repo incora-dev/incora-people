@@ -1,9 +1,17 @@
-import { isEligiblePreviewTarget, normalizeIdentity } from "./policy.ts";
+import {
+  canPreviewTargetRole,
+  isEligiblePreviewActor,
+  isEligiblePreviewTarget,
+  normalizeIdentity,
+} from "./policy.ts";
 
 export type PreviewSessionContext = {
   state: "active" | "expired";
   previewId: string;
   actorUserId: number;
+  actorEmail: string;
+  actorEmployeeId: number | null;
+  actorManageProjects: boolean;
   targetUserId: number;
   targetEmployeeId: number;
   targetEmail: string;
@@ -17,6 +25,9 @@ type PreviewRow = {
   preview_id: string;
   preview_status: "active" | "ended" | "expired";
   actor_user_id: number;
+  actor_email: string;
+  actor_employee_id: number | null;
+  actor_manage_projects: number | null;
   actor_role: string;
   actor_enabled: number;
   session_revoked_at: string | null;
@@ -47,7 +58,10 @@ export async function resolvePreviewSession(
   const row = await db
     .prepare(
       `SELECT p.id AS preview_id, p.status AS preview_status,
-              p.actor_user_id, actor.role AS actor_role,
+              p.actor_user_id, actor.email AS actor_email,
+              actor.employee_id AS actor_employee_id,
+              actor.manage_projects AS actor_manage_projects,
+              actor.role AS actor_role,
               actor.enabled AS actor_enabled,
               ws.revoked_at AS session_revoked_at,
               ws.expires_at AS session_expires_at,
@@ -103,7 +117,13 @@ export async function resolvePreviewSession(
       employeeStatus: row.employee_status,
     });
   const active =
-    row.actor_role === "super_admin" &&
+    isEligiblePreviewActor({
+      userId: row.actor_user_id,
+      role: row.actor_role,
+    }) &&
+    row.target_role !== null &&
+    canPreviewTargetRole(row.actor_role, row.target_role) &&
+    row.actor_user_id !== row.target_user_id &&
     row.actor_enabled === 1 &&
     row.session_revoked_at === null &&
     Date.parse(row.session_expires_at) > now.getTime() &&
@@ -160,6 +180,22 @@ async function expirePreview(
         row.preview_id,
         timestamp,
       ),
+    db
+      .prepare(
+        `INSERT INTO audit_events
+          (actor_email, action, entity_type, entity_id, details, created_at)
+         SELECT ?, 'employee.login_as_expired', 'employee', ?, ?, ?
+          WHERE EXISTS (SELECT 1 FROM employee_view_previews
+                         WHERE id = ? AND status = 'expired' AND ended_at = ?)`,
+      )
+      .bind(
+        normalizeIdentity(row.actor_email),
+        String(row.target_employee_id ?? ""),
+        normalizeIdentity(row.target_email ?? ""),
+        timestamp,
+        row.preview_id,
+        timestamp,
+      ),
   ]);
 }
 
@@ -182,6 +218,11 @@ function contextFromRow(
     state,
     previewId: row.preview_id,
     actorUserId: row.actor_user_id,
+    actorEmail: normalizeIdentity(row.actor_email),
+    actorEmployeeId: row.actor_employee_id,
+    // Super Admins manage projects by role; everyone else needs the grant.
+    actorManageProjects:
+      row.actor_role === "super_admin" || row.actor_manage_projects === 1,
     targetUserId: row.target_user_id,
     targetEmployeeId: row.target_employee_id ?? 0,
     targetEmail: normalizeIdentity(row.target_email ?? ""),

@@ -96,28 +96,25 @@ const uk = {
   "Open full menu": "Відкрити повне меню",
   "Close menu": "Закрити меню",
   "Full menu": "Усі розділи",
-  "Preview mode": "Режим перегляду",
-  "Employee preview": "Перегляд працівника",
-  "Employee preview expired": "Час перегляду завершився",
-  "You are seeing INCORA People with this employee’s permissions. Changes are unavailable.":
-    "Ви бачите INCORA People з правами цього працівника. Зміни недоступні.",
-  "Exit preview": "Вийти з перегляду",
-  "Exiting preview…": "Вихід із перегляду…",
-  "Could not exit preview.": "Не вдалося завершити перегляд.",
-  "Could not start employee preview.":
-    "Не вдалося розпочати перегляд працівника.",
-  "This employee account is not eligible for preview.":
-    "Обліковий запис цього працівника не відповідає умовам перегляду.",
-  "This screen is unavailable in employee preview":
-    "Цей розділ недоступний у перегляді працівника",
-  "This area has not been verified for employee-scoped, read-only access. No administrator data was loaded.":
-    "Цей розділ ще не перевірено для доступу працівника лише для читання. Дані адміністратора не завантажувалися.",
-  "Exit preview to return to the original administrator screen.":
-    "Завершіть перегляд, щоб повернутися до початкового екрана адміністратора.",
-  "File access is unavailable in employee preview.":
-    "Доступ до файлів недоступний у режимі перегляду працівника.",
-  "View as employee": "Переглянути як працівник",
-  "Starting preview…": "Запуск перегляду…",
+  "You are signed in as": "Ви увійшли як",
+  "Return to my account": "Повернутися до свого акаунту",
+  "Returning…": "Повернення…",
+  "Could not return to your account.":
+    "Не вдалося повернутися до свого акаунту.",
+  "Employee session ended": "Сесію працівника завершено",
+  "Return to your account to continue working.":
+    "Поверніться до свого акаунту, щоб продовжити роботу.",
+  "Log in as": "Увійти як",
+  via: "через",
+  "Sign in to your own account first.": "Спершу увійдіть у свій акаунт.",
+  "Signing in…": "Вхід…",
+  "Could not sign in as this employee.": "Не вдалося увійти як цей працівник.",
+  "You cannot sign in as this employee.":
+    "Ви не можете увійти як цей працівник.",
+  "Only a Super Admin or HR Admin can sign in as an employee.":
+    "Увійти як працівник може лише Super Admin або HR Admin.",
+  "This operation is unavailable while signed in as an employee.":
+    "Ця дія недоступна, коли ви увійшли як працівник.",
   More: "Ще",
   Navigation: "Навігація",
   "Main navigation": "Головна навігація",
@@ -1332,8 +1329,6 @@ const uk = {
   "Could not save rule.": "Не вдалося зберегти правило.",
   "Save conversation": "Зберегти розмову",
   "Save changes": "Зберегти зміни",
-  "One-on-one changes are unavailable in employee preview.":
-    "Зміни розмов 1:1 недоступні в режимі перегляду працівника.",
   "Overdue mode": "Прострочені",
   "Inventory settings": "Налаштування інвентарю",
   "Category history": "Історія категорії",

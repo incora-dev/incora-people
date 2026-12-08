@@ -1,5 +1,6 @@
 import { z } from "zod";
-import { getGoogleSessionIdentity } from "@/lib/google-auth";
+import { getPreviewSessionOwner } from "@/lib/auth";
+import { isEligiblePreviewActor } from "@/modules/view-as/policy";
 import {
   createEmployeePreview,
   PreviewCommandError,
@@ -11,10 +12,10 @@ const startSchema = z.object({
 
 export async function POST(request: Request) {
   if (!isSameOriginMutation(request)) return forbidden();
-  const identity = await getGoogleSessionIdentity();
+  const identity = await getPreviewSessionOwner({ createDemoSession: true });
   if (!identity) {
     return Response.json(
-      { error: "A valid Google web session is required." },
+      { error: "Sign in to your own account first." },
       { status: 401, headers: noStore },
     );
   }
@@ -28,11 +29,11 @@ export async function POST(request: Request) {
   const parsed = startSchema.safeParse(body);
   if (!parsed.success) {
     return Response.json(
-      { error: "Choose a valid employee to preview." },
+      { error: "Choose a valid employee." },
       { status: 400, headers: noStore },
     );
   }
-  if (actor.role !== "super_admin") {
+  if (!isEligiblePreviewActor(actor)) {
     try {
       await createEmployeePreview({
         actor,
@@ -43,7 +44,7 @@ export async function POST(request: Request) {
       // The command records the denied attempt without sensitive details.
     }
     return Response.json(
-      { error: "Only a Super Admin can start an employee preview." },
+      { error: "Only a Super Admin or HR Admin can sign in as an employee." },
       { status: 403, headers: noStore },
     );
   }
@@ -65,7 +66,7 @@ export async function POST(request: Request) {
       );
     }
     return Response.json(
-      { error: "Could not start employee preview." },
+      { error: "Could not sign in as this employee." },
       { status: 500, headers: noStore },
     );
   }

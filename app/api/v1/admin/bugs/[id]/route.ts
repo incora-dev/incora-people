@@ -74,6 +74,7 @@ export async function PATCH(
       .insert(auditEvents)
       .values({
         actorEmail: client.user.email,
+        impersonatorEmail: client.user.previewActorEmail ?? null,
         action: resolved ? "bug_report.resolved" : "bug_report.reopened",
         entityType: "bug_report",
         entityId: String(reportId),

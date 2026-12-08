@@ -108,7 +108,7 @@ test("readiness check is Super Admin only and shown in settings", async () => {
   ]);
   assert.match(
     page,
-    /user\.role === "super_admin" && !user\.isPreview\s*\?\s*getInvitationReadiness\(\)/,
+    /user\.role === "super_admin"\s*\?\s*getInvitationReadiness\(\)/,
   );
   assert.match(settings, /isSuperAdmin && invitationReadiness &&/);
 });

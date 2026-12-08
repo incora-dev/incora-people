@@ -206,6 +206,8 @@ export async function finalizeTimesheetPeriodLock(input: {
   status: "locked" | "approved";
   note: string;
   actorEmail: string;
+  /** The administrator signed in as the actor, if any. */
+  impersonatorEmail?: string | null;
   capturedAt: string;
   snapshot: {
     workedMinutes: number;
@@ -246,8 +248,8 @@ export async function finalizeTimesheetPeriodLock(input: {
     d1
       .prepare(
         `INSERT INTO audit_events
-           (actor_email, action, entity_type, entity_id, details)
-         SELECT ?, ?, 'timesheet_period', ?, ?
+           (actor_email, impersonator_email, action, entity_type, entity_id, details)
+         SELECT ?, ?, ?, 'timesheet_period', ?, ?
          WHERE EXISTS (
            SELECT 1 FROM timesheet_periods
            WHERE employee_id=? AND month=?
@@ -258,6 +260,7 @@ export async function finalizeTimesheetPeriodLock(input: {
       )
       .bind(
         input.actorEmail,
+        input.impersonatorEmail ?? null,
         input.status === "approved" ? "timesheet.approved" : "timesheet.locked",
         `${input.employeeId}:${input.month}`,
         `${input.month} finalized with immutable snapshot`,

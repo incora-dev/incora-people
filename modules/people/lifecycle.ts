@@ -176,10 +176,11 @@ export async function terminateEmployee(
       ),
     d1
       .prepare(
-        "INSERT INTO audit_events (actor_email,action,entity_type,entity_id,details) VALUES (?,'employee.terminated','employee',?,?)",
+        "INSERT INTO audit_events (actor_email, impersonator_email,action,entity_type,entity_id,details) VALUES (?, ?,'employee.terminated','employee',?,?)",
       )
       .bind(
         actor.email,
+        actor.previewActorEmail ?? null,
         String(employeeId),
         `${employee.email} terminated on ${input.lastWorkingDay}`,
       ),

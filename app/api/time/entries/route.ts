@@ -130,13 +130,19 @@ export async function POST(request: Request) {
       d1
         .prepare(
           `INSERT INTO audit_events
-             (actor_email, action, entity_type, entity_id, details)
-           SELECT ?, 'time.manual_entry_created', 'time_entry', CAST(id AS TEXT), ?
+             (actor_email, impersonator_email, action, entity_type, entity_id, details)
+           SELECT ?, ?, 'time.manual_entry_created', 'time_entry', CAST(id AS TEXT), ?
            FROM time_entries
            WHERE employee_id=? AND idempotency_key=?
            LIMIT 1`,
         )
-        .bind(user.email, `${startIso}–${endIso}`, user.employeeId, commandKey),
+        .bind(
+          user.email,
+          user.previewActorEmail ?? null,
+          `${startIso}–${endIso}`,
+          user.employeeId,
+          commandKey,
+        ),
     ]);
     const entryId = Number(
       (results[0]?.results?.[0] as { id?: number } | undefined)?.id ?? 0,
@@ -317,14 +323,15 @@ export async function PATCH(request: Request) {
       d1
         .prepare(
           `INSERT INTO audit_events
-             (actor_email, action, entity_type, entity_id, details)
-           SELECT ?, 'time.entry_updated', 'time_entry', CAST(id AS TEXT), ?
+             (actor_email, impersonator_email, action, entity_type, entity_id, details)
+           SELECT ?, ?, 'time.entry_updated', 'time_entry', CAST(id AS TEXT), ?
            FROM time_entries
            WHERE id=? AND employee_id=?
            LIMIT 1`,
         )
         .bind(
           user.email,
+          user.previewActorEmail ?? null,
           `${startIso}–${endIso}`,
           parsed.data.id,
           user.employeeId,

@@ -10,8 +10,7 @@ export default async function DocumentsPage() {
   return (
     <DocumentWorkspace
       {...await getCompanyDocuments()}
-      canManage={access.managePeople && !user.isPreview}
-      readOnlyPreview={user.isPreview === true}
+      canManage={access.managePeople}
     />
   );
 }

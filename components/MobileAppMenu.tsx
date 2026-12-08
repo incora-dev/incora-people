@@ -76,7 +76,6 @@ export function MobileAppMenu({
   onClearQuery,
   onReportBug,
   onRequestLeave,
-  readOnlyPreview = false,
 }: {
   open: boolean;
   pathname: string;
@@ -89,13 +88,10 @@ export function MobileAppMenu({
   onClearQuery: () => void;
   onReportBug: () => void;
   onRequestLeave: () => void;
-  readOnlyPreview?: boolean;
 }) {
   const { t } = useI18n();
   const visibleNavigation = mobileNavigation.filter(
-    (item) =>
-      !(readOnlyPreview && item.href === "/knowledge") &&
-      !(item.href === "/assets" && !session?.access.viewAssets),
+    (item) => !(item.href === "/assets" && !session?.access.viewAssets),
   );
   const menuRef = useRef<HTMLDivElement>(null);
   const previousFocusRef = useRef<HTMLElement | null>(null);
@@ -299,29 +295,27 @@ export function MobileAppMenu({
           </nav>
         </div>
 
-        {!readOnlyPreview && (
-          <div className="mobile-menu-section">
-            <span className="mobile-menu-label">{t("Quick actions")}</span>
-            <div className="mobile-quick-actions">
-              <button type="button" onClick={onRequestLeave}>
-                <Umbrella size={17} />
-                <span>{t("Request leave")}</span>
-              </button>
-              <Link href="/time" onClick={onClose}>
-                <Clock3 size={17} />
-                <span>{t("Open timesheet")}</span>
-              </Link>
-              <Link href="/tasks" onClick={onClose}>
-                <ListTodo size={17} />
-                <span>{t("New people task")}</span>
-              </Link>
-              <Link href="/employees" onClick={onClose}>
-                <UserPlus size={17} />
-                <span>{t("Add a person")}</span>
-              </Link>
-            </div>
+        <div className="mobile-menu-section">
+          <span className="mobile-menu-label">{t("Quick actions")}</span>
+          <div className="mobile-quick-actions">
+            <button type="button" onClick={onRequestLeave}>
+              <Umbrella size={17} />
+              <span>{t("Request leave")}</span>
+            </button>
+            <Link href="/time" onClick={onClose}>
+              <Clock3 size={17} />
+              <span>{t("Open timesheet")}</span>
+            </Link>
+            <Link href="/tasks" onClick={onClose}>
+              <ListTodo size={17} />
+              <span>{t("New people task")}</span>
+            </Link>
+            <Link href="/employees" onClick={onClose}>
+              <UserPlus size={17} />
+              <span>{t("Add a person")}</span>
+            </Link>
           </div>
-        )}
+        </div>
 
         <div className="mobile-menu-section">
           <span className="mobile-menu-label">{t("Account")}</span>
@@ -334,19 +328,17 @@ export function MobileAppMenu({
                 {t("My profile")}
               </Link>
             )}
-            {!readOnlyPreview && (
-              <Link href="/profile/settings" onClick={onClose}>
-                <UserRoundCog size={17} />
-                {t("Personal settings")}
-              </Link>
-            )}
+            <Link href="/profile/settings" onClick={onClose}>
+              <UserRoundCog size={17} />
+              {t("Personal settings")}
+            </Link>
             {session && (
               <Link href="/inventory" onClick={onClose}>
                 <PackageSearch size={17} />
                 {t("Office inventory")}
               </Link>
             )}
-            {session?.access.manageSettings && !readOnlyPreview && (
+            {session?.access.manageSettings && (
               <>
                 <Link href="/settings" onClick={onClose}>
                   <Settings size={17} />
@@ -354,23 +346,19 @@ export function MobileAppMenu({
                 </Link>
               </>
             )}
-            {session?.access.manageProjects && !readOnlyPreview && (
+            {session?.access.manageProjects && (
               <Link href="/projects" onClick={onClose}>
                 <Clock3 size={17} />
                 {t("Time projects")}
               </Link>
             )}
-            {!readOnlyPreview && (
-              <>
-                <button type="button" onClick={onReportBug}>
-                  <Bug size={17} />
-                  {t("Report a bug")}
-                </button>
-                <Link href="/api/auth/logout" onClick={onClose}>
-                  {t("Sign out")}
-                </Link>
-              </>
-            )}
+            <button type="button" onClick={onReportBug}>
+              <Bug size={17} />
+              {t("Report a bug")}
+            </button>
+            <Link href="/api/auth/logout" onClick={onClose}>
+              {t("Sign out")}
+            </Link>
           </div>
         </div>
       </section>

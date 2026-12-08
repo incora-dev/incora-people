@@ -16,11 +16,9 @@ import { formatCount } from "@/lib/i18n";
 export function ScheduleCard({
   schedule,
   onSaved,
-  readOnlyPreview = false,
 }: {
   schedule: WorkScheduleDto | undefined;
   onSaved: (schedule: WorkScheduleDto) => void;
-  readOnlyPreview?: boolean;
 }) {
   const { locale, t } = useI18n();
   const [editing, setEditing] = useState(false);
@@ -69,12 +67,10 @@ export function ScheduleCard({
           {schedule?.timezone ?? "Europe/Kyiv"}
         </p>
       </div>
-      {!readOnlyPreview && (
-        <Button variant="ghost" onClick={() => setEditing(true)}>
-          <PencilLine size={16} /> {t("Edit")}
-        </Button>
-      )}
-      {editing && !readOnlyPreview && (
+      <Button variant="ghost" onClick={() => setEditing(true)}>
+        <PencilLine size={16} /> {t("Edit")}
+      </Button>
+      {editing && (
         <DialogBackdrop onClose={() => setEditing(false)}>
           <div className="dialog small-dialog" role="dialog" aria-modal="true">
             <DialogHeader

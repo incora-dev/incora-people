@@ -80,7 +80,12 @@ export async function PATCH(
       employmentChangeEmployeeSchema,
     );
     if (!parsedChange.ok) return parsedChange.response;
-    return updateEmploymentFields(Number(id), parsedChange.data, user.email);
+    return updateEmploymentFields(
+      Number(id),
+      parsedChange.data,
+      user.email,
+      user.previewActorEmail ?? null,
+    );
   }
   if (employmentMode === "correction") {
     const parsedCorrection = await parseJsonRequest(
@@ -92,6 +97,7 @@ export async function PATCH(
       Number(id),
       parsedCorrection.data,
       user.email,
+      user.previewActorEmail ?? null,
     );
   }
 
@@ -370,10 +376,11 @@ export async function PATCH(
       ),
       d1
         .prepare(
-          "INSERT INTO audit_events (actor_email,action,entity_type,entity_id,details) VALUES (?,'employee.updated','employee',?,?)",
+          "INSERT INTO audit_events (actor_email, impersonator_email,action,entity_type,entity_id,details) VALUES (?, ?,'employee.updated','employee',?,?)",
         )
         .bind(
           user.email,
+          user.previewActorEmail ?? null,
           String(employeeId),
           `Updated ${firstName} ${lastName}`,
         ),
@@ -429,9 +436,9 @@ export async function PATCH(
           ),
         d1
           .prepare(
-            "INSERT INTO audit_events (actor_email,action,entity_type,entity_id,details) VALUES (?,'employee.private_details_updated','employee',?,'Sensitive employment details updated')",
+            "INSERT INTO audit_events (actor_email, impersonator_email,action,entity_type,entity_id,details) VALUES (?, ?,'employee.private_details_updated','employee',?,'Sensitive employment details updated')",
           )
-          .bind(user.email, String(employeeId)),
+          .bind(user.email, user.previewActorEmail ?? null, String(employeeId)),
       );
     }
     if (emailChanged) {
@@ -690,6 +697,7 @@ async function updateEmploymentFields(
   employeeId: number,
   input: EmploymentMutationInput,
   actorEmail: string,
+  impersonatorEmail: string | null,
 ) {
   if (!Number.isInteger(employeeId) || employeeId <= 0)
     return Response.json({ error: "Invalid employee id." }, { status: 400 });
@@ -850,10 +858,11 @@ async function updateEmploymentFields(
   statements.push(
     d1
       .prepare(
-        "INSERT INTO audit_events (actor_email,action,entity_type,entity_id,details) VALUES (?,?,'employee',?,?)",
+        "INSERT INTO audit_events (actor_email,impersonator_email,action,entity_type,entity_id,details) VALUES (?,?,?,'employee',?,?)",
       )
       .bind(
         actorEmail,
+        impersonatorEmail,
         "employmentChange" in input
           ? "employee.employment_changed"
           : "employee.employment_corrected",

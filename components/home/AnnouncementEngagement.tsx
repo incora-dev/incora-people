@@ -26,11 +26,9 @@ export type AnnouncementEngagementDto = {
 export function AnnouncementEngagement({
   announcementId,
   initialEngagement,
-  readOnlyPreview = false,
 }: {
   announcementId: number;
   initialEngagement: AnnouncementEngagementDto;
-  readOnlyPreview?: boolean;
 }) {
   const { locale, t } = useI18n();
   const [engagement, setEngagement] = useState(initialEngagement);
@@ -38,7 +36,6 @@ export function AnnouncementEngagement({
   const [error, setError] = useState("");
 
   async function update(payload: Record<string, string>) {
-    if (readOnlyPreview) return false;
     setBusy(true);
     setError("");
     const response = await fetch(
@@ -77,33 +74,22 @@ export function AnnouncementEngagement({
       aria-labelledby="comments-title"
     >
       <div className="announcement-reactions" aria-label={t("Reactions")}>
-        {engagement.reactions.map((reaction) =>
-          readOnlyPreview ? (
-            <span
-              className={reaction.selected ? "selected" : ""}
-              aria-label={`${reaction.emoji} · ${reaction.count}`}
-              key={reaction.emoji}
-            >
-              <span aria-hidden="true">{reaction.emoji}</span>
-              {reaction.count > 0 && <b>{reaction.count}</b>}
-            </span>
-          ) : (
-            <button
-              type="button"
-              className={reaction.selected ? "selected" : ""}
-              aria-pressed={reaction.selected}
-              aria-label={`${reaction.emoji} · ${reaction.count}`}
-              disabled={busy}
-              onClick={() =>
-                void update({ action: "reaction", emoji: reaction.emoji })
-              }
-              key={reaction.emoji}
-            >
-              <span aria-hidden="true">{reaction.emoji}</span>
-              {reaction.count > 0 && <b>{reaction.count}</b>}
-            </button>
-          ),
-        )}
+        {engagement.reactions.map((reaction) => (
+          <button
+            type="button"
+            className={reaction.selected ? "selected" : ""}
+            aria-pressed={reaction.selected}
+            aria-label={`${reaction.emoji} · ${reaction.count}`}
+            disabled={busy}
+            onClick={() =>
+              void update({ action: "reaction", emoji: reaction.emoji })
+            }
+            key={reaction.emoji}
+          >
+            <span aria-hidden="true">{reaction.emoji}</span>
+            {reaction.count > 0 && <b>{reaction.count}</b>}
+          </button>
+        ))}
       </div>
 
       <div className="announcement-comments-heading">
@@ -133,24 +119,22 @@ export function AnnouncementEngagement({
         )}
       </div>
 
-      {!readOnlyPreview && (
-        <form className="announcement-comment-form" onSubmit={submitComment}>
-          <label htmlFor="announcement-comment">{t("Add a comment")}</label>
-          <div>
-            <textarea
-              id="announcement-comment"
-              name="body"
-              rows={3}
-              maxLength={2000}
-              placeholder={t("Write a comment…")}
-              required
-            />
-            <Button variant="primary" disabled={busy}>
-              <Send size={16} /> {busy ? t("Sending…") : t("Post comment")}
-            </Button>
-          </div>
-        </form>
-      )}
+      <form className="announcement-comment-form" onSubmit={submitComment}>
+        <label htmlFor="announcement-comment">{t("Add a comment")}</label>
+        <div>
+          <textarea
+            id="announcement-comment"
+            name="body"
+            rows={3}
+            maxLength={2000}
+            placeholder={t("Write a comment…")}
+            required
+          />
+          <Button variant="primary" disabled={busy}>
+            <Send size={16} /> {busy ? t("Sending…") : t("Post comment")}
+          </Button>
+        </div>
+      </form>
       {error && <FormError>{error}</FormError>}
     </section>
   );

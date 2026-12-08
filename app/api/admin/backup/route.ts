@@ -222,6 +222,7 @@ export async function GET() {
   const filename = `incora-people-backup-${exportedAt.slice(0, 10)}.json`;
   await db.insert(auditEvents).values({
     actorEmail: user.email,
+    impersonatorEmail: user.previewActorEmail ?? null,
     action: "admin.backup_exported",
     entityType: "backup",
     entityId: exportedAt,

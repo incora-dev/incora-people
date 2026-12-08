@@ -321,9 +321,9 @@ test("server routes enforce HR authorization, preview denial and account-owned e
     ],
   );
   assert.match(route, /access\.managePeople/);
-  assert.match(route, /actor\.isPreview\s*\|\|\s*!actor\.userId/);
+  assert.match(route, /!actor\.userId\s*\|\|\s*!access\.managePeople/);
   assert.match(route, /cache-control": "private, no-store"/);
-  assert.match(commands, /input\.actor\.isPreview/);
+  assert.match(commands, /!input\.actor\.userId/);
   assert.match(commands, /account\.email/);
   assert.match(commands, /lower\(trim\(employee\.email\)\)/);
   assert.match(commands, /status IN \('sending','uncertain'\)/);
@@ -335,10 +335,7 @@ test("server routes enforce HR authorization, preview denial and account-owned e
   assert.match(queries, /protectedAdminAccounts/);
   assert.match(queries, /recentAttempts/);
   assert.match(createEmployee, /setCreatedEmployee\(result\.employee\)/);
-  assert.match(
-    profile,
-    /canManageInvitations=\{access\.managePeople && !isPreview\}/,
-  );
+  assert.match(profile, /canManageInvitations=\{access\.managePeople\}/);
   assert.doesNotMatch(route, /request\.(?:json|text).*email/i);
 });
 

@@ -2,9 +2,11 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
 import {
+  canPreviewTargetRole,
   decidePreviewRequest,
   isEligiblePreviewActor,
   isEligiblePreviewTarget,
+  isOwnRecord,
 } from "../modules/view-as/policy.ts";
 import { canViewInactiveEmployees } from "../modules/people/directory.ts";
 import { translate } from "../lib/i18n.ts";
@@ -21,12 +23,13 @@ const employeeTarget = {
   employeeStatus: "active",
 };
 
-test("only the authenticated Super Admin role is an eligible preview actor", () => {
+test("Super Admin and HR Admin can sign in as an employee", () => {
   assert.equal(
     isEligiblePreviewActor({ userId: 1, role: "super_admin" }),
     true,
   );
-  assert.equal(isEligiblePreviewActor({ userId: 1, role: "hr_admin" }), false);
+  assert.equal(isEligiblePreviewActor({ userId: 1, role: "hr_admin" }), true);
+  assert.equal(isEligiblePreviewActor({ userId: 1, role: "manager" }), false);
   assert.equal(isEligiblePreviewActor({ userId: 1, role: "employee" }), false);
   assert.equal(
     isEligiblePreviewActor({ userId: null, role: "super_admin" }),
@@ -34,13 +37,24 @@ test("only the authenticated Super Admin role is an eligible preview actor", () 
   );
 });
 
-test("expired preview explanation reuses the Ukrainian localized exit message", () => {
+test("an administrator signs in only as someone with the same or a lower role", () => {
+  assert.equal(canPreviewTargetRole("super_admin", "hr_admin"), true);
+  assert.equal(canPreviewTargetRole("super_admin", "manager"), true);
+  assert.equal(canPreviewTargetRole("super_admin", "employee"), true);
+  assert.equal(canPreviewTargetRole("super_admin", "super_admin"), false);
+  assert.equal(canPreviewTargetRole("hr_admin", "hr_admin"), true);
+  assert.equal(canPreviewTargetRole("hr_admin", "manager"), true);
+  assert.equal(canPreviewTargetRole("hr_admin", "employee"), true);
+  assert.equal(canPreviewTargetRole("hr_admin", "super_admin"), false);
+  assert.equal(canPreviewTargetRole("hr_admin", "unknown"), false);
+});
+
+test("login-as texts follow the task wording in Ukrainian", () => {
+  assert.equal(translate("uk", "Log in as"), "Увійти як");
+  assert.equal(translate("uk", "You are signed in as"), "Ви увійшли як");
   assert.equal(
-    translate(
-      "uk",
-      "Exit preview to return to the original administrator screen.",
-    ),
-    "Завершіть перегляд, щоб повернутися до початкового екрана адміністратора.",
+    translate("uk", "Return to my account"),
+    "Повернутися до свого акаунту",
   );
 });
 
@@ -97,52 +111,26 @@ test("preview target must be an enabled, linked, non-protected employee identity
   );
 });
 
-test("preview request policy allows supported reads and denies state-changing or extracting routes", () => {
-  for (const pathname of [
-    "/",
-    "/manifest.webmanifest",
-    "/employees",
-    "/employees.rsc",
-    "/employees/34",
-    "/employees/34.rsc",
-    "/leave",
-    "/leave.rsc",
-    "/tasks",
-    "/expenses",
-    "/one-on-one",
-    "/inventory",
-    "/documents",
-    "/assets",
-    "/api/me",
-    "/api/employees/34/documents",
-    "/api/inventory",
-  ]) {
-    assert.equal(
-      decidePreviewRequest({ method: "GET", pathname }),
-      "allow",
-      pathname,
-    );
-  }
-
-  for (const method of ["POST", "PUT", "PATCH", "DELETE"]) {
-    assert.equal(
-      decidePreviewRequest({ method, pathname: "/api/inventory" }),
-      "deny",
-      `${method} must be blocked in preview`,
-    );
-  }
-  for (const pathname of [
-    "/api/files/private-document",
-    "/api/employees/export",
-    "/api/time/export",
-    "/api/auth/logout",
-    "/api/bug-reports",
-  ]) {
-    assert.equal(
-      decidePreviewRequest({ method: "GET", pathname }),
-      "deny",
-      `${pathname} must not extract data or cause side effects`,
-    );
+test("an active session can use every page and API as the employee", () => {
+  for (const method of ["GET", "POST", "PUT", "PATCH", "DELETE"]) {
+    for (const pathname of [
+      "/",
+      "/settings",
+      "/settings.rsc",
+      "/knowledge",
+      "/projects",
+      "/api/inventory",
+      "/api/files/synthetic-file",
+      "/api/time/export",
+      "/api/bug-reports",
+      "/api/auth/logout",
+    ]) {
+      assert.equal(
+        decidePreviewRequest({ method, pathname }),
+        "allow",
+        `${method} ${pathname}`,
+      );
+    }
   }
   assert.equal(
     decidePreviewRequest({ method: "POST", pathname: "/api/view-as/exit" }),
@@ -151,26 +139,11 @@ test("preview request policy allows supported reads and denies state-changing or
   assert.equal(
     decidePreviewRequest({ method: "POST", pathname: "/api/view-as" }),
     "deny",
+    "no nested sessions",
   );
 });
 
-test("unsupported and expired preview routes never fall back to administrator pages", () => {
-  assert.equal(
-    decidePreviewRequest({ method: "GET", pathname: "/settings" }),
-    "redirect-unavailable",
-  );
-  assert.equal(
-    decidePreviewRequest({ method: "GET", pathname: "/projects" }),
-    "redirect-unavailable",
-  );
-  assert.equal(
-    decidePreviewRequest({ method: "GET", pathname: "/settings.rsc" }),
-    "redirect-unavailable",
-  );
-  assert.equal(
-    decidePreviewRequest({ method: "GET", pathname: "/api/inventory.rsc" }),
-    "deny",
-  );
+test("an expired session only shows the expired page and can exit", () => {
   assert.equal(
     decidePreviewRequest({
       method: "GET",
@@ -185,6 +158,14 @@ test("unsupported and expired preview routes never fall back to administrator pa
   );
   assert.equal(
     decidePreviewRequest({
+      method: "GET",
+      pathname: "/view-as-expired",
+      expired: true,
+    }),
+    "allow",
+  );
+  assert.equal(
+    decidePreviewRequest({
       method: "POST",
       pathname: "/api/view-as/exit",
       expired: true,
@@ -194,24 +175,21 @@ test("unsupported and expired preview routes never fall back to administrator pa
   assert.equal(
     decidePreviewRequest({
       method: "PATCH",
-      pathname: "/api/view-as/exit",
+      pathname: "/api/inventory",
       expired: true,
     }),
     "deny",
   );
 });
 
-test("preview UI uses target permissions and exposes a persistent read-only exit", async () => {
+test("login-as UI uses the employee's own permissions and keeps a return banner", async () => {
   const [
     auth,
     shell,
     worker,
-    unavailable,
     actions,
     search,
     profile,
-    org,
-    engagement,
     startRoute,
     exitRoute,
     peopleQueries,
@@ -220,12 +198,9 @@ test("preview UI uses target permissions and exposes a persistent read-only exit
       "lib/auth.ts",
       "components/AppShell.tsx",
       "worker/index.ts",
-      "app/view-as-unavailable/page.tsx",
       "components/EmployeeProfileActions.tsx",
       "app/api/search/route.ts",
       "app/employees/[id]/page.tsx",
-      "app/org/page.tsx",
-      "components/home/AnnouncementEngagement.tsx",
       "app/api/view-as/route.ts",
       "app/api/view-as/exit/route.ts",
       "modules/people/queries.ts",
@@ -240,8 +215,11 @@ test("preview UI uses target permissions and exposes a persistent read-only exit
   );
   assert.match(worker, /decidePreviewRequest\(/);
   assert.match(worker, /cache-control.*private, no-store/);
+  assert.match(worker, /trustedHeaders\.delete\(header\)/);
   assert.match(shell, /view-as-banner/);
   assert.match(shell, /api\/view-as\/exit/);
+  assert.match(shell, /You are signed in as/);
+  assert.match(shell, /Return to my account/);
   assert.match(
     shell,
     /setPreviewInfo\(null\);\s*setSession\(null\);\s*window\.location\.assign\(result\.returnPath \?\? "\/employees"\)/,
@@ -250,19 +228,22 @@ test("preview UI uses target permissions and exposes a persistent read-only exit
     shell,
     /fetch\("\/api\/me"\)[\s\S]*?response\.ok[\s\S]*?if \(!data\) return;[\s\S]*?setPreviewInfo\(data\.preview \?\? null\)/,
   );
-  assert.match(
-    shell,
-    /async function markNotificationRead\(id: number\) \{\s*if \(previewMode\) return;/,
-  );
-  assert.match(shell, /Read-only preview/);
-  assert.match(actions, /View as employee/);
+  assert.match(actions, /t\("Log in as"\)\} \$\{employeeName\}/);
   assert.match(search, /canViewInactiveEmployees\(user\.role\)/);
   assert.match(search, /ne\(employees\.status, "inactive"\)/);
-  assert.match(startRoute, /getGoogleSessionIdentity\(/);
+  assert.match(startRoute, /getPreviewSessionOwner\(/);
+  assert.match(startRoute, /isEligiblePreviewActor\(actor\)/);
   assert.match(exitRoute, /endEmployeePreview\(/);
-  assert.match(worker, /trustedHeaders\.delete\(header\)/);
+  // The menu item is offered only outside a session, for an eligible target.
+  assert.match(profile, /!isPreview &&\s*isEligiblePreviewActor\(user\)/);
+  assert.match(
+    profile,
+    /canPreviewTargetRole\(user\.role, accountAccess\.role\)/,
+  );
+  assert.match(profile, /accountAccess\.userId !== user\.userId/);
   assert.match(profile, /canReadEmployeeSensitiveData\(/);
   assert.match(profile, /canReadEmployeePrivateDetails\(/);
+  // Private fields still pass through the target's own checks.
   assert.match(
     profile,
     /canViewPrivateDetails\s*\?\s*getEmployeePrivateDetails\(employee\.id\)/,
@@ -272,11 +253,116 @@ test("preview UI uses target permissions and exposes a persistent read-only exit
     /getEmployee\(\s*employeeId,\s*canReadRequestedEmployeePrivateFields/,
   );
   assert.match(peopleQueries, /personalEmail: includeSensitive[\s\S]*?NULL/);
-  assert.match(profile, /canReveal=\{!isPreview\}/);
-  assert.match(profile, /const visibleRelationships = isPreview/);
-  assert.match(profile, /photoFileId: null/);
-  assert.match(org, /photoFileId: null/);
-  assert.match(engagement, /if \(readOnlyPreview\) return false/);
-  assert.match(engagement, /!readOnlyPreview/);
-  assert.match(unavailable, /No administrator data was loaded/);
+});
+
+test("audit rows credit the administrator who acted as an employee", async () => {
+  const { execFileSync } = await import("node:child_process");
+  const files = execFileSync(
+    "grep",
+    [
+      "-rlE",
+      "insert\\(auditEvents\\)|INSERT INTO audit_events",
+      "app",
+      "modules",
+      "lib",
+    ],
+    { cwd: new URL(".", root), encoding: "utf8" },
+  )
+    .trim()
+    .split("\n");
+  // Rows that can never be written while signed in as an employee: Super
+  // Admin only actions, system jobs, a person accepting their own
+  // invitation, and the login records, which the administrator writes.
+  const exempt = new Set([
+    "modules/announcements/preview-policy.ts",
+    "modules/people/deletion-plan.ts",
+    "modules/files/scanning.ts",
+    "modules/invitations/acceptance.ts",
+    "modules/view-as/commands.ts",
+    "modules/view-as/session.ts",
+  ]);
+  const missing = [];
+  for (const file of files) {
+    const source = await readFile(new URL(file, root), "utf8");
+    for (const match of source.matchAll(
+      /INSERT INTO audit_events\s*\(([^)]*)\)/g,
+    )) {
+      if (match[1].includes("impersonator_email") || exempt.has(file)) continue;
+      missing.push(`${file}: ${match[0]}`);
+    }
+    for (const match of source.matchAll(
+      /insert\(auditEvents\)\s*\.values\(/g,
+    )) {
+      const values = source.slice(match.index, match.index + 500);
+      if (/impersonatorEmail:/.test(values)) continue;
+      if (exempt.has(file)) continue;
+      missing.push(`${file}: insert(auditEvents)`);
+    }
+  }
+  assert.deepEqual(missing, []);
+  const auth = await readFile(new URL("lib/auth.ts", root), "utf8");
+  assert.match(auth, /previewActorEmail: preview\.actorEmail/);
+});
+
+test("signing in as someone cannot approve the administrator's own requests", async () => {
+  const asManager = { employeeId: 7, previewActorEmployeeId: 3 };
+  assert.equal(isOwnRecord(asManager, 3), true);
+  assert.equal(isOwnRecord(asManager, 7), true);
+  assert.equal(isOwnRecord(asManager, 9), false);
+  assert.equal(isOwnRecord({ employeeId: null }, null), false);
+  assert.equal(isOwnRecord({ employeeId: 5 }, 5), true);
+
+  for (const file of [
+    "app/api/leave/requests/[id]/route.ts",
+    "modules/approvals/client-reviews.ts",
+  ]) {
+    const source = await readFile(new URL(file, root), "utf8");
+    assert.match(source, /isOwnRecord\(user, leave\.employeeId\)/, file);
+  }
+  const queries = await readFile(
+    new URL("modules/leave/queries.ts", root),
+    "utf8",
+  );
+  assert.equal(
+    queries.match(
+      /ne\(leaveRequests\.employeeId, user\.previewActorEmployeeId/g,
+    )?.length,
+    2,
+  );
+});
+
+test("signing in as someone grants no project rights the administrator lacks", async () => {
+  const auth = await readFile(new URL("lib/auth.ts", root), "utf8");
+  assert.match(
+    auth,
+    /canManageProjects\(user: CurrentUser\) \{\s*\/\/[^\n]*\n\s*if \(user\.isPreview && !user\.previewActorManageProjects\) return false;/,
+  );
+  const session = await readFile(
+    new URL("modules/view-as/session.ts", root),
+    "utf8",
+  );
+  assert.match(
+    session,
+    /actorManageProjects:\s*row\.actor_role === "super_admin" \|\| row\.actor_manage_projects === 1/,
+  );
+});
+
+test("private one-on-one notes stay hidden while signed in as someone", async () => {
+  const queries = await readFile(
+    new URL("modules/one-on-one/queries.ts", root),
+    "utf8",
+  );
+  assert.match(queries, /\(isAuthor && !user\.isPreview\)/);
+  assert.match(
+    queries,
+    /user\.isPreview && note\.noteType === "private_author"/,
+  );
+  const route = await readFile(
+    new URL("app/api/one-on-one/route.ts", root),
+    "utf8",
+  );
+  assert.match(
+    route,
+    /user\.isPreview &&\s*\(command\.noteType === "private_author" \|\|\s*existing\?\.noteType === "private_author"\)\s*\)\s*return forbidden\(\);/,
+  );
 });

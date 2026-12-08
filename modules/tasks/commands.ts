@@ -74,10 +74,14 @@ export async function createTask(
     d1
       .prepare(
         `INSERT INTO audit_events
-           (actor_email, action, entity_type, entity_id, details)
-         VALUES (?, 'task.created', 'people_task', CAST(last_insert_rowid() AS TEXT), ?)`,
+           (actor_email, impersonator_email, action, entity_type, entity_id, details)
+         VALUES (?, ?, 'task.created', 'people_task', CAST(last_insert_rowid() AS TEXT), ?)`,
       )
-      .bind(user.email, `${input.category}: ${input.title}`),
+      .bind(
+        user.email,
+        user.previewActorEmail ?? null,
+        `${input.category}: ${input.title}`,
+      ),
   ];
   if (assignee.email !== user.email) {
     const notification = {

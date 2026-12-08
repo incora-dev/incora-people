@@ -18,10 +18,6 @@ export default async function OrgPage() {
     getOrgPeople({ includeNotInvited: canViewNotInvitedEmployees(access) }),
     getOrgUnits(),
   ]);
-  const visiblePeople = user.isPreview
-    ? people.map((person) => ({ ...person, photoFileId: null }))
-    : people;
-
   return (
     <>
       <PageHeader
@@ -32,7 +28,7 @@ export default async function OrgPage() {
             <Users size={16} />{" "}
             {formatCount(
               locale,
-              visiblePeople.length,
+              people.length,
               { one: "людина", few: "людини", many: "людей" },
               { one: "person", many: "people" },
             )}
@@ -64,7 +60,7 @@ export default async function OrgPage() {
           </span>
           <span>{t("Click any person to open their profile")}</span>
         </div>
-        <OrgChart people={visiblePeople} />
+        <OrgChart people={people} />
       </section>
     </>
   );

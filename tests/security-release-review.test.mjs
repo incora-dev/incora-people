@@ -507,7 +507,7 @@ test("inventory history is server-scoped and read DTOs omit account email addres
   // Serial numbers, prices and holders only reach inventory managers.
   assert.match(
     route,
-    /const includeAssetDetails =\s*canManageInventory\(user\.role, access\.manageInventory\) && !user\.isPreview;/,
+    /const includeAssetDetails = canManageInventory\(\s*user\.role,\s*access\.manageInventory,?\s*\);/,
   );
   assert.match(
     route,

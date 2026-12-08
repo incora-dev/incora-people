@@ -1,6 +1,8 @@
 import {
+  canPreviewTargetRole,
   isEligiblePreviewActor,
   isEligiblePreviewTarget,
+  normalizeIdentity,
   type PreviewActor,
 } from "./policy.ts";
 import { safeReturnPath } from "./session.ts";
@@ -29,20 +31,28 @@ export async function createEmployeePreview(
       sessionId: input.sessionId,
       employeeId: input.employeeId,
     });
-    throw new PreviewCommandError("Preview access is not permitted.", 403);
+    throw new PreviewCommandError(
+      "Signing in as an employee is not permitted.",
+      403,
+    );
   }
 
   const actorAdmission = await db
     .prepare(
-      `SELECT u.id, ws.expires_at
+      `SELECT u.id, u.email, u.role, ws.expires_at
          FROM users u
          JOIN web_sessions ws ON ws.user_id = u.id
-        WHERE u.id = ? AND u.role = 'super_admin' AND u.enabled = 1
+        WHERE u.id = ? AND u.role IN ('super_admin', 'hr_admin') AND u.enabled = 1
           AND ws.id = ? AND ws.revoked_at IS NULL AND ws.expires_at > ?
         LIMIT 1`,
     )
     .bind(input.actor.userId, input.sessionId, new Date().toISOString())
-    .first<{ id: number; expires_at: string }>();
+    .first<{
+      id: number;
+      email: string;
+      role: string;
+      expires_at: string;
+    }>();
   if (!actorAdmission) {
     await recordPreviewAttempt(db, {
       actorUserId: input.actor.userId,
@@ -50,7 +60,7 @@ export async function createEmployeePreview(
       employeeId: input.employeeId,
     });
     throw new PreviewCommandError(
-      "Preview access requires an active Super Admin web session.",
+      "Signing in as an employee requires an active Super Admin or HR Admin web session.",
       403,
     );
   }
@@ -90,6 +100,8 @@ export async function createEmployeePreview(
     target &&
     target.linked_account_count === 1 &&
     target.employee_id === input.employeeId &&
+    target.user_id !== actorAdmission.id &&
+    canPreviewTargetRole(actorAdmission.role, target.role) &&
     isEligiblePreviewTarget({
       userId: target.user_id,
       employeeId: target.employee_id,
@@ -107,10 +119,7 @@ export async function createEmployeePreview(
       employeeId: input.employeeId,
       targetUserId: target?.user_id ?? null,
     });
-    throw new PreviewCommandError(
-      "This employee account is not eligible for preview.",
-      404,
-    );
+    throw new PreviewCommandError("You cannot sign in as this employee.", 404);
   }
 
   const previewId = crypto.randomUUID();
@@ -158,6 +167,18 @@ export async function createEmployeePreview(
           sessionReferenceHash,
           timestamp,
         ),
+      db
+        .prepare(
+          `INSERT INTO audit_events
+            (actor_email, action, entity_type, entity_id, details, created_at)
+           VALUES (?, 'employee.login_as_started', 'employee', ?, ?, ?)`,
+        )
+        .bind(
+          actorAdmission.email,
+          String(input.employeeId),
+          normalizeIdentity(target.email),
+          timestamp,
+        ),
     ]);
   } catch {
     throw new PreviewCommandError(
@@ -181,11 +202,14 @@ export async function endEmployeePreview(
 ) {
   const preview = await db
     .prepare(
-      `SELECT id, target_user_id, target_employee_id, return_path
-         FROM employee_view_previews
-        WHERE actor_user_id = ? AND actor_web_session_id = ?
-          AND status IN ('active', 'expired')
-        ORDER BY started_at DESC LIMIT 1`,
+      `SELECT p.id, p.target_user_id, p.target_employee_id, p.return_path,
+              actor.email AS actor_email, target.email AS target_email
+         FROM employee_view_previews p
+         JOIN users actor ON actor.id = p.actor_user_id
+         LEFT JOIN users target ON target.id = p.target_user_id
+        WHERE p.actor_user_id = ? AND p.actor_web_session_id = ?
+          AND p.status IN ('active', 'expired')
+        ORDER BY p.started_at DESC LIMIT 1`,
     )
     .bind(input.actorUserId, input.sessionId)
     .first<{
@@ -193,6 +217,8 @@ export async function endEmployeePreview(
       target_user_id: number;
       target_employee_id: number;
       return_path: string;
+      actor_email: string;
+      target_email: string | null;
     }>();
   if (!preview) {
     throw new PreviewCommandError("No active preview was found.", 404);
@@ -221,6 +247,22 @@ export async function endEmployeePreview(
       .bind(
         `preview_ended:${preview.id}`,
         sessionReferenceHash,
+        timestamp,
+        preview.id,
+        timestamp,
+      ),
+    db
+      .prepare(
+        `INSERT INTO audit_events
+          (actor_email, action, entity_type, entity_id, details, created_at)
+         SELECT ?, 'employee.login_as_ended', 'employee', ?, ?, ?
+          WHERE EXISTS (SELECT 1 FROM employee_view_previews
+                         WHERE id = ? AND status = 'ended' AND ended_at = ?)`,
+      )
+      .bind(
+        normalizeIdentity(preview.actor_email),
+        String(preview.target_employee_id),
+        normalizeIdentity(preview.target_email ?? ""),
         timestamp,
         preview.id,
         timestamp,

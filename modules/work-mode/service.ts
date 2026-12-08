@@ -76,6 +76,7 @@ export async function updateEmployeeWorkMode(
   const defaultMode = requestedDefaultMode ?? current.defaultMode;
   await db.insert(auditEvents).values({
     actorEmail: user.email,
+    impersonatorEmail: user.previewActorEmail ?? null,
     action: requestedDefaultMode
       ? "work_mode.default_updated"
       : "work_mode.updated",

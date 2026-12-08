@@ -147,6 +147,7 @@ export async function POST(request: Request) {
     if (!announcement) throw new Error("Announcement was not created.");
     await db.insert(auditEvents).values({
       actorEmail: user.email,
+      impersonatorEmail: user.previewActorEmail ?? null,
       action: "create",
       entityType: "announcement",
       entityId: String(announcement.id),

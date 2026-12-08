@@ -56,6 +56,7 @@ export async function POST(
       .returning();
     await db.insert(auditEvents).values({
       actorEmail: user.email,
+      impersonatorEmail: user.previewActorEmail ?? null,
       action: "announcement.comment_created",
       entityType: "announcement",
       entityId: String(announcementId),

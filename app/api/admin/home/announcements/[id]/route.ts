@@ -114,6 +114,7 @@ export async function PATCH(
   }
   await db.insert(auditEvents).values({
     actorEmail: user.email,
+    impersonatorEmail: user.previewActorEmail ?? null,
     action: "update",
     entityType: "announcement",
     entityId: String(id),
@@ -172,6 +173,7 @@ export async function DELETE(
     .where(eq(announcements.id, id));
   await db.insert(auditEvents).values({
     actorEmail: user.email,
+    impersonatorEmail: user.previewActorEmail ?? null,
     action: "archive",
     entityType: "announcement",
     entityId: String(id),

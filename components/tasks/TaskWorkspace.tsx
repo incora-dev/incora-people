@@ -35,12 +35,10 @@ export function TaskWorkspace({
   tasks: initialTasks,
   assignees,
   canCreate,
-  readOnlyPreview = false,
 }: {
   tasks: PeopleTaskDto[];
   assignees: TaskAssigneeDto[];
   canCreate: boolean;
-  readOnlyPreview?: boolean;
 }) {
   const { locale, t } = useI18n();
   const [tasks, setTasks] = useState(initialTasks);
@@ -71,7 +69,6 @@ export function TaskWorkspace({
   ).length;
 
   async function toggleTask(task: PeopleTaskDto) {
-    if (readOnlyPreview) return;
     const status = task.status === "done" ? "todo" : "done";
     const response = await fetch(`/api/tasks/${task.id}`, {
       method: "PATCH",
@@ -178,7 +175,6 @@ export function TaskWorkspace({
                     key={task.id}
                     onToggle={toggleTask}
                     t={t}
-                    readOnlyPreview={readOnlyPreview}
                   />
                 ))}
               </div>
@@ -263,32 +259,24 @@ function TaskRow({
   task,
   onToggle,
   t,
-  readOnlyPreview = false,
 }: {
   task: PeopleTaskDto;
   onToggle: (task: PeopleTaskDto) => void;
   t: (value: string) => string;
-  readOnlyPreview?: boolean;
 }) {
   return (
     <article className={task.status === "done" ? "done" : ""}>
-      {readOnlyPreview ? (
-        <span className="task-check" aria-hidden="true">
-          {task.status === "done" ? <CheckCircle2 /> : <Circle />}
-        </span>
-      ) : (
-        <button
-          className="task-check"
-          onClick={() => onToggle(task)}
-          aria-label={
-            task.status === "done"
-              ? `${t("Reopen")} ${task.title}`
-              : `${t("Complete")} ${task.title}`
-          }
-        >
-          {task.status === "done" ? <CheckCircle2 /> : <Circle />}
-        </button>
-      )}
+      <button
+        className="task-check"
+        onClick={() => onToggle(task)}
+        aria-label={
+          task.status === "done"
+            ? `${t("Reopen")} ${task.title}`
+            : `${t("Complete")} ${task.title}`
+        }
+      >
+        {task.status === "done" ? <CheckCircle2 /> : <Circle />}
+      </button>
       <div>
         <div className="task-row-labels">
           <span className={`task-priority ${task.priority}`}>

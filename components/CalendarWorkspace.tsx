@@ -19,10 +19,8 @@ import { PanelHeading } from "@/components/ui/PanelHeading";
 
 export function CalendarWorkspace({
   events,
-  readOnlyPreview = false,
 }: {
   events: LeaveCalendarEvent[];
-  readOnlyPreview?: boolean;
 }) {
   const { locale, t } = useI18n();
   const current = useMemo(() => getDateContext(), []);
@@ -64,15 +62,13 @@ export function CalendarWorkspace({
         title={t("Calendar")}
         description={t("Company leave and availability.")}
         actions={
-          !readOnlyPreview && (
-            <Button
-              type="button"
-              variant="primary"
-              onClick={() => setLeaveDialogOpen(true)}
-            >
-              <Plus size={16} /> {t("Request leave")}
-            </Button>
-          )
+          <Button
+            type="button"
+            variant="primary"
+            onClick={() => setLeaveDialogOpen(true)}
+          >
+            <Plus size={16} /> {t("Request leave")}
+          </Button>
         }
       />
       <div className="calendar-toolbar">
@@ -282,7 +278,7 @@ export function CalendarWorkspace({
           </EmptyState>
         )}
       </section>
-      {leaveDialogOpen && !readOnlyPreview && (
+      {leaveDialogOpen && (
         <GlobalLeaveRequestDialog onClose={() => setLeaveDialogOpen(false)} />
       )}
     </>

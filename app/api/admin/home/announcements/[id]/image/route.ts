@@ -93,6 +93,7 @@ export async function POST(
     .insert(auditEvents)
     .values({
       actorEmail: context.user.email,
+      impersonatorEmail: context.user.previewActorEmail ?? null,
       action: "announcement.image_updated",
       entityType: "announcement",
       entityId: String(context.id),

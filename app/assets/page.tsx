@@ -35,8 +35,7 @@ export default async function AssetsPage({
     getAccessPolicy(user),
     hasCompanyAssetsAccess(user),
   ]);
-  const canManageAccess =
-    canManageCompanyAssetsAccess(user.role) && !user.isPreview;
+  const canManageAccess = canManageCompanyAssetsAccess(user.role);
   // Same visibility rules as the people directory: filter choices never list
   // anyone the viewer could not already find on /employees. People who see
   // only their own assets receive no directory at all.
@@ -52,9 +51,7 @@ export default async function AssetsPage({
     canManageAccess ? getCompanyAssetsAccessGrants() : Promise.resolve([]),
   ]);
   const canAssign =
-    companyAccess &&
-    canManageInventory(user.role, access.manageInventory) &&
-    !user.isPreview;
+    companyAccess && canManageInventory(user.role, access.manageInventory);
   // Current employees: holder choices for inventory managers and grant
   // choices for access managers; sent to nobody else.
   const currentPeople =
@@ -77,7 +74,7 @@ export default async function AssetsPage({
         lastName: person.lastName,
         jobTitle: person.jobTitle,
         location: person.location,
-        photoFileId: user.isPreview ? null : (person.photoFileId ?? null),
+        photoFileId: person.photoFileId ?? null,
       })),
     ),
     assets,

@@ -7,7 +7,6 @@ import { Button } from "@/components/ui/Button";
 
 export function AnnouncementPoll({
   poll,
-  readOnlyPreview = false,
 }: {
   poll: {
     id: number;
@@ -17,7 +16,6 @@ export function AnnouncementPoll({
     answers: Record<string, string | string[]>;
     responseCount: number;
   };
-  readOnlyPreview?: boolean;
 }) {
   const { t } = useI18n();
   const [answers, setAnswers] = useState(poll.answers);
@@ -25,7 +23,6 @@ export function AnnouncementPoll({
   const [saved, setSaved] = useState(Boolean(Object.keys(poll.answers).length));
   async function submit(event: FormEvent) {
     event.preventDefault();
-    if (readOnlyPreview) return;
     setBusy(true);
     const response = await fetch("/api/announcements/poll", {
       method: "POST",
@@ -61,8 +58,7 @@ export function AnnouncementPoll({
           {question.description && <p>{question.description}</p>}
           {question.type === "text" ? (
             <textarea
-              required={question.required && !readOnlyPreview}
-              disabled={readOnlyPreview}
+              required={question.required}
               value={(answers[question.id] as string) ?? ""}
               onChange={(event) =>
                 setAnswers({ ...answers, [question.id]: event.target.value })
@@ -79,7 +75,7 @@ export function AnnouncementPoll({
                     : answers[question.id] === option.id;
                 return (
                   <label className={selected ? "selected" : ""} key={option.id}>
-                    {option.imageUrl && !readOnlyPreview && (
+                    {option.imageUrl && (
                       <Image
                         src={option.imageUrl}
                         alt=""
@@ -91,13 +87,8 @@ export function AnnouncementPoll({
                     <input
                       type={question.type === "multiple" ? "checkbox" : "radio"}
                       name={question.id}
-                      required={
-                        question.required &&
-                        question.type === "single" &&
-                        !readOnlyPreview
-                      }
+                      required={question.required && question.type === "single"}
                       checked={selected}
-                      disabled={readOnlyPreview}
                       onChange={() =>
                         question.type === "multiple"
                           ? toggle(question.id, option.id)
@@ -117,19 +108,13 @@ export function AnnouncementPoll({
           )}
         </fieldset>
       ))}
-      {readOnlyPreview ? (
-        <p className="muted">
-          {t("Responses are unavailable in read-only preview.")}
-        </p>
-      ) : (
-        <Button variant="primary" disabled={busy}>
-          {busy
-            ? t("Saving…")
-            : saved
-              ? t("Update response")
-              : t("Submit response")}
-        </Button>
-      )}
+      <Button variant="primary" disabled={busy}>
+        {busy
+          ? t("Saving…")
+          : saved
+            ? t("Update response")
+            : t("Submit response")}
+      </Button>
       <small>
         {poll.responseCount} {t("responses")}
       </small>

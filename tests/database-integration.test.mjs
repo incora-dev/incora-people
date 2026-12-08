@@ -1903,7 +1903,7 @@ test("preview commands enforce actor and target eligibility, preserve the admin 
     );
     await assert.rejects(
       createEmployeePreview(d1, {
-        actor: { userId: actorUserId, role: "hr_admin" },
+        actor: { userId: actorUserId, role: "manager" },
         sessionId,
         employeeId: targetEmployeeId,
       }),
@@ -1966,7 +1966,115 @@ test("preview commands enforce actor and target eligibility, preserve the admin 
     ).run(targetUserId);
     await expectIneligible(999999);
 
+    // An HR Admin may sign in as an employee, but never as themselves.
     db.prepare("UPDATE users SET role = 'hr_admin' WHERE id = ?").run(
+      actorUserId,
+    );
+    const hrActor = { userId: actorUserId, role: "hr_admin" };
+    const hrStarted = await createEmployeePreview(d1, {
+      actor: hrActor,
+      sessionId,
+      employeeId: targetEmployeeId,
+    });
+    assert.equal(hrStarted.targetName, "Synthetic Viewer");
+    await endEmployeePreview(d1, { actorUserId, sessionId });
+    await assert.rejects(
+      createEmployeePreview(d1, {
+        actor: hrActor,
+        sessionId,
+        employeeId: actorEmployeeId,
+      }),
+      (error) => error instanceof PreviewCommandError && error.status === 404,
+    );
+    assert.equal(
+      db
+        .prepare(
+          "SELECT target_user_id FROM employee_view_preview_audit WHERE event_type = 'unauthorized_preview_attempt' ORDER BY id DESC LIMIT 1",
+        )
+        .get().target_user_id,
+      actorUserId,
+      "the self-login attempt is the one refused",
+    );
+
+    // An HR Admin may act as another HR Admin, never as a Super Admin or a
+    // protected account.
+    const expectHrIneligible = (message) =>
+      assert.rejects(
+        createEmployeePreview(d1, {
+          actor: hrActor,
+          sessionId,
+          employeeId: targetEmployeeId,
+        }),
+        (error) => error instanceof PreviewCommandError && error.status === 404,
+        message,
+      );
+    db.prepare("UPDATE users SET role = 'super_admin' WHERE id = ?").run(
+      targetUserId,
+    );
+    await expectHrIneligible("an HR Admin cannot sign in as a Super Admin");
+    db.prepare("UPDATE users SET role = 'employee' WHERE id = ?").run(
+      targetUserId,
+    );
+    db.prepare(
+      "INSERT INTO protected_admin_accounts(user_id,granted_by_user_id) VALUES(?,?)",
+    ).run(targetUserId, actorUserId);
+    await expectHrIneligible(
+      "an HR Admin cannot sign in as a protected account",
+    );
+    db.prepare("DELETE FROM protected_admin_accounts WHERE user_id = ?").run(
+      targetUserId,
+    );
+    db.prepare("UPDATE users SET role = 'hr_admin' WHERE id = ?").run(
+      targetUserId,
+    );
+    await createEmployeePreview(d1, {
+      actor: hrActor,
+      sessionId,
+      employeeId: targetEmployeeId,
+    });
+    assert.equal(
+      (await resolvePreviewSession(d1, actorUserId, sessionId))?.targetRole,
+      "hr_admin",
+      "an HR Admin can sign in as another HR Admin",
+    );
+
+    // The session ends as soon as the administrator loses the right to it.
+    db.prepare("UPDATE users SET role = 'manager' WHERE id = ?").run(
+      actorUserId,
+    );
+    assert.equal(
+      (await resolvePreviewSession(d1, actorUserId, sessionId))?.state,
+      "expired",
+    );
+    await endEmployeePreview(d1, { actorUserId, sessionId });
+    db.prepare("UPDATE users SET role = 'employee' WHERE id = ?").run(
+      targetUserId,
+    );
+    assert.deepEqual(
+      db
+        .prepare(
+          "SELECT action, count(*) AS count FROM audit_events WHERE action LIKE 'employee.login_as%' GROUP BY action ORDER BY action",
+        )
+        .all()
+        .map((row) => [row.action, row.count]),
+      [
+        ["employee.login_as_ended", 3],
+        ["employee.login_as_expired", 1],
+        ["employee.login_as_started", 3],
+      ],
+      "login start, return and expiry appear in the audit log",
+    );
+    assert.equal(
+      db
+        .prepare(
+          "SELECT actor_email FROM audit_events WHERE action = 'employee.login_as_started' LIMIT 1",
+        )
+        .get().actor_email,
+      "preview-admin@example.test",
+      "the audit log names the administrator, not the employee",
+    );
+
+    db.prepare("UPDATE users SET role = 'manager' WHERE id = ?").run(
       actorUserId,
     );
     await assert.rejects(
@@ -2001,14 +2109,14 @@ test("preview commands enforce actor and target eligibility, preserve the admin 
           "SELECT count(*) AS count FROM employee_view_preview_audit WHERE event_type = 'unauthorized_preview_attempt'",
         )
         .get().count,
-      9,
+      12,
       "denied starts are audited without creating preview sessions",
     );
     assert.equal(
       db.prepare("SELECT count(*) AS count FROM employee_view_previews").get()
         .count,
-      1,
-      "rejected targets never create preview contexts",
+      3,
+      "only the allowed Super Admin and HR Admin starts create preview contexts",
     );
     assert.deepEqual(db.prepare("PRAGMA foreign_key_check").all(), []);
   } finally {

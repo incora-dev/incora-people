@@ -49,8 +49,7 @@ export default async function LeavePage({
       pending={overview.pending}
       holidays={overview.holidays}
       workDays={overview.workDays}
-      canApprove={access.approveLeave && !user.isPreview}
-      readOnlyPreview={user.isPreview === true}
+      canApprove={access.approveLeave}
       reviewIntent={reviewIntent}
     />
   );

@@ -222,14 +222,15 @@ export async function clientClockIn(
       d1
         .prepare(
           `INSERT INTO audit_events
-             (actor_email, action, entity_type, entity_id, details)
-           SELECT ?, 'time.clock_in', 'time_entry', CAST(id AS TEXT), ?
+             (actor_email, impersonator_email, action, entity_type, entity_id, details)
+           SELECT ?, ?, 'time.clock_in', 'time_entry', CAST(id AS TEXT), ?
            FROM time_entries
            WHERE employee_id=? AND clock_in=?
            LIMIT 1`,
         )
         .bind(
           user.email,
+          user.previewActorEmail ?? null,
           `Work session started via ${input.source} (${input.workMode})`,
           user.employeeId,
           now,
@@ -321,14 +322,15 @@ export async function clientClockOut(
     d1
       .prepare(
         `INSERT INTO audit_events
-           (actor_email, action, entity_type, entity_id, details)
-         SELECT ?, 'time.clock_out', 'time_entry', CAST(id AS TEXT), ?
+           (actor_email, impersonator_email, action, entity_type, entity_id, details)
+         SELECT ?, ?, 'time.clock_out', 'time_entry', CAST(id AS TEXT), ?
          FROM time_entries
          WHERE id=? AND clock_out=?
          LIMIT 1`,
       )
       .bind(
         user.email,
+        user.previewActorEmail ?? null,
         `Work session completed via ${source}`,
         current.entry.id,
         now,

@@ -81,9 +81,9 @@ export async function updateCompensationRecord(
         ),
       d1
         .prepare(
-          "INSERT INTO audit_events (actor_email,action,entity_type,entity_id,details) SELECT ?,'employee.compensation_updated','employee_compensation',?,'Compensation record updated' WHERE changes()>0",
+          "INSERT INTO audit_events (actor_email, impersonator_email,action,entity_type,entity_id,details) SELECT ?, ?,'employee.compensation_updated','employee_compensation',?,'Compensation record updated' WHERE changes()>0",
         )
-        .bind(user.email, String(current.id)),
+        .bind(user.email, user.previewActorEmail ?? null, String(current.id)),
       ...storedIds.map((id) =>
         d1
           .prepare(
@@ -148,9 +148,9 @@ export async function deleteCompensationRecord(
           .bind(current.id, current.employeeId),
         d1
           .prepare(
-            "INSERT INTO audit_events (actor_email,action,entity_type,entity_id,details) SELECT ?,'employee.compensation_deleted','employee_compensation',?,'Compensation record deleted' WHERE changes()>0",
+            "INSERT INTO audit_events (actor_email, impersonator_email,action,entity_type,entity_id,details) SELECT ?, ?,'employee.compensation_deleted','employee_compensation',?,'Compensation record deleted' WHERE changes()>0",
           )
-          .bind(user.email, String(current.id)),
+          .bind(user.email, user.previewActorEmail ?? null, String(current.id)),
       ]);
       return Boolean(result[0]?.meta?.changes);
     },
@@ -207,13 +207,16 @@ async function cleanupUnattachedFiles(
 
 async function recordAttachmentCleanupFailure(id: string, user: CurrentUser) {
   try {
-    await getDb().insert(auditEvents).values({
-      actorEmail: user.email,
-      action: "employee.compensation_attachment_cleanup_failed",
-      entityType: "stored_file",
-      entityId: id,
-      details: "Private compensation attachment cleanup pending",
-    });
+    await getDb()
+      .insert(auditEvents)
+      .values({
+        actorEmail: user.email,
+        impersonatorEmail: user.previewActorEmail ?? null,
+        action: "employee.compensation_attachment_cleanup_failed",
+        entityType: "stored_file",
+        entityId: id,
+        details: "Private compensation attachment cleanup pending",
+      });
   } catch {
     console.error("Compensation attachment cleanup pending", {
       storedFileId: id,

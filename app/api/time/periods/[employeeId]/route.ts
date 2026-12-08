@@ -145,6 +145,7 @@ export async function PATCH(
       status: parsed.data.status as "locked" | "approved",
       note: parsed.data.note,
       actorEmail: user.email,
+      impersonatorEmail: user.previewActorEmail ?? null,
       capturedAt: now,
       snapshot: {
         workedMinutes: snapshot?.workedMinutes ?? 0,
@@ -194,6 +195,7 @@ export async function PATCH(
   if (!locked) {
     await db.insert(auditEvents).values({
       actorEmail: user.email,
+      impersonatorEmail: user.previewActorEmail ?? null,
       action:
         parsed.data.status === "revision_required"
           ? "timesheet.revision_required"

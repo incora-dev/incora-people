@@ -155,7 +155,6 @@ type Props = {
   currentEmail: string;
   currentName: string;
   today: string;
-  readOnlyPreview?: boolean;
 };
 
 const noteTypes: NoteType[] = [
@@ -218,7 +217,6 @@ export function OneOnOneWorkspace({
   currentEmail,
   currentName,
   today,
-  readOnlyPreview = false,
 }: Props) {
   const { locale, t } = useI18n();
   const router = useRouter();
@@ -270,7 +268,6 @@ export function OneOnOneWorkspace({
   useEffect(() => {
     if (
       !canManageHr ||
-      readOnlyPreview ||
       plans.length > 0 ||
       !rules.some((rule) => rule.active) ||
       syncStarted.current
@@ -285,7 +282,7 @@ export function OneOnOneWorkspace({
       if (response.ok) router.refresh();
       else setError(t("Could not synchronize one-on-one plans."));
     });
-  }, [canManageHr, plans.length, readOnlyPreview, router, rules, t]);
+  }, [canManageHr, plans.length, router, rules, t]);
 
   const scheduledPlans = useMemo(
     () => filterOneOnOnePlansForCalendar(plans, view, today),
@@ -509,12 +506,7 @@ export function OneOnOneWorkspace({
           label: `${t("Correct schedule")} · ${formatCount(locale, plan.cadenceDays, { one: "день", few: "дні", many: "днів" }, { one: "day", many: "days" })}`,
           onClick: () => setEditingPlan(plan),
         });
-    if (
-      !personPlans.length &&
-      person.canManage &&
-      person.status !== "inactive" &&
-      !readOnlyPreview
-    )
+    if (!personPlans.length && person.canManage && person.status !== "inactive")
       actions.push({
         icon: CalendarPlus,
         label: t("Set up schedule"),
@@ -606,7 +598,7 @@ export function OneOnOneWorkspace({
   }
 
   function openMeetingEditor(meeting: Meeting) {
-    if (!meeting.canManageMeeting || readOnlyPreview) return;
+    if (!meeting.canManageMeeting) return;
     const drafts: Partial<Record<NoteType, NoteDraft>> = {};
     for (const note of meeting.notes) {
       const type = noteTypeForLegacy(note);
@@ -715,7 +707,7 @@ export function OneOnOneWorkspace({
   }
 
   async function saveNote(type: NoteType) {
-    if (readOnlyPreview || noteSaving) return;
+    if (noteSaving) return;
     const draft = noteDrafts[type];
     if (!draft?.body.trim()) {
       setError(t("Enter note text before saving."));
@@ -760,7 +752,7 @@ export function OneOnOneWorkspace({
 
   async function submitMeeting(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (readOnlyPreview || busy) return;
+    if (busy) return;
     setBusy(true);
     setError("");
     try {
@@ -815,7 +807,7 @@ export function OneOnOneWorkspace({
   }
 
   async function deleteMeeting(meeting: Meeting) {
-    if (readOnlyPreview || !meeting.canManageMeeting) return;
+    if (!meeting.canManageMeeting) return;
     if (
       !window.confirm(
         t(
@@ -842,7 +834,6 @@ export function OneOnOneWorkspace({
 
   async function submitPlan(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (readOnlyPreview) return;
     setBusy(true);
     const form = new FormData(event.currentTarget);
     try {
@@ -877,7 +868,7 @@ export function OneOnOneWorkspace({
 
   async function submitPlanCorrection(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!editingPlan || readOnlyPreview) return;
+    if (!editingPlan) return;
     setBusy(true);
     const form = new FormData(event.currentTarget);
     try {
@@ -911,7 +902,6 @@ export function OneOnOneWorkspace({
 
   async function submitRule(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (readOnlyPreview) return;
     const form = new FormData(event.currentTarget);
     const response = await fetch("/api/one-on-one", {
       method: "POST",
@@ -944,7 +934,6 @@ export function OneOnOneWorkspace({
           "Due-by dates, recorded conversations and private/shared feedback.",
         )}
         actions={
-          !readOnlyPreview &&
           people.length > 0 && (
             <Button variant="primary" onClick={() => openPlanDialog()}>
               <Plus size={16} /> {t("Set up one-on-one")}
@@ -981,7 +970,7 @@ export function OneOnOneWorkspace({
         </button>
       </section>
 
-      {canManageHr && !readOnlyPreview && (
+      {canManageHr && (
         <section className="panel one-on-one-rules">
           <header className="one-on-one-rules-heading">
             <div>
@@ -1411,7 +1400,7 @@ export function OneOnOneWorkspace({
                     <option value="newest">{t("Newest first")}</option>
                     <option value="oldest">{t("Oldest first")}</option>
                   </select>
-                  {selectedEmployee.canManage && !readOnlyPreview && (
+                  {selectedEmployee.canManage && (
                     <Button
                       variant="primary"
                       onClick={() => openNewMeeting(selectedEmployee.id)}
@@ -1512,7 +1501,7 @@ export function OneOnOneWorkspace({
                         )}
                       </section>
                     ))}
-                    {meeting.canManageMeeting && !readOnlyPreview && (
+                    {meeting.canManageMeeting && (
                       <div className="one-on-one-card-actions">
                         <Button
                           variant="secondary"
@@ -1543,7 +1532,7 @@ export function OneOnOneWorkspace({
         </section>
       )}
 
-      {planOpen && !readOnlyPreview && (
+      {planOpen && (
         <DialogBackdrop
           onClose={() => {
             setPlanOpen(false);
@@ -1595,7 +1584,7 @@ export function OneOnOneWorkspace({
         </DialogBackdrop>
       )}
 
-      {editingPlan && !readOnlyPreview && (
+      {editingPlan && (
         <DialogBackdrop onClose={() => setEditingPlan(null)}>
           <form
             className="dialog compact-dialog form-grid"
@@ -1638,7 +1627,7 @@ export function OneOnOneWorkspace({
         </DialogBackdrop>
       )}
 
-      {meetingDialogOpen && !readOnlyPreview && activeMeetingEmployee && (
+      {meetingDialogOpen && activeMeetingEmployee && (
         <DialogBackdrop onClose={resetMeetingDialog}>
           <form
             ref={meetingFormRef}

@@ -31,6 +31,7 @@ export async function PATCH(
     return Response.json({ error: "Project not found." }, { status: 404 });
   await db.insert(auditEvents).values({
     actorEmail: user.email,
+    impersonatorEmail: user.previewActorEmail ?? null,
     action: "update",
     entityType: "time_project",
     entityId: String(id),

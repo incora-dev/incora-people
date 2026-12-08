@@ -26,12 +26,10 @@ export function EmployeeCompensation({
   employeeId,
   initialItems,
   canEdit,
-  canReveal = true,
 }: {
   employeeId: number;
   initialItems: CompensationListItem[];
   canEdit: boolean;
-  canReveal?: boolean;
 }) {
   const { t, locale } = useI18n();
   const [items, setItems] = useState(initialItems);
@@ -224,18 +222,14 @@ export function EmployeeCompensation({
             "Amount",
             <>
               <strong>{amount}</strong>
-              {canReveal && (
-                <Button
-                  type="button"
-                  variant="icon"
-                  aria-label={t(
-                    visibleAmount ? "Hide amount" : "Reveal amount",
-                  )}
-                  onClick={() => void reveal(item.id)}
-                >
-                  {visibleAmount ? <EyeOff size={17} /> : <Eye size={17} />}
-                </Button>
-              )}
+              <Button
+                type="button"
+                variant="icon"
+                aria-label={t(visibleAmount ? "Hide amount" : "Reveal amount")}
+                onClick={() => void reveal(item.id)}
+              >
+                {visibleAmount ? <EyeOff size={17} /> : <Eye size={17} />}
+              </Button>
             </>,
             "compensation-amount",
           );
@@ -276,7 +270,7 @@ export function EmployeeCompensation({
           ),
       },
     ];
-  }, [canReveal, kind, locale, reveal, revealed, t]);
+  }, [kind, locale, reveal, revealed, t]);
   return (
     <article className="panel profile-compensation-card">
       <ProfileCardHeading

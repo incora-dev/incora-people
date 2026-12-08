@@ -84,7 +84,11 @@ import { EmployeeProfileTabs } from "@/components/EmployeeProfileTabs";
 import { getCompensationList } from "@/modules/compensation/queries";
 import { getEmployeeInvitationSummary } from "@/modules/invitations/queries";
 import { getDateContext } from "@/modules/shared/date";
-import { isEligiblePreviewTarget } from "@/modules/view-as/policy";
+import {
+  canPreviewTargetRole,
+  isEligiblePreviewActor,
+  isEligiblePreviewTarget,
+} from "@/modules/view-as/policy";
 import {
   canReadEmployeeSensitiveData,
   canReadEmployeePrivateDetails,
@@ -114,7 +118,7 @@ export default async function EmployeeProfile({
   );
   if (!employee) notFound();
   const isPreview = user.isPreview === true;
-  const canEditEmployee = access.managePeople && !isPreview;
+  const canEditEmployee = access.managePeople;
   const isSelf = user.employeeId === employee.id;
   const isDirectManager = user.employeeId === employee.managerId;
   if (
@@ -184,32 +188,20 @@ export default async function EmployeeProfile({
       ? getEmployeeTermination(employee.id)
       : Promise.resolve([]),
     canViewSensitive ? getCompensationList(employee.id) : Promise.resolve([]),
-    user.role === "super_admin"
+    isEligiblePreviewActor(user)
       ? getEmployeeAccountAccess(employee.id)
       : Promise.resolve(null),
-    access.managePeople && !isPreview
+    access.managePeople
       ? getEmployeeInvitationSummary(employee.id)
       : Promise.resolve(null),
     hasCompanyAssetsAccess(user),
   ]);
-  const visibleRelationships = isPreview
-    ? {
-        manager: relationships.manager
-          ? { ...relationships.manager, photoFileId: null }
-          : null,
-        directReports: relationships.directReports.map((person) => ({
-          ...person,
-          photoFileId: null,
-        })),
-        teammates: relationships.teammates.map((person) => ({
-          ...person,
-          photoFileId: null,
-        })),
-      }
-    : relationships;
   const canViewAsEmployee = Boolean(
-    user.role === "super_admin" &&
+    !isPreview &&
+    isEligiblePreviewActor(user) &&
     accountAccess &&
+    accountAccess.userId !== user.userId &&
+    canPreviewTargetRole(user.role, accountAccess.role) &&
     accountAccess.linkedAccountCount === 1 &&
     isEligiblePreviewTarget({
       userId: accountAccess.userId,
@@ -293,9 +285,9 @@ export default async function EmployeeProfile({
         employeeId={employee.id}
         firstName={employee.firstName}
         lastName={employee.lastName}
-        photo={isPreview ? null : profileMedia.photo}
-        cover={isPreview ? null : profileMedia.cover}
-        canEdit={!isPreview && (access.managePeople || isSelf)}
+        photo={profileMedia.photo}
+        cover={profileMedia.cover}
+        canEdit={access.managePeople || isSelf}
       >
         <div className="profile-title">
           <Chip status={employee.status}>
@@ -313,48 +305,46 @@ export default async function EmployeeProfile({
           </p>
         </div>
         <div className="profile-hero-actions-column">
-          {!isPreview && (
-            <EmployeeProfileActions
-              key={employee.id}
-              employee={{
-                id: employee.id,
-                email: employee.email,
-                firstName: employee.firstName,
-                lastName: employee.lastName,
-              }}
-              editableEmployee={canEditEmployee ? employeeEditDto : undefined}
-              privateDetails={
-                access.viewSensitiveData ? privateDetails : undefined
-              }
-              canEditSensitive={access.viewSensitiveData}
-              managerOptions={managerOptions}
-              orgUnits={orgUnits}
-              referenceValues={referenceValues}
-              technologies={profileRecords
-                .filter((record) => record.kind === "skill")
-                .map((record) => record.title)}
-              canTerminate={
-                user.role === "super_admin" && employee.status !== "inactive"
-              }
-              terminationReasons={terminationReasons}
-              accountAccess={
-                accountAccess
-                  ? {
-                      userId: accountAccess.userId,
-                      enabled: accountAccess.enabled,
-                    }
-                  : null
-              }
-              canManageAccountAccess={
-                user.role === "super_admin" && access.manageSettings
-              }
-              canManageInvitations={access.managePeople && !isPreview}
-              invitationSummary={invitationSummary}
-              canExportCsv={hasOrganizationScope(user)}
-              canViewAsEmployee={canViewAsEmployee}
-              canDeleteEmployee={user.role === "super_admin"}
-            />
-          )}
+          <EmployeeProfileActions
+            key={employee.id}
+            employee={{
+              id: employee.id,
+              email: employee.email,
+              firstName: employee.firstName,
+              lastName: employee.lastName,
+            }}
+            editableEmployee={canEditEmployee ? employeeEditDto : undefined}
+            privateDetails={
+              access.viewSensitiveData ? privateDetails : undefined
+            }
+            canEditSensitive={access.viewSensitiveData}
+            managerOptions={managerOptions}
+            orgUnits={orgUnits}
+            referenceValues={referenceValues}
+            technologies={profileRecords
+              .filter((record) => record.kind === "skill")
+              .map((record) => record.title)}
+            canTerminate={
+              user.role === "super_admin" && employee.status !== "inactive"
+            }
+            terminationReasons={terminationReasons}
+            accountAccess={
+              accountAccess
+                ? {
+                    userId: accountAccess.userId,
+                    enabled: accountAccess.enabled,
+                  }
+                : null
+            }
+            canManageAccountAccess={
+              user.role === "super_admin" && access.manageSettings
+            }
+            canManageInvitations={access.managePeople}
+            invitationSummary={invitationSummary}
+            canExportCsv={hasOrganizationScope(user)}
+            canViewAsEmployee={canViewAsEmployee}
+            canDeleteEmployee={user.role === "super_admin"}
+          />
         </div>
       </EmployeeProfileMedia>
 
@@ -523,7 +513,6 @@ export default async function EmployeeProfile({
                     initialRecords={profileRecords}
                     canEdit={canEditEmployee}
                     technologyOptions={referenceValues}
-                    readOnlyPreview={isPreview}
                     personalLayout
                     visibleKinds={["emergency_contact"]}
                     cardTitle="Contacts"
@@ -555,7 +544,6 @@ export default async function EmployeeProfile({
                     initialRecords={profileRecords}
                     canEdit={canEditEmployee}
                     technologyOptions={referenceValues}
-                    readOnlyPreview={isPreview}
                     personalLayout
                     visibleKinds={["skill"]}
                   />
@@ -564,7 +552,6 @@ export default async function EmployeeProfile({
                     initialRecords={profileRecords}
                     canEdit={canEditEmployee}
                     technologyOptions={referenceValues}
-                    readOnlyPreview={isPreview}
                     personalLayout
                     visibleKinds={["education"]}
                   />
@@ -573,7 +560,6 @@ export default async function EmployeeProfile({
                     initialRecords={profileRecords}
                     canEdit={canEditEmployee}
                     technologyOptions={referenceValues}
-                    readOnlyPreview={isPreview}
                     personalLayout
                     visibleKinds={["certification"]}
                   />
@@ -640,23 +626,19 @@ export default async function EmployeeProfile({
                   <RelationshipCard
                     title={t("Manager")}
                     emoji="👤"
-                    items={
-                      visibleRelationships.manager
-                        ? [visibleRelationships.manager]
-                        : []
-                    }
+                    items={relationships.manager ? [relationships.manager] : []}
                     empty={t("No manager assigned.")}
                   />
                   <RelationshipCard
                     title={t("Direct reports")}
                     emoji="👥"
-                    items={visibleRelationships.directReports}
+                    items={relationships.directReports}
                     empty={t("No direct reports.")}
                   />
                   <article className="panel profile-primary-panel">
                     <ProfileCardHeading title={t("Teams")} emoji="👥" />
                     <RelationshipList
-                      items={visibleRelationships.teammates}
+                      items={relationships.teammates}
                       empty={t("No active teammates.")}
                     />
                   </article>
@@ -742,8 +724,8 @@ export default async function EmployeeProfile({
                         icon={<Network />}
                         label={t("Manager")}
                         value={
-                          visibleRelationships.manager
-                            ? `${visibleRelationships.manager.firstName} ${visibleRelationships.manager.lastName}`
+                          relationships.manager
+                            ? `${relationships.manager.firstName} ${relationships.manager.lastName}`
                             : t("Not assigned")
                         }
                       />
@@ -951,7 +933,6 @@ export default async function EmployeeProfile({
                       employeeId={employee.id}
                       initialItems={compensationItems}
                       canEdit={canEditEmployee && access.viewSensitiveData}
-                      canReveal={!isPreview}
                     />
                   ),
                 },
@@ -972,7 +953,6 @@ export default async function EmployeeProfile({
                 canAdjust={canManageLeaveRecords(user, access)}
                 canReview={
                   !isSelf &&
-                  !isPreview &&
                   access.approveLeave &&
                   // Mirrors the review API: managers act on direct reports only.
                   (user.role !== "manager" || isDirectManager)
@@ -994,10 +974,9 @@ export default async function EmployeeProfile({
                       employeeId={employee.id}
                       initialDocuments={documents}
                       initialFolders={documentFolders}
-                      canUpload={!isPreview && (access.managePeople || isSelf)}
-                      canDelete={!isPreview && access.managePeople}
-                      canManageFolders={!isPreview && access.managePeople}
-                      readOnlyPreview={isPreview}
+                      canUpload={access.managePeople || isSelf}
+                      canDelete={access.managePeople}
+                      canManageFolders={access.managePeople}
                     />
                   ),
                 },
@@ -1062,7 +1041,6 @@ export default async function EmployeeProfile({
                   initialRecords={profileRecords}
                   canEdit={canEditEmployee}
                   technologyOptions={referenceValues}
-                  readOnlyPreview={isPreview}
                   visibleKinds={["dependent", "experience"]}
                 />
               </div>

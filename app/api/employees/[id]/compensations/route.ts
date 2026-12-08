@@ -107,6 +107,7 @@ export async function POST(
     }
     await db.insert(auditEvents).values({
       actorEmail: user.email,
+      impersonatorEmail: user.previewActorEmail ?? null,
       action: "employee.compensation_created",
       entityType: "employee_compensation",
       entityId: String(compensationId),

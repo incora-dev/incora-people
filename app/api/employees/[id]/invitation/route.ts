@@ -84,7 +84,7 @@ export async function POST(
 
 async function requireInvitationManagement(actor: CurrentUser) {
   const access = await getAccessPolicy(actor);
-  if (actor.isPreview || !actor.userId || !access.managePeople) {
+  if (!actor.userId || !access.managePeople) {
     return Response.json(
       { error: "HR administrator access is required." },
       { status: 403 },

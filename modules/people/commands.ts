@@ -127,10 +127,11 @@ export async function createEmployee(
       ),
       d1
         .prepare(
-          "INSERT INTO audit_events (actor_email,action,entity_type,entity_id,details) SELECT ?,'employee.created','employee',CAST(id AS TEXT),? FROM employees WHERE email=?",
+          "INSERT INTO audit_events (actor_email, impersonator_email,action,entity_type,entity_id,details) SELECT ?, ?,'employee.created','employee',CAST(id AS TEXT),? FROM employees WHERE email=?",
         )
         .bind(
           actor.email,
+          actor.previewActorEmail ?? null,
           `${input.firstName} ${input.lastName} joined ${references.canonical.department}`,
           normalizedEmail,
         ),

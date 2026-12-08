@@ -135,8 +135,8 @@ export async function createReimbursement(
     d1
       .prepare(
         `INSERT INTO audit_events
-           (actor_email, action, entity_type, entity_id, details)
-         SELECT ?, 'reimbursement.requested', 'reimbursement_request',
+           (actor_email, impersonator_email, action, entity_type, entity_id, details)
+         SELECT ?, ?, 'reimbursement.requested', 'reimbursement_request',
                 CAST(id AS TEXT), ?
          FROM reimbursement_requests
          WHERE employee_id=? AND idempotency_key=?
@@ -144,6 +144,7 @@ export async function createReimbursement(
       )
       .bind(
         user.email,
+        user.previewActorEmail ?? null,
         `${input.category}: ${money(amountCents, policy.currency)}`,
         user.employeeId,
         commandKey,

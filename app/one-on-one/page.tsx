@@ -10,8 +10,7 @@ export default async function OneOnOnePage() {
   return (
     <OneOnOneWorkspace
       {...await getOneOnOneWorkspace(user, access)}
-      canManageHr={access.managePeople && !user.isPreview}
-      readOnlyPreview={user.isPreview === true}
+      canManageHr={access.managePeople}
     />
   );
 }

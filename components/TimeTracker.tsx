@@ -60,7 +60,6 @@ export function TimeTracker({
   periodLocked,
   holidayDates,
   projects,
-  readOnlyPreview = false,
 }: {
   openEntry: TimeEntry | undefined;
   openBreak: BreakEntry | undefined;
@@ -74,7 +73,6 @@ export function TimeTracker({
   periodLocked: boolean;
   holidayDates: string[];
   projects: TimeProject[];
-  readOnlyPreview?: boolean;
 }) {
   const { locale, t } = useI18n();
   const [activeEntry, setActiveEntry] = useState(openEntry);
@@ -200,7 +198,6 @@ export function TimeTracker({
   ]);
 
   async function toggle() {
-    if (readOnlyPreview) return;
     if (!activeEntry && !selectedWorkMode) {
       setMessage(t("Choose where you are working before starting."));
       return;
@@ -253,7 +250,6 @@ export function TimeTracker({
   }
 
   async function autofillToday() {
-    if (readOnlyPreview) return;
     setBusy(true);
     setMessage("");
     const response = await fetch("/api/time/autofill", {
@@ -282,7 +278,6 @@ export function TimeTracker({
   }
 
   async function toggleBreak() {
-    if (readOnlyPreview) return;
     setBreakBusy(true);
     setMessage("");
     const response = await fetch("/api/time/break/toggle", {
@@ -335,25 +330,21 @@ export function TimeTracker({
             <h2>{t("Monthly summary")}</h2>
           </div>
           <div className="page-actions">
-            {!readOnlyPreview && (
-              <LinkButton native variant="ghost" href="/api/time/export">
-                <Download size={15} /> {t("Export")}
-              </LinkButton>
-            )}
-            {!readOnlyPreview && (
-              <Button
-                variant="primary"
-                id="manual"
-                onClick={() => {
-                  setManualDate(date.today);
-                  setManualOpen(true);
-                }}
-                disabled={periodLocked}
-              >
-                <Plus size={15} /> {t("Add time")}
-              </Button>
-            )}
-            {!readOnlyPreview && !activeEntry && !periodLocked && (
+            <LinkButton native variant="ghost" href="/api/time/export">
+              <Download size={15} /> {t("Export")}
+            </LinkButton>
+            <Button
+              variant="primary"
+              id="manual"
+              onClick={() => {
+                setManualDate(date.today);
+                setManualOpen(true);
+              }}
+              disabled={periodLocked}
+            >
+              <Plus size={15} /> {t("Add time")}
+            </Button>
+            {!activeEntry && !periodLocked && (
               <Button
                 variant="ghost"
                 onClick={autofillToday}
@@ -463,7 +454,7 @@ export function TimeTracker({
             ? `${t("Started today at")} ${formatTimeInZone(activeEntry.clockIn, timeZone)}`
             : t("Start when you begin your workday.")}
         </p>
-        {!readOnlyPreview && !activeEntry && (
+        {!activeEntry && (
           <div className="time-work-mode-picker">
             <span>{t("Where are you working?")}</span>
             <SegmentedControl
@@ -505,20 +496,16 @@ export function TimeTracker({
             {formatTimeInZone(activeBreak.startedAt, timeZone)}
           </span>
         )}
-        {!readOnlyPreview && (
-          <Button
-            variant={activeEntry ? "danger" : "primary"}
-            className="clock-button"
-            onClick={toggle}
-            disabled={
-              busy || periodLocked || (!activeEntry && !selectedWorkMode)
-            }
-          >
-            {activeEntry ? <LogOut size={18} /> : <LogIn size={18} />}
-            {busy ? t("Saving…") : activeEntry ? t("Clock out") : t("Clock in")}
-          </Button>
-        )}
-        {!readOnlyPreview && !activeEntry && projects.length > 0 && (
+        <Button
+          variant={activeEntry ? "danger" : "primary"}
+          className="clock-button"
+          onClick={toggle}
+          disabled={busy || periodLocked || (!activeEntry && !selectedWorkMode)}
+        >
+          {activeEntry ? <LogOut size={18} /> : <LogIn size={18} />}
+          {busy ? t("Saving…") : activeEntry ? t("Clock out") : t("Clock in")}
+        </Button>
+        {!activeEntry && projects.length > 0 && (
           <label className="time-project-picker">
             {t("Project")}
             <select
@@ -538,7 +525,7 @@ export function TimeTracker({
             </select>
           </label>
         )}
-        {!readOnlyPreview && activeEntry && (
+        {activeEntry && (
           <Button
             variant="ghost"
             className="clock-button"
@@ -560,11 +547,7 @@ export function TimeTracker({
         )}
       </article>
 
-      <ScheduleCard
-        schedule={schedule}
-        onSaved={setSchedule}
-        readOnlyPreview={readOnlyPreview}
-      />
+      <ScheduleCard schedule={schedule} onSaved={setSchedule} />
       {selectedDate && (
         <DayEntriesDialog
           date={selectedDate}
@@ -573,7 +556,6 @@ export function TimeTracker({
           )}
           projects={projects}
           timeZone={timeZone}
-          readOnlyPreview={readOnlyPreview}
           onClose={() => setSelectedDate(null)}
           onUpdated={(updated) =>
             setHistory((items) =>
@@ -587,7 +569,7 @@ export function TimeTracker({
           }}
         />
       )}
-      {manualOpen && !readOnlyPreview && (
+      {manualOpen && (
         <ManualEntryDialog
           today={manualDate ?? date.today}
           projects={projects}

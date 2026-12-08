@@ -213,6 +213,7 @@ export async function PATCH(
     .insert(auditEvents)
     .values({
       actorEmail: user.email,
+      impersonatorEmail: user.previewActorEmail ?? null,
       action: "organization.unit_updated",
       entityType: "org_unit",
       entityId: String(unitId),

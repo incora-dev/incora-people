@@ -1,4 +1,4 @@
-import { getGoogleSessionIdentity } from "@/lib/google-auth";
+import { getPreviewSessionOwner } from "@/lib/auth";
 import {
   endEmployeePreview,
   PreviewCommandError,
@@ -15,7 +15,7 @@ export async function POST(request: Request) {
       { status: 403, headers: noStore },
     );
   }
-  const identity = await getGoogleSessionIdentity();
+  const identity = await getPreviewSessionOwner();
   if (!identity) {
     return Response.json(
       { error: "The original administrator session is no longer valid." },
@@ -36,7 +36,7 @@ export async function POST(request: Request) {
       );
     }
     return Response.json(
-      { error: "Could not exit employee preview." },
+      { error: "Could not return to your account." },
       { status: 500, headers: noStore },
     );
   }

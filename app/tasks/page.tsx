@@ -10,11 +10,5 @@ export default async function TasksPage() {
   const user = await getCurrentUser();
   const access = await getAccessPolicy(user);
   const data = await getTaskWorkspaceData(user, access);
-  return (
-    <TaskWorkspace
-      {...data}
-      canCreate={data.canCreate && !user.isPreview}
-      readOnlyPreview={user.isPreview === true}
-    />
-  );
+  return <TaskWorkspace {...data} canCreate={data.canCreate} />;
 }

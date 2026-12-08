@@ -150,10 +150,11 @@ export async function POST(
     await d1.batch([
       d1
         .prepare(
-          "INSERT INTO audit_events (actor_email, action, entity_type, entity_id, details) SELECT ?, 'employee.profile_record_created', 'employee', ?, ? WHERE EXISTS (SELECT 1 FROM employee_profile_records WHERE id=?)",
+          "INSERT INTO audit_events (actor_email, impersonator_email, action, entity_type, entity_id, details) SELECT ?, ?, 'employee.profile_record_created', 'employee', ?, ? WHERE EXISTS (SELECT 1 FROM employee_profile_records WHERE id=?)",
         )
         .bind(
           user.email,
+          user.previewActorEmail ?? null,
           String(employeeId),
           `${input.kind}: ${input.title}`,
           record.id,
@@ -242,9 +243,14 @@ export async function DELETE(
       .bind(recordId, employeeId),
     d1
       .prepare(
-        "INSERT INTO audit_events (actor_email, action, entity_type, entity_id, details) SELECT ?, 'employee.profile_record_deleted', 'employee', ?, ? WHERE changes() > 0",
+        "INSERT INTO audit_events (actor_email, impersonator_email, action, entity_type, entity_id, details) SELECT ?, ?, 'employee.profile_record_deleted', 'employee', ?, ? WHERE changes() > 0",
       )
-      .bind(user.email, String(employeeId), `${record.kind}: ${record.title}`),
+      .bind(
+        user.email,
+        user.previewActorEmail ?? null,
+        String(employeeId),
+        `${record.kind}: ${record.title}`,
+      ),
   ]);
   if (!deleteResult?.results?.length)
     return Response.json({ error: "Record not found." }, { status: 404 });
@@ -410,10 +416,11 @@ export async function PATCH(
         ),
       d1
         .prepare(
-          "INSERT INTO audit_events (actor_email, action, entity_type, entity_id, details) SELECT ?, 'employee.profile_record_updated', 'employee', ?, ? WHERE changes() > 0",
+          "INSERT INTO audit_events (actor_email, impersonator_email, action, entity_type, entity_id, details) SELECT ?, ?, 'employee.profile_record_updated', 'employee', ?, ? WHERE changes() > 0",
         )
         .bind(
           user.email,
+          user.previewActorEmail ?? null,
           String(employeeId),
           `${input.kind}: ${nextRecord.title}`,
         ),

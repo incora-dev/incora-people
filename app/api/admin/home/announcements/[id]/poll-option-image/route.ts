@@ -123,6 +123,7 @@ export async function POST(
       .insert(auditEvents)
       .values({
         actorEmail: user.email,
+        impersonatorEmail: user.previewActorEmail ?? null,
         action: "announcement.poll_option_image_uploaded",
         entityType: "announcement",
         entityId: String(announcementId),

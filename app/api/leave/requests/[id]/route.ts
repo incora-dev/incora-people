@@ -2,6 +2,7 @@ import { eq } from "drizzle-orm";
 import { getD1, getDb } from "@/db";
 import { employees, leaveRequests, leaveTypes } from "@/db/schema";
 import { getAccessPolicy, getCurrentUser } from "@/lib/auth";
+import { isOwnRecord } from "@/modules/view-as/policy";
 import { reviewLeaveRequestSchema } from "@/modules/leave/contracts";
 import {
   canCreateLeaveRequestFor,
@@ -68,7 +69,7 @@ export async function PATCH(
       );
     }
   } else {
-    if (user.employeeId === leave.employeeId) {
+    if (isOwnRecord(user, leave.employeeId)) {
       return Response.json(
         { error: "You cannot review your own leave request." },
         { status: 403 },
@@ -108,10 +109,11 @@ export async function PATCH(
       .bind(action, reviewerEmail, note, reviewedAt, requestId, leave.status),
     d1
       .prepare(
-        "INSERT INTO audit_events(actor_email, action, entity_type, entity_id, details) SELECT ?, ?, 'leave_request', ?, ? WHERE EXISTS (SELECT 1 FROM leave_requests WHERE id=? AND status=? AND reviewed_at=?)",
+        "INSERT INTO audit_events(actor_email, impersonator_email, action, entity_type, entity_id, details) SELECT ?, ?, ?, 'leave_request', ?, ? WHERE EXISTS (SELECT 1 FROM leave_requests WHERE id=? AND status=? AND reviewed_at=?)",
       )
       .bind(
         user.email,
+        user.previewActorEmail ?? null,
         `leave.${action}`,
         String(requestId),
         `${leave.typeName}: ${leave.startDate}–${leave.endDate}`,
@@ -204,12 +206,13 @@ export async function DELETE(
       .bind(requestId, requestId),
     d1
       .prepare(
-        `INSERT INTO audit_events(actor_email, action, entity_type, entity_id, details)
-         SELECT ?, 'leave.deleted', 'leave_request', ?, ?
+        `INSERT INTO audit_events(actor_email, impersonator_email, action, entity_type, entity_id, details)
+         SELECT ?, ?, 'leave.deleted', 'leave_request', ?, ?
          WHERE NOT EXISTS (SELECT 1 FROM leave_requests WHERE id=?)`,
       )
       .bind(
         user.email,
+        user.previewActorEmail ?? null,
         String(requestId),
         `${leave.typeName}: ${leave.startDate}–${leave.endDate} (${leave.status}, ${leave.employeeEmail})`,
         requestId,

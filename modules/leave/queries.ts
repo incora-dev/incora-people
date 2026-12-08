@@ -130,6 +130,7 @@ export async function getLeaveOverview(
             // A person must never be offered their own request as an
             // approval task, even when their role can review the organization.
             ne(leaveRequests.employeeId, user.employeeId ?? -1),
+            ne(leaveRequests.employeeId, user.previewActorEmployeeId ?? -1),
           ),
         )
         .orderBy(leaveRequests.startDate)
@@ -139,6 +140,8 @@ export async function getLeaveOverview(
             and(
               eq(leaveRequests.status, "pending"),
               eq(employees.managerId, user.employeeId ?? -1),
+              // Nor to an administrator signed in as their manager.
+              ne(leaveRequests.employeeId, user.previewActorEmployeeId ?? -1),
             ),
           )
           .orderBy(leaveRequests.startDate)

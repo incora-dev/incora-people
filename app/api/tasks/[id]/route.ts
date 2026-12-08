@@ -54,6 +54,7 @@ export async function PATCH(
     .returning();
   await db.insert(auditEvents).values({
     actorEmail: user.email,
+    impersonatorEmail: user.previewActorEmail ?? null,
     action: `task.${parsed.data.status}`,
     entityType: "people_task",
     entityId: String(id),

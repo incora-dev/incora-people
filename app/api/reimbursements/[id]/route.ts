@@ -83,10 +83,11 @@ export async function PATCH(
         ),
       d1
         .prepare(
-          "INSERT INTO audit_events(actor_email, action, entity_type, entity_id, details) SELECT ?, ?, 'reimbursement_request', ?, ? WHERE EXISTS (SELECT 1 FROM reimbursement_requests WHERE id=? AND status=? AND reviewed_at=?)",
+          "INSERT INTO audit_events(actor_email, impersonator_email, action, entity_type, entity_id, details) SELECT ?, ?, ?, 'reimbursement_request', ?, ? WHERE EXISTS (SELECT 1 FROM reimbursement_requests WHERE id=? AND status=? AND reviewed_at=?)",
         )
         .bind(
           user.email,
+          user.previewActorEmail ?? null,
           `reimbursement.${action}`,
           String(requestId),
           `${expense.category}: ${expense.amountCents / 100} ${expense.currency}`,

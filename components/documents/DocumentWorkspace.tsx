@@ -24,12 +24,10 @@ export function DocumentWorkspace({
   folders: initialFolders,
   documents: initialDocuments,
   canManage,
-  readOnlyPreview = false,
 }: {
   folders: FolderRow[];
   documents: DocumentRow[];
   canManage: boolean;
-  readOnlyPreview?: boolean;
 }) {
   const { t } = useI18n();
   const [folders, setFolders] = useState(initialFolders);
@@ -68,8 +66,7 @@ export function DocumentWorkspace({
         title={t("Documents")}
         description={t("Shared policies, templates and company files.")}
         actions={
-          canManage &&
-          !readOnlyPreview && (
+          canManage && (
             <div className="button-row">
               <Button variant="ghost" onClick={() => setOpen("folder")}>
                 <Plus size={16} />
@@ -102,27 +99,19 @@ export function DocumentWorkspace({
                     <strong>{document.title}</strong>
                     <small>{document.originalName}</small>
                   </span>
-                  {!readOnlyPreview ? (
-                    <>
-                      <FilePreviewDialog
-                        fileId={document.fileId}
-                        name={document.originalName}
-                        contentType={document.contentType}
-                      />
-                      <LinkButton
-                        native
-                        variant="icon"
-                        href={`/api/files/${document.fileId}`}
-                        aria-label={`${t("Download")} ${document.originalName}`}
-                      >
-                        <Download size={15} />
-                      </LinkButton>
-                    </>
-                  ) : (
-                    <span className="muted document-preview-restricted">
-                      {t("File access is unavailable in employee preview.")}
-                    </span>
-                  )}
+                  <FilePreviewDialog
+                    fileId={document.fileId}
+                    name={document.originalName}
+                    contentType={document.contentType}
+                  />
+                  <LinkButton
+                    native
+                    variant="icon"
+                    href={`/api/files/${document.fileId}`}
+                    aria-label={`${t("Download")} ${document.originalName}`}
+                  >
+                    <Download size={15} />
+                  </LinkButton>
                 </div>
               ))}
             {!documents.some((document) => document.folderId === folder.id) && (

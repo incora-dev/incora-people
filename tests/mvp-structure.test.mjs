@@ -1322,24 +1322,21 @@ test("adds weekly review and direct day-by-day time editing", async () => {
 });
 
 test("adds advanced people filters, tenure and HR-only CSV export", async () => {
-  const [directory, advancedFilters, queries, exportRoute, profile] =
-    await Promise.all([
+  const [directory, filters, queries, exportRoute, profile] = await Promise.all(
+    [
       source("components/EmployeeDirectory.tsx"),
-      source("components/AdvancedEmployeeFilters.tsx"),
+      source("modules/people/filters.ts"),
       source("modules/people/queries.ts"),
       source("app/api/employees/export/route.ts"),
       source("app/employees/[id]/page.tsx"),
-    ]);
-  assert.match(directory, /includeTechnologies/);
-  assert.match(directory, /excludeTechnologies/);
-  assert.match(directory, /technologyMode/);
-  assert.match(directory, /tenureRanges/);
+    ],
+  );
+  assert.match(filters, /includeTechnology/);
+  assert.match(filters, /excludeTechnology/);
+  assert.match(filters, /tenureYears/);
+  assert.match(directory, /matchesPeopleFilters/);
   assert.match(directory, /lifecycleStatus/);
-  assert.match(directory, /probation/);
   assert.match(directory, /terminated/);
-  assert.match(advancedFilters, /ALL conditions/);
-  assert.match(advancedFilters, /exclude_any/);
-  assert.match(advancedFilters, /DialogBackdrop/);
   assert.match(queries, /group_concat/);
   assert.match(queries, /lifecycle_status/);
   assert.match(exportRoute, /hasOrganizationScope/);
@@ -1844,11 +1841,10 @@ test("uses the shared CountBadge for number badges", async () => {
 });
 
 test("keeps the next UI iteration localized, touch-friendly and semantically selected", async () => {
-  const [i18n, directory, filters, tasks, schedule, announcements, styles] =
+  const [i18n, directory, tasks, schedule, announcements, styles] =
     await Promise.all([
       source("lib/i18n.ts"),
       source("components/EmployeeDirectory.tsx"),
-      source("components/AdvancedEmployeeFilters.tsx"),
       source("components/tasks/TaskWorkspace.tsx"),
       source("components/time/ScheduleCard.tsx"),
       source("modules/announcements/content.ts"),
@@ -1870,7 +1866,7 @@ test("keeps the next UI iteration localized, touch-friendly and semantically sel
   assert.match(directory, /hideBelow: phone/);
   assert.match(directory, /formatCount/);
   // Selection is exposed by the shared controls: aria-checked / aria-selected.
-  assert.match(filters, /<SegmentedControl[^>]*?value=\{mode\}/s);
+  assert.match(directory, /<SegmentedControl[^>]*?value=\{lifecycleFilter\}/s);
   assert.match(tasks, /<Tabs[^>]*?value=\{filter\}/s);
   const [segmented, tabs] = await Promise.all([
     source("components/ui/SegmentedControl/SegmentedControl.tsx"),
@@ -1944,7 +1940,6 @@ test("People directory provides lifecycle and sorting controls without exposing 
     types,
     directory,
     directoryLogic,
-    advancedFilters,
     actions,
     profile,
     styles,
@@ -1955,7 +1950,6 @@ test("People directory provides lifecycle and sorting controls without exposing 
     source("modules/people/types.ts"),
     source("components/EmployeeDirectory.tsx"),
     source("modules/people/directory.ts"),
-    source("components/AdvancedEmployeeFilters.tsx"),
     source("components/EmployeeProfileActions.tsx"),
     source("app/employees/[id]/page.tsx"),
     source("app/globals.css"),
@@ -1991,7 +1985,7 @@ test("People directory provides lifecycle and sorting controls without exposing 
   );
   assert.match(
     directory,
-    /matchingQuickFilters\.filter\(isActiveDirectoryEmployee\)/,
+    /matchingEmployees\.filter\(isActiveDirectoryEmployee\)/,
   );
   assert.doesNotMatch(directory, /awaiting_invitation"\s*>/);
   assert.match(directory, /invitationFilterVisible && \(/);
@@ -2002,17 +1996,12 @@ test("People directory provides lifecycle and sorting controls without exposing 
   assert.match(directory, /<option value="not_sent">/);
   assert.match(directory, /"inactive",\s*"Inactive employees"/);
   assert.match(directory, /<SegmentedControl[^>]*?value=\{lifecycleFilter\}/s);
-  assert.match(directory, /setAdvancedIds\(null\)/);
-  assert.match(directory, /employmentCycleFilter/);
-  assert.match(directory, /employmentCycle:\s*employmentCycleFilter/);
-  assert.match(
-    directoryLogic,
-    /employee\.lifecycleStatus !== options\.employmentCycle/,
+  // The employment-cycle select and the "All" tab were removed (card #40).
+  assert.doesNotMatch(
+    directory,
+    /employmentCycle|"All stages"|"All employees"/,
   );
-  assert.match(directory, /value="working"/);
-  assert.match(directory, /value="probation"/);
-  assert.match(directory, /value="terminated"/);
-  assert.match(directory, /"All stages"/);
+  assert.doesNotMatch(directoryLogic, /employmentCycle/);
   assert.doesNotMatch(directory, /rehireEligible/);
   assert.match(
     profile,
@@ -2022,18 +2011,10 @@ test("People directory provides lifecycle and sorting controls without exposing 
   assert.match(profile, /label=\{t\("Lifecycle stage"\)\}/);
   assert.doesNotMatch(profile, /Employment periods|employment-period-list/);
   assert.match(profile, /label=\{t\("Eligible for rehire"\)\}/);
-  assert.match(advancedFilters, /Search filter types/);
-  for (const field of ["location", "employmentType", "email", "manager"]) {
-    assert.match(advancedFilters, new RegExp(`${field}:`));
-  }
 
   assert.match(styles, /.directory-discovery-controls/);
   assert.match(styles, /.directory-toolbar-actions/);
-  assert.match(styles, /.directory-filter-type-search input/);
-  assert.match(
-    styles,
-    /.filter-dropdown[\s\S]*max-height:[^;]+;[\s\S]*overflow-y:\s*auto/,
-  );
+  assert.match(styles, /\.people-active-filters/);
   assert.match(await source("components/ui/Chip/Chip.css"), /\.chip-warning/);
   assert.match(
     await source("components/ui/Chip/Chip.tsx"),
@@ -2090,10 +2071,6 @@ test("employment cycle is a canonical lifecycle stage, not numbered periods", as
   assert.match(schema, /export const employmentHistory = sqliteTable/);
   assert.match(schema, /export const employeeTerminations = sqliteTable/);
   assert.match(directory, /getEmployeeLifecycleStage/);
-  assert.match(
-    directory,
-    /employee\.lifecycleStatus !== options\.employmentCycle/,
-  );
   assert.match(profile, /label=\{t\("Lifecycle stage"\)\}/);
   assert.doesNotMatch(
     profile,

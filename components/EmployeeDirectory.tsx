@@ -1,6 +1,6 @@
 "use client";
 
-import { FormEvent, useMemo, useState } from "react";
+import { FormEvent, useMemo, useRef, useState } from "react";
 import {
   Building2,
   ChevronRight,
@@ -12,7 +12,6 @@ import {
   Plus,
   Search,
   Upload,
-  X,
 } from "lucide-react";
 import { useI18n } from "@/components/LocaleProvider";
 import {
@@ -26,7 +25,6 @@ import {
   DialogHeader,
 } from "@/components/ui/Dialog";
 import { DateField } from "@/components/ui/DateField";
-import { Checkbox } from "@/components/ui/Checkbox";
 import { Button } from "@/components/ui/Button";
 import { LinkButton } from "@/components/ui/LinkButton";
 import { Chip } from "@/components/ui/Chip";
@@ -36,14 +34,23 @@ import { Avatar } from "@/components/ui/Avatar";
 import { Field } from "@/components/ui/Field";
 import { FormError } from "@/components/ui/FormError";
 import type { EmployeeDirectoryItem } from "@/modules/people/types";
-import { AdvancedEmployeeFilters } from "@/components/AdvancedEmployeeFilters";
+import {
+  PeopleActiveFilters,
+  PeopleFilterMenu,
+} from "@/components/PeopleFilterMenu";
+import { useDismissibleLayer } from "@/components/ui/useDismissibleLayer";
+import {
+  matchesPeopleFilters,
+  type PeopleFilterGroup,
+  type PeopleFilterKey,
+  type PeopleFilters,
+} from "@/modules/people/filters";
 import { formatEmployeeTenure, tenureYears } from "@/modules/people/tenure";
 import {
   filterEmployeeDirectoryItems,
   isActiveDirectoryEmployee,
   isInactiveDirectoryEmployee,
   sortEmployeeDirectoryItems,
-  type EmployeeDirectoryCycleFilter,
   type EmployeeDirectorySort,
   type EmployeeDirectoryInvitationFilter,
   type EmployeeDirectoryLifecycleFilter,
@@ -59,12 +66,15 @@ export function EmployeeDirectory({
   showInvitationState = false,
   canCreate,
   canExport,
+  filterGroups,
   orgUnits,
   referenceValues,
   probationMonths,
   today,
 }: {
   employees: EmployeeDirectoryItem[];
+  /** The filters this role may use, built on the server. */
+  filterGroups: PeopleFilterGroup[];
   canViewInactive: boolean;
   /** People managers see the invitation state as its own column and filter. */
   showInvitationState?: boolean;
@@ -77,21 +87,19 @@ export function EmployeeDirectory({
 }) {
   const { locale, t } = useI18n();
   const [query, setQuery] = useState("");
-  const [department, setDepartment] = useState<string[]>([]);
-  const [position, setPosition] = useState<string[]>([]);
-  const [division, setDivision] = useState<string[]>([]);
-  const [team, setTeam] = useState<string[]>([]);
-  const [workMode, setWorkMode] = useState<string[]>([]);
-  const [levels, setLevels] = useState<string[]>([]);
-  const [tenureRanges, setTenureRanges] = useState<string[]>([]);
-  const [includeTechnologies, setIncludeTechnologies] = useState<string[]>([]);
-  const [excludeTechnologies, setExcludeTechnologies] = useState<string[]>([]);
-  const [technologyMode, setTechnologyMode] = useState<"all" | "any">("all");
-  const [quickFilterSearch, setQuickFilterSearch] = useState("");
+  const [selectedFilters, setFilters] = useState<PeopleFilters>({});
+  // Only filters this role may use apply, even if state outlives a role change.
+  const filters = useMemo(
+    () =>
+      Object.fromEntries(
+        Object.entries(selectedFilters).filter(([key]) =>
+          filterGroups.some((group) => group.key === key),
+        ),
+      ) as PeopleFilters,
+    [filterGroups, selectedFilters],
+  );
   const [lifecycleFilter, setLifecycleFilter] =
     useState<EmployeeDirectoryLifecycleFilter>("active");
-  const [employmentCycleFilter, setEmploymentCycleFilter] =
-    useState<EmployeeDirectoryCycleFilter>("all");
   const [invitationFilter, setInvitationFilter] =
     useState<EmployeeDirectoryInvitationFilter>("all");
   // One sort state for the column headers and the phone sort select.
@@ -100,109 +108,35 @@ export function EmployeeDirectory({
     direction: "asc",
   });
   const [filtersOpen, setFiltersOpen] = useState(false);
-  const [advancedOpen, setAdvancedOpen] = useState(false);
-  const [advancedIds, setAdvancedIds] = useState<number[] | null>(null);
-  const [advancedCount, setAdvancedCount] = useState(0);
+  const [filterMenuKey, setFilterMenuKey] = useState<PeopleFilterKey | null>(
+    null,
+  );
+  const filterMenuRef = useRef<HTMLDivElement>(null);
+  const filterButtonRef = useRef<HTMLButtonElement>(null);
+  function closeFilters() {
+    // Focus inside the closing menu would fall to the page start otherwise.
+    const focusInside = filterMenuRef.current?.contains(document.activeElement);
+    setFiltersOpen(false);
+    if (focusInside) filterButtonRef.current?.focus();
+  }
+  useDismissibleLayer(filtersOpen, filterMenuRef, closeFilters);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [importOpen, setImportOpen] = useState(false);
-  const departments = [...new Set(employees.map((item) => item.department))];
-  const positions = [...new Set(employees.map((item) => item.jobTitle))];
-  const divisions = [...new Set(employees.map((item) => item.division))];
-  const teams = [
-    ...new Set(employees.map((item) => item.team).filter(Boolean)),
-  ] as string[];
-  const workModes = ["office", "remote"];
-  const levelOptions = [
-    ...new Set(employees.map((item) => item.level).filter(Boolean)),
-  ] as string[];
-  const technologyOptions = [
-    ...new Set(
-      employees.flatMap((item) =>
-        (item.technologies ?? "")
-          .split(",")
-          .map((technology) => technology.trim())
-          .filter(Boolean),
-      ),
-    ),
-  ].sort((left, right) => left.localeCompare(right));
-  const filteredByOtherFacets = useMemo(() => {
-    return employees.filter((employee) => {
-      const matchesDepartment =
-        department.length === 0 || department.includes(employee.department);
-      const matchesPosition =
-        position.length === 0 || position.includes(employee.jobTitle);
-      const matchesDivision =
-        division.length === 0 || division.includes(employee.division);
-      const matchesTeam =
-        team.length === 0 ||
-        (employee.team ? team.includes(employee.team) : false);
-      const matchesWorkMode =
-        workMode.length === 0 || workMode.includes(employee.workMode);
-      const matchesLevel =
-        levels.length === 0 ||
-        (employee.level ? levels.includes(employee.level) : false);
-      const employeeTenureYears = tenureYears(employee, today);
-      const matchesTenure =
-        tenureRanges.length === 0 ||
-        tenureRanges.some((range) =>
-          matchesTenureRange(employeeTenureYears, range),
-        );
-      const employeeTechnologies = (employee.technologies ?? "")
-        .split(",")
-        .map((technology) => technology.trim().toLowerCase())
-        .filter(Boolean);
-      const requestedTechnologies = includeTechnologies.map((item) =>
-        item.toLowerCase(),
-      );
-      const matchesIncludedTechnologies =
-        requestedTechnologies.length === 0 ||
-        (technologyMode === "all"
-          ? requestedTechnologies.every((item) =>
-              employeeTechnologies.includes(item),
-            )
-          : requestedTechnologies.some((item) =>
-              employeeTechnologies.includes(item),
-            ));
-      const matchesExcludedTechnologies = excludeTechnologies.every(
-        (item) => !employeeTechnologies.includes(item.toLowerCase()),
-      );
-      return (
-        (advancedIds === null || advancedIds.includes(employee.id)) &&
-        matchesDepartment &&
-        matchesPosition &&
-        matchesDivision &&
-        matchesTeam &&
-        matchesWorkMode &&
-        matchesLevel &&
-        matchesTenure &&
-        matchesIncludedTechnologies &&
-        matchesExcludedTechnologies
-      );
-    });
-  }, [
-    department,
-    advancedIds,
-    division,
-    employees,
-    excludeTechnologies,
-    includeTechnologies,
-    levels,
-    position,
-    team,
-    technologyMode,
-    tenureRanges,
-    today,
-    workMode,
-  ]);
-  const matchingQuickFilters = useMemo(
+  const filteredEmployees = useMemo(
     () =>
-      filterEmployeeDirectoryItems(filteredByOtherFacets, {
+      employees.filter((employee) =>
+        matchesPeopleFilters(employee, filters, today),
+      ),
+    [employees, filters, today],
+  );
+  const matchingEmployees = useMemo(
+    () =>
+      filterEmployeeDirectoryItems(filteredEmployees, {
         query,
         lifecycle: "all",
-        employmentCycle: employmentCycleFilter,
         locale,
       }),
-    [employmentCycleFilter, filteredByOtherFacets, locale, query],
+    [filteredEmployees, locale, query],
   );
   // The invitation dropdown narrows only the "Inactive" tab.
   const invitationFilterVisible =
@@ -210,7 +144,7 @@ export function EmployeeDirectory({
   const visible = useMemo(
     () =>
       sortEmployeeDirectoryItems(
-        filterEmployeeDirectoryItems(matchingQuickFilters, {
+        filterEmployeeDirectoryItems(matchingEmployees, {
           lifecycle: lifecycleFilter,
           invitation: invitationFilterVisible ? invitationFilter : "all",
           locale,
@@ -225,100 +159,21 @@ export function EmployeeDirectory({
       invitationFilterVisible,
       lifecycleFilter,
       locale,
-      matchingQuickFilters,
+      matchingEmployees,
       today,
     ],
   );
   const statusCounts = useMemo(
     () => ({
-      active: matchingQuickFilters.filter(isActiveDirectoryEmployee).length,
-      inactive: matchingQuickFilters.filter(isInactiveDirectoryEmployee).length,
-      terminated: matchingQuickFilters.filter(
+      active: matchingEmployees.filter(isActiveDirectoryEmployee).length,
+      inactive: matchingEmployees.filter(isInactiveDirectoryEmployee).length,
+      terminated: matchingEmployees.filter(
         (employee) => employee.lifecycleStatus === "terminated",
       ).length,
-      all: matchingQuickFilters.length,
     }),
-    [matchingQuickFilters],
+    [matchingEmployees],
   );
-  const activeFilters =
-    advancedCount +
-    department.length +
-    position.length +
-    division.length +
-    team.length +
-    workMode.length +
-    levels.length +
-    tenureRanges.length +
-    includeTechnologies.length +
-    excludeTechnologies.length +
-    (lifecycleFilter !== "all" &&
-    (canViewInactive || lifecycleFilter !== "active")
-      ? 1
-      : 0) +
-    (employmentCycleFilter !== "all" ? 1 : 0) +
-    (invitationFilterVisible && invitationFilter !== "all" ? 1 : 0);
-  const searchFilterGroup = (
-    label: string,
-    options: string[],
-    format: (value: string) => string = (value) => value,
-  ) => {
-    const needle = quickFilterSearch
-      .trim()
-      .toLocaleLowerCase(locale === "uk" ? "uk-UA" : "en-GB");
-    if (!needle) return { visible: true, options };
-    const categoryMatches = t(label)
-      .toLocaleLowerCase(locale === "uk" ? "uk-UA" : "en-GB")
-      .includes(needle);
-    const filteredOptions = categoryMatches
-      ? options
-      : options.filter((value) =>
-          format(value)
-            .toLocaleLowerCase(locale === "uk" ? "uk-UA" : "en-GB")
-            .includes(needle),
-        );
-    return {
-      visible: categoryMatches || filteredOptions.length > 0,
-      options: filteredOptions,
-    };
-  };
-  const positionGroup = searchFilterGroup("Position", positions);
-  const departmentGroup = searchFilterGroup("Department", departments);
-  const divisionGroup = searchFilterGroup("Division", divisions);
-  const teamGroup = searchFilterGroup("Team", teams);
-  const workModeGroup = searchFilterGroup("Work mode", workModes, (value) =>
-    value === "remote" ? t("Remote") : t("In office"),
-  );
-  const levelGroup = searchFilterGroup("Level", levelOptions);
-  const tenureOptions = [
-    ["under-1", t("Under 1 year")],
-    ["1-3", t("1–3 years")],
-    ["3-5", t("3–5 years")],
-    ["5-plus", t("5+ years")],
-  ];
-  const tenureGroup = searchFilterGroup(
-    "Time at company",
-    tenureOptions.map(([value]) => value),
-    (value) => tenureOptions.find(([option]) => option === value)?.[1] ?? value,
-  );
-  const includeTechnologyGroup = searchFilterGroup(
-    "Technologies to include",
-    technologyOptions,
-  );
-  const excludeTechnologyGroup = searchFilterGroup(
-    "Technologies to exclude",
-    technologyOptions,
-  );
-  const hasFilterSearchResults = [
-    positionGroup,
-    departmentGroup,
-    divisionGroup,
-    teamGroup,
-    workModeGroup,
-    levelGroup,
-    tenureGroup,
-    includeTechnologyGroup,
-    excludeTechnologyGroup,
-  ].some((group) => group.visible);
+  const activeFilters = Object.keys(filters).length;
 
   // Same columns and breakpoints as the old layout: screens up to 1500px
   // show person, position, department, team and status; phones (up to
@@ -512,11 +367,7 @@ export function EmployeeDirectory({
   return (
     <section className="panel directory-panel">
       <div className="directory-toolbar">
-        <div
-          className={`directory-discovery-controls${
-            invitationFilterVisible ? " directory-discovery-controls-wide" : ""
-          }`}
-        >
+        <div className="directory-discovery-controls">
           <label className="field-search">
             <Search size={18} />
             <input
@@ -526,310 +377,98 @@ export function EmployeeDirectory({
               aria-label={t("Search people")}
             />
           </label>
-          <div className="dropdown-anchor">
+          <div className="dropdown-anchor" ref={filterMenuRef}>
             <Button
               type="button"
               variant="ghost"
+              ref={filterButtonRef}
               aria-expanded={filtersOpen}
-              onClick={() => setFiltersOpen((open) => !open)}
+              onClick={() => {
+                setFilterMenuKey(null);
+                setFiltersOpen((open) => !open);
+              }}
             >
               <Filter size={16} /> {t("Add filter")}
               {activeFilters > 0 && (
                 <span className="filter-count">{activeFilters}</span>
               )}
             </Button>
-            {advancedOpen && (
-              <AdvancedEmployeeFilters
-                employees={employees}
-                today={today}
-                onClose={() => setAdvancedOpen(false)}
-                onChange={(ids, count) => {
-                  setAdvancedIds(ids);
-                  setAdvancedCount(count);
-                }}
+            {filtersOpen && (
+              <PeopleFilterMenu
+                groups={filterGroups}
+                filters={filters}
+                initialKey={filterMenuKey}
+                onChange={setFilters}
+                onClose={closeFilters}
               />
             )}
-            {filtersOpen && (
-              <DialogBackdrop
-                className="filter-popover-layer"
-                confirmWhenDirty={false}
-                onClose={() => setFiltersOpen(false)}
-              >
-                <section
-                  className="dropdown-panel filter-dropdown"
-                  role="dialog"
-                  aria-modal="true"
-                  aria-label={t("Quick filters")}
-                >
-                  <div className="filter-dropdown-heading">
-                    <span>
-                      <strong>{t("Quick filters")}</strong>
-                      <small>{t("Choose one or several values.")}</small>
-                    </span>
-                    <Button
-                      variant="icon"
-                      type="button"
-                      onClick={() => setFiltersOpen(false)}
-                      aria-label={t("Close")}
-                    >
-                      <X size={17} />
-                    </Button>
-                  </div>
-                  <label className="directory-filter-type-search">
-                    <Search size={16} aria-hidden="true" />
-                    <input
-                      type="search"
-                      value={quickFilterSearch}
-                      onChange={(event) =>
-                        setQuickFilterSearch(event.target.value)
-                      }
-                      placeholder={t("Search filter types")}
-                      aria-label={t("Search filter types")}
-                    />
-                  </label>
-                  {positionGroup.visible && (
-                    <QuickFilterGroup
-                      label={t("Position")}
-                      options={positionGroup.options}
-                      values={position}
-                      onChange={setPosition}
-                    />
-                  )}
-                  {departmentGroup.visible && (
-                    <QuickFilterGroup
-                      label={t("Department")}
-                      options={departmentGroup.options}
-                      values={department}
-                      onChange={setDepartment}
-                    />
-                  )}
-                  {divisionGroup.visible && (
-                    <QuickFilterGroup
-                      label={t("Division")}
-                      options={divisionGroup.options}
-                      values={division}
-                      onChange={setDivision}
-                    />
-                  )}
-                  {teamGroup.visible && (
-                    <QuickFilterGroup
-                      label={t("Team")}
-                      options={teamGroup.options}
-                      values={team}
-                      onChange={setTeam}
-                    />
-                  )}
-                  {workModeGroup.visible && (
-                    <QuickFilterGroup
-                      label={t("Work mode")}
-                      options={workModeGroup.options}
-                      values={workMode}
-                      onChange={setWorkMode}
-                      format={(value) =>
-                        value === "remote" ? t("Remote") : t("In office")
-                      }
-                    />
-                  )}
-                  {levelGroup.visible && (
-                    <fieldset className="advanced-filter-group">
-                      <legend>{t("Level")}</legend>
-                      <div className="filter-checks">
-                        {levelGroup.options.map((item) => (
-                          <Checkbox
-                            key={item}
-                            checked={levels.includes(item)}
-                            onChange={() =>
-                              setLevels(toggleValue(levels, item))
-                            }
-                          >
-                            {item}
-                          </Checkbox>
-                        ))}
-                        {levelGroup.options.length === 0 && (
-                          <small>{t("No values")}</small>
-                        )}
-                      </div>
-                    </fieldset>
-                  )}
-                  {tenureGroup.visible && (
-                    <fieldset className="advanced-filter-group">
-                      <legend>{t("Time at company")}</legend>
-                      <div className="filter-checks">
-                        {tenureOptions
-                          .filter(([value]) =>
-                            tenureGroup.options.includes(value),
-                          )
-                          .map(([value, label]) => (
-                            <Checkbox
-                              key={value}
-                              checked={tenureRanges.includes(value)}
-                              onChange={() =>
-                                setTenureRanges(
-                                  toggleValue(tenureRanges, value),
-                                )
-                              }
-                            >
-                              {label}
-                            </Checkbox>
-                          ))}
-                      </div>
-                    </fieldset>
-                  )}
-                  {includeTechnologyGroup.visible && (
-                    <fieldset className="advanced-filter-group">
-                      <legend>{t("Technologies to include")}</legend>
-                      <SegmentedControl
-                        block
-                        className="filter-mode-switch"
-                        ariaLabel={t("Technologies to include")}
-                        value={technologyMode}
-                        onChange={setTechnologyMode}
-                        options={[
-                          { value: "all", label: t("Match all") },
-                          { value: "any", label: t("Match any") },
-                        ]}
-                      />
-                      <div className="filter-checks technology-checks">
-                        {includeTechnologyGroup.options.map((item) => (
-                          <Checkbox
-                            key={item}
-                            checked={includeTechnologies.includes(item)}
-                            disabled={excludeTechnologies.includes(item)}
-                            onChange={() =>
-                              setIncludeTechnologies(
-                                toggleValue(includeTechnologies, item),
-                              )
-                            }
-                          >
-                            {item}
-                          </Checkbox>
-                        ))}
-                      </div>
-                    </fieldset>
-                  )}
-                  {excludeTechnologyGroup.visible && (
-                    <fieldset className="advanced-filter-group">
-                      <legend>{t("Technologies to exclude")}</legend>
-                      <div className="filter-checks technology-checks">
-                        {excludeTechnologyGroup.options.map((item) => (
-                          <Checkbox
-                            key={item}
-                            checked={excludeTechnologies.includes(item)}
-                            disabled={includeTechnologies.includes(item)}
-                            onChange={() =>
-                              setExcludeTechnologies(
-                                toggleValue(excludeTechnologies, item),
-                              )
-                            }
-                          >
-                            {item}
-                          </Checkbox>
-                        ))}
-                      </div>
-                    </fieldset>
-                  )}
-                  {!hasFilterSearchResults && (
-                    <EmptyState>{t("No matching filters")}</EmptyState>
-                  )}
-                  <button
-                    className="dropdown-reset"
-                    type="button"
-                    onClick={() => {
-                      setQuery("");
-                      setQuickFilterSearch("");
-                      setDepartment([]);
-                      setPosition([]);
-                      setDivision([]);
-                      setTeam([]);
-                      setWorkMode([]);
-                      setLevels([]);
-                      setTenureRanges([]);
-                      setIncludeTechnologies([]);
-                      setExcludeTechnologies([]);
-                      setTechnologyMode("all");
-                      setAdvancedIds(null);
-                      setAdvancedCount(0);
-                      setLifecycleFilter("active");
-                      setEmploymentCycleFilter("all");
-                      setInvitationFilter("all");
-                    }}
-                  >
-                    {t("Reset filters")}
-                  </button>
-                  <Button
-                    variant="ghost"
-                    block
-                    type="button"
-                    onClick={() => {
-                      setFiltersOpen(false);
-                      setAdvancedOpen(true);
-                    }}
-                  >
-                    <Filter size={15} /> {t("Advanced filters")}
-                  </Button>
-                </section>
-              </DialogBackdrop>
-            )}
           </div>
-          <label className="directory-cycle-select">
-            <span>{t("Employment cycle")}</span>
-            <select
-              aria-label={t("Employment cycle filter")}
-              value={employmentCycleFilter}
-              onChange={(event) =>
-                setEmploymentCycleFilter(
-                  event.target.value as EmployeeDirectoryCycleFilter,
-                )
-              }
-            >
-              <option value="all">{t("All stages")}</option>
-              <option value="working">{t("Working")}</option>
-              <option value="probation">{t("Probation")}</option>
-              <option value="on_leave">{t("On leave")}</option>
-              {canViewInactive && (
-                <option value="terminated">{t("Terminated")}</option>
-              )}
-            </select>
-          </label>
-          <SegmentedControl
-            className="directory-quick-status"
-            ariaLabel={t("Employee status filter")}
-            value={lifecycleFilter}
-            onChange={(value) => {
-              setLifecycleFilter(value);
-              if (value !== "inactive") setInvitationFilter("all");
+          <PeopleActiveFilters
+            filters={filters}
+            onChange={setFilters}
+            onEdit={(key) => {
+              setFilterMenuKey(key);
+              setFiltersOpen(true);
             }}
-            options={(
-              [
-                ["active", "Active employees", statusCounts.active],
-                ...(showInvitationState
-                  ? ([
-                      ["inactive", "Inactive employees", statusCounts.inactive],
-                    ] as const)
-                  : []),
-                ...(canViewInactive
-                  ? ([
-                      [
-                        "terminated",
-                        "Terminated employees",
-                        statusCounts.terminated,
-                      ],
-                    ] as const)
-                  : []),
-                ["all", "All employees", statusCounts.all],
-              ] as const
-            ).map(([value, label, count]) => ({
-              value,
-              label: t(label),
-              count,
-            }))}
           />
+          {/* Employees and managers only see active people: no switch. */}
+          {(showInvitationState || canViewInactive) && (
+            <SegmentedControl
+              className="directory-quick-status"
+              ariaLabel={t("Employee status filter")}
+              value={lifecycleFilter}
+              onChange={(value) => {
+                setLifecycleFilter(value);
+                if (value !== "inactive") setInvitationFilter("all");
+              }}
+              options={(
+                [
+                  ["active", "Active employees", statusCounts.active],
+                  ...(showInvitationState
+                    ? ([
+                        [
+                          "inactive",
+                          "Inactive employees",
+                          statusCounts.inactive,
+                        ],
+                      ] as const)
+                    : []),
+                  ...(canViewInactive
+                    ? ([
+                        [
+                          "terminated",
+                          "Terminated employees",
+                          statusCounts.terminated,
+                        ],
+                      ] as const)
+                    : []),
+                ] as const
+              ).map(([value, label, count]) => ({
+                value,
+                label: t(label),
+                count,
+              }))}
+            />
+          )}
           {invitationFilterVisible && (
             <label className="directory-cycle-select directory-invitation-select">
               <span>{t("Invitation")}</span>
               <select
                 aria-label={t("Invitation status filter")}
                 value={invitationFilter}
+                // Chrome treats a clicked select as :focus-visible; mark mouse
+                // focus so the ring shows only for the keyboard, as on buttons.
+                onPointerDown={(event) =>
+                  event.currentTarget.parentElement?.setAttribute(
+                    "data-pointer",
+                    "",
+                  )
+                }
+                onBlur={(event) =>
+                  event.currentTarget.parentElement?.removeAttribute(
+                    "data-pointer",
+                  )
+                }
                 onChange={(event) =>
                   setInvitationFilter(
                     event.target.value as EmployeeDirectoryInvitationFilter,
@@ -871,31 +510,34 @@ export function EmployeeDirectory({
             </select>
           </label>
         </div>
-        <div className="directory-toolbar-actions">
-          {canExport && (
-            <LinkButton variant="ghost" href="/api/employees/export">
-              <Download size={16} /> {t("Export CSV")}
-            </LinkButton>
-          )}
-          {canCreate && (
-            <>
-              <Button
-                variant="ghost"
-                type="button"
-                onClick={() => setImportOpen(true)}
-              >
-                <Upload size={16} /> {t("Import CSV")}
-              </Button>
-              <Button
-                variant="primary"
-                type="button"
-                onClick={() => setDialogOpen(true)}
-              >
-                <Plus size={17} /> {t("Add person")}
-              </Button>
-            </>
-          )}
-        </div>
+        {/* No empty row (and its divider) for people without these actions. */}
+        {(canExport || canCreate) && (
+          <div className="directory-toolbar-actions">
+            {canExport && (
+              <LinkButton variant="ghost" href="/api/employees/export">
+                <Download size={16} /> {t("Export CSV")}
+              </LinkButton>
+            )}
+            {canCreate && (
+              <>
+                <Button
+                  variant="ghost"
+                  type="button"
+                  onClick={() => setImportOpen(true)}
+                >
+                  <Upload size={16} /> {t("Import CSV")}
+                </Button>
+                <Button
+                  variant="primary"
+                  type="button"
+                  onClick={() => setDialogOpen(true)}
+                >
+                  <Plus size={17} /> {t("Add person")}
+                </Button>
+              </>
+            )}
+          </div>
+        )}
       </div>
 
       <div className="directory-meta">
@@ -1063,55 +705,6 @@ function formatDate(value: string, locale: "uk" | "en") {
     month: "short",
     year: "numeric",
   }).format(new Date(`${value}T00:00:00`));
-}
-
-function matchesTenureRange(years: number, range: string) {
-  if (years < 0) return false;
-  if (range === "under-1") return years < 1;
-  if (range === "1-3") return years >= 1 && years < 3;
-  if (range === "3-5") return years >= 3 && years < 5;
-  return years >= 5;
-}
-
-function toggleValue(values: string[], value: string) {
-  return values.includes(value)
-    ? values.filter((item) => item !== value)
-    : [...values, value];
-}
-
-function QuickFilterGroup({
-  label,
-  options,
-  values,
-  onChange,
-  format = (value) => value,
-}: {
-  label: string;
-  options: string[];
-  values: string[];
-  onChange: (values: string[]) => void;
-  format?: (value: string) => string;
-}) {
-  return (
-    <details className="quick-filter-group">
-      <summary>
-        <span>{label}</span>
-        <em>{values.length || ""}</em>
-      </summary>
-      <div className="filter-checks">
-        {options.map((item) => (
-          <Checkbox
-            key={item}
-            checked={values.includes(item)}
-            onChange={() => onChange(toggleValue(values, item))}
-          >
-            {format(item)}
-          </Checkbox>
-        ))}
-        {options.length === 0 && <small>—</small>}
-      </div>
-    </details>
-  );
 }
 
 function AddEmployeeDialog({

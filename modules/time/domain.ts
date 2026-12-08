@@ -1,3 +1,5 @@
+import { addCalendarDays } from "@/modules/people/dates";
+
 export type TimeInterval = {
   start: Date;
   end: Date;
@@ -151,4 +153,50 @@ export function classifyWorkday(input: {
   if (input.date < input.today && input.workedMinutes < expected)
     return "underworked" as const;
   return "open" as const;
+}
+
+/** Day of the clock-out (HH:MM times): the next day when the end is not
+ * after the start, e.g. 22:00–02:00. */
+export function clockOutDay(day: string, clockIn: string, clockOut: string) {
+  return clockOut <= clockIn ? addCalendarDays(day, 1) : day;
+}
+
+/**
+ * Days autofill may fill: work days by schedule (ISO weekdays, 1 = Monday)
+ * from `from` to `to` inclusive, without a holiday, approved leave or any
+ * time entry. Dates are YYYY-MM-DD.
+ */
+export function autofillDays(input: {
+  from: string;
+  to: string;
+  workDays: number[];
+  holidays: string[];
+  leaves: { startDate: string; endDate: string }[];
+  filled: string[];
+}) {
+  const days: string[] = [];
+  for (let day = input.from; day && day <= input.to;) {
+    const weekday = new Date(`${day}T12:00:00Z`).getUTCDay() || 7;
+    if (
+      input.workDays.includes(weekday) &&
+      !input.holidays.includes(day) &&
+      !input.filled.includes(day) &&
+      !input.leaves.some(
+        (leave) => leave.startDate <= day && day <= leave.endDate,
+      )
+    )
+      days.push(day);
+    day = addCalendarDays(day, 1);
+  }
+  return days;
+}
+
+/** Every YYYY-MM-DD day from `from` to `to` inclusive; [] if either is null. */
+export function entryDays(from: string | null, to: string | null) {
+  const days: string[] = [];
+  for (let day = from ?? ""; day && to && day <= to;) {
+    days.push(day);
+    day = addCalendarDays(day, 1);
+  }
+  return days;
 }

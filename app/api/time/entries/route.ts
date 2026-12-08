@@ -1,6 +1,7 @@
 import { and, eq, gt, isNull, lt, ne, or } from "drizzle-orm";
 import { getD1, getDb } from "@/db";
-import { timeEntries, timeProjects } from "@/db/schema";
+import { timeEntries } from "@/db/schema";
+import { isAssignedActiveProject } from "@/modules/time/projects";
 import { getCurrentUser } from "@/lib/auth";
 import { parseJsonRequest } from "@/modules/shared/http";
 import {
@@ -60,23 +61,14 @@ export async function POST(request: Request) {
       .limit(1);
     if (existing) return Response.json({ entry: existing, replayed: true });
   }
-  if (parsed.data.projectId) {
-    const [project] = await db
-      .select({ id: timeProjects.id })
-      .from(timeProjects)
-      .where(
-        and(
-          eq(timeProjects.id, parsed.data.projectId),
-          eq(timeProjects.active, true),
-        ),
-      )
-      .limit(1);
-    if (!project) {
-      return Response.json(
-        { error: "Selected project is not active." },
-        { status: 400 },
-      );
-    }
+  if (
+    parsed.data.projectId &&
+    !(await isAssignedActiveProject(user.employeeId, parsed.data.projectId))
+  ) {
+    return Response.json(
+      { error: "Selected project is not available." },
+      { status: 400 },
+    );
   }
   const [overlap] = await db
     .select({ id: timeEntries.id })
@@ -215,6 +207,7 @@ export async function PATCH(request: Request) {
       id: timeEntries.id,
       clockIn: timeEntries.clockIn,
       clockOut: timeEntries.clockOut,
+      projectId: timeEntries.projectId,
     })
     .from(timeEntries)
     .where(
@@ -254,23 +247,16 @@ export async function PATCH(request: Request) {
   )
     return lockedTimesheetResponse();
 
-  if (parsed.data.projectId) {
-    const [project] = await db
-      .select({ id: timeProjects.id })
-      .from(timeProjects)
-      .where(
-        and(
-          eq(timeProjects.id, parsed.data.projectId),
-          eq(timeProjects.active, true),
-        ),
-      )
-      .limit(1);
-    if (!project) {
-      return Response.json(
-        { error: "Selected project is not active." },
-        { status: 400 },
-      );
-    }
+  // Keeping the entry's own project is allowed after the employee leaves it.
+  if (
+    parsed.data.projectId &&
+    parsed.data.projectId !== existing.projectId &&
+    !(await isAssignedActiveProject(user.employeeId, parsed.data.projectId))
+  ) {
+    return Response.json(
+      { error: "Selected project is not available." },
+      { status: 400 },
+    );
   }
   const [overlap] = await db
     .select({ id: timeEntries.id })

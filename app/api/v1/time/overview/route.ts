@@ -15,7 +15,7 @@ export async function GET(request: Request) {
     );
   const [overview, projects] = await Promise.all([
     getTimeOverview(client.user.employeeId),
-    getActiveTimeProjects(),
+    getActiveTimeProjects(client.user.employeeId),
   ]);
   return Response.json({ ...overview, projects });
 }

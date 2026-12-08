@@ -19,10 +19,10 @@ import {
   leaveRequestDays,
   timeCorrections,
   timeEntries,
-  timeProjects,
   timesheetPeriods,
   workSchedules,
 } from "@/db/schema";
+import { getAssignedActiveProjects } from "@/modules/time/projects";
 import { hasOrganizationScope, type CurrentUser } from "@/lib/auth";
 import {
   getDateContext,
@@ -271,12 +271,9 @@ function buildAbsenceAllocations(
   return result;
 }
 
-export async function getActiveTimeProjects() {
-  return getDb()
-    .select()
-    .from(timeProjects)
-    .where(eq(timeProjects.active, true))
-    .orderBy(timeProjects.name);
+/** Projects offered in the employee's timer: active and assigned to them. */
+export function getActiveTimeProjects(employeeId: number) {
+  return getAssignedActiveProjects(employeeId);
 }
 
 export function getPendingCorrections(user: CurrentUser) {

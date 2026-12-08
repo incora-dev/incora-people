@@ -1,23 +1,29 @@
 "use client";
 
 import { FormEvent, useMemo, useRef, useState } from "react";
-import {
-  Archive,
-  BriefcaseBusiness,
-  Plus,
-  RotateCcw,
-  Search,
-} from "lucide-react";
+import { useRouter } from "next/navigation";
+import { BriefcaseBusiness, Plus, RotateCcw, Search } from "lucide-react";
 import { useI18n } from "@/components/LocaleProvider";
 import { DataTable, type DataTableColumn } from "@/components/ui/DataTable";
 import { Button } from "@/components/ui/Button";
 import { Chip } from "@/components/ui/Chip";
+import { DateField } from "@/components/ui/DateField";
+import {
+  DialogActions,
+  DialogBackdrop,
+  DialogHeader,
+} from "@/components/ui/Dialog";
+import { Field } from "@/components/ui/Field";
+import { FormError } from "@/components/ui/FormError";
 import { PanelHeading } from "@/components/ui/PanelHeading";
+import { Tabs } from "@/components/ui/Tabs";
 import type { TimeProjectDto } from "@/modules/admin/types";
 
+type StatusTab = "active" | "inactive" | "all";
+
 /**
- * Time projects: a form to add one and a table of all projects. Archiving or
- * activating is a row action; archived projects stay in historical entries.
+ * Time projects: Active / Inactive / All tabs, a search, and a dialog to add
+ * a project. A row opens the project page; an inactive one can be restored.
  * Used in Settings (messages go to the page) and on /projects (messages show
  * inline).
  */
@@ -30,15 +36,16 @@ export function TimeProjectSettings({
 }) {
   const { t } = useI18n();
   const [projects, setProjects] = useState(initialProjects);
-  const [busy, setBusy] = useState(false);
-  // Rows whose archive or activate request is running. The ref blocks a
-  // second click before the disabled state renders.
+  const [creating, setCreating] = useState(false);
+  // Rows whose restore request is running. The ref blocks a second click
+  // before the disabled state renders.
   const [updating, setUpdating] = useState<number[]>([]);
   const inFlight = useRef(new Set<number>());
   const [localMessage, setLocalMessage] = useState<{
     text: string;
     kind: "success" | "error";
   } | null>(null);
+  const [tab, setTab] = useState<StatusTab>("active");
   const [query, setQuery] = useState("");
   const [page, setPage] = useState(1);
 
@@ -47,94 +54,85 @@ export function TimeProjectSettings({
     else setLocalMessage({ text, kind });
   }
 
-  async function create(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    setBusy(true);
-    const form = event.currentTarget;
-    let response: Response;
-    let result: { project?: TimeProjectDto; error?: string } = {};
-    try {
-      response = await fetch("/api/admin/time-projects", {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify(Object.fromEntries(new FormData(form).entries())),
-      });
-      // An empty or non-JSON reply becomes the generic error below.
-      result = (await response.json().catch(() => ({}))) as typeof result;
-    } catch {
-      notify(t("Could not create project."), "error");
-      return;
-    } finally {
-      setBusy(false);
-    }
-    if (response.ok && result.project) {
-      const project = result.project;
-      setProjects((items) =>
-        [...items, project].sort((a, b) => a.name.localeCompare(b.name)),
-      );
-      form.reset();
-      notify(t("Project created."));
-    } else notify(t(result.error ?? "Could not create project."), "error");
-  }
-
-  async function setActive(project: TimeProjectDto) {
+  async function restore(project: TimeProjectDto) {
     if (inFlight.current.has(project.id)) return;
     inFlight.current.add(project.id);
     setUpdating((ids) => [...ids, project.id]);
     let response: Response;
-    let result: { project?: TimeProjectDto; error?: string } = {};
+    let result: { error?: string } = {};
     try {
       response = await fetch(`/api/admin/time-projects/${project.id}`, {
         method: "PATCH",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ active: !project.active }),
+        body: JSON.stringify({ active: true }),
       });
       result = (await response.json().catch(() => ({}))) as typeof result;
     } catch {
-      notify(`${project.code}: ${t("Could not update project.")}`, "error");
+      notify(`${project.name}: ${t("Could not update project.")}`, "error");
       return;
     } finally {
       inFlight.current.delete(project.id);
       setUpdating((ids) => ids.filter((id) => id !== project.id));
     }
-    if (response.ok && result.project) {
-      const saved = result.project;
+    if (response.ok) {
       setProjects((items) =>
-        items.map((item) => (item.id === project.id ? saved : item)),
+        items.map((item) =>
+          item.id === project.id ? { ...item, active: true } : item,
+        ),
       );
-      notify(project.active ? t("Project archived.") : t("Project activated."));
+      notify(t("Project restored."));
     } else
       notify(
-        `${project.code}: ${t(result.error ?? "Could not update project.")}`,
+        `${project.name}: ${t(result.error ?? "Could not update project.")}`,
         "error",
       );
   }
+
+  const counts = useMemo(
+    () => ({
+      active: projects.filter((project) => project.active).length,
+      inactive: projects.filter((project) => !project.active).length,
+      all: projects.length,
+    }),
+    [projects],
+  );
 
   const visibleProjects = useMemo(() => {
     const term = query.toLocaleLowerCase().trim();
     return projects.filter(
       (project) =>
-        !term ||
-        `${project.code} ${project.name}`.toLocaleLowerCase().includes(term),
+        (tab === "all" || project.active === (tab === "active")) &&
+        (!term ||
+          `${project.code} ${project.name}`.toLocaleLowerCase().includes(term)),
     );
-  }, [projects, query]);
+  }, [projects, query, tab]);
 
   const columns = useMemo<DataTableColumn<TimeProjectDto>[]>(
     () => [
       {
-        key: "project",
-        header: "Project",
+        key: "name",
+        header: "Name",
         minWidth: 160,
         grow: 1,
         truncate: true,
         // By name, the order the list arrives in.
         sortValue: (project) => project.name,
-        cell: (project) => (
-          <span className="time-project-cell">
-            <strong>{project.name}</strong>
-            <small>{project.code}</small>
-          </span>
-        ),
+        cell: (project) => <strong>{project.name}</strong>,
+      },
+      {
+        key: "code",
+        header: "Code",
+        minWidth: 90,
+        sortValue: (project) => project.code,
+        cell: (project) => project.code,
+      },
+      {
+        key: "members",
+        header: "Employees",
+        minWidth: 110,
+        align: "end",
+        sortValue: (project) => project.memberCount,
+        cell: (project) => project.memberCount,
       },
       {
         key: "status",
@@ -143,7 +141,7 @@ export function TimeProjectSettings({
         sortValue: (project) => (project.active ? 0 : 1),
         cell: (project) => (
           <Chip status={project.active ? "active" : "inactive"}>
-            {project.active ? t("Active") : t("Archived")}
+            {project.active ? t("Active") : t("Inactive")}
           </Chip>
         ),
       },
@@ -160,21 +158,26 @@ export function TimeProjectSettings({
           </>
         }
         description={t(
-          "Projects available for time tracking. Archived projects stay in historical entries.",
+          "Projects available for time tracking. Inactive projects stay in historical entries.",
         )}
         actions={
-          <label className="admin-table-search">
-            <Search size={14} />
-            <input
-              value={query}
-              onChange={(event) => {
-                setQuery(event.target.value);
-                setPage(1);
-              }}
-              placeholder={t("Search projects")}
-              aria-label={t("Search projects")}
-            />
-          </label>
+          <div className="flex items-center gap-2">
+            <label className="admin-table-search">
+              <Search size={14} />
+              <input
+                value={query}
+                onChange={(event) => {
+                  setQuery(event.target.value);
+                  setPage(1);
+                }}
+                placeholder={t("Search projects")}
+                aria-label={t("Search projects")}
+              />
+            </label>
+            <Button variant="primary" onClick={() => setCreating(true)}>
+              <Plus size={15} /> {t("New project")}
+            </Button>
+          </div>
         }
       />
       {localMessage && (
@@ -185,32 +188,19 @@ export function TimeProjectSettings({
           {localMessage.text}
         </p>
       )}
-      <form className="time-project-create" onSubmit={create}>
-        <input
-          name="name"
-          placeholder={t("Project name")}
-          aria-label={t("Project name")}
-          // The same limits as the server, so the browser names the field.
-          minLength={2}
-          maxLength={120}
-          required
-        />
-        <input
-          name="code"
-          placeholder={t("Code")}
-          aria-label={t("Code")}
-          // 2–20 letters, digits, "-" or "_", starting with a letter or
-          // digit; the server stores it in upper case.
-          pattern="[A-Za-z0-9][A-Za-z0-9_\-]{1,19}"
-          title={t("2–20 letters, digits, - or _")}
-          minLength={2}
-          maxLength={20}
-          required
-        />
-        <Button variant="primary" disabled={busy}>
-          <Plus size={15} /> {t("Add project")}
-        </Button>
-      </form>
+      <Tabs
+        ariaLabel={t("Project status")}
+        value={tab}
+        onChange={(value) => {
+          setTab(value);
+          setPage(1);
+        }}
+        items={[
+          { value: "active", label: t("Active"), count: counts.active },
+          { value: "inactive", label: t("Inactive"), count: counts.inactive },
+          { value: "all", label: t("All"), count: counts.all },
+        ]}
+      />
       <DataTable
         className="time-project-table"
         rows={visibleProjects}
@@ -220,6 +210,7 @@ export function TimeProjectSettings({
         ariaLabel={t("Time projects")}
         page={page}
         onPageChange={setPage}
+        rowHref={(project) => `/projects/${project.id}`}
         rowClassName={(project) =>
           [
             project.active ? "" : "time-project-archived",
@@ -228,14 +219,18 @@ export function TimeProjectSettings({
             .filter(Boolean)
             .join(" ") || undefined
         }
-        rowActions={(project) => [
-          {
-            icon: project.active ? Archive : RotateCcw,
-            label: `${project.active ? t("Archive") : t("Activate")} ${project.code}`,
-            disabled: updating.includes(project.id),
-            onClick: () => void setActive(project),
-          },
-        ]}
+        rowActions={(project) =>
+          project.active
+            ? []
+            : [
+                {
+                  icon: RotateCcw,
+                  label: `${t("Restore")} ${project.name}`,
+                  disabled: updating.includes(project.id),
+                  onClick: () => void restore(project),
+                },
+              ]
+        }
         empty={{
           icon: projects.length ? Search : BriefcaseBusiness,
           text: projects.length
@@ -243,6 +238,77 @@ export function TimeProjectSettings({
             : t("No time projects yet."),
         }}
       />
+      {creating && <NewProjectDialog onClose={() => setCreating(false)} />}
     </section>
+  );
+}
+
+/** Name and dates; the server assigns the code. Opens the new project. */
+export function NewProjectDialog({ onClose }: { onClose: () => void }) {
+  const { t } = useI18n();
+  const router = useRouter();
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const [startDate, setStartDate] = useState("");
+
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const data = new FormData(event.currentTarget);
+    setBusy(true);
+    setError("");
+    let result: { project?: { id: number }; error?: string } = {};
+    try {
+      const response = await fetch("/api/admin/time-projects", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          name: data.get("name"),
+          startDate: data.get("startDate"),
+          endDate: data.get("endDate") || null,
+        }),
+      });
+      result = (await response.json().catch(() => ({}))) as typeof result;
+    } catch {
+      // The generic error below.
+    }
+    if (result.project) {
+      router.push(`/projects/${result.project.id}`);
+      return;
+    }
+    setBusy(false);
+    setError(t(result.error ?? "Could not create project."));
+  }
+
+  return (
+    <DialogBackdrop onClose={onClose}>
+      <div className="dialog small-dialog" role="dialog" aria-modal="true">
+        <DialogHeader title={t("New project")} onClose={onClose} />
+        <form className="form-grid" onSubmit={submit}>
+          <Field label={t("Project name")} className="span-two">
+            <input name="name" minLength={2} maxLength={120} required />
+          </Field>
+          <DateField
+            name="startDate"
+            label={t("Start date")}
+            required
+            onValueChange={setStartDate}
+          />
+          <DateField
+            name="endDate"
+            label={t("End date")}
+            min={startDate || undefined}
+          />
+          {error && <FormError className="span-two">{error}</FormError>}
+          <DialogActions className="span-two">
+            <Button type="button" variant="ghost" onClick={onClose}>
+              {t("Cancel")}
+            </Button>
+            <Button variant="primary" disabled={busy}>
+              {t("Save")}
+            </Button>
+          </DialogActions>
+        </form>
+      </div>
+    </DialogBackdrop>
   );
 }

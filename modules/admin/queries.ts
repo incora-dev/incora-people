@@ -16,9 +16,9 @@ import {
   reimbursementPolicies,
   referenceValues,
   systemSettings,
-  timeProjects,
   users,
 } from "@/db/schema";
+import { listTimeProjects } from "@/modules/time/projects";
 import { parsePollQuestions } from "@/modules/announcements/polls";
 import { getDateContext, type DateContext } from "@/modules/shared/date";
 import { getDataIntegrityReport } from "@/modules/admin/integrity";
@@ -97,7 +97,7 @@ export async function getAdminSettingsData(
       .from(employees)
       .orderBy(employees.firstName),
     db.select().from(companyHolidays).orderBy(companyHolidays.date),
-    db.select().from(timeProjects).orderBy(timeProjects.name),
+    listTimeProjects(),
     db
       .select()
       .from(referenceValues)

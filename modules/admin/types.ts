@@ -87,7 +87,25 @@ export type TimeProjectDto = {
   name: string;
   code: string;
   active: boolean;
+  startDate: string | null;
+  endDate: string | null;
   createdAt: string;
+  memberCount: number;
+};
+
+export type TimeProjectMemberDto = {
+  employeeId: number;
+  firstName: string;
+  lastName: string;
+  jobTitle: string;
+  /** false: removed from the team but tracked time in the shown month. */
+  isMember: boolean;
+  workedMinutes: number;
+  breakMinutes: number;
+};
+
+export type TimeProjectDetailDto = TimeProjectDto & {
+  members: TimeProjectMemberDto[];
 };
 
 export type AdminPersonDto = {

@@ -1,8 +1,7 @@
 import { ShieldAlert } from "lucide-react";
 import { TimeProjectSettings } from "@/components/admin/TimeProjectSettings";
 import { canManageProjects, getCurrentUser } from "@/lib/auth";
-import { getDb } from "@/db";
-import { timeProjects } from "@/db/schema";
+import { listTimeProjects } from "@/modules/time/projects";
 import { getServerI18n } from "@/lib/i18n-server";
 import { PageHeader } from "@/components/ui/PageHeader";
 
@@ -19,10 +18,7 @@ export default async function ProjectsPage() {
         <h1>{t("Project manager access required")}</h1>
       </section>
     );
-  const projects = await getDb()
-    .select()
-    .from(timeProjects)
-    .orderBy(timeProjects.name);
+  const projects = await listTimeProjects();
   return (
     <>
       <PageHeader title={t("Time projects")} />

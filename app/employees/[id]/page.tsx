@@ -216,7 +216,7 @@ export default async function EmployeeProfile({
       : Promise.resolve(null),
     hasCompanyAssetsAccess(user),
     tabAccess.time ? getTimeOverview(employee.id) : Promise.resolve(null),
-    isSelf ? getActiveTimeProjects() : Promise.resolve([]),
+    isSelf ? getActiveTimeProjects(employee.id) : Promise.resolve([]),
   ]);
   const canViewAsEmployee = Boolean(
     !isPreview &&

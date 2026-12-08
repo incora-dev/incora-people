@@ -207,6 +207,11 @@ const steps: DeletionStep[] = [
     label: "Company assets access grants",
   },
   {
+    table: "time_project_members",
+    condition: "employee_id=?1",
+    label: "Project assignments",
+  },
+  {
     table: "leave_balances",
     condition: "employee_id=?1 AND used=0 AND adjustment=0",
     label: "Unused leave balances",

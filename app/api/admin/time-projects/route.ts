@@ -1,7 +1,6 @@
-import { getDb } from "@/db";
-import { auditEvents, timeProjects } from "@/db/schema";
 import { canManageProjects, getCurrentUser } from "@/lib/auth";
 import { timeProjectSchema } from "@/modules/time/contracts";
+import { createTimeProject, TimeProjectError } from "@/modules/time/projects";
 import { parseJsonRequest } from "@/modules/shared/http";
 
 export async function POST(request: Request) {
@@ -15,29 +14,20 @@ export async function POST(request: Request) {
   const parsed = await parseJsonRequest(request, timeProjectSchema);
   if (!parsed.ok) return parsed.response;
   try {
-    const db = getDb();
-    const [project] = await db
-      .insert(timeProjects)
-      .values(parsed.data)
-      .returning();
-    await db.insert(auditEvents).values({
-      actorEmail: user.email,
-      impersonatorEmail: user.previewActorEmail ?? null,
-      action: "create",
-      entityType: "time_project",
-      entityId: String(project.id),
-      details: `${project.code} · ${project.name}`,
-    });
-    return Response.json({ project }, { status: 201 });
+    const id = await createTimeProject(user, parsed.data);
+    return Response.json({ project: { id } }, { status: 201 });
   } catch (error) {
-    const message = error instanceof Error ? error.message : "";
+    if (error instanceof TimeProjectError)
+      return Response.json({ error: error.message }, { status: error.status });
+    // Two concurrent creates took the same code even after the retry.
+    if (error instanceof Error && error.message.includes("UNIQUE"))
+      return Response.json(
+        { error: "Project code already exists." },
+        { status: 409 },
+      );
     return Response.json(
-      {
-        error: message.includes("UNIQUE")
-          ? "Project code already exists."
-          : "Could not create project.",
-      },
-      { status: message.includes("UNIQUE") ? 409 : 500 },
+      { error: "Could not create project." },
+      { status: 500 },
     );
   }
 }

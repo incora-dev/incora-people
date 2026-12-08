@@ -4,6 +4,7 @@ import {
   check,
   index,
   integer,
+  primaryKey,
   real,
   sqliteTable,
   text,
@@ -1451,12 +1452,34 @@ export const timeProjects = sqliteTable(
     name: text("name").notNull(),
     code: text("code").notNull().unique(),
     active: integer("active", { mode: "boolean" }).notNull().default(true),
+    // Required for new projects; ALTER TABLE could not add it as NOT NULL.
+    startDate: text("start_date"),
+    endDate: text("end_date"),
     createdAt: text("created_at")
       .notNull()
       .default(sql`CURRENT_TIMESTAMP`),
   },
   (table) => [
     index("time_projects_active_name_idx").on(table.active, table.name),
+  ],
+);
+
+export const timeProjectMembers = sqliteTable(
+  "time_project_members",
+  {
+    projectId: integer("project_id")
+      .notNull()
+      .references(() => timeProjects.id, { onDelete: "cascade" }),
+    employeeId: integer("employee_id")
+      .notNull()
+      .references(() => employees.id, { onDelete: "cascade" }),
+    createdAt: text("created_at")
+      .notNull()
+      .default(sql`CURRENT_TIMESTAMP`),
+  },
+  (table) => [
+    primaryKey({ columns: [table.projectId, table.employeeId] }),
+    index("time_project_members_employee_idx").on(table.employeeId),
   ],
 );
 

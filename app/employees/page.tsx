@@ -19,6 +19,7 @@ import {
   canViewNotInvitedEmployees,
 } from "@/modules/people/directory";
 import { getEmployeeInvitationStates } from "@/modules/invitations/queries";
+import { buildPeopleFilterGroups } from "@/modules/people/filters";
 
 export const metadata: Metadata = { title: "People" };
 
@@ -87,6 +88,8 @@ export default async function EmployeesPage({
         )}
       <EmployeeDirectory
         employees={directoryEmployees}
+        // Built here so a role never gets filters it may not use.
+        filterGroups={buildPeopleFilterGroups(user.role, directoryEmployees)}
         canViewInactive={canViewInactive}
         showInvitationState={invitationStates !== null}
         canCreate={access.managePeople}

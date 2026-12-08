@@ -22,8 +22,6 @@ export type EmployeeLifecycleStage =
 
 export type EmployeeDirectoryLifecycleFilter =
   "active" | "inactive" | "terminated" | "all";
-export type EmployeeDirectoryCycleFilter =
-  "all" | "working" | "probation" | "on_leave" | "terminated";
 
 /** Inactive employee records are visible in people discovery only to Super Admin. */
 export function canViewInactiveEmployees(role: string) {
@@ -91,7 +89,6 @@ export function filterEmployeeDirectoryItems<T extends DirectoryEmployee>(
   options: {
     query?: string;
     lifecycle?: EmployeeDirectoryLifecycleFilter;
-    employmentCycle?: EmployeeDirectoryCycleFilter;
     invitation?: EmployeeDirectoryInvitationFilter;
     locale: "uk" | "en";
   },
@@ -100,13 +97,6 @@ export function filterEmployeeDirectoryItems<T extends DirectoryEmployee>(
     ?.trim()
     .toLocaleLowerCase(localeTag(options.locale));
   return employees.filter((employee) => {
-    if (
-      options.employmentCycle &&
-      options.employmentCycle !== "all" &&
-      employee.lifecycleStatus !== options.employmentCycle
-    ) {
-      return false;
-    }
     if (
       options.lifecycle === "active" &&
       !isActiveDirectoryEmployee(employee)

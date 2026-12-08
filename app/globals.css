@@ -3172,6 +3172,11 @@ h2 {
   list-style: none;
 }
 
+/* Chips are as tall as the toolbar controls next to them. */
+.people-active-filters .asset-active-filter {
+  min-height: var(--control-height);
+}
+
 /* Single-choice values in the people filter menu, spaced like the
    category list next to it (the panel already pads by 6px). */
 .people-filter-values .asset-filter-list {

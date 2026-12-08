@@ -2410,3 +2410,18 @@ test("profile reference values are DataTables saved per row", async () => {
   assert.match(route, /isUniqueViolation\(error\)/);
   assert.match(route, /"This value already exists\."[\s\S]*?status: 409/);
 });
+
+test("calendar offers only all/mine and starts at December 2026", async () => {
+  const [calendar, constants, queries] = await Promise.all([
+    source("components/CalendarWorkspace.tsx"),
+    source("modules/leave/calendar.ts"),
+    source("modules/leave/queries.ts"),
+  ]);
+
+  assert.match(constants, /CALENDAR_MIN_DATE = "2026-12-01"/);
+  assert.match(queries, /gte\(leaveRequests\.endDate, CALENDAR_MIN_DATE\)/);
+  assert.match(calendar, /<option value="all">/);
+  assert.match(calendar, /<option value="mine">/);
+  assert.doesNotMatch(calendar, /event\.department === department/);
+  assert.match(calendar, /disabled=\{atMinMonth\}/);
+});

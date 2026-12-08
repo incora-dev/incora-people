@@ -434,6 +434,8 @@ const uk = {
   "Absence by person and date range": "Відсутність за працівником і періодом",
   "Current month": "Поточний місяць",
   "All departments": "Усі департаменти",
+  "My calendar": "Мій календар",
+  "Calendar filter": "Фільтр календаря",
   Employee: "Працівник",
   "No approved leave in this month.":
     "У цьому місяці немає погоджених відпусток.",

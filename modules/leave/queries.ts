@@ -1,4 +1,4 @@
-import { and, desc, eq, ne, sql } from "drizzle-orm";
+import { and, desc, eq, gte, ne, sql } from "drizzle-orm";
 import { getDb } from "@/db";
 import {
   employees,
@@ -11,6 +11,7 @@ import {
 import { hasOrganizationScope, type CurrentUser } from "@/lib/auth";
 import { getDateContext, type DateContext } from "@/modules/shared/date";
 import { getEmployeeTimezone } from "@/modules/time/periods";
+import { CALENDAR_MIN_DATE } from "@/modules/leave/calendar";
 
 /**
  * Only what the request form needs: the employee's own balances, the
@@ -166,13 +167,20 @@ export function getLeaveCalendar() {
       department: employees.department,
       typeName: leaveTypes.name,
       color: leaveTypes.color,
-      startDate: leaveRequests.startDate,
+      // Leave crossing the cut-off starts at the cut-off in the calendar.
+      startDate: sql<string>`max(${leaveRequests.startDate}, ${CALENDAR_MIN_DATE})`,
       endDate: leaveRequests.endDate,
       days: leaveRequests.days,
     })
     .from(leaveRequests)
     .innerJoin(employees, eq(leaveRequests.employeeId, employees.id))
     .innerJoin(leaveTypes, eq(leaveRequests.leaveTypeId, leaveTypes.id))
-    .where(eq(leaveRequests.status, "approved"))
+    .where(
+      and(
+        eq(leaveRequests.status, "approved"),
+        // Older history stays in the DB but is not shown in the calendar.
+        gte(leaveRequests.endDate, CALENDAR_MIN_DATE),
+      ),
+    )
     .orderBy(leaveRequests.startDate);
 }

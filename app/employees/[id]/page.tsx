@@ -48,6 +48,12 @@ import {
 import { ProfileCardHeading } from "@/components/ProfileCardHeading";
 import { EmployeeDocuments } from "@/components/EmployeeDocuments";
 import { EmployeeProfileRecords } from "@/components/EmployeeProfileRecords";
+import { TimeTracker } from "@/components/TimeTracker";
+import { getActiveTimeProjects, getTimeOverview } from "@/modules/time/queries";
+import {
+  getProfileTabAccess,
+  isDirectManagerOf,
+} from "@/modules/people/profile-tabs";
 import { EmployeeProfileMedia } from "@/components/EmployeeProfileMedia";
 import { EmployeeAssets } from "@/components/assets/EmployeeAssets";
 import { EmployeeCompensation } from "@/components/EmployeeCompensation";
@@ -120,7 +126,10 @@ export default async function EmployeeProfile({
   const isPreview = user.isPreview === true;
   const canEditEmployee = access.managePeople;
   const isSelf = user.employeeId === employee.id;
-  const isDirectManager = user.employeeId === employee.managerId;
+  const isDirectManager = isDirectManagerOf(
+    user.employeeId,
+    employee.managerId,
+  );
   if (
     !isSelf &&
     !canViewNotInvitedEmployees(access) &&
@@ -137,8 +146,16 @@ export default async function EmployeeProfile({
     access.viewSensitiveData,
   );
   const employeeEditDto = toEmployeeEditDto(employee, access.viewSensitiveData);
+  const tabAccess = getProfileTabAccess({
+    isSelf,
+    isDirectManager,
+    organizationScope: hasOrganizationScope(user),
+    canViewSensitive,
+    approveTime: access.approveTime,
+  });
   const canViewLeave =
-    canViewSensitive || (isDirectManager && access.approveLeave);
+    tabAccess.leave &&
+    (canViewSensitive || (isDirectManager && access.approveLeave));
   const [
     history,
     leave,
@@ -159,23 +176,24 @@ export default async function EmployeeProfile({
     accountAccess,
     invitationSummary,
     viewerHasCompanyAssets,
+    timeOverview,
+    timeProjects,
   ] = await Promise.all([
     canViewSensitive ? getEmployeeHistory(employee.id) : Promise.resolve([]),
     canViewLeave
       ? getEmployeeLeaveProfile(employee.id, getDateContext().today)
       : Promise.resolve(null),
     access.managePeople ? getEmployeeManagerOptions() : Promise.resolve([]),
-    canViewSensitive
+    tabAccess.documents
       ? getEmployeeDocuments(employee.id, access.viewSensitiveData)
       : Promise.resolve([]),
-    canViewSensitive
+    tabAccess.documents
       ? getEmployeeDocumentFolders(employee.id, access.viewSensitiveData)
       : Promise.resolve([]),
     getEmployeeProfileRecords(employee.id, canViewSensitive),
     getEmployeeProfileMedia(employee.id),
-    isSelf || access.managePeople || isDirectManager
-      ? getEmployeeAssets(employee.id, isSelf || access.managePeople)
-      : Promise.resolve([]),
+    // Everyone sees assets; serial numbers and notes stay private.
+    getEmployeeAssets(employee.id, isSelf || access.managePeople),
     access.managePeople ? getOrgUnits() : Promise.resolve([]),
     access.managePeople ? getReferenceValues() : Promise.resolve([]),
     access.managePeople ? getTerminationReasonCatalog() : Promise.resolve([]),
@@ -187,7 +205,9 @@ export default async function EmployeeProfile({
     canViewSensitive
       ? getEmployeeTermination(employee.id)
       : Promise.resolve([]),
-    canViewSensitive ? getCompensationList(employee.id) : Promise.resolve([]),
+    tabAccess.compensation
+      ? getCompensationList(employee.id)
+      : Promise.resolve([]),
     isEligiblePreviewActor(user)
       ? getEmployeeAccountAccess(employee.id)
       : Promise.resolve(null),
@@ -195,6 +215,8 @@ export default async function EmployeeProfile({
       ? getEmployeeInvitationSummary(employee.id)
       : Promise.resolve(null),
     hasCompanyAssetsAccess(user),
+    tabAccess.time ? getTimeOverview(employee.id) : Promise.resolve(null),
+    isSelf ? getActiveTimeProjects() : Promise.resolve([]),
   ]);
   const canViewAsEmployee = Boolean(
     !isPreview &&
@@ -227,6 +249,10 @@ export default async function EmployeeProfile({
   );
   const experienceRecords = profileRecords.filter(
     (record) => record.kind === "experience",
+  );
+  // Dependants have no tab any more: keep them on the server.
+  const clientProfileRecords = profileRecords.filter(
+    (record) => record.kind !== "dependent",
   );
   const previousExperienceDays = canViewSensitive
     ? calculatePreviousExperienceDays(experienceRecords, employee.startDate)
@@ -510,7 +536,7 @@ export default async function EmployeeProfile({
                   </article>
                   <EmployeeProfileRecords
                     employeeId={employee.id}
-                    initialRecords={profileRecords}
+                    initialRecords={clientProfileRecords}
                     canEdit={canEditEmployee}
                     technologyOptions={referenceValues}
                     personalLayout
@@ -541,7 +567,7 @@ export default async function EmployeeProfile({
                   />
                   <EmployeeProfileRecords
                     employeeId={employee.id}
-                    initialRecords={profileRecords}
+                    initialRecords={clientProfileRecords}
                     canEdit={canEditEmployee}
                     technologyOptions={referenceValues}
                     personalLayout
@@ -549,7 +575,7 @@ export default async function EmployeeProfile({
                   />
                   <EmployeeProfileRecords
                     employeeId={employee.id}
-                    initialRecords={profileRecords}
+                    initialRecords={clientProfileRecords}
                     canEdit={canEditEmployee}
                     technologyOptions={referenceValues}
                     personalLayout
@@ -557,7 +583,7 @@ export default async function EmployeeProfile({
                   />
                   <EmployeeProfileRecords
                     employeeId={employee.id}
-                    initialRecords={profileRecords}
+                    initialRecords={clientProfileRecords}
                     canEdit={canEditEmployee}
                     technologyOptions={referenceValues}
                     personalLayout
@@ -923,7 +949,7 @@ export default async function EmployeeProfile({
               </div>
             ),
           },
-          ...(canViewSensitive
+          ...(tabAccess.compensation
             ? [
                 {
                   id: "compensation",
@@ -938,33 +964,72 @@ export default async function EmployeeProfile({
                 },
               ]
             : []),
-          {
-            id: "leave",
-            label: t("Leave"),
-            content: leave ? (
-              <EmployeeLeaveTab
-                profile={leave}
-                canRequest={canCreateLeaveRequestFor(user, access, employee)}
-                employeeId={employee.id}
-                employeeName={`${employee.firstName} ${employee.lastName}`.trim()}
-                isSelf={isSelf}
-                canWithdraw={canCreateLeaveRequestFor(user, access, employee)}
-                canDelete={canManageLeaveRecords(user, access)}
-                canAdjust={canManageLeaveRecords(user, access)}
-                canReview={
-                  !isSelf &&
-                  access.approveLeave &&
-                  // Mirrors the review API: managers act on direct reports only.
-                  (user.role !== "manager" || isDirectManager)
-                }
-              />
-            ) : (
-              <article className="panel profile-primary-panel">
-                <EmptyState>{t("Leave details are restricted.")}</EmptyState>
-              </article>
-            ),
-          },
-          ...(canViewSensitive
+          ...(tabAccess.leave
+            ? [
+                {
+                  id: "leave",
+                  label: t("Leave"),
+                  content: leave ? (
+                    <EmployeeLeaveTab
+                      profile={leave}
+                      canRequest={canCreateLeaveRequestFor(
+                        user,
+                        access,
+                        employee,
+                      )}
+                      employeeId={employee.id}
+                      employeeName={`${employee.firstName} ${employee.lastName}`.trim()}
+                      isSelf={isSelf}
+                      canWithdraw={canCreateLeaveRequestFor(
+                        user,
+                        access,
+                        employee,
+                      )}
+                      canDelete={canManageLeaveRecords(user, access)}
+                      canAdjust={canManageLeaveRecords(user, access)}
+                      canReview={
+                        !isSelf &&
+                        access.approveLeave &&
+                        // Mirrors the review API: managers act on direct reports only.
+                        (user.role !== "manager" || isDirectManager)
+                      }
+                    />
+                  ) : (
+                    <article className="panel profile-primary-panel">
+                      <EmptyState>
+                        {t("Leave details are restricted.")}
+                      </EmptyState>
+                    </article>
+                  ),
+                },
+              ]
+            : []),
+          ...(timeOverview
+            ? [
+                {
+                  id: "time",
+                  label: t("Time"),
+                  content: (
+                    <TimeTracker
+                      openEntry={timeOverview.openEntry}
+                      openBreak={timeOverview.openBreak}
+                      initialHistory={timeOverview.history}
+                      initialBreaks={timeOverview.breakHistory}
+                      absenceDays={timeOverview.absenceDays}
+                      absenceAllocations={timeOverview.absenceAllocations}
+                      initialSchedule={timeOverview.schedule}
+                      initialDate={timeOverview.date}
+                      initialTimeZone={timeOverview.timeZone}
+                      periodLocked={timeOverview.periodLocked}
+                      holidayDates={timeOverview.holidayDates}
+                      projects={timeProjects}
+                      readOnly={!isSelf}
+                    />
+                  ),
+                },
+              ]
+            : []),
+          ...(tabAccess.documents
             ? [
                 {
                   id: "documents",
@@ -982,68 +1047,16 @@ export default async function EmployeeProfile({
                 },
               ]
             : []),
-          ...(isSelf || access.managePeople || isDirectManager
-            ? [
-                {
-                  id: "assets",
-                  label: t("Assets"),
-                  content: (
-                    <EmployeeAssets
-                      assets={assets}
-                      // Own profile: the only way to the own-assets page.
-                      showManageLink={isSelf || viewerHasCompanyAssets}
-                      ownProfile={isSelf}
-                    />
-                  ),
-                },
-              ]
-            : []),
           {
-            id: "history",
-            label: t("History"),
+            id: "assets",
+            label: t("Assets"),
             content: (
-              <article className="panel profile-history profile-primary-panel">
-                <ProfileCardHeading title={t("Timeline")} emoji="🕘" />
-                <div className="history-timeline">
-                  {canViewSensitive &&
-                    history.map((item) => (
-                      <div key={item.id}>
-                        <span className="history-icon">
-                          <History size={15} />
-                        </span>
-                        <span>
-                          <strong>
-                            {formatEmploymentReason(item.changeReason, t)}
-                          </strong>
-                          <small>
-                            {item.jobTitle} · {item.department}
-                          </small>
-                        </span>
-                        <time>{formatDate(item.effectiveDate, locale)}</time>
-                      </div>
-                    ))}
-                  {!canViewSensitive && (
-                    <EmptyState>
-                      {t("Employment history is restricted.")}
-                    </EmptyState>
-                  )}
-                </div>
-              </article>
-            ),
-          },
-          {
-            id: "more",
-            label: t("More"),
-            content: (
-              <div className="profile-tab-grid">
-                <EmployeeProfileRecords
-                  employeeId={employee.id}
-                  initialRecords={profileRecords}
-                  canEdit={canEditEmployee}
-                  technologyOptions={referenceValues}
-                  visibleKinds={["dependent", "experience"]}
-                />
-              </div>
+              <EmployeeAssets
+                assets={assets}
+                // Own profile: the only way to the own-assets page.
+                showManageLink={isSelf || viewerHasCompanyAssets}
+                ownProfile={isSelf}
+              />
             ),
           },
         ]}

@@ -115,7 +115,6 @@ const uk = {
     "Увійти як працівник може лише Super Admin або HR Admin.",
   "This operation is unavailable while signed in as an employee.":
     "Ця дія недоступна, коли ви увійшли як працівник.",
-  More: "Ще",
   Navigation: "Навігація",
   "Main navigation": "Головна навігація",
   Dialog: "Діалог",
@@ -727,7 +726,6 @@ const uk = {
   "Timesheet details are restricted.": "Дані табеля обмежено.",
   "Employment history": "Історія працевлаштування",
   Timeline: "Хронологія",
-  "Employment history is restricted.": "Історію працевлаштування обмежено.",
   Email: "Написати",
   "Write in Google Chat": "Написати в Google Chat",
   "Employee actions": "Дії з профілем працівника",

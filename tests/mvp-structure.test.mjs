@@ -1902,7 +1902,7 @@ test("keeps employee profile surfaces on a shared localized UI scale", async () 
       source("app/globals.css"),
     ]);
 
-  assert.match(i18n, /More: "Ще"/);
+  assert.match(i18n, /Time: "Час"/);
   assert.match(i18n, /"Employee documents": "Документи працівника"/);
   assert.match(i18n, /"HR private": "Приватні HR-документи"/);
   assert.match(documents, /folder\.createdByEmail !== "system@incora\.local"/);

@@ -4899,10 +4899,6 @@ h2 {
     grid-template-columns: 1fr;
   }
 
-  .profile-tab-grid .profile-record-grid {
-    grid-template-columns: 1fr;
-  }
-
   .corrections-card,
   .approvals-card {
     grid-column: 1;
@@ -5795,28 +5791,14 @@ h2 {
   display: none;
 }
 
-.profile-tab-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 16px;
-}
-
 .profile-primary-panel {
   width: 100%;
   padding: 26px;
 }
 
-.profile-tab-grid .profile-record-grid {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-}
-
 @media (max-width: 700px) {
   .profile-primary-panel {
     padding: 20px;
-  }
-
-  .profile-tab-grid .profile-record-grid {
-    grid-template-columns: 1fr;
   }
 }
 
@@ -12382,7 +12364,6 @@ button.setting-card-link {
 .employee-profile-workspace,
 .employee-profile-workspace > *,
 .profile-hero-main,
-.profile-tab-grid,
 .profile-record-grid,
 .profile-record-card,
 .profile-primary-panel {
@@ -12991,7 +12972,6 @@ button.setting-card-link {
   margin-top: var(--profile-section-gap);
 }
 
-.employee-profile-workspace .profile-tab-grid,
 .employee-profile-workspace .profile-record-grid {
   gap: var(--profile-section-gap);
 }

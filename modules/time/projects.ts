@@ -40,7 +40,7 @@ export async function listTimeProjects(): Promise<TimeProjectDto[]> {
   return getDb()
     .select({
       ...projectColumns,
-      memberCount: sql<number>`(SELECT COUNT(*) FROM time_project_members m WHERE m.project_id = ${timeProjects.id})`,
+      memberCount: sql<number>`(SELECT COUNT(*) FROM time_project_members m WHERE m.project_id = time_projects.id)`,
     })
     .from(timeProjects)
     .orderBy(asc(timeProjects.name));
@@ -151,17 +151,17 @@ export async function getTimeProjectDetail(
       firstName: employees.firstName,
       lastName: employees.lastName,
       jobTitle: employees.jobTitle,
-      isMember: sql<number>`EXISTS (SELECT 1 FROM time_project_members m WHERE m.project_id = ${id} AND m.employee_id = ${employees.id})`,
+      isMember: sql<number>`EXISTS (SELECT 1 FROM time_project_members m WHERE m.project_id = ${id} AND m.employee_id = employees.id)`,
       workedMinutes: sql<number>`COALESCE((
         SELECT SUM((julianday(COALESCE(e.clock_out, strftime('%Y-%m-%dT%H:%M:%fZ','now'))) - julianday(e.clock_in)) * 1440)
         FROM time_entries e
-        WHERE e.employee_id = ${employees.id} AND e.project_id = ${id}
+        WHERE e.employee_id = employees.id AND e.project_id = ${id}
           AND e.clock_in >= ${from} AND e.clock_in < ${until}
       ), 0)`,
       breakMinutes: sql<number>`COALESCE((
         SELECT SUM((julianday(COALESCE(b.ended_at, strftime('%Y-%m-%dT%H:%M:%fZ','now'))) - julianday(b.started_at)) * 1440)
         FROM break_entries b JOIN time_entries e ON e.id = b.time_entry_id
-        WHERE e.employee_id = ${employees.id} AND e.project_id = ${id}
+        WHERE e.employee_id = employees.id AND e.project_id = ${id}
           AND e.clock_in >= ${from} AND e.clock_in < ${until}
       ), 0)`,
     })

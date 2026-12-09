@@ -2,7 +2,13 @@
 
 import { FormEvent, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { BriefcaseBusiness, Plus, RotateCcw, Search } from "lucide-react";
+import {
+  BriefcaseBusiness,
+  FolderDot,
+  Plus,
+  RotateCcw,
+  Search,
+} from "lucide-react";
 import { useI18n } from "@/components/LocaleProvider";
 import { DataTable, type DataTableColumn } from "@/components/ui/DataTable";
 import { Button } from "@/components/ui/Button";
@@ -15,14 +21,14 @@ import {
 } from "@/components/ui/Dialog";
 import { Field } from "@/components/ui/Field";
 import { FormError } from "@/components/ui/FormError";
-import { PanelHeading } from "@/components/ui/PanelHeading";
-import { Tabs } from "@/components/ui/Tabs";
+import { PageHeader } from "@/components/ui/PageHeader";
+import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import type { TimeProjectDto } from "@/modules/admin/types";
 
 type StatusTab = "active" | "inactive" | "all";
 
 /**
- * Time projects: Active / Inactive / All tabs, a search, and a dialog to add
+ * Time projects: Active / Inactive / All switch, a search, and a dialog to add
  * a project. A row opens the project page; an inactive one can be restored.
  * Used in Settings (messages go to the page) and on /projects (messages show
  * inline).
@@ -30,8 +36,11 @@ type StatusTab = "active" | "inactive" | "all";
 export function TimeProjectSettings({
   projects: initialProjects,
   onMessage,
+  title,
 }: {
   projects: TimeProjectDto[];
+  /** On /projects: renders the page header with the New project button. */
+  title?: string;
   onMessage?: (message: string, kind?: "success" | "error") => void;
 }) {
   const { t } = useI18n();
@@ -117,14 +126,9 @@ export function TimeProjectSettings({
         truncate: true,
         // By name, the order the list arrives in.
         sortValue: (project) => project.name,
-        cell: (project) => <strong>{project.name}</strong>,
-      },
-      {
-        key: "code",
-        header: "Code",
-        minWidth: 90,
-        sortValue: (project) => project.code,
-        cell: (project) => project.code,
+        cell: (project) => (
+          <strong className="font-medium">{project.name}</strong>
+        ),
       },
       {
         key: "members",
@@ -149,97 +153,109 @@ export function TimeProjectSettings({
     [t],
   );
 
+  const newProjectButton = (
+    <Button variant="primary" onClick={() => setCreating(true)}>
+      <Plus size={15} /> {t("New project")}
+    </Button>
+  );
+
   return (
-    <section className="panel data-panel time-project-settings">
-      <PanelHeading
-        title={
-          <>
-            <BriefcaseBusiness size={18} /> {t("Time projects")}
-          </>
-        }
-        description={t(
-          "Projects available for time tracking. Inactive projects stay in historical entries.",
-        )}
-        actions={
-          <div className="flex items-center gap-2">
-            <label className="admin-table-search">
-              <Search size={14} />
-              <input
-                value={query}
-                onChange={(event) => {
-                  setQuery(event.target.value);
-                  setPage(1);
-                }}
-                placeholder={t("Search projects")}
-                aria-label={t("Search projects")}
-              />
-            </label>
-            <Button variant="primary" onClick={() => setCreating(true)}>
-              <Plus size={15} /> {t("New project")}
-            </Button>
-          </div>
-        }
-      />
-      {localMessage && (
-        <p
-          className={`settings-toast inline-toast${localMessage.kind === "error" ? " settings-toast-error" : ""}`}
-          role={localMessage.kind === "error" ? "alert" : "status"}
-        >
-          {localMessage.text}
-        </p>
+    <>
+      {title && (
+        <PageHeader
+          title={
+            <span className="inline-flex items-center gap-2">
+              <FolderDot size={20} strokeWidth={2.5} /> {title}
+            </span>
+          }
+          actions={newProjectButton}
+        />
       )}
-      <Tabs
-        ariaLabel={t("Project status")}
-        value={tab}
-        onChange={(value) => {
-          setTab(value);
-          setPage(1);
-        }}
-        items={[
-          { value: "active", label: t("Active"), count: counts.active },
-          { value: "inactive", label: t("Inactive"), count: counts.inactive },
-          { value: "all", label: t("All"), count: counts.all },
-        ]}
-      />
-      <DataTable
-        className="time-project-table"
-        rows={visibleProjects}
-        sizeRows={projects}
-        rowKey={(project) => project.id}
-        columns={columns}
-        ariaLabel={t("Time projects")}
-        page={page}
-        onPageChange={setPage}
-        rowHref={(project) => `/projects/${project.id}`}
-        rowClassName={(project) =>
-          [
-            project.active ? "" : "time-project-archived",
-            updating.includes(project.id) ? "data-table-row-busy" : "",
-          ]
-            .filter(Boolean)
-            .join(" ") || undefined
-        }
-        rowActions={(project) =>
-          project.active
-            ? []
-            : [
-                {
-                  icon: RotateCcw,
-                  label: `${t("Restore")} ${project.name}`,
-                  disabled: updating.includes(project.id),
-                  onClick: () => void restore(project),
-                },
-              ]
-        }
-        empty={{
-          icon: projects.length ? Search : BriefcaseBusiness,
-          text: projects.length
-            ? t("No matching projects.")
-            : t("No time projects yet."),
-        }}
-      />
-      {creating && <NewProjectDialog onClose={() => setCreating(false)} />}
-    </section>
+      <section className="panel data-panel time-project-settings">
+        {localMessage && (
+          <p
+            className={`settings-toast inline-toast${localMessage.kind === "error" ? " settings-toast-error" : ""}`}
+            role={localMessage.kind === "error" ? "alert" : "status"}
+          >
+            {localMessage.text}
+          </p>
+        )}
+        <div className="flex flex-wrap items-center justify-between gap-3 p-4 max-[760px]:flex-col-reverse max-[760px]:items-start">
+          <SegmentedControl
+            ariaLabel={t("Project status")}
+            value={tab}
+            onChange={(value) => {
+              setTab(value);
+              setPage(1);
+            }}
+            options={[
+              {
+                value: "active",
+                label: t("Active projects"),
+                count: counts.active,
+              },
+              {
+                value: "inactive",
+                label: t("Inactive projects"),
+                count: counts.inactive,
+              },
+              { value: "all", label: t("All"), count: counts.all },
+            ]}
+          />
+          <label className="admin-table-search">
+            <Search size={14} />
+            <input
+              value={query}
+              onChange={(event) => {
+                setQuery(event.target.value);
+                setPage(1);
+              }}
+              placeholder={t("Search projects")}
+              aria-label={t("Search projects")}
+            />
+          </label>
+          {!title && newProjectButton}
+        </div>
+        <DataTable
+          className="time-project-table"
+          rows={visibleProjects}
+          sizeRows={projects}
+          rowKey={(project) => project.id}
+          columns={columns}
+          ariaLabel={t("Time projects")}
+          page={page}
+          onPageChange={setPage}
+          rowHref={(project) => `/projects/${project.id}`}
+          rowClassName={(project) =>
+            [
+              project.active ? "" : "time-project-archived",
+              updating.includes(project.id) ? "data-table-row-busy" : "",
+            ]
+              .filter(Boolean)
+              .join(" ") || undefined
+          }
+          rowActions={(project) =>
+            project.active
+              ? []
+              : [
+                  {
+                    icon: RotateCcw,
+                    label: `${t("Restore")} ${project.name}`,
+                    disabled: updating.includes(project.id),
+                    onClick: () => void restore(project),
+                  },
+                ]
+          }
+          empty={{
+            icon: projects.length ? Search : BriefcaseBusiness,
+            text: projects.length
+              ? t("No matching projects.")
+              : t("No time projects yet."),
+          }}
+        />
+        {creating && <NewProjectDialog onClose={() => setCreating(false)} />}
+      </section>
+    </>
   );
 }
 

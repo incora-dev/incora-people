@@ -1777,7 +1777,7 @@ test("uses the shared PageHeader for page title rows", async () => {
     source("components/LeaveWorkspace.tsx"),
   ]);
   assert.match(header, /className=\{\["page-heading-row", className\]/);
-  assert.match(header, /<h1>\{title\}<\/h1>/);
+  assert.match(header, /<h1 className="text-xl! font-medium!">\{title\}<\/h1>/);
   assert.doesNotMatch(globals, /^\.page-heading-row \{/m);
   assert.match(leave, /<PageHeader\b/);
   for (const dir of ["app", "components"]) {
@@ -2352,7 +2352,10 @@ test("time projects are a DataTable with status tabs and restore", async () => {
   const settings = await source("components/admin/TimeProjectSettings.tsx");
   assert.match(settings, /className="time-project-table"/);
   // Active / Inactive / All tabs; a row opens the project page.
-  assert.match(settings, /value: "inactive", label: t\("Inactive"\)/);
+  assert.match(
+    settings,
+    /value: "inactive",\s*label: t\("Inactive projects"\)/,
+  );
   assert.match(
     settings,
     /rowHref=\{\(project\) => `\/projects\/\$\{project\.id\}`\}/,

@@ -193,6 +193,8 @@ export function ProjectWorkspace({
         <ArrowLeft size={17} /> {t("Back to projects")}
       </Link>
       <PageHeader
+        // `!`: PageHeader's own CSS aligns actions to the bottom and is unlayered.
+        className="items-start!"
         title={
           <>
             {project.name}{" "}
@@ -286,13 +288,17 @@ export function ProjectWorkspace({
             <span className="capitalize">{monthLabel}</span>
           </div>
           <div className="mb-4 grid gap-4 sm:grid-cols-2">
-            <section className="panel">
+            <section className="panel flex flex-col gap-1 p-5">
               <p>{t("Total hours")}</p>
-              <strong className="text-2xl">{hours(totalMinutes)}</strong>
+              <strong className="text-2xl font-medium">
+                {hours(totalMinutes)}
+              </strong>
             </section>
-            <section className="panel">
+            <section className="panel flex flex-col gap-1 p-5">
               <p>{t("Average per employee")}</p>
-              <strong className="text-2xl">{hours(averageMinutes)}</strong>
+              <strong className="text-2xl font-medium">
+                {hours(averageMinutes)}
+              </strong>
             </section>
           </div>
           <DataTable

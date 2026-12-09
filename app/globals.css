@@ -4212,12 +4212,6 @@ h2 {
   font-weight: 700;
 }
 
-.time-project-settings h2 {
-  align-items: center;
-  display: flex;
-  gap: 8px;
-}
-
 /* Time projects (DataTable): code and name, status, and an archive or
    activate action per row. Archived projects are muted. */
 .time-project-cell {
@@ -12110,12 +12104,6 @@ button.setting-card-link {
     font-size: var(--text-sm);
     line-height: 1.45;
     white-space: normal;
-  }
-
-  .main-content .button,
-  .main-content .icon-button,
-  .main-content .segmented-option {
-    min-height: 44px;
   }
 
   .main-content .icon-button {

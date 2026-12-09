@@ -3,7 +3,6 @@ import { TimeProjectSettings } from "@/components/admin/TimeProjectSettings";
 import { canManageProjects, getCurrentUser } from "@/lib/auth";
 import { listTimeProjects } from "@/modules/time/projects";
 import { getServerI18n } from "@/lib/i18n-server";
-import { PageHeader } from "@/components/ui/PageHeader";
 
 export const dynamic = "force-dynamic";
 
@@ -19,10 +18,5 @@ export default async function ProjectsPage() {
       </section>
     );
   const projects = await listTimeProjects();
-  return (
-    <>
-      <PageHeader title={t("Time projects")} />
-      <TimeProjectSettings projects={projects} />
-    </>
-  );
+  return <TimeProjectSettings projects={projects} title={t("Time projects")} />;
 }

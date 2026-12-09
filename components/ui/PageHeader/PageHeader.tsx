@@ -23,7 +23,8 @@ export function PageHeader({
       className={["page-heading-row", className].filter(Boolean).join(" ")}
     >
       <div>
-        <h1>{title}</h1>
+        {/* `!` because the global h1 rule is unlayered and beats utilities. */}
+        <h1 className="text-xl! font-medium!">{title}</h1>
         {description && <p>{description}</p>}
       </div>
       {actions}

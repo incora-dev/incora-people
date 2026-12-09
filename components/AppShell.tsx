@@ -25,6 +25,7 @@ import {
   UserPlus,
   Users,
   X,
+  FolderDot,
 } from "lucide-react";
 import { GlobalTimeControl } from "@/components/GlobalTimeControl";
 import { BugReportDialog } from "@/components/BugReportDialog";
@@ -435,7 +436,7 @@ export function AppShell({
         <div className="sidebar-bottom" ref={userLayerRef}>
           {session?.access.manageProjects && (
             <Link className="nav-item" href="/projects">
-              <Clock3 size={18} strokeWidth={1.8} />
+              <FolderDot size={18} strokeWidth={1.8} />
               <span>{t("Time projects")}</span>
             </Link>
           )}

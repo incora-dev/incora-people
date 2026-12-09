@@ -574,9 +574,9 @@ const uk = {
     "На проєкт можна призначити лише поточних співробітників.",
   "Project restored.": "Проєкт відновлено.",
   "Project status": "Статус проєкту",
+  "Active projects": "Активні",
+  "Inactive projects": "Неактивні",
   "Project team": "Команда проєкту",
-  "Projects available for time tracking. Inactive projects stay in historical entries.":
-    "Проєкти для обліку часу. Неактивні проєкти лишаються в історичних записах.",
   "Remove from project": "Зняти з проєкту",
   Restore: "Відновити",
   "Selected project is not available.": "Вибраний проєкт недоступний.",

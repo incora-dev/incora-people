@@ -15,6 +15,7 @@ import {
 import { useI18n } from "@/components/LocaleProvider";
 import { useDismissibleLayer } from "@/components/ui/useDismissibleLayer";
 import { Button } from "@/components/ui/Button";
+import { Field } from "@/components/ui/Field";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import type {
   BreakEntryDto as BreakEntry,
@@ -70,8 +71,8 @@ export function GlobalTimeControl() {
   }, []);
 
   async function toggle() {
+    // No message: the open menu marks the work mode as required.
     if (!entry && !selectedMode) {
-      setError(t("Choose where you are working before starting."));
       setMenuOpen(true);
       return;
     }
@@ -195,49 +196,54 @@ export function GlobalTimeControl() {
           {error && <p className="timer-error">{error}</p>}
           {!entry && (
             <div className="timer-work-mode-picker">
-              <span>{t("Where are you working?")}</span>
-              <SegmentedControl
-                block
-                ariaLabel={t("Work mode")}
-                value={selectedMode}
-                onChange={(mode) => {
-                  setSelectedMode(mode);
-                  setError("");
-                }}
-                options={[
-                  {
-                    value: "office",
-                    icon: <Building2 size={15} />,
-                    label: t("In office"),
-                  },
-                  {
-                    value: "remote",
-                    icon: <HousePlug size={15} />,
-                    label: t("Remote"),
-                  },
-                ]}
-              />
-              {projects.length > 0 && (
-                <label className="grid gap-1 text-xs font-bold text-(--muted) uppercase">
-                  {t("Project")}
-                  <select
-                    className="w-full normal-case"
-                    value={projectId ?? ""}
-                    onChange={(event) =>
-                      setProjectId(
-                        event.target.value ? Number(event.target.value) : null,
-                      )
-                    }
-                  >
-                    <option value="">{t("No project")}</option>
-                    {projects.map((project) => (
-                      <option key={project.id} value={project.id}>
-                        {project.code} · {project.name}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-              )}
+              <Field label={t("Project")}>
+                <select
+                  className="w-full"
+                  value={projectId ?? ""}
+                  onChange={(event) =>
+                    setProjectId(
+                      event.target.value ? Number(event.target.value) : null,
+                    )
+                  }
+                >
+                  <option value="">{t("No project")}</option>
+                  {projects.map((project) => (
+                    <option key={project.id} value={project.id}>
+                      {project.code} · {project.name}
+                    </option>
+                  ))}
+                </select>
+              </Field>
+              <div className="grid">
+                {/* Required like a Field's control: the same red asterisk. */}
+                <span className="field-label">
+                  {t("Where are you working?")}
+                  <span aria-hidden className="ml-[3px] text-(--danger)">
+                    *
+                  </span>
+                </span>
+                <SegmentedControl
+                  block
+                  ariaLabel={t("Work mode")}
+                  value={selectedMode}
+                  onChange={(mode) => {
+                    setSelectedMode(mode);
+                    setError("");
+                  }}
+                  options={[
+                    {
+                      value: "office",
+                      icon: <Building2 size={15} />,
+                      label: t("In office"),
+                    },
+                    {
+                      value: "remote",
+                      icon: <HousePlug size={15} />,
+                      label: t("Remote"),
+                    },
+                  ]}
+                />
+              </div>
               <Button
                 variant="primary"
                 block

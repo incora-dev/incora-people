@@ -5543,7 +5543,6 @@ h2 {
   padding: 8px 10px 12px;
 }
 
-.timer-work-mode-picker > span,
 .time-work-mode-picker > span {
   color: var(--muted);
   font-size: var(--text-xs);
@@ -10575,7 +10574,8 @@ button.setting-card-link {
 .settings-section-index {
   position: sticky;
   top: 68px;
-  z-index: 8;
+  /* Below the topbar (8), whose timer and add menus open over this bar. */
+  z-index: 7;
   margin: 0 0 22px;
   background: color-mix(in srgb, var(--neutral-bg) 94%, transparent);
   backdrop-filter: blur(12px);

@@ -7,14 +7,14 @@ import {
   ArrowLeft,
   ChevronLeft,
   ChevronRight,
+  Plus,
   Pause,
   Play,
-  Plus,
   Trash2,
-  UserMinus,
   Users,
 } from "lucide-react";
 import { useI18n } from "@/components/LocaleProvider";
+import { ProjectHoursChart } from "@/components/projects/ProjectHoursChart";
 import { ActionMenu } from "@/components/ui/ActionMenu";
 import { Avatar } from "@/components/ui/Avatar";
 import { Button } from "@/components/ui/Button";
@@ -109,28 +109,6 @@ export function ProjectWorkspace({
     return true;
   }
 
-  async function remove() {
-    setBusy(true);
-    setError("");
-    let result: { error?: string } = {};
-    let ok = false;
-    try {
-      const response = await fetch(`/api/admin/time-projects/${project.id}`, {
-        method: "DELETE",
-      });
-      ok = response.ok;
-      result = (await response.json().catch(() => ({}))) as typeof result;
-    } catch {
-      // The generic error below.
-    }
-    if (ok) {
-      router.push("/projects");
-      return;
-    }
-    setBusy(false);
-    setError(t(result.error ?? "Could not delete project."));
-  }
-
   function goToMonth(next: string) {
     router.push(
       next === currentMonth
@@ -164,6 +142,9 @@ export function ProjectWorkspace({
                 {t("Removed from project")}
               </small>
             )}
+            {member.isMember && !member.active && (
+              <Chip status="inactive">{t("Inactive")}</Chip>
+            )}
           </Link>
         ),
       },
@@ -186,6 +167,53 @@ export function ProjectWorkspace({
     ],
     [t],
   );
+
+  // Outside the memo: the menu depends on busy and the current team.
+  const menuColumn: DataTableColumn<TimeProjectMemberDto> = {
+    key: "actions",
+    header: "",
+    width: "max-content",
+    align: "end",
+    exportHeader: [],
+    cell: (member) =>
+      member.isMember && (
+        // Clicks inside the menu or its confirm dialog must not reach the row.
+        <div onClick={(event) => event.stopPropagation()}>
+          <ActionMenu
+            actions={[
+              {
+                icon: member.active ? Pause : Play,
+                label: member.active ? t("Make inactive") : t("Make active"),
+                disabled: busy,
+                onClick: () =>
+                  void patch({
+                    memberStatus: {
+                      employeeId: member.employeeId,
+                      active: !member.active,
+                    },
+                  }),
+              },
+              {
+                icon: Trash2,
+                label: t("Delete"),
+                danger: true,
+                disabled: busy,
+                confirmTitle: `${t("Remove from project")} ${member.firstName} ${member.lastName}?`,
+                confirmText: t(
+                  "Their tracked time stays in the project history.",
+                ),
+                onClick: () =>
+                  void patch({
+                    memberIds: memberIds.filter(
+                      (id) => id !== member.employeeId,
+                    ),
+                  }),
+              },
+            ]}
+          />
+        </div>
+      ),
+  };
 
   return (
     <>
@@ -210,39 +238,9 @@ export function ProjectWorkspace({
           .filter(Boolean)
           .join(" · ")}
         actions={
-          <div className="flex items-center gap-2">
-            <ActionMenu
-              actions={[
-                project.active
-                  ? {
-                      icon: Pause,
-                      label: t("Make inactive"),
-                      disabled: busy,
-                      onClick: () => void patch({ active: false }),
-                    }
-                  : {
-                      icon: Play,
-                      label: t("Make active"),
-                      disabled: busy,
-                      onClick: () => void patch({ active: true }),
-                    },
-                {
-                  icon: Trash2,
-                  label: t("Delete"),
-                  danger: true,
-                  disabled: busy,
-                  confirmTitle: `${t("Delete project")} ${project.name}?`,
-                  confirmText: t(
-                    "A project with tracked time cannot be deleted; make it inactive instead.",
-                  ),
-                  onClick: () => void remove(),
-                },
-              ]}
-            />
-            <Button variant="primary" onClick={() => setAdding(true)}>
-              <Plus size={15} /> {t("Person")}
-            </Button>
-          </div>
+          <Button variant="primary" onClick={() => setAdding(true)}>
+            <Plus size={15} /> {t("Person")}
+          </Button>
         }
       />
       {error && <FormError>{error}</FormError>}
@@ -287,46 +285,32 @@ export function ProjectWorkspace({
             </Button>
             <span className="capitalize">{monthLabel}</span>
           </div>
-          <div className="mb-4 grid gap-4 sm:grid-cols-2">
-            <section className="panel flex flex-col gap-1 p-5">
-              <p>{t("Total hours")}</p>
-              <strong className="text-2xl font-medium">
-                {hours(totalMinutes)}
-              </strong>
-            </section>
-            <section className="panel flex flex-col gap-1 p-5">
-              <p>{t("Average per employee")}</p>
-              <strong className="text-2xl font-medium">
-                {hours(averageMinutes)}
-              </strong>
-            </section>
+          <div className="mb-4 grid gap-4 lg:grid-cols-[minmax(0,1fr)_320px]">
+            <ProjectHoursChart
+              month={month}
+              monthLabel={monthLabel}
+              daily={project.daily}
+            />
+            <div className="grid gap-4">
+              <section className="panel flex flex-col gap-1 p-5">
+                <p>{t("Total hours")}</p>
+                <strong className="text-xl font-medium">
+                  {hours(totalMinutes)} {t("h")}
+                </strong>
+              </section>
+              <section className="panel flex flex-col gap-1 p-5">
+                <p>{t("Average per employee")}</p>
+                <strong className="text-xl font-medium">
+                  {hours(averageMinutes)} {t("h")}
+                </strong>
+              </section>
+            </div>
           </div>
           <DataTable
             rows={project.members}
             rowKey={(member) => member.employeeId}
-            columns={columns}
+            columns={[...columns, menuColumn]}
             ariaLabel={t("Project team")}
-            rowActions={(member) =>
-              member.isMember
-                ? [
-                    {
-                      icon: UserMinus,
-                      label: `${t("Remove from project")} ${member.firstName} ${member.lastName}`,
-                      danger: true,
-                      confirmText: t(
-                        "Their tracked time stays in the project history.",
-                      ),
-                      disabled: busy,
-                      onClick: () =>
-                        void patch({
-                          memberIds: memberIds.filter(
-                            (id) => id !== member.employeeId,
-                          ),
-                        }),
-                    },
-                  ]
-                : []
-            }
             empty={{ icon: Users, text: t("No employees found.") }}
           />
         </>

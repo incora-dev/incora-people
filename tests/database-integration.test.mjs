@@ -3266,6 +3266,15 @@ test("project members migration backfills start dates and keeps time history", a
     db.prepare(
       "INSERT INTO time_project_members(project_id,employee_id) VALUES(?,?)",
     ).run(project.id, employeeId);
+    assert.equal(
+      db
+        .prepare(
+          "SELECT active FROM time_project_members WHERE project_id=? AND employee_id=?",
+        )
+        .get(project.id, employeeId).active,
+      1,
+      "a new assignment is active",
+    );
     assert.throws(
       () =>
         db

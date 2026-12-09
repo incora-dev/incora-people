@@ -2348,7 +2348,7 @@ test("inventory history is a searchable, paged DataTable", async () => {
   assert.match(workspace, /rowActions=\{\s*isSuperAdmin\s*\?/);
 });
 
-test("time projects are a DataTable with status tabs and restore", async () => {
+test("time projects are a DataTable with status tabs and a row menu", async () => {
   const settings = await source("components/admin/TimeProjectSettings.tsx");
   assert.match(settings, /className="time-project-table"/);
   // Active / Inactive / All tabs; a row opens the project page.
@@ -2360,8 +2360,16 @@ test("time projects are a DataTable with status tabs and restore", async () => {
     settings,
     /rowHref=\{\(project\) => `\/projects\/\$\{project\.id\}`\}/,
   );
-  // Only an inactive project has a row action: restore, locked while it runs.
-  assert.match(settings, /icon: RotateCcw/);
+  // The last column is a menu: edit, toggle the status, delete; locked while
+  // a request runs, and its clicks never open the row.
+  assert.match(settings, /<ActionMenu/);
+  assert.match(
+    settings,
+    /icon: Pencil,[\s\S]*?onClick: \(\) => setEditing\(project\)/,
+  );
+  assert.match(settings, /onClick: \(\) => void setActive\(project, false\)/);
+  assert.match(settings, /icon: Trash2,[\s\S]*?danger: true/);
+  assert.match(settings, /onClick=\{\(event\) => event\.stopPropagation\(\)\}/);
   assert.match(settings, /disabled: updating\.includes\(project\.id\)/);
   assert.match(
     settings,

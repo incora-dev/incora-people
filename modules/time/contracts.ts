@@ -111,6 +111,13 @@ export const timeProjectUpdateSchema = z
     endDate: projectDate.nullable().optional(),
     /** The full set of assigned employees; replaces the current one. */
     memberIds: z.array(z.number().int().positive()).max(1000).optional(),
+    /** Switches one assignment; an inactive member cannot track time here. */
+    memberStatus: z
+      .object({
+        employeeId: z.number().int().positive(),
+        active: z.boolean(),
+      })
+      .optional(),
   })
   .strict();
 

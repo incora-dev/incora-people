@@ -40,13 +40,14 @@ export async function listTimeProjects(): Promise<TimeProjectDto[]> {
   return getDb()
     .select({
       ...projectColumns,
-      memberCount: sql<number>`(SELECT COUNT(*) FROM time_project_members m WHERE m.project_id = time_projects.id)`,
+      // Members who can track time; inactive ones stay in the team only.
+      memberCount: sql<number>`(SELECT COUNT(*) FROM time_project_members m WHERE m.project_id = time_projects.id AND m.active = 1)`,
     })
     .from(timeProjects)
     .orderBy(asc(timeProjects.name));
 }
 
-/** Projects the employee may track time against: active and assigned. */
+/** Projects the employee may track time against: active, with an active assignment. */
 export function getAssignedActiveProjects(employeeId: number) {
   return getDb()
     .select({
@@ -64,6 +65,7 @@ export function getAssignedActiveProjects(employeeId: number) {
     .where(
       and(
         eq(timeProjects.active, true),
+        eq(timeProjectMembers.active, true),
         eq(timeProjectMembers.employeeId, employeeId),
       ),
     )
@@ -85,6 +87,7 @@ export async function isAssignedActiveProject(
       and(
         eq(timeProjects.id, projectId),
         eq(timeProjects.active, true),
+        eq(timeProjectMembers.active, true),
         eq(timeProjectMembers.employeeId, employeeId),
       ),
     )
@@ -152,6 +155,7 @@ export async function getTimeProjectDetail(
       lastName: employees.lastName,
       jobTitle: employees.jobTitle,
       isMember: sql<number>`EXISTS (SELECT 1 FROM time_project_members m WHERE m.project_id = ${id} AND m.employee_id = employees.id)`,
+      active: sql<number>`EXISTS (SELECT 1 FROM time_project_members m WHERE m.project_id = ${id} AND m.employee_id = employees.id AND m.active = 1)`,
       workedMinutes: sql<number>`COALESCE((
         SELECT SUM((julianday(COALESCE(e.clock_out, strftime('%Y-%m-%dT%H:%M:%fZ','now'))) - julianday(e.clock_in)) * 1440)
         FROM time_entries e
@@ -177,14 +181,37 @@ export async function getTimeProjectDetail(
       )`,
     )
     .orderBy(asc(employees.firstName), asc(employees.lastName));
+  const day = sql<string>`substr(${timeEntries.clockIn}, 1, 10)`;
+  const daily = await db
+    .select({
+      day,
+      // Same rule as the table: tracked time minus the entry's breaks.
+      minutes: sql<number>`SUM((julianday(COALESCE(time_entries.clock_out, strftime('%Y-%m-%dT%H:%M:%fZ','now'))) - julianday(time_entries.clock_in)) * 1440 - COALESCE((
+        SELECT SUM((julianday(COALESCE(b.ended_at, strftime('%Y-%m-%dT%H:%M:%fZ','now'))) - julianday(b.started_at)) * 1440)
+        FROM break_entries b WHERE b.time_entry_id = time_entries.id
+      ), 0))`,
+    })
+    .from(timeEntries)
+    .where(
+      and(
+        eq(timeEntries.projectId, id),
+        sql`${timeEntries.clockIn} >= ${from} AND ${timeEntries.clockIn} < ${until}`,
+      ),
+    )
+    .groupBy(day);
   return {
     ...project,
-    memberCount: members.filter((member) => member.isMember).length,
+    daily: daily.map((row) => ({
+      day: row.day,
+      minutes: Math.max(0, Math.round(Number(row.minutes))),
+    })),
+    memberCount: members.filter((member) => member.active).length,
     members: members.map((member) => {
       const breakMinutes = Math.round(Number(member.breakMinutes));
       return {
         ...member,
         isMember: Boolean(member.isMember),
+        active: Boolean(member.active),
         jobTitle: member.jobTitle ?? "",
         breakMinutes,
         workedMinutes: Math.max(
@@ -290,6 +317,36 @@ export async function updateTimeProject(
     }
     if (added.length) changes.push(`Members added: ${added.join(", ")}`);
     if (removed.length) changes.push(`Members removed: ${removed.join(", ")}`);
+  }
+
+  if (input.memberStatus) {
+    const { employeeId, active } = input.memberStatus;
+    const [member] = await db
+      .select({ employeeId: timeProjectMembers.employeeId })
+      .from(timeProjectMembers)
+      .where(
+        and(
+          eq(timeProjectMembers.projectId, id),
+          eq(timeProjectMembers.employeeId, employeeId),
+        ),
+      )
+      .limit(1);
+    if (!member) {
+      throw new TimeProjectError(
+        "Employee is not assigned to this project.",
+        404,
+      );
+    }
+    statements.push(
+      d1
+        .prepare(
+          "UPDATE time_project_members SET active=? WHERE project_id=? AND employee_id=?",
+        )
+        .bind(active ? 1 : 0, id, employeeId),
+    );
+    changes.push(
+      `${active ? "Member activated" : "Member deactivated"}: ${employeeId}`,
+    );
   }
 
   if (!statements.length) return;

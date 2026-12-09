@@ -524,6 +524,8 @@ const uk = {
   "Project code already exists.": "Проєкт з таким кодом уже існує.",
   "Project manager access required.": "Потрібен доступ менеджера проєктів.",
   "Project not found.": "Проєкт не знайдено.",
+  "Employee is not assigned to this project.":
+    "Працівника не призначено на цей проєкт.",
   "Invalid project update.": "Неправильні дані проєкту.",
   "Project created.": "Проєкт створено.",
   "Project archived.": "Проєкт архівовано.",
@@ -557,6 +559,7 @@ const uk = {
   "Assign employees so they can track time on it.":
     "Призначте співробітників, щоб вони могли записувати на нього час.",
   "Average per employee": "Середнє на співробітника",
+  "Tracked hours by day": "Відстежено годин по днях",
   "Back to projects": "Назад до проєктів",
   "Break, h": "Перерва, год",
   "Delete project": "Видалити проєкт",
@@ -573,6 +576,9 @@ const uk = {
   "Only current employees can be assigned to a project.":
     "На проєкт можна призначити лише поточних співробітників.",
   "Project restored.": "Проєкт відновлено.",
+  "Project deleted.": "Проєкт видалено.",
+  "Project updated.": "Проєкт оновлено.",
+  "Edit project": "Редагувати проєкт",
   "Project status": "Статус проєкту",
   "Active projects": "Активні",
   "Inactive projects": "Неактивні",

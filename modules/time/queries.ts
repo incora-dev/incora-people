@@ -23,8 +23,10 @@ import {
   workSchedules,
 } from "@/db/schema";
 import { getAssignedActiveProjects } from "@/modules/time/projects";
+import { getEmployeeTimezone } from "@/modules/time/periods";
 import { hasOrganizationScope, type CurrentUser } from "@/lib/auth";
 import {
+  dateKeyInTimeZone,
   getDateContext,
   getMonthDateRange,
   getWeekDateRange,
@@ -271,9 +273,13 @@ function buildAbsenceAllocations(
   return result;
 }
 
-/** Projects offered in the employee's timer: active and assigned to them. */
-export function getActiveTimeProjects(employeeId: number) {
-  return getAssignedActiveProjects(employeeId);
+/** Projects offered in the employee's timer: assigned to them and running today. */
+export async function getActiveTimeProjects(employeeId: number) {
+  const today = dateKeyInTimeZone(
+    new Date().toISOString(),
+    await getEmployeeTimezone(employeeId),
+  );
+  return getAssignedActiveProjects(employeeId, today ?? undefined);
 }
 
 export function getPendingCorrections(user: CurrentUser) {

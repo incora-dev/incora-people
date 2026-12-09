@@ -5,6 +5,7 @@ import {
   employees,
   leaveRequests,
   timeEntries,
+  timeProjects,
   workSchedules,
 } from "@/db/schema";
 import {
@@ -43,13 +44,16 @@ async function assertMayAutofill(user: CurrentUser, employeeId: number) {
   const access = await getAccessPolicy(user);
   if (!access.approveTime)
     throw new AutofillError("Time approval access required.", 403);
-  if (hasOrganizationScope(user)) return;
   const [employee] = await getDb()
-    .select({ managerId: employees.managerId })
+    .select({ managerId: employees.managerId, status: employees.status })
     .from(employees)
     .where(eq(employees.id, employeeId))
     .limit(1);
   if (!employee) throw new AutofillError("Employee not found.", 404);
+  // Nobody fills timesheets of people who have left.
+  if (employee.status === "inactive")
+    throw new AutofillError("Employee not found.", 404);
+  if (hasOrganizationScope(user)) return;
   if (employee.managerId !== user.employeeId)
     throw new AutofillError("Managers may autofill direct reports only.", 403);
 }
@@ -88,6 +92,16 @@ export async function autofillTimesheet(
     !(await isAssignedActiveProject(employeeId, input.projectId))
   )
     throw new AutofillError("Selected project is not available.", 400);
+  const [projectDates] = input.projectId
+    ? await db
+        .select({
+          startDate: timeProjects.startDate,
+          endDate: timeProjects.endDate,
+        })
+        .from(timeProjects)
+        .where(eq(timeProjects.id, input.projectId))
+        .limit(1)
+    : [];
 
   const now = new Date();
   const today = getDateContext(now, timeZone).today;
@@ -149,7 +163,12 @@ export async function autofillTimesheet(
         dateKeyInTimeZone(entry.clockOut ?? now.toISOString(), timeZone),
       ),
     ),
-  });
+  }).filter(
+    // With a project, only the days it runs.
+    (day) =>
+      (!projectDates?.startDate || day >= projectDates.startDate) &&
+      (!projectDates?.endDate || day <= projectDates.endDate),
+  );
   if (!days.length) return { created: 0 };
 
   const d1 = getD1();
@@ -157,7 +176,18 @@ export async function autofillTimesheet(
     const start = zonedDateTimeToUtc(day, schedule.startTime, timeZone);
     if (!start)
       throw new AutofillError("The work schedule has an invalid start.", 400);
-    const end = new Date(start.getTime() + input.minutes * 60000);
+    // Never past midnight: the next day may already have its own entry.
+    const midnight = zonedDateTimeToUtc(
+      addCalendarDays(day, 1),
+      "00:00",
+      timeZone,
+    );
+    const end = new Date(
+      Math.min(
+        start.getTime() + input.minutes * 60000,
+        midnight?.getTime() ?? Infinity,
+      ),
+    );
     return d1
       .prepare(
         `INSERT INTO time_entries

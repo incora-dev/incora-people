@@ -49,6 +49,11 @@ export function AutofillDialog({
     event.preventDefault();
     const data = new FormData(event.currentTarget);
     const [hours, minutes] = String(data.get("hours")).split(":").map(Number);
+    // Same limit as the server's schema.
+    if (hours * 60 + minutes < 1 || hours * 60 + minutes > 16 * 60) {
+      setError(t("Worked hours must be from 00:01 to 16:00."));
+      return;
+    }
     setBusy(true);
     setError("");
     let result: { created?: number; error?: string } = {};
@@ -106,7 +111,7 @@ export function AutofillDialog({
               name="hours"
               defaultValue="08:00"
               placeholder={t("HH:MM")}
-              pattern="([01]?\d|2[0-3]):[0-5]\d"
+              pattern="(0?\d|1[0-6]):[0-5]\d"
               title={t("HH:MM")}
               required
             />

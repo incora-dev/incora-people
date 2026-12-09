@@ -63,7 +63,11 @@ export async function POST(request: Request) {
   }
   if (
     parsed.data.projectId &&
-    !(await isAssignedActiveProject(user.employeeId, parsed.data.projectId))
+    !(await isAssignedActiveProject(
+      user.employeeId,
+      parsed.data.projectId,
+      startIso,
+    ))
   ) {
     return Response.json(
       { error: "Selected project is not available." },
@@ -251,7 +255,11 @@ export async function PATCH(request: Request) {
   if (
     parsed.data.projectId &&
     parsed.data.projectId !== existing.projectId &&
-    !(await isAssignedActiveProject(user.employeeId, parsed.data.projectId))
+    !(await isAssignedActiveProject(
+      user.employeeId,
+      parsed.data.projectId,
+      startIso,
+    ))
   ) {
     return Response.json(
       { error: "Selected project is not available." },

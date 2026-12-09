@@ -109,8 +109,12 @@ export const timeProjectUpdateSchema = z
     active: z.boolean().optional(),
     startDate: projectDate.optional(),
     endDate: projectDate.nullable().optional(),
-    /** The full set of assigned employees; replaces the current one. */
-    memberIds: z.array(z.number().int().positive()).max(1000).optional(),
+    /**
+     * Team changes as deltas, so members missing from a stale page or the
+     * picker (people who have left) are never removed by accident.
+     */
+    addMemberIds: z.array(z.number().int().positive()).max(1000).optional(),
+    removeMemberIds: z.array(z.number().int().positive()).max(1000).optional(),
     /** Switches one assignment; an inactive member cannot track time here. */
     memberStatus: z
       .object({

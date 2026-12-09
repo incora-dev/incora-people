@@ -161,7 +161,7 @@ export async function clientClockIn(
   }
   if (
     input.projectId &&
-    !(await isAssignedActiveProject(user.employeeId, input.projectId))
+    !(await isAssignedActiveProject(user.employeeId, input.projectId, now))
   ) {
     return { kind: "invalid_project" as const };
   }

@@ -177,8 +177,11 @@ export function ProjectWorkspace({
     exportHeader: [],
     cell: (member) =>
       member.isMember && (
-        // Clicks inside the menu or its confirm dialog must not reach the row.
-        <div onClick={(event) => event.stopPropagation()}>
+        // Clicks, middle ones too, inside the menu or its dialog must not reach the row.
+        <div
+          onClick={(event) => event.stopPropagation()}
+          onAuxClick={(event) => event.stopPropagation()}
+        >
           <ActionMenu
             actions={[
               {
@@ -203,11 +206,7 @@ export function ProjectWorkspace({
                   "Their tracked time stays in the project history.",
                 ),
                 onClick: () =>
-                  void patch({
-                    memberIds: memberIds.filter(
-                      (id) => id !== member.employeeId,
-                    ),
-                  }),
+                  void patch({ removeMemberIds: [member.employeeId] }),
               },
             ]}
           />
@@ -323,8 +322,8 @@ export function ProjectWorkspace({
           busy={busy}
           error={error}
           onClose={() => setAdding(false)}
-          onSave={async (ids) => {
-            if (await patch({ memberIds: ids })) setAdding(false);
+          onSave={async (changes) => {
+            if (await patch(changes)) setAdding(false);
           }}
         />
       )}
@@ -332,7 +331,10 @@ export function ProjectWorkspace({
   );
 }
 
-/** Multi-select of employees; Save replaces the project's team. */
+/**
+ * Multi-select of employees; Save sends who was added and who was unticked.
+ * Members not in the picker (people who have left) are never removed here.
+ */
 function AddPeopleDialog({
   employees,
   memberIds,
@@ -346,7 +348,10 @@ function AddPeopleDialog({
   busy: boolean;
   error: string;
   onClose: () => void;
-  onSave: (ids: number[]) => void;
+  onSave: (changes: {
+    addMemberIds: number[];
+    removeMemberIds: number[];
+  }) => void;
 }) {
   const { t } = useI18n();
 
@@ -360,7 +365,13 @@ function AddPeopleDialog({
     } catch {
       ids = [];
     }
-    onSave(ids);
+    onSave({
+      addMemberIds: ids.filter((id) => !memberIds.includes(id)),
+      removeMemberIds: memberIds.filter(
+        (id) =>
+          !ids.includes(id) && employees.some((employee) => employee.id === id),
+      ),
+    });
   }
 
   return (

@@ -37,6 +37,10 @@ export function GlobalTimeControl() {
     null,
   );
   const [now, setNow] = useState(() => Date.now());
+  const [projects, setProjects] = useState<
+    { id: number; code: string; name: string }[]
+  >([]);
+  const [projectId, setProjectId] = useState<number | null>(null);
 
   useDismissibleLayer(menuOpen, layerRef, () => setMenuOpen(false));
 
@@ -49,6 +53,7 @@ export function GlobalTimeControl() {
             timeZone?: string;
             entry?: Entry;
             openBreak?: BreakEntry;
+            projects?: { id: number; code: string; name: string }[];
           },
       )
       .then((data) => {
@@ -57,6 +62,7 @@ export function GlobalTimeControl() {
         setEntry(data.entry);
         setSelectedMode(data.entry?.workMode ?? null);
         setOpenBreak(data.openBreak);
+        setProjects(data.projects ?? []);
       })
       .catch(() => setLinked(false));
     const timer = window.setInterval(() => setNow(Date.now()), 1000);
@@ -76,7 +82,9 @@ export function GlobalTimeControl() {
       {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify(entry ? {} : { workMode: selectedMode }),
+        body: JSON.stringify(
+          entry ? {} : { workMode: selectedMode, projectId },
+        ),
       },
     );
     const result = (await response.json()) as {
@@ -92,6 +100,7 @@ export function GlobalTimeControl() {
       );
       if (result.mode === "stopped" || result.mode === "already_stopped") {
         setSelectedMode(null);
+        setProjectId(null);
       }
       setOpenBreak(undefined);
     } else {
@@ -208,6 +217,27 @@ export function GlobalTimeControl() {
                   },
                 ]}
               />
+              {projects.length > 0 && (
+                <label className="grid gap-1 text-xs font-bold text-(--muted) uppercase">
+                  {t("Project")}
+                  <select
+                    className="w-full normal-case"
+                    value={projectId ?? ""}
+                    onChange={(event) =>
+                      setProjectId(
+                        event.target.value ? Number(event.target.value) : null,
+                      )
+                    }
+                  >
+                    <option value="">{t("No project")}</option>
+                    {projects.map((project) => (
+                      <option key={project.id} value={project.id}>
+                        {project.code} · {project.name}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              )}
               <Button
                 variant="primary"
                 block

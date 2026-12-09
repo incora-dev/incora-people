@@ -64,6 +64,7 @@ export async function POST(request: Request) {
     !(await isAssignedActiveProject(
       client.user.employeeId,
       parsed.data.projectId,
+      startIso,
     ))
   )
     return Response.json(

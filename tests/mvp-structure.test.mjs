@@ -2356,9 +2356,11 @@ test("time projects are a DataTable with status tabs and a row menu", async () =
     settings,
     /value: "inactive",\s*label: t\("Inactive projects"\)/,
   );
+  // Only people with project access get links; Settings is read-only
+  // for the rest.
   assert.match(
     settings,
-    /rowHref=\{\(project\) => `\/projects\/\$\{project\.id\}`\}/,
+    /rowHref=\{\s*canManage \? \(project\) => `\/projects\/\$\{project\.id\}` : undefined\s*\}/,
   );
   // The last column is a menu: edit, toggle the status, delete; locked while
   // a request runs, and its clicks never open the row.
@@ -2461,9 +2463,10 @@ test("timer and time entries accept only assigned active projects", async () => 
     entries,
     /parsed\.data\.projectId !== existing\.projectId &&\s*!\(await isAssignedActiveProject/,
   );
+  // The timer offers only projects running today in the employee's zone.
   assert.match(
     queries,
-    /getActiveTimeProjects\(employeeId: number\)\s*\{\s*return getAssignedActiveProjects\(employeeId\)/,
+    /getActiveTimeProjects\(employeeId: number\)[\s\S]*?return getAssignedActiveProjects\(employeeId, today/,
   );
 });
 

@@ -41,10 +41,13 @@ export function TimeProjectSettings({
   projects: initialProjects,
   onMessage,
   title,
+  canManage = true,
 }: {
   projects: TimeProjectDto[];
   /** On /projects: renders the page header with the New project button. */
   title?: string;
+  /** false: a read-only list (Settings for admins without project access). */
+  canManage?: boolean;
   onMessage?: (message: string, kind?: "success" | "error") => void;
 }) {
   const { t } = useI18n();
@@ -185,8 +188,11 @@ export function TimeProjectSettings({
         align: "end",
         exportHeader: [],
         cell: (project) => (
-          // Clicks inside the menu or its confirm dialog must not open the row.
-          <div onClick={(event) => event.stopPropagation()}>
+          // Clicks, middle ones too, inside the menu or its dialog must not open the row.
+          <div
+            onClick={(event) => event.stopPropagation()}
+            onAuxClick={(event) => event.stopPropagation()}
+          >
             <ActionMenu
               actions={[
                 {
@@ -291,18 +297,24 @@ export function TimeProjectSettings({
               aria-label={t("Search projects")}
             />
           </label>
-          {!title && newProjectButton}
+          {!title && canManage && newProjectButton}
         </div>
         <DataTable
           className="time-project-table"
           rows={visibleProjects}
           sizeRows={projects}
           rowKey={(project) => project.id}
-          columns={columns}
+          columns={
+            canManage
+              ? columns
+              : columns.filter((column) => column.key !== "actions")
+          }
           ariaLabel={t("Time projects")}
           page={page}
           onPageChange={setPage}
-          rowHref={(project) => `/projects/${project.id}`}
+          rowHref={
+            canManage ? (project) => `/projects/${project.id}` : undefined
+          }
           rowClassName={(project) =>
             [
               project.active ? "" : "time-project-archived",

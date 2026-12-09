@@ -1,4 +1,15 @@
-import { and, asc, eq, inArray, ne, sql } from "drizzle-orm";
+import {
+  and,
+  asc,
+  eq,
+  gte,
+  inArray,
+  isNull,
+  lte,
+  ne,
+  or,
+  sql,
+} from "drizzle-orm";
 import { getD1, getDb } from "@/db";
 import {
   employees,
@@ -16,13 +27,16 @@ import type {
   TimeProjectUpdateInput,
 } from "@/modules/time/contracts";
 import { CREATE_PROJECT_SQL } from "@/modules/time/project-sql";
+import { getEmployeeTimezone } from "@/modules/time/periods";
+import { dateKeyInTimeZone } from "@/modules/shared/date";
 
 export class TimeProjectError extends Error {
-  constructor(
-    message: string,
-    readonly status: number,
-  ) {
+  // A plain field, not a parameter property: tests load this file with
+  // Node's type stripping, which cannot compile parameter properties.
+  readonly status: number;
+  constructor(message: string, status: number) {
     super(message);
+    this.status = status;
   }
 }
 
@@ -47,8 +61,19 @@ export async function listTimeProjects(): Promise<TimeProjectDto[]> {
     .orderBy(asc(timeProjects.name));
 }
 
-/** Projects the employee may track time against: active, with an active assignment. */
-export function getAssignedActiveProjects(employeeId: number) {
+/** The project runs on `day` (YYYY-MM-DD): within its start and end dates. */
+function runsOn(day: string) {
+  return and(
+    or(isNull(timeProjects.startDate), lte(timeProjects.startDate, day)),
+    or(isNull(timeProjects.endDate), gte(timeProjects.endDate, day)),
+  );
+}
+
+/**
+ * Projects the employee may track time against: active, with an active
+ * assignment, and, when `day` is given, running on that day.
+ */
+export function getAssignedActiveProjects(employeeId: number, day?: string) {
   return getDb()
     .select({
       id: timeProjects.id,
@@ -67,15 +92,25 @@ export function getAssignedActiveProjects(employeeId: number) {
         eq(timeProjects.active, true),
         eq(timeProjectMembers.active, true),
         eq(timeProjectMembers.employeeId, employeeId),
+        day ? runsOn(day) : undefined,
       ),
     )
     .orderBy(asc(timeProjects.name));
 }
 
+/**
+ * Whether the employee may track time on the project. With `at` (an ISO
+ * timestamp) the project must also run on that day in the employee's time
+ * zone; autofill omits it and checks each day against the dates itself.
+ */
 export async function isAssignedActiveProject(
   employeeId: number,
   projectId: number,
+  at?: string,
 ) {
+  const day = at
+    ? dateKeyInTimeZone(at, await getEmployeeTimezone(employeeId))
+    : null;
   const [row] = await getDb()
     .select({ id: timeProjects.id })
     .from(timeProjects)
@@ -89,6 +124,7 @@ export async function isAssignedActiveProject(
         eq(timeProjects.active, true),
         eq(timeProjectMembers.active, true),
         eq(timeProjectMembers.employeeId, employeeId),
+        day ? runsOn(day) : undefined,
       ),
     )
     .limit(1);
@@ -267,18 +303,24 @@ export async function updateTimeProject(
       changes.push("Details updated");
   }
 
-  if (input.memberIds !== undefined) {
-    const wanted = [...new Set(input.memberIds)];
+  const added: number[] = [];
+  if (input.addMemberIds?.length || input.removeMemberIds?.length) {
     const existing = (
       await db
         .select({ employeeId: timeProjectMembers.employeeId })
         .from(timeProjectMembers)
         .where(eq(timeProjectMembers.projectId, id))
     ).map((row) => row.employeeId);
-    const added = wanted.filter((employeeId) => !existing.includes(employeeId));
-    const removed = existing.filter(
-      (employeeId) => !wanted.includes(employeeId),
+    const removing = new Set(input.removeMemberIds);
+    added.push(
+      ...new Set(
+        (input.addMemberIds ?? []).filter(
+          (employeeId) =>
+            !existing.includes(employeeId) && !removing.has(employeeId),
+        ),
+      ),
     );
+    const removed = existing.filter((employeeId) => removing.has(employeeId));
     // Only newcomers must be current employees: a member who has since left
     // must not block changes to the rest of the team. Chunks stay under
     // D1's limit of bound parameters per query.
@@ -331,7 +373,8 @@ export async function updateTimeProject(
         ),
       )
       .limit(1);
-    if (!member) {
+    // A member added in the same request exists once the batch runs.
+    if (!member && !added.includes(employeeId)) {
       throw new TimeProjectError(
         "Employee is not assigned to this project.",
         404,
@@ -402,7 +445,11 @@ export async function deleteTimeProject(user: CurrentUser, id: number) {
   ]);
 }
 
-/** Current employees for the "Add people" picker; no private fields. */
+/**
+ * Current employees for the "Add people" picker; no private fields. Not
+ * scoped on purpose: names and job titles are what the employee directory
+ * already shows everyone, and project managers staff projects company-wide.
+ */
 export function getAssignableEmployees() {
   return getDb()
     .select({

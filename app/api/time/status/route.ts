@@ -4,6 +4,7 @@ import { breakEntries, timeEntries } from "@/db/schema";
 import { getCurrentUser } from "@/lib/auth";
 
 import { getEmployeeTimezone } from "@/modules/time/periods";
+import { getActiveTimeProjects } from "@/modules/time/queries";
 
 export async function GET() {
   const user = await getCurrentUser();
@@ -37,5 +38,11 @@ export async function GET() {
     timeZone: await getEmployeeTimezone(user.employeeId),
     entry,
     openBreak,
+    // Projects the header timer may start on (also after stopping it).
+    projects: (await getActiveTimeProjects(user.employeeId)).map((project) => ({
+      id: project.id,
+      code: project.code,
+      name: project.name,
+    })),
   });
 }

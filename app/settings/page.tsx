@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { ShieldAlert } from "lucide-react";
 import { AdminSettings } from "@/components/AdminSettings";
-import { getAccessPolicy, getCurrentUser } from "@/lib/auth";
+import { canManageProjects, getAccessPolicy, getCurrentUser } from "@/lib/auth";
 import { getAdminSettingsData, getAuditEvents } from "@/lib/data";
 import {
   getAuthProvider,
@@ -28,19 +28,22 @@ export default async function SettingsPage() {
     );
   }
   // The readiness check lists accounts across the company: Super Admin only.
-  const [data, auditEvents, invitationReadiness] = await Promise.all([
-    getAdminSettingsData(),
-    access.viewAudit ? getAuditEvents() : Promise.resolve([]),
-    user.role === "super_admin"
-      ? getInvitationReadiness()
-      : Promise.resolve(null),
-  ]);
+  const [data, auditEvents, invitationReadiness, manageProjects] =
+    await Promise.all([
+      getAdminSettingsData(),
+      access.viewAudit ? getAuditEvents() : Promise.resolve([]),
+      user.role === "super_admin"
+        ? getInvitationReadiness()
+        : Promise.resolve(null),
+      canManageProjects(user),
+    ]);
   return (
     <AdminSettings
       {...data}
       auditEvents={auditEvents}
       currentUserRole={user.role}
       canViewAudit={access.viewAudit}
+      canManageProjects={manageProjects}
       identity={getIdentityConfiguration()}
       invitationReadiness={
         invitationReadiness && {

@@ -102,6 +102,7 @@ export function AdminSettings({
   year,
   currentUserRole,
   canViewAudit,
+  canManageProjects,
   identity,
   auditEvents,
   projects,
@@ -121,6 +122,8 @@ export function AdminSettings({
   year: number;
   currentUserRole: string;
   canViewAudit: boolean;
+  /** Project actions and pages need the project manager flag. */
+  canManageProjects: boolean;
   identity: {
     mode: "demo" | "protected";
     provider: string;
@@ -916,6 +919,7 @@ export function AdminSettings({
           <SectionTitle title={t("Time projects")} />
           <TimeProjectSettings
             projects={projects}
+            canManage={canManageProjects}
             onMessage={handleChildMessage}
           />
         </section>

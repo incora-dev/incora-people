@@ -1126,6 +1126,7 @@ test("Wrangler and Sites migrations keep new module contracts compatible", async
       "inventory_catalog_events",
       "employee_view_previews",
       "employee_view_preview_audit",
+      "time_project_members",
     ];
 
     for (const table of contractTables) {
@@ -3241,3 +3242,83 @@ function describeSchema(db) {
     ]),
   );
 }
+
+test("project members migration backfills start dates and keeps time history", async () => {
+  const db = await databaseFromMigrationsBefore("migrations", 80);
+  try {
+    db.exec("PRAGMA foreign_keys = ON;");
+    db.exec(
+      "INSERT INTO time_projects(name,code,created_at) VALUES('Synthetic legacy','LEG','2025-03-04 10:00:00')",
+    );
+    db.exec(
+      await readFile(
+        new URL("migrations/0080_time_project_members.sql", root),
+        "utf8",
+      ),
+    );
+    const project = db
+      .prepare("SELECT id,start_date,end_date FROM time_projects")
+      .get();
+    assert.equal(project.start_date, "2025-03-04");
+    assert.equal(project.end_date, null);
+
+    const employeeId = db.prepare("SELECT MIN(id) id FROM employees").get().id;
+    db.prepare(
+      "INSERT INTO time_project_members(project_id,employee_id) VALUES(?,?)",
+    ).run(project.id, employeeId);
+    assert.equal(
+      db
+        .prepare(
+          "SELECT active FROM time_project_members WHERE project_id=? AND employee_id=?",
+        )
+        .get(project.id, employeeId).active,
+      1,
+      "a new assignment is active",
+    );
+    assert.throws(
+      () =>
+        db
+          .prepare(
+            "INSERT INTO time_project_members(project_id,employee_id) VALUES(?,?)",
+          )
+          .run(project.id, employeeId),
+      /UNIQUE|PRIMARY KEY/,
+    );
+    db.prepare(
+      "INSERT INTO time_entries(employee_id,clock_in,clock_out,project_id) VALUES(?,'2026-12-01T09:00:00Z','2026-12-01T10:00:00Z',?)",
+    ).run(employeeId, project.id);
+    db.prepare(
+      "DELETE FROM time_project_members WHERE project_id=? AND employee_id=?",
+    ).run(project.id, employeeId);
+    assert.equal(
+      db
+        .prepare("SELECT COUNT(*) c FROM time_entries WHERE project_id=?")
+        .get(project.id).c,
+      1,
+      "removing an assignment keeps the employee's time entries",
+    );
+  } finally {
+    db.close();
+  }
+});
+
+test("new projects get the next numeric code and skip letter codes", async () => {
+  const { CREATE_PROJECT_SQL } = await import("../modules/time/project-sql.ts");
+  const db = await databaseFromHistory("migrations");
+  try {
+    db.exec(
+      "INSERT INTO time_projects(name,code,start_date) VALUES('Synthetic legacy','ACME','2026-01-01'),('Synthetic mixed','12AB','2026-01-01')",
+    );
+    const create = (name) =>
+      db.prepare(CREATE_PROJECT_SQL).get(name, "2026-12-01", null).code;
+    assert.equal(create("Synthetic one"), "001");
+    assert.equal(create("Synthetic two"), "002");
+    assert.equal(
+      db.prepare("SELECT start_date FROM time_projects WHERE code='002'").get()
+        .start_date,
+      "2026-12-01",
+    );
+  } finally {
+    db.close();
+  }
+});

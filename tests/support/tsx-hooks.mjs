@@ -26,6 +26,11 @@ async function firstResolvable(base, context, next) {
 }
 
 export async function resolve(specifier, context, next) {
+  if (specifier === "cloudflare:workers")
+    return {
+      url: new URL("tests/support/cloudflare-workers.mjs", root).href,
+      shortCircuit: true,
+    };
   if (specifier.startsWith("@/")) {
     const found = await firstResolvable(
       new URL(specifier.slice(2), root).href,

@@ -22,6 +22,7 @@ import {
   UserRoundCog,
   Users,
   X,
+  FolderDot,
 } from "lucide-react";
 import { useI18n } from "@/components/LocaleProvider";
 import { Button } from "@/components/ui/Button";
@@ -348,7 +349,7 @@ export function MobileAppMenu({
             )}
             {session?.access.manageProjects && (
               <Link href="/projects" onClick={onClose}>
-                <Clock3 size={17} />
+                <FolderDot size={17} />
                 {t("Time projects")}
               </Link>
             )}

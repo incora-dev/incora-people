@@ -15,6 +15,7 @@ import {
 import { useI18n } from "@/components/LocaleProvider";
 import { useDismissibleLayer } from "@/components/ui/useDismissibleLayer";
 import { Button } from "@/components/ui/Button";
+import { Field } from "@/components/ui/Field";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import type {
   BreakEntryDto as BreakEntry,
@@ -37,6 +38,10 @@ export function GlobalTimeControl() {
     null,
   );
   const [now, setNow] = useState(() => Date.now());
+  const [projects, setProjects] = useState<
+    { id: number; code: string; name: string }[]
+  >([]);
+  const [projectId, setProjectId] = useState<number | null>(null);
 
   useDismissibleLayer(menuOpen, layerRef, () => setMenuOpen(false));
 
@@ -49,6 +54,7 @@ export function GlobalTimeControl() {
             timeZone?: string;
             entry?: Entry;
             openBreak?: BreakEntry;
+            projects?: { id: number; code: string; name: string }[];
           },
       )
       .then((data) => {
@@ -57,6 +63,7 @@ export function GlobalTimeControl() {
         setEntry(data.entry);
         setSelectedMode(data.entry?.workMode ?? null);
         setOpenBreak(data.openBreak);
+        setProjects(data.projects ?? []);
       })
       .catch(() => setLinked(false));
     const timer = window.setInterval(() => setNow(Date.now()), 1000);
@@ -64,8 +71,8 @@ export function GlobalTimeControl() {
   }, []);
 
   async function toggle() {
+    // No message: the open menu marks the work mode as required.
     if (!entry && !selectedMode) {
-      setError(t("Choose where you are working before starting."));
       setMenuOpen(true);
       return;
     }
@@ -76,7 +83,9 @@ export function GlobalTimeControl() {
       {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify(entry ? {} : { workMode: selectedMode }),
+        body: JSON.stringify(
+          entry ? {} : { workMode: selectedMode, projectId },
+        ),
       },
     );
     const result = (await response.json()) as {
@@ -92,6 +101,7 @@ export function GlobalTimeControl() {
       );
       if (result.mode === "stopped" || result.mode === "already_stopped") {
         setSelectedMode(null);
+        setProjectId(null);
       }
       setOpenBreak(undefined);
     } else {
@@ -186,28 +196,54 @@ export function GlobalTimeControl() {
           {error && <p className="timer-error">{error}</p>}
           {!entry && (
             <div className="timer-work-mode-picker">
-              <span>{t("Where are you working?")}</span>
-              <SegmentedControl
-                block
-                ariaLabel={t("Work mode")}
-                value={selectedMode}
-                onChange={(mode) => {
-                  setSelectedMode(mode);
-                  setError("");
-                }}
-                options={[
-                  {
-                    value: "office",
-                    icon: <Building2 size={15} />,
-                    label: t("In office"),
-                  },
-                  {
-                    value: "remote",
-                    icon: <HousePlug size={15} />,
-                    label: t("Remote"),
-                  },
-                ]}
-              />
+              <Field label={t("Project")}>
+                <select
+                  className="w-full"
+                  value={projectId ?? ""}
+                  onChange={(event) =>
+                    setProjectId(
+                      event.target.value ? Number(event.target.value) : null,
+                    )
+                  }
+                >
+                  <option value="">{t("No project")}</option>
+                  {projects.map((project) => (
+                    <option key={project.id} value={project.id}>
+                      {project.code} · {project.name}
+                    </option>
+                  ))}
+                </select>
+              </Field>
+              <div className="grid">
+                {/* Required like a Field's control: the same red asterisk. */}
+                <span className="field-label">
+                  {t("Where are you working?")}
+                  <span aria-hidden className="ml-[3px] text-(--danger)">
+                    *
+                  </span>
+                </span>
+                <SegmentedControl
+                  block
+                  ariaLabel={t("Work mode")}
+                  value={selectedMode}
+                  onChange={(mode) => {
+                    setSelectedMode(mode);
+                    setError("");
+                  }}
+                  options={[
+                    {
+                      value: "office",
+                      icon: <Building2 size={15} />,
+                      label: t("In office"),
+                    },
+                    {
+                      value: "remote",
+                      icon: <HousePlug size={15} />,
+                      label: t("Remote"),
+                    },
+                  ]}
+                />
+              </div>
               <Button
                 variant="primary"
                 block

@@ -1,15 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import {
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-  type ComponentType,
-  type FormEvent,
-  type KeyboardEvent,
-} from "react";
+import { useMemo, useState, type ComponentType, type FormEvent } from "react";
 import {
   BriefcaseMedical,
   CalendarClock,
@@ -20,7 +12,6 @@ import {
   CircleCheck,
   CircleHelp,
   CircleX,
-  Ellipsis,
   Handshake,
   Plane,
   Undo2,
@@ -33,12 +24,7 @@ import {
 } from "lucide-react";
 import { useI18n } from "@/components/LocaleProvider";
 import { GlobalLeaveRequestDialog } from "@/components/LeaveRequestDialog";
-import {
-  ConfirmActionDialog,
-  DataTable,
-  type DataTableColumn,
-  type DataTableRowAction,
-} from "@/components/ui/DataTable";
+import { DataTable, type DataTableColumn } from "@/components/ui/DataTable";
 import {
   DialogActions,
   DialogBackdrop,
@@ -46,7 +32,7 @@ import {
 } from "@/components/ui/Dialog";
 import { DateField } from "@/components/ui/DateField";
 import { FileField } from "@/components/ui/FileField";
-import { useDismissibleLayer } from "@/components/ui/useDismissibleLayer";
+import { ActionMenu, type ActionMenuItem } from "@/components/ui/ActionMenu";
 import { Button } from "@/components/ui/Button";
 import { Chip } from "@/components/ui/Chip";
 import { EmptyState } from "@/components/ui/EmptyState";
@@ -272,7 +258,7 @@ function LeaveBalanceCard({
         )}
         {onAdjust && (
           <span className="employee-leave-card-menu">
-            <RowMenu
+            <ActionMenu
               actions={[
                 {
                   icon: Pencil,
@@ -415,7 +401,7 @@ function LeaveRequestsCard({
    * Withdraw is always listed; Delete too, except for the employee's own
    * requests. Unavailable items stay visible and say why.
    */
-  function actionsFor(item: ProfileLeaveRequest): MenuAction[] {
+  function actionsFor(item: ProfileLeaveRequest): ActionMenuItem[] {
     const busy = busyId !== null;
     const withdrawReason = !canWithdraw
       ? t("You cannot withdraw this request.")
@@ -431,7 +417,7 @@ function LeaveRequestsCard({
         : null;
     // Names the request, so a confirmation can never be about another row.
     const summary = `${t(item.typeName)} · ${formatShortDate(item.startDate, locale)} – ${formatShortDate(item.endDate, locale)} · ${formatDays(item.days)} ${t("d.")}`;
-    const withdraw: MenuAction = {
+    const withdraw: ActionMenuItem = {
       icon: Undo2,
       label: t("Withdraw"),
       confirmTitle: `${t("Withdraw leave request")}?`,
@@ -542,7 +528,7 @@ function LeaveRequestsCard({
               </button>
             </>
           )}
-          <RowMenu actions={actionsFor(item)} />
+          <ActionMenu actions={actionsFor(item)} />
         </span>
       ),
     },
@@ -611,160 +597,6 @@ function ApprovalMark({ request }: { request: ProfileLeaveRequest }) {
     >
       <Icon size={15} />
     </span>
-  );
-}
-
-/** Three-dot menu; positioned fixed so the table's scroll box cannot clip it. */
-type MenuAction = DataTableRowAction & {
-  /** Why the item is disabled; shown as its tooltip. */
-  hint?: string;
-};
-
-function RowMenu({ actions }: { actions: MenuAction[] }) {
-  const { t } = useI18n();
-  const anchorRef = useRef<HTMLDivElement>(null);
-  const triggerRef = useRef<HTMLButtonElement>(null);
-  const panelRef = useRef<HTMLDivElement>(null);
-  const [position, setPosition] = useState<{
-    top: number;
-    right: number;
-  } | null>(null);
-  const [confirming, setConfirming] = useState<DataTableRowAction | null>(null);
-  useDismissibleLayer(position !== null, anchorRef, () => setPosition(null));
-  // The panel is fixed to where the button was: close it once the page or
-  // the table scrolls or resizes, so it never floats over another row.
-  useEffect(() => {
-    if (!position) return;
-    const close = () => setPosition(null);
-    window.addEventListener("scroll", close, true);
-    window.addEventListener("resize", close);
-    return () => {
-      window.removeEventListener("scroll", close, true);
-      window.removeEventListener("resize", close);
-    };
-  }, [position]);
-  // Keyboard users land on the first item when the menu opens.
-  const isOpen = position !== null;
-  useEffect(() => {
-    if (!isOpen) return;
-    panelRef.current
-      ?.querySelector<HTMLButtonElement>('[role="menuitem"]')
-      ?.focus({ preventScroll: true });
-  }, [isOpen]);
-
-  function closeAndReturnFocus() {
-    setPosition(null);
-    triggerRef.current?.focus({ preventScroll: true });
-  }
-
-  function moveFocus(event: KeyboardEvent<HTMLDivElement>) {
-    const items = Array.from(
-      panelRef.current?.querySelectorAll<HTMLButtonElement>(
-        '[role="menuitem"]',
-      ) ?? [],
-    );
-    if (items.length === 0) return;
-    const current = items.indexOf(document.activeElement as HTMLButtonElement);
-    const next =
-      event.key === "ArrowDown"
-        ? (current + 1) % items.length
-        : event.key === "ArrowUp"
-          ? (current - 1 + items.length) % items.length
-          : event.key === "Home"
-            ? 0
-            : event.key === "End"
-              ? items.length - 1
-              : null;
-    if (next !== null) {
-      event.preventDefault();
-      items[next].focus({ preventScroll: true });
-    } else if (event.key === "Escape") {
-      event.preventDefault();
-      closeAndReturnFocus();
-    } else if (event.key === "Tab") {
-      setPosition(null);
-    }
-  }
-
-  if (actions.length === 0) return null;
-  return (
-    <div className="employee-leave-row-menu" ref={anchorRef}>
-      <Button
-        ref={triggerRef}
-        type="button"
-        variant="icon"
-        aria-label={t("More actions")}
-        title={t("More actions")}
-        aria-haspopup="menu"
-        aria-expanded={position !== null}
-        onClick={(event) => {
-          if (position) {
-            setPosition(null);
-            return;
-          }
-          const rect = event.currentTarget.getBoundingClientRect();
-          setPosition({
-            top: rect.bottom + 4,
-            right: window.innerWidth - rect.right,
-          });
-        }}
-      >
-        <Ellipsis size={16} />
-      </Button>
-      {position && (
-        <div
-          ref={panelRef}
-          className="dropdown-panel employee-leave-menu-panel"
-          role="menu"
-          aria-label={t("More actions")}
-          onKeyDown={moveFocus}
-          style={{
-            position: "fixed",
-            top: position.top,
-            right: position.right,
-          }}
-        >
-          {actions.map((action) => {
-            const Icon = action.icon;
-            return (
-              <button
-                key={action.label}
-                type="button"
-                role="menuitem"
-                className={action.danger ? "danger" : undefined}
-                // aria-disabled keeps the reason tooltip working on hover.
-                aria-disabled={action.disabled || undefined}
-                title={action.hint}
-                aria-label={
-                  action.hint ? `${action.label}. ${action.hint}` : undefined
-                }
-                onClick={() => {
-                  if (action.disabled) return;
-                  setPosition(null);
-                  // Any action with a confirmation title asks first, red or not.
-                  if (action.danger || action.confirmTitle)
-                    setConfirming(action);
-                  else action.onClick?.();
-                }}
-              >
-                <Icon size={15} />
-                {action.label}
-              </button>
-            );
-          })}
-        </div>
-      )}
-      {confirming && (
-        <ConfirmActionDialog
-          action={confirming}
-          onCancel={() => setConfirming(null)}
-          onConfirm={() => {
-            setConfirming(null);
-            confirming.onClick?.();
-          }}
-        />
-      )}
-    </div>
   );
 }
 

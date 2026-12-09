@@ -524,10 +524,76 @@ const uk = {
   "Project code already exists.": "Проєкт з таким кодом уже існує.",
   "Project manager access required.": "Потрібен доступ менеджера проєктів.",
   "Project not found.": "Проєкт не знайдено.",
+  "Employee is not assigned to this project.":
+    "Працівника не призначено на цей проєкт.",
   "Invalid project update.": "Неправильні дані проєкту.",
   "Project created.": "Проєкт створено.",
   "Project archived.": "Проєкт архівовано.",
   "Project activated.": "Проєкт активовано.",
+  "Current project": "Поточний проєкт",
+  "Removed from project": "Знято з проєкту",
+  "Time entries changed meanwhile. Refresh and try again.":
+    "Записи часу змінилися. Оновіть сторінку й спробуйте ще раз.",
+  "Adds the time below to every work day of this month up to today that has no entries. Approved leave, company holidays and days off by the work schedule are skipped.":
+    "Додає вказаний час у кожен робочий день цього місяця до сьогодні, де ще немає записів. Затверджені відсутності, свята компанії та неробочі дні за графіком пропускаються.",
+  Apply: "Застосувати",
+  Autofill: "Автозаповнення",
+  "Autofill entries": "Автозаповнення записів",
+  "Could not autofill time.": "Не вдалося автозаповнити час.",
+  "HH:MM": "ГГ:ХХ",
+  "Worked hours": "Відпрацьовані години",
+  "Managers may autofill direct reports only.":
+    "Менеджер може автозаповнювати лише своїх підлеглих.",
+  "Set a work schedule before autofilling.":
+    "Спершу налаштуйте робочий графік.",
+  "The work schedule has an invalid start.":
+    "У робочому графіку некоректний час початку.",
+  "The work schedule has an invalid timezone.":
+    "У робочому графіку некоректний часовий пояс.",
+  "This timesheet period is locked.": "Цей період табеля закрито.",
+  "What are you working on?": "Що робиш?",
+  Optional: "За бажанням",
+  "A project with tracked time cannot be deleted; make it inactive instead.":
+    "Проєкт із записаним часом не можна видалити — зробіть його неактивним.",
+  "Add employees to project": "Додати співробітників до проєкту",
+  "Assign employees so they can track time on it.":
+    "Призначте співробітників, щоб вони могли записувати на нього час.",
+  "Average per employee": "Середнє на співробітника",
+  "Tracked hours by day": "Відстежено годин по днях",
+  "Back to projects": "Назад до проєктів",
+  "Break, h": "Перерва, год",
+  "Delete project": "Видалити проєкт",
+  "End date": "Дата завершення",
+  "End date must not be before the start date.":
+    "Дата завершення не може бути раніше дати старту.",
+  "Full name": "Повне ім'я",
+  "Invalid project.": "Некоректний проєкт.",
+  "Make active": "Зробити активним",
+  "Make inactive": "Зробити неактивним",
+  "New project": "Новий проєкт",
+  "No people are assigned to this project":
+    "Немає людей, призначених на проєкт",
+  "Only current employees can be assigned to a project.":
+    "На проєкт можна призначити лише поточних співробітників.",
+  "Project restored.": "Проєкт відновлено.",
+  "Project deleted.": "Проєкт видалено.",
+  "Worked hours must be from 00:01 to 16:00.":
+    "Відпрацьовані години мають бути від 00:01 до 16:00.",
+  "Project updated.": "Проєкт оновлено.",
+  "Edit project": "Редагувати проєкт",
+  "Project status": "Статус проєкту",
+  "Active projects": "Активні",
+  "Inactive projects": "Неактивні",
+  "Project team": "Команда проєкту",
+  "Remove from project": "Зняти з проєкту",
+  Restore: "Відновити",
+  "Selected project is not available.": "Вибраний проєкт недоступний.",
+  "Their tracked time stays in the project history.":
+    "Записаний час лишиться в історії проєкту.",
+  "This project has tracked time. Make it inactive instead.":
+    "На цей проєкт уже записано час. Зробіть його неактивним.",
+  "Total hours": "Загальна кількість годин",
+  "Worked, h": "Відпрацьовано, год",
   "Could not create project.": "Не вдалося створити проєкт.",
   "Could not update project.": "Не вдалося оновити проєкт.",
   "Fill today": "Заповнити сьогодні",

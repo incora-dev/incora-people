@@ -121,6 +121,7 @@ const referencePolicies: Record<string, ReferencePolicy> = {
   "employees.asset_page_access.employee_id": remove(
     "Company assets access grants",
   ),
+  "employees.time_project_members.employee_id": remove("Project assignments"),
   "users.web_sessions.user_id": remove(SESSIONS),
   "users.client_sessions.user_id": remove(SESSIONS),
   "users.oauth_authorization_codes.user_id": remove(SESSIONS),

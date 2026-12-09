@@ -15,6 +15,7 @@ import {
   DialogHeader,
 } from "@/components/ui/Dialog";
 import { DateField } from "@/components/ui/DateField";
+import { clockOutDay } from "@/modules/time/domain";
 import { Button } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Field } from "@/components/ui/Field";
@@ -161,19 +162,19 @@ export function DayEntriesDialog({
     setBusy(true);
     setError("");
     const data = new FormData(event.currentTarget);
+    const clockIn = String(data.get("clockIn"));
+    const clockOut = String(data.get("clockOut"));
+    // The entry keeps its own day; an end before the start means past midnight.
+    const day = dateKeyInTimeZone(editing.clockIn, timeZone) ?? date;
     const response = await fetch("/api/time/entries", {
       method: "PATCH",
       headers: { "content-type": "application/json" },
       body: JSON.stringify({
         id: editing.id,
-        clockIn: toUtcIso(
-          String(data.get("clockInDate")),
-          String(data.get("clockIn")),
-          timeZone,
-        ),
+        clockIn: toUtcIso(day, clockIn, timeZone),
         clockOut: toUtcIso(
-          String(data.get("clockOutDate")),
-          String(data.get("clockOut")),
+          clockOutDay(day, clockIn, clockOut),
+          clockOut,
           timeZone,
         ),
         projectId: data.get("projectId") || null,
@@ -215,12 +216,6 @@ export function DayEntriesDialog({
         />
         {editing ? (
           <form className="form-grid" onSubmit={save}>
-            <DateField
-              name="clockInDate"
-              label={t("Clock-in date")}
-              value={dateKeyInTimeZone(editing.clockIn, timeZone) ?? date}
-              required
-            />
             <Field label={t("Clock in")}>
               <input
                 name="clockIn"
@@ -229,16 +224,6 @@ export function DayEntriesDialog({
                 required
               />
             </Field>
-            <DateField
-              name="clockOutDate"
-              label={t("Clock-out date")}
-              value={
-                editing.clockOut
-                  ? (dateKeyInTimeZone(editing.clockOut, timeZone) ?? date)
-                  : date
-              }
-              required
-            />
             <Field label={t("Clock out")}>
               <input
                 name="clockOut"
@@ -260,6 +245,15 @@ export function DayEntriesDialog({
             <Field label={t("Project")}>
               <select name="projectId" defaultValue={editing.projectId ?? ""}>
                 <option value="">{t("No project")}</option>
+                {/* The entry keeps a project its employee has since left. */}
+                {editing.projectId &&
+                  !projects.some(
+                    (project) => project.id === editing.projectId,
+                  ) && (
+                    <option value={editing.projectId}>
+                      {t("Current project")}
+                    </option>
+                  )}
                 {projects.map((project) => (
                   <option key={project.id} value={project.id}>
                     {project.code} · {project.name}

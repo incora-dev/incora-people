@@ -14,6 +14,7 @@ import {
   Search,
   UnlockKeyhole,
   Users,
+  WandSparkles,
 } from "lucide-react";
 import { useI18n } from "@/components/LocaleProvider";
 import {
@@ -22,6 +23,7 @@ import {
   type DataTableRowAction,
 } from "@/components/ui/DataTable";
 import { Button } from "@/components/ui/Button";
+import { AutofillDialog } from "@/components/time/AutofillDialog";
 import { LinkButton } from "@/components/ui/LinkButton";
 import { Chip } from "@/components/ui/Chip";
 import { Avatar } from "@/components/ui/Avatar";
@@ -51,6 +53,7 @@ export function TeamTimesheets({
   // Blocks a second click that lands before the re-render.
   const busyRef = useRef(false);
   const [message, setMessage] = useState("");
+  const [autofillFor, setAutofillFor] = useState<number | null>(null);
   // Search narrows the rows; it returns the table to page 1.
   const [page, setPage] = useState(1);
   const filtered = useMemo(() => {
@@ -258,6 +261,13 @@ export function TeamTimesheets({
         disabled: busy,
         onClick: () => changeStatus(row, "revision_required"),
       });
+    if (!closed)
+      actions.push({
+        icon: WandSparkles,
+        label: t("Autofill"),
+        disabled: busy,
+        onClick: () => setAutofillFor(row.employeeId),
+      });
     return actions;
   }
 
@@ -357,6 +367,15 @@ export function TeamTimesheets({
           }
         />
       </section>
+      {autofillFor !== null && (
+        <AutofillDialog
+          month={month}
+          employeeId={autofillFor}
+          onClose={() => setAutofillFor(null)}
+          // Totals come from the server; reload shows the filled days.
+          onDone={() => window.location.reload()}
+        />
+      )}
     </>
   );
 }

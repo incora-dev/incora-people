@@ -42,7 +42,13 @@ test("account and personal settings stay compact without removing core actions",
 
   assert.match(timer, /selectedMode/);
   assert.match(timer, /Where are you working\?/);
-  assert.match(timer, /Choose where you are working before starting\./);
+  // Starting without a work mode only opens the menu, where the field is
+  // marked required; no extra message.
+  assert.match(
+    timer,
+    /if \(!entry && !selectedMode\) \{\s*setMenuOpen\(true\);/,
+  );
+  assert.doesNotMatch(timer, /Choose where you are working before starting\./);
   assert.match(css, /\.sidebar-user-menu\s*\{[^}]*position:\s*fixed/s);
   assert.match(css, /\.sidebar-user-menu > a\s*\{[^}]*white-space:\s*nowrap/s);
   assert.match(css, /\.personal-settings-page\s*\{[^}]*840px/s);

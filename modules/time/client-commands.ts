@@ -1,11 +1,7 @@
 import { and, desc, eq, gt, inArray, isNull, lt, or } from "drizzle-orm";
 import { getD1, getDb } from "@/db";
-import {
-  breakEntries,
-  employees,
-  timeEntries,
-  timeProjects,
-} from "@/db/schema";
+import { breakEntries, employees, timeEntries } from "@/db/schema";
+import { isAssignedActiveProject } from "@/modules/time/projects";
 import type { CurrentUser } from "@/lib/auth";
 import { isUniqueConstraintError } from "@/modules/shared/database-errors";
 import { getDayDateRange, getDateContext } from "@/modules/shared/date";
@@ -138,6 +134,7 @@ export async function clientClockIn(
     projectId: number | null;
     timeCode: "project" | "internal" | "learning" | "admin";
     workMode: "office" | "remote";
+    note?: string;
     source: ClientTimeSource;
   },
 ) {
@@ -162,18 +159,11 @@ export async function clientClockIn(
   if (!workMonth || (await isTimesheetLocked(user.employeeId, workMonth))) {
     return { kind: "locked" as const };
   }
-  if (input.projectId) {
-    const [project] = await getDb()
-      .select({ id: timeProjects.id })
-      .from(timeProjects)
-      .where(
-        and(
-          eq(timeProjects.id, input.projectId),
-          eq(timeProjects.active, true),
-        ),
-      )
-      .limit(1);
-    if (!project) return { kind: "invalid_project" as const };
+  if (
+    input.projectId &&
+    !(await isAssignedActiveProject(user.employeeId, input.projectId, now))
+  ) {
+    return { kind: "invalid_project" as const };
   }
   try {
     const d1 = getD1();
@@ -181,8 +171,8 @@ export async function clientClockIn(
       d1
         .prepare(
           `INSERT INTO time_entries
-             (employee_id, project_id, time_code, work_mode, clock_in, source)
-           SELECT ?, ?, ?, ?, ?, ?
+             (employee_id, project_id, time_code, work_mode, clock_in, source, note)
+           SELECT ?, ?, ?, ?, ?, ?, ?
            WHERE NOT EXISTS (
              SELECT 1 FROM timesheet_periods
              WHERE employee_id=? AND month=?
@@ -197,6 +187,7 @@ export async function clientClockIn(
           input.workMode,
           now,
           input.source,
+          input.note ?? "",
           user.employeeId,
           workMonth,
         ),

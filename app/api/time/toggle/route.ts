@@ -42,6 +42,7 @@ export async function POST(request: Request) {
     projectId: parsed.data.projectId ?? null,
     timeCode: parsed.data.timeCode,
     workMode: parsed.data.workMode,
+    note: parsed.data.note,
     source: "web",
   });
   if (result.kind === "started")
@@ -53,7 +54,7 @@ export async function POST(request: Request) {
     return Response.json({ mode: "already_running", entry: result.entry });
   if (result.kind === "invalid_project")
     return Response.json(
-      { error: "Selected project is not active." },
+      { error: "Selected project is not available." },
       { status: 400 },
     );
   if (result.kind === "locked") return lockedTimesheetResponse();

@@ -13,6 +13,8 @@
   font-size: var(--text-badge);
   font-weight: 600;
   line-height: 1.2;
+  /* A chip inside a heading must not inherit its tight tracking. */
+  letter-spacing: normal;
   white-space: nowrap;
 }
 

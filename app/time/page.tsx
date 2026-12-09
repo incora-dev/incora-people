@@ -28,7 +28,7 @@ export default async function TimePage() {
   const employeeId = user.employeeId;
   const [overview, projects] = await Promise.all([
     getTimeOverview(employeeId),
-    getActiveTimeProjects(),
+    getActiveTimeProjects(employeeId),
   ]);
 
   return (

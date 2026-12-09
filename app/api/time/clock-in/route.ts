@@ -10,6 +10,8 @@ const clockInSchema = z
     timeCode: z
       .enum(["project", "internal", "learning", "admin"])
       .default("project"),
+    /** What the employee is working on; optional. */
+    note: z.string().trim().max(500).default(""),
   })
   .strict();
 
@@ -21,6 +23,7 @@ export async function POST(request: Request) {
     projectId: parsed.data.projectId ?? null,
     timeCode: parsed.data.timeCode,
     workMode: parsed.data.workMode,
+    note: parsed.data.note,
     source: "web",
   });
   if (result.kind === "unlinked") {
@@ -43,7 +46,7 @@ export async function POST(request: Request) {
   }
   if (result.kind === "invalid_project") {
     return Response.json(
-      { error: "Selected project is not active." },
+      { error: "Selected project is not available." },
       { status: 400 },
     );
   }

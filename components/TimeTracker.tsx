@@ -17,6 +17,7 @@ import {
   WandSparkles,
 } from "lucide-react";
 import { useI18n } from "@/components/LocaleProvider";
+import { AutofillDialog } from "@/components/time/AutofillDialog";
 import { ScheduleCard } from "@/components/time/ScheduleCard";
 import {
   DayEntriesDialog,
@@ -91,6 +92,8 @@ export function TimeTracker({
   const [manualOpen, setManualOpen] = useState(false);
   const [manualDate, setManualDate] = useState<string | null>(null);
   const [selectedDate, setSelectedDate] = useState<string | null>(null);
+  const [note, setNote] = useState("");
+  const [autofillOpen, setAutofillOpen] = useState(false);
   const [selectedProjectId, setSelectedProjectId] = useState<number | null>(
     null,
   );
@@ -218,7 +221,11 @@ export function TimeTracker({
         body: JSON.stringify(
           activeEntry
             ? {}
-            : { projectId: selectedProjectId, workMode: selectedWorkMode },
+            : {
+                projectId: selectedProjectId,
+                workMode: selectedWorkMode,
+                note,
+              },
         ),
       },
     );
@@ -234,6 +241,7 @@ export function TimeTracker({
     }
 
     if (result.mode === "started" || result.mode === "already_running") {
+      setNote("");
       setActiveEntry(result.entry);
       setActiveBreak(undefined);
       setHistory((items) => [
@@ -251,34 +259,6 @@ export function TimeTracker({
       );
       setMessage(t("Workday completed."));
       setSelectedWorkMode(null);
-    }
-    setBusy(false);
-  }
-
-  async function autofillToday() {
-    setBusy(true);
-    setMessage("");
-    const response = await fetch("/api/time/autofill", {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({}),
-    });
-    const result = (await response.json()) as {
-      entry?: TimeEntry;
-      break?: BreakEntry;
-      error?: string;
-    };
-    if (response.ok && result.entry) {
-      setHistory((items) => [result.entry!, ...items]);
-      if (result.break) {
-        setBreakHistory((items) => [
-          result.break!,
-          ...items.filter((item) => item.id !== result.break!.id),
-        ]);
-      }
-      setMessage(t("Standard workday added."));
-    } else {
-      setMessage(result.error ?? t("Could not autofill today."));
     }
     setBusy(false);
   }
@@ -354,11 +334,10 @@ export function TimeTracker({
               {!activeEntry && !periodLocked && (
                 <Button
                   variant="ghost"
-                  onClick={autofillToday}
+                  onClick={() => setAutofillOpen(true)}
                   disabled={busy}
-                  title={t("Adds today’s standard workday from your schedule.")}
                 >
-                  <WandSparkles size={15} /> {t("Fill today")}
+                  <WandSparkles size={15} /> {t("Autofill")}
                 </Button>
               )}
             </div>
@@ -546,6 +525,18 @@ export function TimeTracker({
                 </select>
               </label>
             )}
+            {!activeEntry && (
+              <label className="time-project-picker">
+                {t("What are you working on?")}
+                <input
+                  className="w-full normal-case"
+                  value={note}
+                  maxLength={500}
+                  placeholder={t("Optional")}
+                  onChange={(event) => setNote(event.target.value)}
+                />
+              </label>
+            )}
             {activeEntry && (
               <Button
                 variant="ghost"
@@ -570,6 +561,14 @@ export function TimeTracker({
 
           <ScheduleCard schedule={schedule} onSaved={setSchedule} />
         </>
+      )}
+      {autofillOpen && (
+        <AutofillDialog
+          month={date.monthKey}
+          onClose={() => setAutofillOpen(false)}
+          // The page holds the month's entries; reload shows the new ones.
+          onDone={() => window.location.reload()}
+        />
       )}
       {selectedDate && (
         <DayEntriesDialog

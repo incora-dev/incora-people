@@ -7,7 +7,10 @@ import {
   validateDailyAllocations,
 } from "../modules/leave/domain.ts";
 import {
+  autofillDays,
   classifyWorkday,
+  clockOutDay,
+  entryDays,
   intervalIntersectsRange,
   intervalsOverlap,
   monthFromTimestamp,
@@ -1541,4 +1544,45 @@ test("calendar months before December 2026 clamp to December 2026", () => {
     new Date(2027, 0, 1),
   );
   assert.deepEqual(CALENDAR_MIN_MONTH, december);
+});
+
+test("an edited entry ends the same day unless it crosses midnight", () => {
+  assert.equal(clockOutDay("2026-12-08", "09:00", "18:00"), "2026-12-08");
+  assert.equal(clockOutDay("2026-12-31", "22:00", "02:00"), "2027-01-01");
+  assert.equal(clockOutDay("2026-12-08", "09:00", "09:00"), "2026-12-09");
+});
+
+test("autofill fills only empty scheduled work days up to the end date", () => {
+  // 2026-12-01 is a Tuesday.
+  assert.deepEqual(
+    autofillDays({
+      from: "2026-12-01",
+      to: "2026-12-08",
+      workDays: [1, 2, 3, 4, 5],
+      holidays: ["2026-12-03"],
+      leaves: [{ startDate: "2026-12-04", endDate: "2026-12-07" }],
+      filled: ["2026-12-02"],
+    }),
+    ["2026-12-01", "2026-12-08"],
+  );
+  assert.deepEqual(
+    autofillDays({
+      from: "2026-12-05",
+      to: "2026-12-06",
+      workDays: [1, 2, 3, 4, 5],
+      holidays: [],
+      leaves: [],
+      filled: [],
+    }),
+    [],
+  );
+});
+
+test("an entry fills every day it touches", () => {
+  assert.deepEqual(entryDays("2026-11-30", "2026-12-01"), [
+    "2026-11-30",
+    "2026-12-01",
+  ]);
+  assert.deepEqual(entryDays("2026-12-08", "2026-12-08"), ["2026-12-08"]);
+  assert.deepEqual(entryDays(null, "2026-12-08"), []);
 });

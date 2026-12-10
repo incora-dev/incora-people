@@ -2,6 +2,7 @@
 
 import { FormEvent, useEffect, useMemo, useRef, useState } from "react";
 import {
+  MessagesSquare,
   CalendarPlus,
   CheckCircle2,
   ChevronLeft,
@@ -929,10 +930,8 @@ export function OneOnOneWorkspace({
   return (
     <>
       <PageHeader
+        icon={MessagesSquare}
         title={t("One-on-one meetings")}
-        description={t(
-          "Due-by dates, recorded conversations and private/shared feedback.",
-        )}
         actions={
           people.length > 0 && (
             <Button variant="primary" onClick={() => openPlanDialog()}>

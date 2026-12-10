@@ -63,8 +63,8 @@ export function DocumentWorkspace({
   return (
     <>
       <PageHeader
+        icon={FileText}
         title={t("Documents")}
-        description={t("Shared policies, templates and company files.")}
         actions={
           canManage && (
             <div className="button-row">

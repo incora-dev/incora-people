@@ -3,7 +3,10 @@ import { getD1, getDb } from "@/db";
 import { employees, reimbursementRequests } from "@/db/schema";
 import { getAccessPolicy, getCurrentUser } from "@/lib/auth";
 import { reviewReimbursementSchema } from "@/modules/reimbursements/contracts";
-import { canReviewExpense } from "@/modules/reimbursements/access";
+import {
+  canReviewExpense,
+  canViewReimbursements,
+} from "@/modules/reimbursements/access";
 import { parseJsonRequest } from "@/modules/shared/http";
 
 export async function PATCH(
@@ -12,6 +15,11 @@ export async function PATCH(
 ) {
   const user = await getCurrentUser();
   const access = await getAccessPolicy(user);
+  if (!canViewReimbursements(access))
+    return Response.json(
+      { error: "Reimbursement access required" },
+      { status: 403 },
+    );
   const { id } = await params;
   const requestId = Number(id);
   const parsed = await parseJsonRequest(request, reviewReimbursementSchema);

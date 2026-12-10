@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import { ChevronLeft, ChevronRight, Plus } from "lucide-react";
+import { CalendarDays, ChevronLeft, ChevronRight, Plus } from "lucide-react";
 import { GlobalLeaveRequestDialog } from "@/components/LeaveRequestDialog";
 import { useI18n } from "@/components/LocaleProvider";
 import { getDateContext } from "@/modules/shared/date";
@@ -61,8 +61,8 @@ export function CalendarWorkspace({
   return (
     <>
       <PageHeader
+        icon={CalendarDays}
         title={t("Calendar")}
-        description={t("Company leave and availability.")}
         actions={
           <Button
             type="button"

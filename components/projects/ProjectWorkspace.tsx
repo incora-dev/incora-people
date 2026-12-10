@@ -4,6 +4,7 @@ import { FormEvent, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
+  FolderDot,
   ArrowLeft,
   ChevronLeft,
   ChevronRight,
@@ -222,6 +223,7 @@ export function ProjectWorkspace({
       <PageHeader
         // `!`: PageHeader's own CSS aligns actions to the bottom and is unlayered.
         className="items-start!"
+        icon={FolderDot}
         title={
           <>
             {project.name}{" "}

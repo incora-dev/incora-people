@@ -1,4 +1,5 @@
-import { getApiClientUser } from "@/lib/auth";
+import { getAccessPolicy, getApiClientUser } from "@/lib/auth";
+import { canViewReimbursements } from "@/modules/reimbursements/access";
 import { getReimbursementOverview } from "@/modules/reimbursements/queries";
 
 export async function GET(request: Request) {
@@ -15,6 +16,11 @@ export async function GET(request: Request) {
       { status: 403 },
     );
   }
+  if (!canViewReimbursements(await getAccessPolicy(clientUser.user)))
+    return Response.json(
+      { error: "Reimbursement access required" },
+      { status: 403 },
+    );
   return Response.json(
     await getReimbursementOverview(clientUser.user.employeeId, clientUser.user),
   );

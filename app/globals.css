@@ -3307,15 +3307,6 @@ h2 {
   outline-offset: 2px;
 }
 
-.directory-meta {
-  display: flex;
-  justify-content: space-between;
-  padding: 13px 20px;
-  color: var(--muted);
-  background: #fafaf8;
-  font-size: var(--text-xs);
-}
-
 @media (max-width: 1100px) and (min-width: 901px) {
   .directory-discovery-controls {
     display: flex;
@@ -7703,7 +7694,6 @@ body {
 }
 
 .eyebrow,
-.directory-meta,
 .team-calendar-head {
   color: var(--muted);
   font-size: var(--text-xs);
@@ -11903,13 +11893,11 @@ button.setting-card-link {
 /* Final UI/UX hardening overrides. Keep these rules last so older page-specific
    styles cannot reintroduce horizontal overflow or undersized controls. */
 .eyebrow,
-.directory-meta,
 .team-calendar-head {
   color: var(--muted);
 }
 
 .eyebrow,
-.directory-meta,
 .team-calendar-head {
   font-size: var(--text-xs);
 }

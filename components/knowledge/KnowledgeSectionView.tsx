@@ -3,7 +3,14 @@
 import { FormEvent, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, ChevronRight, Pencil, Plus, Trash2 } from "lucide-react";
+import {
+  BookOpen,
+  ArrowLeft,
+  ChevronRight,
+  Pencil,
+  Plus,
+  Trash2,
+} from "lucide-react";
 import { useI18n } from "@/components/LocaleProvider";
 import { DialogActions, DialogBackdrop } from "@/components/ui/Dialog";
 import { Checkbox } from "@/components/ui/Checkbox";
@@ -142,10 +149,9 @@ export function KnowledgeSectionView({
       </Link>
       <PageHeader
         className="knowledge-section-heading"
+        icon={BookOpen}
         title={section.title}
-        description={
-          section.description || t("Company instructions and useful materials.")
-        }
+        description={section.description}
         actions={
           canManage && (
             <div className="button-row">

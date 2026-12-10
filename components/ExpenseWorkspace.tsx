@@ -283,8 +283,8 @@ export function ExpenseWorkspace({
   return (
     <div className="expense-workspace">
       <PageHeader
+        icon={ReceiptText}
         title={t("Reimbursements")}
-        description={t("Submit work expenses and track repayment decisions.")}
         actions={
           <div className="page-actions">
             {canViewQuarterly && (

@@ -1,10 +1,11 @@
-import { getCurrentUser } from "@/lib/auth";
+import { getAccessPolicy, getCurrentUser } from "@/lib/auth";
 import {
   attachStoredFile,
   deleteStoredFile,
   storePrivateFile,
   validatePrivateFile,
 } from "@/modules/files/storage";
+import { canViewReimbursements } from "@/modules/reimbursements/access";
 import { createReimbursement } from "@/modules/reimbursements/commands";
 import { createReimbursementSchema } from "@/modules/reimbursements/contracts";
 import { getReimbursementOverview } from "@/modules/reimbursements/queries";
@@ -12,6 +13,11 @@ import { applicationErrorResponse } from "@/modules/shared/application-error";
 
 export async function GET() {
   const user = await getCurrentUser();
+  if (!canViewReimbursements(await getAccessPolicy(user)))
+    return Response.json(
+      { error: "Reimbursement access required" },
+      { status: 403 },
+    );
   if (!user.employeeId) {
     return Response.json(
       { error: "Employee account required." },
@@ -25,6 +31,11 @@ export async function GET() {
 
 export async function POST(request: Request) {
   const user = await getCurrentUser();
+  if (!canViewReimbursements(await getAccessPolicy(user)))
+    return Response.json(
+      { error: "Reimbursement access required" },
+      { status: 403 },
+    );
   if (!user.employeeId) {
     return Response.json(
       { error: "Account is not linked to an employee." },

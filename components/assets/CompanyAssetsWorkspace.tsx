@@ -2,7 +2,7 @@
 
 import { useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Eye, Filter, Search, UserCog, Wrench, X } from "lucide-react";
+import { Eye, Filter, Package, Search, UserCog, Wrench, X } from "lucide-react";
 import { useI18n } from "@/components/LocaleProvider";
 import { useDismissibleLayer } from "@/components/ui/useDismissibleLayer";
 import {
@@ -224,7 +224,11 @@ export function CompanyAssetsWorkspace({
   return (
     <>
       <section className="asset-page-heading">
-        <h1>{t("Assets")}</h1>
+        {/* Same title style as PageHeader. */}
+        <h1 className="flex items-center gap-2 text-xl! font-medium!">
+          <Package size={20} strokeWidth={2.5} aria-hidden="true" />
+          {t("Assets")}
+        </h1>
         {!ownAssetsOnly && (
           <SegmentedControl
             className="asset-scope-switch"

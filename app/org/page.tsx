@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Network, Users } from "lucide-react";
+import { Network, ShieldAlert, Users } from "lucide-react";
 import { OrgChart } from "@/components/OrgChart";
 import { getOrgPeople, getOrgUnits } from "@/lib/data";
 import { getServerI18n } from "@/lib/i18n-server";
@@ -14,6 +14,13 @@ export default async function OrgPage() {
   const { locale, t } = await getServerI18n();
   const user = await getCurrentUser();
   const access = await getAccessPolicy(user);
+  if (!access.managePeople)
+    return (
+      <section className="panel forbidden-panel">
+        <ShieldAlert />
+        <h1>{t("HR access required")}</h1>
+      </section>
+    );
   const [people, units] = await Promise.all([
     getOrgPeople({ includeNotInvited: canViewNotInvitedEmployees(access) }),
     getOrgUnits(),
@@ -21,8 +28,8 @@ export default async function OrgPage() {
   return (
     <>
       <PageHeader
+        icon={Network}
         title={t("Org chart")}
-        description={t("Reporting lines and team structure across INCORA.")}
         actions={
           <span className="org-count">
             <Users size={16} />{" "}

@@ -1,5 +1,8 @@
 import { getAccessPolicy, getApiClientUser } from "@/lib/auth";
-import { canViewNotInvitedEmployees } from "@/modules/people/directory";
+import {
+  canViewNotInvitedEmployees,
+  withStaffingAccess,
+} from "@/modules/people/directory";
 import { getEmployeeDirectory } from "@/modules/people/queries";
 
 export async function GET(request: Request) {
@@ -14,9 +17,12 @@ export async function GET(request: Request) {
   const query = new URL(request.url).searchParams.get("q")?.trim();
   const normalized = query?.toLocaleLowerCase("uk-UA") ?? "";
   const access = await getAccessPolicy(clientUser.user);
-  const people = await getEmployeeDirectory({
-    includeNotInvited: canViewNotInvitedEmployees(access),
-  });
+  // Applied before the search, so a hidden team cannot be found by name.
+  const people = (
+    await getEmployeeDirectory({
+      includeNotInvited: canViewNotInvitedEmployees(access),
+    })
+  ).map((person) => withStaffingAccess(person, clientUser.user.role));
   const visible = normalized
     ? people.filter((person) =>
         [

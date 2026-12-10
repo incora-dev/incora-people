@@ -153,7 +153,7 @@ test("includes Leave workflows and a company calendar", async () => {
   assert.match(workspace, /Leave request approved\./);
   assert.match(workspace, /aria-label=\{`\$\{t\("Approve leave request"\)/);
   assert.match(workspace, /<FormError>/);
-  assert.match(calendar, /Company leave and availability/);
+  assert.match(calendar, /<PageHeader[\s\S]*?title=\{t\("Calendar"\)\}/);
 });
 
 test("header quick add opens the leave request dialog in place", async () => {
@@ -1019,7 +1019,6 @@ test("includes a unified Leave workspace and the MVP completion workflows", asyn
   assert.match(notificationRoute, /export async function PATCH/);
   assert.match(importRoute, /CSV must contain between 1 and 250/);
   assert.match(holidayRoute, /companyHolidays/);
-  assert.match(taskPage, /onboarding and offboarding checklists/i);
   assert.match(taskPage, /task-mini-calendar/);
   assert.match(taskPage, /SearchableSelect/);
   assert.match(taskRoute, /createTask/);
@@ -1777,7 +1776,11 @@ test("uses the shared PageHeader for page title rows", async () => {
     source("components/LeaveWorkspace.tsx"),
   ]);
   assert.match(header, /className=\{\["page-heading-row", className\]/);
-  assert.match(header, /<h1 className="text-xl! font-medium!">\{title\}<\/h1>/);
+  assert.match(
+    header,
+    /<h1 className="flex items-center gap-2 text-xl! font-medium!">/,
+  );
+  assert.match(header, /\{Icon && \([\s\S]*aria-hidden="true"/);
   assert.doesNotMatch(globals, /^\.page-heading-row \{/m);
   assert.match(leave, /<PageHeader\b/);
   for (const dir of ["app", "components"]) {
@@ -1789,6 +1792,8 @@ test("uses the shared PageHeader for page title rows", async () => {
         /className="page-heading-row/,
         `${dir}/${file}`,
       );
+      for (const [usage] of text.matchAll(/<PageHeader\b[\s\S]*?title=/g))
+        assert.match(usage, /icon=\{/, `${dir}/${file} has no page icon`);
     }
   }
 });
@@ -1872,7 +1877,6 @@ test("keeps the next UI iteration localized, touch-friendly and semantically sel
   assert.match(directory, /const phone = 761;/);
   assert.match(directory, /hideBelow: laptop/);
   assert.match(directory, /hideBelow: phone/);
-  assert.match(directory, /formatCount/);
   // Selection is exposed by the shared controls: aria-checked / aria-selected.
   assert.match(directory, /<SegmentedControl[^>]*?value=\{lifecycleFilter\}/s);
   assert.match(tasks, /<Tabs[^>]*?value=\{filter\}/s);

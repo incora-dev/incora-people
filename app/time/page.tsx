@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { UsersRound } from "lucide-react";
+import { Clock3, UsersRound } from "lucide-react";
 import { getAccessPolicy, getCurrentUser } from "@/lib/auth";
 import { getActiveTimeProjects, getTimeOverview } from "@/lib/data";
 import { TimeTracker } from "@/components/TimeTracker";
@@ -34,8 +34,8 @@ export default async function TimePage() {
   return (
     <>
       <PageHeader
+        icon={Clock3}
         title={t("My time")}
-        description={t("Track work sessions and review your recent days.")}
         actions={
           access.approveTime && (
             <div className="page-actions">

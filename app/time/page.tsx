@@ -59,6 +59,7 @@ export default async function TimePage() {
         periodLocked={overview.periodLocked}
         holidayDates={overview.holidayDates}
         projects={projects}
+        projectNames={overview.projectNames}
       />
     </>
   );

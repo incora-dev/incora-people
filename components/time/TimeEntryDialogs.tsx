@@ -1,10 +1,11 @@
 "use client";
 
-import { FormEvent, useState } from "react";
-import { Building2, HousePlug, PencilLine, Plus } from "lucide-react";
+import { FormEvent, useRef, useState } from "react";
+import { Building2, HousePlug, PencilLine, Plus, Trash2 } from "lucide-react";
 import { useI18n } from "@/components/LocaleProvider";
 import { dateKeyInTimeZone, zonedDateTimeToUtc } from "@/modules/shared/date";
 import type {
+  BreakEntryDto,
   TimeCorrectionDto,
   TimeEntryDto,
   TimeProjectDto,
@@ -15,8 +16,14 @@ import {
   DialogHeader,
 } from "@/components/ui/Dialog";
 import { DateField } from "@/components/ui/DateField";
-import { clockOutDay } from "@/modules/time/domain";
+import {
+  editedEntryTimes,
+  formatMinutes,
+  netDurationMinutes,
+} from "@/modules/time/domain";
 import { Button } from "@/components/ui/Button";
+import { Chip } from "@/components/ui/Chip";
+import { ConfirmActionDialog } from "@/components/ui/DataTable";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Field } from "@/components/ui/Field";
 import { FormError } from "@/components/ui/FormError";
@@ -100,7 +107,7 @@ export function ManualEntryDialog({
               <option value="">{t("No project")}</option>
               {projects.map((project) => (
                 <option key={project.id} value={project.id}>
-                  {project.code} · {project.name}
+                  {project.name}
                 </option>
               ))}
             </select>
@@ -134,18 +141,32 @@ export function ManualEntryDialog({
 export function DayEntriesDialog({
   date,
   entries,
+  breaks,
+  summary,
   projects,
+  projectNames,
   onClose,
   onUpdated,
+  onDeleted,
   onAdd,
   timeZone = "Europe/Kyiv",
   readOnly = false,
 }: {
   date: string;
   entries: TimeEntryDto[];
+  breaks: BreakEntryDto[];
+  /** The day's totals in minutes; omitted when its data is not loaded. */
+  summary?: {
+    worked: number;
+    breaks: number;
+    absence: number;
+    expected: number;
+  };
   projects: TimeProjectDto[];
+  projectNames: Record<number, string>;
   onClose: () => void;
   onUpdated: (entry: TimeEntryDto) => void;
+  onDeleted: (id: number) => void;
   onAdd: () => void;
   timeZone?: string;
   // Another employee's day: the time APIs act on the signed-in user only.
@@ -153,27 +174,63 @@ export function DayEntriesDialog({
 }) {
   const { locale, t } = useI18n();
   const [editing, setEditing] = useState<TimeEntryDto | null>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
+  const [deleting, setDeleting] = useState<TimeEntryDto | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const sortedEntries = [...entries].sort((left, right) =>
+    left.clockIn.localeCompare(right.clockIn),
+  );
+
+  function projectName(entry: TimeEntryDto) {
+    if (!entry.projectId) return undefined;
+    return (
+      projects.find((project) => project.id === entry.projectId)?.name ??
+      projectNames[entry.projectId] ??
+      t("Current project")
+    );
+  }
+
+  async function remove(entry: TimeEntryDto) {
+    setDeleting(null);
+    setBusy(true);
+    setError("");
+    let failure: string | undefined = "Could not delete time entry.";
+    try {
+      const response = await fetch(`/api/time/entries/${entry.id}`, {
+        method: "DELETE",
+      });
+      if (response.ok) failure = undefined;
+      else {
+        const result = (await response.json()) as { error?: string };
+        failure = result.error ?? failure;
+      }
+    } catch {
+      // The generic error above.
+    }
+    if (failure) setError(t(failure));
+    else onDeleted(entry.id);
+    setBusy(false);
+    // The trash button was disabled or is gone: keep focus in the panel.
+    panelRef.current?.querySelector<HTMLElement>("h2")?.focus();
+  }
 
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!editing) return;
+    if (!editing?.clockOut) return;
     setBusy(true);
     setError("");
     const data = new FormData(event.currentTarget);
     const clockIn = String(data.get("clockIn"));
     const clockOut = String(data.get("clockOut"));
-    // The entry keeps its own day; an end before the start means past midnight.
-    const day = dateKeyInTimeZone(editing.clockIn, timeZone) ?? date;
     const response = await fetch("/api/time/entries", {
       method: "PATCH",
       headers: { "content-type": "application/json" },
       body: JSON.stringify({
         id: editing.id,
-        clockIn: toUtcIso(day, clockIn, timeZone),
-        clockOut: toUtcIso(
-          clockOutDay(day, clockIn, clockOut),
+        ...editedEntryTimes(
+          { clockIn: editing.clockIn, clockOut: editing.clockOut },
+          clockIn,
           clockOut,
           timeZone,
         ),
@@ -188,7 +245,7 @@ export function DayEntriesDialog({
       error?: string;
     };
     if (!response.ok || !result.entry) {
-      setError(result.error ?? t("Could not update time."));
+      setError(t(result.error ?? "Could not update time."));
     } else {
       onUpdated(result.entry);
       setEditing(null);
@@ -197,8 +254,10 @@ export function DayEntriesDialog({
   }
 
   return (
-    <DialogBackdrop onClose={onClose}>
+    // Escape reaches both dialogs: while confirming it only cancels the delete.
+    <DialogBackdrop onClose={() => !deleting && onClose()}>
       <div
+        ref={panelRef}
         className="dialog day-entries-dialog"
         role="dialog"
         aria-modal="true"
@@ -208,7 +267,10 @@ export function DayEntriesDialog({
           title={
             <>
               {new Intl.DateTimeFormat(locale === "uk" ? "uk-UA" : "en-GB", {
-                dateStyle: "long",
+                weekday: "long",
+                day: "numeric",
+                month: "long",
+                year: "numeric",
               }).format(new Date(`${date}T12:00:00`))}
             </>
           }
@@ -251,12 +313,12 @@ export function DayEntriesDialog({
                     (project) => project.id === editing.projectId,
                   ) && (
                     <option value={editing.projectId}>
-                      {t("Current project")}
+                      {projectName(editing)}
                     </option>
                   )}
                 {projects.map((project) => (
                   <option key={project.id} value={project.id}>
-                    {project.code} · {project.name}
+                    {project.name}
                   </option>
                 ))}
               </select>
@@ -281,7 +343,10 @@ export function DayEntriesDialog({
               <Button
                 variant="ghost"
                 type="button"
-                onClick={() => setEditing(null)}
+                onClick={() => {
+                  setError("");
+                  setEditing(null);
+                }}
               >
                 {t("Cancel")}
               </Button>
@@ -292,36 +357,93 @@ export function DayEntriesDialog({
           </form>
         ) : (
           <>
+            {summary && (
+              <dl className="day-summary">
+                {(
+                  [
+                    ["Worked", summary.worked],
+                    ["Breaks", summary.breaks],
+                    ["Absence", summary.absence],
+                    ["Expected", summary.expected],
+                  ] as const
+                ).map(([label, minutes]) => (
+                  <div key={label}>
+                    <dt>{t(label)}</dt>
+                    <dd>{minutes ? formatMinutes(minutes, t) : "–"}</dd>
+                  </div>
+                ))}
+              </dl>
+            )}
+            {error && <FormError>{error}</FormError>}
             <div className="day-entry-list">
-              {entries.map((entry) => (
+              {sortedEntries.map((entry, index) => (
                 <article key={entry.id}>
-                  <span className="day-entry-mode">
-                    {entry.workMode === "remote" ? (
-                      <HousePlug size={16} />
-                    ) : (
-                      <Building2 size={16} />
+                  <header>
+                    <span className="day-entry-mode">
+                      {entry.workMode === "remote" ? (
+                        <HousePlug size={16} />
+                      ) : (
+                        <Building2 size={16} />
+                      )}
+                    </span>
+                    <span>
+                      <strong>{projectName(entry) ?? t("No project")}</strong>
+                      <small>
+                        {t("Entry #")}
+                        {index + 1} ·{" "}
+                        {entry.workMode === "remote"
+                          ? t("Remote")
+                          : t("In office")}
+                      </small>
+                    </span>
+                    {entry.clockOut && !readOnly && (
+                      <span className="flex gap-1">
+                        <Button
+                          variant="icon"
+                          disabled={busy}
+                          onClick={() => {
+                            setError("");
+                            setEditing(entry);
+                          }}
+                          aria-label={t("Edit")}
+                        >
+                          <PencilLine size={15} />
+                        </Button>
+                        <Button
+                          variant="icon"
+                          disabled={busy}
+                          onClick={() => setDeleting(entry)}
+                          aria-label={t("Delete")}
+                        >
+                          <Trash2 size={15} />
+                        </Button>
+                      </span>
                     )}
-                  </span>
-                  <span>
-                    <strong>
-                      {formatEntryRange(entry, date, timeZone, t("Now"))}
-                    </strong>
-                    <small>
-                      {entry.workMode === "remote"
-                        ? t("Remote")
-                        : t("In office")}
-                      {entry.note ? ` · ${entry.note}` : ""}
-                    </small>
-                  </span>
-                  {entry.clockOut && !readOnly && (
-                    <Button
-                      variant="icon"
-                      onClick={() => setEditing(entry)}
-                      aria-label={t("Edit")}
-                    >
-                      <PencilLine size={15} />
-                    </Button>
-                  )}
+                  </header>
+                  <div className="day-entry-times">
+                    <span>
+                      {t("Clock in")}{" "}
+                      <strong>
+                        {formatEntryTime(entry.clockIn, date, timeZone)}
+                      </strong>
+                    </span>
+                    <div>
+                      <span>
+                        {t("Clock out")}{" "}
+                        <strong>
+                          {entry.clockOut
+                            ? formatEntryTime(entry.clockOut, date, timeZone)
+                            : "–"}
+                        </strong>
+                      </span>
+                      <Chip tone={entry.clockOut ? "success" : "warning"}>
+                        {entry.clockOut
+                          ? formatMinutes(netDurationMinutes(entry, breaks), t)
+                          : t("In progress")}
+                      </Chip>
+                    </div>
+                  </div>
+                  {entry.note && <p>{entry.note}</p>}
                 </article>
               ))}
               {entries.length === 0 && (
@@ -336,6 +458,18 @@ export function DayEntriesDialog({
           </>
         )}
       </div>
+      {deleting && (
+        <ConfirmActionDialog
+          action={{
+            icon: Trash2,
+            label: t("Delete"),
+            danger: true,
+            confirmTitle: `${t("Delete time entry")}?`,
+          }}
+          onCancel={() => setDeleting(null)}
+          onConfirm={() => void remove(deleting)}
+        />
+      )}
     </DialogBackdrop>
   );
 }
@@ -355,21 +489,11 @@ function timeInZone(value: string, timeZone: string) {
   }).format(new Date(value));
 }
 
-function formatEntryRange(
-  entry: TimeEntryDto,
-  selectedDate: string,
-  timeZone: string,
-  nowLabel: string,
-) {
-  const startDate = dateKeyInTimeZone(entry.clockIn, timeZone) ?? selectedDate;
-  const endDate = entry.clockOut
-    ? (dateKeyInTimeZone(entry.clockOut, timeZone) ?? startDate)
-    : startDate;
-  const start = timeInZone(entry.clockIn, timeZone);
-  const end = entry.clockOut ? timeInZone(entry.clockOut, timeZone) : nowLabel;
-  return startDate === endDate
-    ? `${start} — ${end}`
-    : `${startDate} ${start} — ${endDate} ${end}`;
+/** HH:MM, with the date in front when it is not the open day. */
+function formatEntryTime(value: string, openDay: string, timeZone: string) {
+  const day = dateKeyInTimeZone(value, timeZone) ?? openDay;
+  const time = timeInZone(value, timeZone);
+  return day === openDay ? time : `${day} ${time}`;
 }
 
 export function CorrectionDialog({

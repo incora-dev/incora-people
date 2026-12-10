@@ -38,10 +38,9 @@ export function GlobalTimeControl() {
     null,
   );
   const [now, setNow] = useState(() => Date.now());
-  const [projects, setProjects] = useState<
-    { id: number; code: string; name: string }[]
-  >([]);
+  const [projects, setProjects] = useState<{ id: number; name: string }[]>([]);
   const [projectId, setProjectId] = useState<number | null>(null);
+  const [note, setNote] = useState("");
 
   useDismissibleLayer(menuOpen, layerRef, () => setMenuOpen(false));
 
@@ -54,7 +53,7 @@ export function GlobalTimeControl() {
             timeZone?: string;
             entry?: Entry;
             openBreak?: BreakEntry;
-            projects?: { id: number; code: string; name: string }[];
+            projects?: { id: number; name: string }[];
           },
       )
       .then((data) => {
@@ -84,7 +83,7 @@ export function GlobalTimeControl() {
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify(
-          entry ? {} : { workMode: selectedMode, projectId },
+          entry ? {} : { workMode: selectedMode, projectId, note },
         ),
       },
     );
@@ -94,6 +93,7 @@ export function GlobalTimeControl() {
       error?: string;
     };
     if (response.ok) {
+      setNote("");
       setEntry(
         result.mode === "started" || result.mode === "already_running"
           ? result.entry
@@ -209,10 +209,19 @@ export function GlobalTimeControl() {
                   <option value="">{t("No project")}</option>
                   {projects.map((project) => (
                     <option key={project.id} value={project.id}>
-                      {project.code} · {project.name}
+                      {project.name}
                     </option>
                   ))}
                 </select>
+              </Field>
+              <Field label={t("What are you working on?")}>
+                <input
+                  className="w-full"
+                  value={note}
+                  maxLength={500}
+                  placeholder={t("Optional")}
+                  onChange={(event) => setNote(event.target.value)}
+                />
               </Field>
               <div className="grid">
                 {/* Required like a Field's control: the same red asterisk. */}

@@ -10,12 +10,14 @@ import {
   autofillDays,
   classifyWorkday,
   clockOutDay,
+  editedEntryTimes,
   entryDays,
   intervalIntersectsRange,
   intervalsOverlap,
   monthFromTimestamp,
   netDurationMinutes,
   netDurationMinutesClipped,
+  parseEditedInterval,
   parseTimeInterval,
 } from "../modules/time/domain.ts";
 import { hasMinimumRole } from "../lib/roles.ts";
@@ -1585,4 +1587,33 @@ test("an entry fills every day it touches", () => {
   ]);
   assert.deepEqual(entryDays("2026-12-08", "2026-12-08"), ["2026-12-08"]);
   assert.deepEqual(entryDays(null, "2026-12-08"), []);
+});
+
+test("editing a note keeps the times of an entry that ran for days", () => {
+  const zone = "Europe/Kyiv";
+  const long = {
+    clockIn: "2026-12-03T14:34:20.000Z",
+    clockOut: "2026-12-09T14:46:10.000Z",
+  };
+  assert.deepEqual(editedEntryTimes(long, "16:34", "16:46", zone), long);
+  assert.ok(parseEditedInterval(long.clockIn, long.clockOut, long));
+
+  // A new clock-out corrects a forgotten timer.
+  assert.deepEqual(editedEntryTimes(long, "16:34", "18:00", zone), {
+    clockIn: long.clockIn,
+    clockOut: "2026-12-03T16:00:00.000Z",
+  });
+  // A new clock-in alone is refused rather than silently cutting days.
+  const moved = editedEntryTimes(long, "16:00", "16:46", zone);
+  assert.equal(moved.clockOut, long.clockOut);
+  assert.equal(parseEditedInterval(moved.clockIn, moved.clockOut, long), null);
+
+  const night = {
+    clockIn: "2026-12-08T20:00:00.000Z",
+    clockOut: "2026-12-09T00:00:00.000Z",
+  };
+  assert.deepEqual(editedEntryTimes(night, "21:00", "02:00", zone), {
+    clockIn: "2026-12-08T19:00:00.000Z",
+    clockOut: night.clockOut,
+  });
 });

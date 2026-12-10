@@ -98,7 +98,7 @@ export function AutofillDialog({
               <option value="">{t("No project")}</option>
               {projects.map((project) => (
                 <option key={project.id} value={project.id}>
-                  {project.code} · {project.name}
+                  {project.name}
                 </option>
               ))}
             </select>

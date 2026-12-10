@@ -19,6 +19,7 @@ import {
   leaveRequestDays,
   timeCorrections,
   timeEntries,
+  timeProjects,
   timesheetPeriods,
   workSchedules,
 } from "@/db/schema";
@@ -99,6 +100,17 @@ export async function getTimeOverview(
     )
     .orderBy(desc(timeEntries.clockIn));
 
+  // Names for the entries' own projects, also ones the employee has left.
+  const projectIds = [
+    ...new Set(history.flatMap((entry) => entry.projectId ?? [])),
+  ];
+  const projectRows = projectIds.length
+    ? await db
+        .select({ id: timeProjects.id, name: timeProjects.name })
+        .from(timeProjects)
+        .where(inArray(timeProjects.id, projectIds))
+    : [];
+
   const [openBreak] = openEntry
     ? await db
         .select()
@@ -113,6 +125,8 @@ export async function getTimeOverview(
         .limit(1)
     : [];
 
+  // All breaks of the entries above, also ones outside the range: an entry's
+  // own duration needs them, and period totals clip them.
   const breakHistory = await db
     .select({
       id: breakEntries.id,
@@ -131,11 +145,6 @@ export async function getTimeOverview(
             or(
               isNull(timeEntries.clockOut),
               gt(timeEntries.clockOut, historyRange.utcStart),
-            ),
-            lt(breakEntries.startedAt, historyRange.utcEnd),
-            or(
-              isNull(breakEntries.endedAt),
-              gt(breakEntries.endedAt, historyRange.utcStart),
             ),
           )
         : eq(timeEntries.employeeId, employeeId),
@@ -219,6 +228,9 @@ export async function getTimeOverview(
     openBreak,
     timeZone,
     history,
+    projectNames: Object.fromEntries(
+      projectRows.map((project) => [project.id, project.name]),
+    ) as Record<number, string>,
     breakHistory,
     // Legacy rows may contain an invalid timezone. Keep the persisted row
     // visible for admin repair, but never leak it into UI date formatting.

@@ -8,7 +8,7 @@ import {
   manualTimeEntrySchema,
   updateTimeEntrySchema,
 } from "@/modules/time/contracts";
-import { parseTimeInterval } from "@/modules/time/domain";
+import { parseEditedInterval, parseTimeInterval } from "@/modules/time/domain";
 import {
   getEmployeeMonthKey,
   getEmployeeMonthKeysForIntervals,
@@ -196,15 +196,6 @@ export async function PATCH(request: Request) {
   }
   const parsed = await parseJsonRequest(request, updateTimeEntrySchema);
   if (!parsed.ok) return parsed.response;
-  const interval = parseTimeInterval(parsed.data.clockIn, parsed.data.clockOut);
-  if (!interval) {
-    return Response.json(
-      { error: "Enter a valid work interval under 24 hours." },
-      { status: 400 },
-    );
-  }
-  const startIso = interval.start.toISOString();
-  const endIso = interval.end.toISOString();
   const db = getDb();
   const [existing] = await db
     .select({
@@ -229,6 +220,19 @@ export async function PATCH(request: Request) {
       { status: 409 },
     );
   }
+  const interval = parseEditedInterval(
+    parsed.data.clockIn,
+    parsed.data.clockOut,
+    { clockIn: existing.clockIn, clockOut: existing.clockOut },
+  );
+  if (!interval) {
+    return Response.json(
+      { error: "Enter a valid work interval under 24 hours." },
+      { status: 400 },
+    );
+  }
+  const startIso = interval.start.toISOString();
+  const endIso = interval.end.toISOString();
   const resolvedMonths = [
     ...new Set(
       (

@@ -40,6 +40,7 @@ import type {
 import {
   classifyWorkday,
   clippedDurationMinutes,
+  formatMinutes,
   intervalIntersectsRange,
   netDurationMinutes,
   netDurationMinutesClipped,
@@ -61,6 +62,7 @@ export function TimeTracker({
   periodLocked,
   holidayDates,
   projects,
+  projectNames,
   readOnly = false,
 }: {
   openEntry: TimeEntry | undefined;
@@ -75,6 +77,8 @@ export function TimeTracker({
   periodLocked: boolean;
   holidayDates: string[];
   projects: TimeProject[];
+  /** Names by id for projects in the history, also ones no longer offered. */
+  projectNames: Record<number, string>;
   // Another employee's timesheet: the time APIs act on the signed-in user only.
   readOnly?: boolean;
 }) {
@@ -205,6 +209,35 @@ export function TimeTracker({
     schedule,
     timeZone,
   ]);
+
+  function daySummary(day: string) {
+    const range = getDayDateRange(day, timeZone);
+    const scheduled = (schedule?.workDays ?? "1,2,3,4,5")
+      .split(",")
+      .map(Number)
+      .includes(isoWeekday(new Date(`${day}T12:00:00Z`).getUTCDay()));
+    return {
+      worked: range
+        ? history.reduce(
+            (total, entry) =>
+              total + netDurationMinutesClipped(entry, breakHistory, range),
+            0,
+          )
+        : 0,
+      breaks: range
+        ? breakHistory.reduce(
+            (total, item) =>
+              total +
+              clippedDurationMinutes(item.startedAt, item.endedAt, range),
+            0,
+          )
+        : 0,
+      absence: Math.round(
+        Math.min(1, absenceAllocations[day] ?? 0) * monthStats.daily,
+      ),
+      expected: scheduled && !holidayDates.includes(day) ? monthStats.daily : 0,
+    };
+  }
 
   async function toggle() {
     if (!activeEntry && !selectedWorkMode) {
@@ -519,7 +552,7 @@ export function TimeTracker({
                   <option value="">{t("No project")}</option>
                   {projects.map((project) => (
                     <option key={project.id} value={project.id}>
-                      {project.code} · {project.name}
+                      {project.name}
                     </option>
                   ))}
                 </select>
@@ -576,9 +609,23 @@ export function TimeTracker({
           entries={history.filter((entry) =>
             entryOverlapsLocalDay(entry, selectedDate, timeZone),
           )}
+          breaks={breakHistory}
+          // Leave, holidays and entries are loaded for the current month only.
+          summary={
+            selectedDate.startsWith(date.monthKey)
+              ? daySummary(selectedDate)
+              : undefined
+          }
           projects={projects}
+          projectNames={projectNames}
           timeZone={timeZone}
           onClose={() => setSelectedDate(null)}
+          onDeleted={(id) => {
+            setHistory((items) => items.filter((item) => item.id !== id));
+            setBreakHistory((items) =>
+              items.filter((item) => item.timeEntryId !== id),
+            );
+          }}
           onUpdated={(updated) =>
             setHistory((items) =>
               items.map((item) => (item.id === updated.id ? updated : item)),
@@ -818,10 +865,6 @@ function formatDuration(milliseconds: number) {
   return [hours, minutes, rest]
     .map((value) => String(value).padStart(2, "0"))
     .join(":");
-}
-
-function formatMinutes(minutes: number, t: (key: string) => string) {
-  return `${Math.floor(minutes / 60)} ${t("h")} ${minutes % 60} ${t("m")}`;
 }
 
 function scheduledDayMinutes(schedule: WorkSchedule | undefined) {

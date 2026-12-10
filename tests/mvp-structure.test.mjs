@@ -1315,8 +1315,10 @@ test("adds weekly review and direct day-by-day time editing", async () => {
   assert.match(dialogs, /method: "PATCH"/);
   // Editing asks only for times; the entry keeps its day.
   assert.doesNotMatch(dialogs, /clockInDate|clockOutDate/);
-  assert.match(dialogs, /clockOutDay\(day, clockIn, clockOut\)/);
-  assert.match(dialogs, /formatEntryRange/);
+  assert.match(dialogs, /editedEntryTimes\(/);
+  assert.match(entriesRoute, /parseEditedInterval\(/);
+  assert.match(dialogs, /formatEntryTime/);
+  assert.match(dialogs, /method: "DELETE"/);
   assert.match(entriesRoute, /export async function PATCH/);
   assert.match(entriesRoute, /time\.entry_updated/);
 });

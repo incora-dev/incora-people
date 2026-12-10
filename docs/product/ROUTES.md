@@ -118,6 +118,7 @@ This file enumerates filesystem routes in the portable source snapshot. It is no
 - `/api/time/clock-out` → `app/api/time/clock-out/route.ts`
 - `/api/time/corrections/[id]` → `app/api/time/corrections/[id]/route.ts`
 - `/api/time/corrections` → `app/api/time/corrections/route.ts`
+- `/api/time/entries/[id]` → `app/api/time/entries/[id]/route.ts`
 - `/api/time/entries` → `app/api/time/entries/route.ts`
 - `/api/time/export` → `app/api/time/export/route.ts`
 - `/api/time/periods/[employeeId]` → `app/api/time/periods/[employeeId]/route.ts`

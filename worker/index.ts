@@ -8,6 +8,7 @@ import handler from "vinext/server/app-router-entry";
 import { jwtVerify } from "jose";
 import { resolvePreviewSession } from "../modules/view-as/session.ts";
 import { decidePreviewRequest } from "../modules/view-as/policy.ts";
+import { loginReturnPath } from "../modules/shared/login-return-path.ts";
 import { isPublicInformationPath } from "../modules/shared/public-information.ts";
 import {
   emailOutboxConfig,
@@ -133,7 +134,7 @@ const worker = {
         );
       }
       const loginUrl = new URL("/login", url.origin);
-      loginUrl.searchParams.set("next", `${url.pathname}${url.search}`);
+      loginUrl.searchParams.set("next", loginReturnPath(url));
       return Response.redirect(loginUrl, 302);
     }
 

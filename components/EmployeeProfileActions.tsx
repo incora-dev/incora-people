@@ -1336,6 +1336,14 @@ function EditEmployeeDialog({
                   required
                 />
               </Field>
+              <Field label={t("Work phone")} className="span-two">
+                <input
+                  name="workPhone"
+                  type="tel"
+                  maxLength={50}
+                  defaultValue={employee.workPhone ?? ""}
+                />
+              </Field>
               {canEditSensitive && (
                 <>
                   <Field label={t("Personal email")}>

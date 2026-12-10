@@ -38,6 +38,7 @@ export const updateEmployeeSchema = createEmployeeSchema.extend({
   ukrainianName: optionalText(200),
   personalEmail: z.union([z.email(), z.literal("")]).optional(),
   phone: optionalProvidedText(50),
+  workPhone: optionalProvidedText(50),
   birthDate: optionalSensitiveDate,
   gender: optionalProvidedText(50),
   address: optionalProvidedText(500),

@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { Avatar } from "@/components/ui/Avatar";
 import { buttonClassName } from "@/components/ui/Button";
 import { Chip } from "@/components/ui/Chip";
 import { EmptyState } from "@/components/ui/EmptyState";
@@ -46,6 +45,15 @@ import {
   EmployeeProfileEditButton,
 } from "@/components/EmployeeProfileActions";
 import { ProfileCardHeading } from "@/components/ProfileCardHeading";
+import {
+  Detail,
+  RelationshipCard,
+  RelationshipList,
+} from "@/components/profile/ProfileDetails";
+import {
+  ColleaguePersonalTab,
+  ColleagueWorkTab,
+} from "@/components/profile/ColleagueProfileTabs";
 import { EmployeeDocuments } from "@/components/EmployeeDocuments";
 import { EmployeeProfileRecords } from "@/components/EmployeeProfileRecords";
 import { TimeTracker } from "@/components/TimeTracker";
@@ -77,8 +85,8 @@ import {
 } from "@/modules/people/tenure";
 import {
   canViewNotInvitedEmployees,
-  canViewStaffingDetails,
   getEmployeeLifecycleStage,
+  isColleagueView,
 } from "@/modules/people/directory";
 import { getTerminationReasonCatalog } from "@/modules/people/lifecycle";
 import {
@@ -127,8 +135,10 @@ export default async function EmployeeProfile({
   const isPreview = user.isPreview === true;
   const canEditEmployee = access.managePeople;
   const isSelf = user.employeeId === employee.id;
-  // Employees see technologies only in their own profile.
-  const canViewTechnologies = isSelf || canViewStaffingDetails(user.role);
+  // The Employee role gets a short version of other people's profiles.
+  const colleagueView = isColleagueView(user, employee.id);
+  // Same as the People list and the client API: no former colleagues.
+  if (colleagueView && employee.status === "inactive") notFound();
   const isDirectManager = isDirectManagerOf(
     user.employeeId,
     employee.managerId,
@@ -194,13 +204,21 @@ export default async function EmployeeProfile({
       ? getEmployeeDocumentFolders(employee.id, access.viewSensitiveData)
       : Promise.resolve([]),
     getEmployeeProfileRecords(employee.id, canViewSensitive).then((records) =>
-      canViewTechnologies
-        ? records
-        : records.filter((record) => record.kind !== "skill"),
+      // Experience is only summed up on the server for colleagues. The edit
+      // form needs the skills: saving replaces them all.
+      colleagueView
+        ? records.filter(
+            (record) =>
+              record.kind === "experience" ||
+              (canEditEmployee && record.kind === "skill"),
+          )
+        : records,
     ),
     getEmployeeProfileMedia(employee.id),
-    // Everyone sees assets; serial numbers and notes stay private.
-    getEmployeeAssets(employee.id, isSelf || access.managePeople),
+    // Serial numbers and notes stay private.
+    colleagueView
+      ? Promise.resolve([])
+      : getEmployeeAssets(employee.id, isSelf || access.managePeople),
     access.managePeople ? getOrgUnits() : Promise.resolve([]),
     access.managePeople ? getReferenceValues() : Promise.resolve([]),
     access.managePeople ? getTerminationReasonCatalog() : Promise.resolve([]),
@@ -261,9 +279,10 @@ export default async function EmployeeProfile({
   const clientProfileRecords = profileRecords.filter(
     (record) => record.kind !== "dependent",
   );
-  const previousExperienceDays = canViewSensitive
-    ? calculatePreviousExperienceDays(experienceRecords, employee.startDate)
-    : null;
+  const previousExperienceDays =
+    canViewSensitive || colleagueView
+      ? calculatePreviousExperienceDays(experienceRecords, employee.startDate)
+      : null;
   const tenureEmployee = {
     startDate: employee.startDate,
     status: employee.status,
@@ -387,7 +406,15 @@ export default async function EmployeeProfile({
           {
             id: "personal",
             label: t("Personal"),
-            content: (
+            content: colleagueView ? (
+              <ColleaguePersonalTab
+                employee={employee}
+                manager={relationships.manager}
+                startDate={formatDate(employee.startDate, locale)}
+                tenure={formatEmployeeTenure(tenureEmployee, locale, today)}
+                t={t}
+              />
+            ) : (
               <div className="profile-personal-layout">
                 <div className="profile-personal-left">
                   <article className="panel profile-primary-panel">
@@ -553,6 +580,11 @@ export default async function EmployeeProfile({
                       <dl className="detail-list profile-contact-intro">
                         <Detail
                           icon={<Phone />}
+                          label={t("Work phone")}
+                          value={employee.workPhone ?? t("Not provided")}
+                        />
+                        <Detail
+                          icon={<Phone />}
                           label={t("Mobile phone")}
                           value={
                             canViewSensitive
@@ -572,16 +604,14 @@ export default async function EmployeeProfile({
                       </dl>
                     }
                   />
-                  {canViewTechnologies && (
-                    <EmployeeProfileRecords
-                      employeeId={employee.id}
-                      initialRecords={clientProfileRecords}
-                      canEdit={canEditEmployee}
-                      technologyOptions={referenceValues}
-                      personalLayout
-                      visibleKinds={["skill"]}
-                    />
-                  )}
+                  <EmployeeProfileRecords
+                    employeeId={employee.id}
+                    initialRecords={clientProfileRecords}
+                    canEdit={canEditEmployee}
+                    technologyOptions={referenceValues}
+                    personalLayout
+                    visibleKinds={["skill"]}
+                  />
                   <EmployeeProfileRecords
                     employeeId={employee.id}
                     initialRecords={clientProfileRecords}
@@ -684,7 +714,25 @@ export default async function EmployeeProfile({
           {
             id: "work",
             label: t("Work"),
-            content: (
+            content: colleagueView ? (
+              <ColleagueWorkTab
+                employee={employee}
+                manager={relationships.manager}
+                startDate={formatDate(employee.startDate, locale)}
+                tenure={formatEmployeeTenure(tenureEmployee, locale, today)}
+                previousExperience={
+                  previousExperienceDays === null
+                    ? null
+                    : formatExperienceDays(previousExperienceDays, locale)
+                }
+                totalExperience={
+                  totalExperience === null
+                    ? null
+                    : formatExperienceDays(totalExperience, locale)
+                }
+                t={t}
+              />
+            ) : (
               <div className="profile-work-layout">
                 <div className="profile-work-left">
                   <article className="panel profile-primary-panel">
@@ -1057,104 +1105,25 @@ export default async function EmployeeProfile({
                 },
               ]
             : []),
-          {
-            id: "assets",
-            label: t("Assets"),
-            content: (
-              <EmployeeAssets
-                assets={assets}
-                // Own profile: the only way to the own-assets page.
-                showManageLink={isSelf || viewerHasCompanyAssets}
-                ownProfile={isSelf}
-              />
-            ),
-          },
+          ...(colleagueView
+            ? []
+            : [
+                {
+                  id: "assets",
+                  label: t("Assets"),
+                  content: (
+                    <EmployeeAssets
+                      assets={assets}
+                      // Own profile: the only way to the own-assets page.
+                      showManageLink={isSelf || viewerHasCompanyAssets}
+                      ownProfile={isSelf}
+                    />
+                  ),
+                },
+              ]),
         ]}
       />
     </>
-  );
-}
-
-function Detail({
-  icon,
-  label,
-  value,
-}: {
-  icon: React.ReactNode;
-  label: string;
-  value: string;
-}) {
-  return (
-    <div>
-      <dt>
-        {icon}
-        <span>{label}</span>
-      </dt>
-      <dd>{value}</dd>
-    </div>
-  );
-}
-
-function RelationshipCard({
-  title,
-  emoji,
-  items,
-  empty,
-}: {
-  title: string;
-  emoji: string;
-  items: Parameters<typeof RelationshipList>[0]["items"];
-  empty: string;
-}) {
-  return (
-    <article className="panel profile-primary-panel profile-relationship-card">
-      <ProfileCardHeading title={title} emoji={emoji} />
-      <RelationshipList items={items} empty={empty} />
-    </article>
-  );
-}
-
-function RelationshipList({
-  items,
-  empty,
-}: {
-  items: Array<{
-    id: number;
-    firstName: string;
-    lastName: string;
-    jobTitle: string;
-    department: string;
-    photoFileId: string | null;
-  }>;
-  empty: string;
-}) {
-  if (!items.length) return <EmptyState>{empty}</EmptyState>;
-  return (
-    <div className="profile-relationship-list">
-      {items.map((person) => (
-        <Link
-          href={`/employees/${person.id}`}
-          key={person.id}
-          className="profile-relationship-person"
-        >
-          <Avatar
-            shape="circle"
-            firstName={person.firstName}
-            lastName={person.lastName}
-            src={person.photoFileId ? `/api/files/${person.photoFileId}` : null}
-            aria-hidden="true"
-          />
-          <span>
-            <strong>
-              {person.firstName} {person.lastName}
-            </strong>
-            <small>
-              {person.jobTitle} · {person.department}
-            </small>
-          </span>
-        </Link>
-      ))}
-    </div>
   );
 }
 

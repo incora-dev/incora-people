@@ -81,9 +81,19 @@ export function canViewNotInvitedEmployees(access: { managePeople: boolean }) {
   return access.managePeople;
 }
 
-/** Level, team and technologies are hidden from the Employee role only. */
+/** Staffing, probation and termination details are hidden from the Employee role only. */
 export function canViewStaffingDetails(role: string) {
   return role !== "employee";
+}
+
+/** The Employee role opening someone else's profile. */
+export function isColleagueView(
+  viewer: { role: string; employeeId: number | null },
+  employeeId: number,
+) {
+  return (
+    !canViewStaffingDetails(viewer.role) && viewer.employeeId !== employeeId
+  );
 }
 
 export function withStaffingAccess<
@@ -91,11 +101,70 @@ export function withStaffingAccess<
     level: string | null;
     team: string | null;
     technologies: string | null;
+    probationEnd: string | null;
+    lifecycleStatus: EmployeeLifecycleStage;
+    lastWorkingDay: string | null;
+    terminationType: string | null;
+    terminationReasons: string | null;
+    rehireEligible: boolean | null;
   },
 >(employee: T, role: string): T {
   return canViewStaffingDetails(role)
     ? employee
-    : { ...employee, level: null, team: null, technologies: null };
+    : {
+        ...employee,
+        level: null,
+        team: null,
+        technologies: null,
+        probationEnd: null,
+        lifecycleStatus:
+          employee.lifecycleStatus === "probation"
+            ? "working"
+            : employee.lifecycleStatus,
+        lastWorkingDay: null,
+        terminationType: null,
+        terminationReasons: null,
+        rehireEligible: null,
+      };
+}
+
+/** The only fields the client API returns in the colleague view. */
+export function toColleagueProfile(employee: {
+  id: number;
+  firstName: string;
+  lastName: string;
+  email: string;
+  workPhone: string | null;
+  jobTitle: string;
+  employmentType: string;
+  level: string | null;
+  department: string;
+  division: string;
+  location: string;
+  managerId: number | null;
+  managerName: string | null;
+  startDate: string;
+  status: string;
+  photoFileId: string | null;
+}) {
+  return {
+    id: employee.id,
+    firstName: employee.firstName,
+    lastName: employee.lastName,
+    email: employee.email,
+    workPhone: employee.workPhone,
+    jobTitle: employee.jobTitle,
+    employmentType: employee.employmentType,
+    level: employee.level,
+    department: employee.department,
+    division: employee.division,
+    location: employee.location,
+    managerId: employee.managerId,
+    managerName: employee.managerName,
+    startDate: employee.startDate,
+    status: employee.status,
+    photoFileId: employee.photoFileId,
+  };
 }
 
 export type EmployeeDirectorySort =

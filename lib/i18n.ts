@@ -477,6 +477,7 @@ const uk = {
   "First name": "Ім’я",
   "Last name": "Прізвище",
   "Work email": "Робоча пошта",
+  "Work phone": "Робочий телефон",
   "Job title": "Посада",
   Division: "Підрозділ",
   Team: "Команда",

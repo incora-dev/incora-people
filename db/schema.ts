@@ -22,6 +22,7 @@ export const employees = sqliteTable(
     email: text("email").notNull().unique(),
     personalEmail: text("personal_email"),
     phone: text("phone"),
+    workPhone: text("work_phone"),
     birthDate: text("birth_date"),
     gender: text("gender"),
     address: text("address"),

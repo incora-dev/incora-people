@@ -1,7 +1,11 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
-import { withStaffingAccess } from "../modules/people/directory.ts";
+import {
+  isColleagueView,
+  toColleagueProfile,
+  withStaffingAccess,
+} from "../modules/people/directory.ts";
 import { canViewReimbursements } from "../modules/reimbursements/access.ts";
 
 const root = new URL("../", import.meta.url);
@@ -94,13 +98,19 @@ test("reimbursements open for HR and approving managers, not employees", () => {
   assert.equal(can(false, false), false);
 });
 
-test("level, team and technologies are hidden from the Employee role only", () => {
+test("staffing, probation and termination details are hidden from the Employee role only", () => {
   const person = {
     id: 1,
     location: "Lviv",
     level: "Middle",
     team: "Platform",
     technologies: "React",
+    probationEnd: "2027-01-01",
+    lifecycleStatus: "probation",
+    lastWorkingDay: "2025-01-01",
+    terminationType: "resignation",
+    terminationReasons: "[]",
+    rehireEligible: true,
   };
   assert.deepEqual(withStaffingAccess(person, "employee"), {
     id: 1,
@@ -108,9 +118,56 @@ test("level, team and technologies are hidden from the Employee role only", () =
     level: null,
     team: null,
     technologies: null,
+    probationEnd: null,
+    lifecycleStatus: "working",
+    lastWorkingDay: null,
+    terminationType: null,
+    terminationReasons: null,
+    rehireEligible: null,
   });
   for (const role of ["manager", "hr_admin", "super_admin"])
     assert.deepEqual(withStaffingAccess(person, role), person);
+});
+
+test("only the Employee role gets the colleague view, and never of themselves", () => {
+  const viewer = (role, employeeId = 7) => ({ role, employeeId });
+  assert.equal(isColleagueView(viewer("employee"), 8), true);
+  assert.equal(isColleagueView(viewer("employee", null), 8), true);
+  assert.equal(isColleagueView(viewer("employee"), 7), false);
+  for (const role of ["manager", "hr_admin", "super_admin"])
+    assert.equal(isColleagueView(viewer(role), 8), false);
+});
+
+test("colleague profile keeps the level and drops everything not listed", () => {
+  const allowed = {
+    id: 1,
+    firstName: "Synthetic",
+    lastName: "Person",
+    email: "person@example.test",
+    workPhone: "+380000000001",
+    jobTitle: "Engineer",
+    employmentType: "Full-time",
+    level: "Middle",
+    department: "Engineering",
+    division: "Ukraine",
+    location: "Lviv",
+    managerId: 2,
+    managerName: "Synthetic Manager",
+    startDate: "2024-01-01",
+    status: "active",
+    photoFileId: null,
+  };
+  assert.deepEqual(
+    toColleagueProfile({
+      ...allowed,
+      phone: "+380000000000",
+      probationEnd: "2024-04-01",
+      lifecycleStatus: "working",
+      rehireEligible: true,
+      technologies: "React",
+    }),
+    allowed,
+  );
 });
 
 test("People page and client API apply the staffing rule", async () => {
@@ -162,29 +219,81 @@ test("People page and client API apply the staffing rule", async () => {
     list,
     /withStaffingAccess\(person, clientUser\.user\.role\)[\s\S]*person\.team/,
   );
-  // Full details only for the person themselves or a permitted role.
+  // The colleague view returns before any profile record is loaded.
   assert.match(
     detail,
-    /if \(\s*client\.user\.employeeId === employeeId \|\|\s*canViewStaffingDetails\(client\.user\.role\)\s*\)\s*return Response\.json\(\{ employee, records \}\);/,
+    /if \(isColleagueView\(client\.user, employeeId\)\)\s*return Response\.json\(\{\s*employee: toColleagueProfile\([\s\S]*?records: \[\],[\s\S]*getEmployeeProfileRecords\(/,
   );
-  assert.match(detail, /withStaffingAccess\(employee, client\.user\.role\)/);
-  assert.match(detail, /record\.kind !== "skill"/);
 });
 
-test("employees see technologies only in their own web profile", async () => {
-  const profile = await source("app/employees/[id]/page.tsx");
+test("web profile shows the Employee role only the colleague tabs", async () => {
+  const [profile, tabs, files] = await Promise.all([
+    source("app/employees/[id]/page.tsx"),
+    source("components/profile/ColleagueProfileTabs.tsx"),
+    source("modules/files/authorization.ts"),
+  ]);
   assert.match(
     profile,
-    /canViewTechnologies = isSelf \|\| canViewStaffingDetails\(user\.role\)/,
+    /colleagueView = isColleagueView\(user, employee\.id\)/,
   );
-  // Dropped on load, so no block or client prop receives them.
+  assert.match(profile, /content: colleagueView \? \(\s*<ColleaguePersonalTab/);
+  assert.match(profile, /content: colleagueView \? \(\s*<ColleagueWorkTab/);
   assert.match(
     profile,
-    /getEmployeeProfileRecords\([^)]*\)\.then\(\(records\) =>\s*canViewTechnologies\s*\? records\s*: records\.filter\(\(record\) => record\.kind !== "skill"\)/,
+    /\.\.\.\(colleagueView\s*\? \[\]\s*: \[\s*\{\s*id: "assets"/,
+  );
+  // Dropped on load, so no client prop receives them.
+  assert.match(
+    profile,
+    /colleagueView\s*\? records\.filter\(\s*\(record\) =>\s*record\.kind === "experience" \|\|\s*\(canEditEmployee && record\.kind === "skill"\),?\s*\)/,
+  );
+  // Former colleagues are hidden, as in the People list.
+  assert.match(
+    profile,
+    /if \(colleagueView && employee\.status === "inactive"\) notFound\(\);/,
+  );
+  // Every other view shows the work phone too.
+  assert.match(
+    profile,
+    /label=\{t\("Work phone"\)\}\s*value=\{employee\.workPhone \?\? t\("Not provided"\)\}/,
   );
   assert.match(
     profile,
-    /\{canViewTechnologies && \(\s*<EmployeeProfileRecords[^>]*visibleKinds=\{\["skill"\]\}/,
+    /colleagueView\s*\? Promise\.resolve\(\[\]\)\s*: getEmployeeAssets\(/,
+  );
+  const [personal, work] = tabs.split("export function ColleagueWorkTab");
+  const labels = (text) =>
+    [...text.matchAll(/label=\{t\("([^"]+)"\)\}/g)].map(([, label]) => label);
+  assert.deepEqual(labels(personal), [
+    "First name",
+    "Last name",
+    "Work email",
+    "Work phone",
+    "Work email",
+    "Start date",
+    "Employment type",
+    "Position",
+    "Level",
+    "Department",
+    "Division",
+    "Location",
+    "Time at company",
+  ]);
+  assert.deepEqual(labels(work), [
+    "Position",
+    "Level",
+    "Department",
+    "Location",
+    "Manager",
+    "Employment type",
+    "Start date",
+    "Time at company",
+    "Experience before employment",
+    "Total work experience",
+  ]);
+  assert.match(
+    files,
+    /record\.kind === "certificate_attachment" &&\s*canViewStaffingDetails\(user\.role\)/,
   );
 });
 

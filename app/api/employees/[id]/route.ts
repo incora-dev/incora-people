@@ -128,6 +128,7 @@ export async function PATCH(
     ukrainianName,
     personalEmail,
     phone,
+    workPhone,
     birthDate,
     gender,
     address,
@@ -324,7 +325,7 @@ export async function PATCH(
     const statements = [
       d1
         .prepare(
-          "UPDATE employees SET first_name=?,last_name=?,email=?,job_title=?,department=?,employment_type=?,status=?,start_date=?,manager_id=?,manager_name=?,employee_code=?,ukrainian_name=?,personal_email=?,phone=?,birth_date=?,gender=?,address=?,division=?,team=?,level=?,location=?,probation_end=?,division_unit_id=?,department_unit_id=?,team_unit_id=?,position_value_id=?,level_value_id=?,employment_type_id=? WHERE id=?",
+          "UPDATE employees SET first_name=?,last_name=?,email=?,job_title=?,department=?,employment_type=?,status=?,start_date=?,manager_id=?,manager_name=?,employee_code=?,ukrainian_name=?,personal_email=?,phone=?,work_phone=?,birth_date=?,gender=?,address=?,division=?,team=?,level=?,location=?,probation_end=?,division_unit_id=?,department_unit_id=?,team_unit_id=?,position_value_id=?,level_value_id=?,employment_type_id=? WHERE id=?",
         )
         .bind(
           firstName,
@@ -343,6 +344,7 @@ export async function PATCH(
             ? current.personalEmail
             : personalEmail || null,
           phone === undefined ? current.phone : phone || null,
+          workPhone === undefined ? current.workPhone : workPhone || null,
           birthDate === undefined ? current.birthDate : birthDate || null,
           gender === undefined ? current.gender : gender || null,
           address === undefined ? current.address : address || null,

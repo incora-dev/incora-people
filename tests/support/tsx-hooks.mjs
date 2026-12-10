@@ -1,4 +1,4 @@
-// Node module hooks: compile .tsx with the project's TypeScript and resolve
+// Node module hooks: compile .ts and .tsx with the project's TypeScript and resolve
 // the "@/" alias and extensionless paths the way the bundler does.
 import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
@@ -51,7 +51,7 @@ export async function resolve(specifier, context, next) {
 }
 
 export async function load(url, context, next) {
-  if (!url.endsWith(".tsx")) return next(url, context);
+  if (!/\.tsx?$/.test(url)) return next(url, context);
   const source = await readFile(new URL(url), "utf8");
   const { outputText } = ts.transpileModule(source, {
     fileName: fileURLToPath(url),

@@ -16,6 +16,7 @@ export type EmployeeEditDto = Pick<
   | "managerId"
   | "employeeCode"
   | "ukrainianName"
+  | "workPhone"
   | "division"
   | "team"
   | "level"

@@ -61,6 +61,7 @@ export function toEmployeeEditDto(
     managerId: employee.managerId,
     employeeCode: employee.employeeCode,
     ukrainianName: employee.ukrainianName,
+    workPhone: employee.workPhone,
     division: employee.division,
     team: employee.team,
     level: employee.level,

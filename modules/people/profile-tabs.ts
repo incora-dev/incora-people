@@ -6,7 +6,8 @@ export function isDirectManagerOf(
   return viewerEmployeeId !== null && viewerEmployeeId === managerId;
 }
 
-// Which optional profile tabs a viewer gets. Personal, Work and Assets are always shown.
+// Which optional profile tabs a viewer gets. Personal and Work are
+// always shown; Assets are hidden only in the colleague view.
 export function getProfileTabAccess(viewer: {
   isSelf: boolean;
   isDirectManager: boolean;

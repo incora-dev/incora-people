@@ -18,6 +18,7 @@ import {
   getKnowledgeArticleAccess,
 } from "@/modules/knowledge/access";
 import { isFileScanAvailable } from "@/modules/files/scanning";
+import { canViewStaffingDetails } from "@/modules/people/directory";
 import { canReadCompensationAttachment } from "@/modules/people/privacy";
 
 export async function getAuthorizedStoredFile(id: string, user: CurrentUser) {
@@ -192,7 +193,13 @@ function canRead(
   if (record.kind === "profile_photo" || record.kind === "profile_cover") {
     return true;
   }
-  if (record.kind === "certificate_attachment") return true;
+  // The Employee role sees certificates only in their own profile.
+  if (
+    record.kind === "certificate_attachment" &&
+    canViewStaffingDetails(user.role)
+  ) {
+    return true;
+  }
   if (record.kind === "company_document") {
     return true;
   }

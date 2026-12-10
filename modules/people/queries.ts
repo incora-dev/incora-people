@@ -224,6 +224,15 @@ export async function employeeExists(id: number) {
   return Boolean(employee);
 }
 
+export async function getEmployeeWorkPhone(id: number) {
+  const [employee] = await getDb()
+    .select({ workPhone: employees.workPhone })
+    .from(employees)
+    .where(eq(employees.id, id))
+    .limit(1);
+  return employee?.workPhone ?? null;
+}
+
 export function getEmployeeHistory(id: number) {
   return getDb()
     .select()

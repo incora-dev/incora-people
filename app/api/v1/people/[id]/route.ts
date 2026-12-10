@@ -1,12 +1,13 @@
 import { getAccessPolicy, getApiClientUser } from "@/lib/auth";
 import {
   canViewNotInvitedEmployees,
-  canViewStaffingDetails,
-  withStaffingAccess,
+  isColleagueView,
+  toColleagueProfile,
 } from "@/modules/people/directory";
 import {
   getEmployeeDirectory,
   getEmployeeProfileRecords,
+  getEmployeeWorkPhone,
 } from "@/modules/people/queries";
 
 export async function GET(
@@ -24,25 +25,24 @@ export async function GET(
   if (!Number.isInteger(employeeId))
     return Response.json({ error: "Invalid employee." }, { status: 400 });
   const access = await getAccessPolicy(client.user);
-  const employee = (
+  const person = (
     await getEmployeeDirectory({
       includeNotInvited:
         canViewNotInvitedEmployees(access) ||
         client.user.employeeId === employeeId,
     })
-  ).find((person) => person.id === employeeId);
-  if (!employee)
+  ).find((item) => item.id === employeeId);
+  if (!person)
     return Response.json({ error: "Employee not found." }, { status: 404 });
+  const employee = {
+    ...person,
+    workPhone: await getEmployeeWorkPhone(employeeId),
+  };
+  if (isColleagueView(client.user, employeeId))
+    return Response.json({
+      employee: toColleagueProfile(employee),
+      records: [],
+    });
   const records = await getEmployeeProfileRecords(employeeId, false);
-  // People always see their own details.
-  if (
-    client.user.employeeId === employeeId ||
-    canViewStaffingDetails(client.user.role)
-  )
-    return Response.json({ employee, records });
-  return Response.json({
-    employee: withStaffingAccess(employee, client.user.role),
-    // Technologies are stored as skill records.
-    records: records.filter((record) => record.kind !== "skill"),
-  });
+  return Response.json({ employee, records });
 }

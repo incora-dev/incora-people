@@ -10,6 +10,8 @@ export async function GET(request: Request) {
       { status: 401 },
     );
   const access = await getAccessPolicy(client.user);
+  if (!access.managePeople)
+    return Response.json({ error: "HR access required" }, { status: 403 });
   const [people, units] = await Promise.all([
     getOrgPeople({ includeNotInvited: canViewNotInvitedEmployees(access) }),
     getOrgUnits(),

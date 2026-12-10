@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import {
+  Umbrella,
   CalendarDays,
   Check,
   Download,
@@ -198,8 +199,8 @@ export function LeaveWorkspace({
   return (
     <div className="leave-workspace">
       <PageHeader
+        icon={Umbrella}
         title={t("Leave")}
-        description={t("Balances, requests and manager approvals.")}
         actions={
           <div className="page-actions">
             <LinkButton variant="ghost" href="/calendar">

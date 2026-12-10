@@ -77,6 +77,7 @@ import {
 } from "@/modules/people/tenure";
 import {
   canViewNotInvitedEmployees,
+  canViewStaffingDetails,
   getEmployeeLifecycleStage,
 } from "@/modules/people/directory";
 import { getTerminationReasonCatalog } from "@/modules/people/lifecycle";
@@ -126,6 +127,8 @@ export default async function EmployeeProfile({
   const isPreview = user.isPreview === true;
   const canEditEmployee = access.managePeople;
   const isSelf = user.employeeId === employee.id;
+  // Employees see technologies only in their own profile.
+  const canViewTechnologies = isSelf || canViewStaffingDetails(user.role);
   const isDirectManager = isDirectManagerOf(
     user.employeeId,
     employee.managerId,
@@ -190,7 +193,11 @@ export default async function EmployeeProfile({
     tabAccess.documents
       ? getEmployeeDocumentFolders(employee.id, access.viewSensitiveData)
       : Promise.resolve([]),
-    getEmployeeProfileRecords(employee.id, canViewSensitive),
+    getEmployeeProfileRecords(employee.id, canViewSensitive).then((records) =>
+      canViewTechnologies
+        ? records
+        : records.filter((record) => record.kind !== "skill"),
+    ),
     getEmployeeProfileMedia(employee.id),
     // Everyone sees assets; serial numbers and notes stay private.
     getEmployeeAssets(employee.id, isSelf || access.managePeople),
@@ -565,14 +572,16 @@ export default async function EmployeeProfile({
                       </dl>
                     }
                   />
-                  <EmployeeProfileRecords
-                    employeeId={employee.id}
-                    initialRecords={clientProfileRecords}
-                    canEdit={canEditEmployee}
-                    technologyOptions={referenceValues}
-                    personalLayout
-                    visibleKinds={["skill"]}
-                  />
+                  {canViewTechnologies && (
+                    <EmployeeProfileRecords
+                      employeeId={employee.id}
+                      initialRecords={clientProfileRecords}
+                      canEdit={canEditEmployee}
+                      technologyOptions={referenceValues}
+                      personalLayout
+                      visibleKinds={["skill"]}
+                    />
+                  )}
                   <EmployeeProfileRecords
                     employeeId={employee.id}
                     initialRecords={clientProfileRecords}

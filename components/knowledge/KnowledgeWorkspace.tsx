@@ -99,8 +99,8 @@ export function KnowledgeWorkspace({
     <>
       <PageHeader
         className="knowledge-page-heading"
+        icon={BookOpen}
         title={t("Knowledge base")}
-        description={t("Choose a section and open the instruction you need.")}
         actions={
           canManage && (
             <Button variant="primary" onClick={() => setOpen(true)}>

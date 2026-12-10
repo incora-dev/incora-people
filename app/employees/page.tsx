@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Users } from "lucide-react";
 import {
   getEmployeeDirectory,
   getOrgUnits,
@@ -17,6 +18,8 @@ import { getDateContext } from "@/modules/shared/date";
 import {
   canViewInactiveEmployees,
   canViewNotInvitedEmployees,
+  canViewStaffingDetails,
+  withStaffingAccess,
 } from "@/modules/people/directory";
 import { getEmployeeInvitationStates } from "@/modules/invitations/queries";
 import { buildPeopleFilterGroups } from "@/modules/people/filters";
@@ -41,7 +44,10 @@ export default async function EmployeesPage({
     // Invitation state is for people managers only.
     canViewNotInvited ? getEmployeeInvitationStates() : Promise.resolve(null),
   ]);
-  const directoryEmployees = employees.map((employee) => ({
+  const visibleEmployees = employees.map((employee) =>
+    withStaffingAccess(employee, user.role),
+  );
+  const directoryEmployees = visibleEmployees.map((employee) => ({
     id: employee.id,
     firstName: employee.firstName,
     lastName: employee.lastName,
@@ -76,10 +82,7 @@ export default async function EmployeesPage({
 
   return (
     <>
-      <PageHeader
-        title={t("People")}
-        description={t("One reliable directory for every person at INCORA.")}
-      />
+      <PageHeader icon={Users} title={t("People")} />
       {user.role === "super_admin" &&
         (await searchParams).notice === "employee-deleted" && (
           <p className="settings-toast" role="status">
@@ -91,6 +94,7 @@ export default async function EmployeesPage({
         // Built here so a role never gets filters it may not use.
         filterGroups={buildPeopleFilterGroups(user.role, directoryEmployees)}
         canViewInactive={canViewInactive}
+        showStaffing={canViewStaffingDetails(user.role)}
         showInvitationState={invitationStates !== null}
         canCreate={access.managePeople}
         canExport={hasOrganizationScope(user)}

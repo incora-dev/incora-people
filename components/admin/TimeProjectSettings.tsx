@@ -245,14 +245,7 @@ export function TimeProjectSettings({
   return (
     <>
       {title && (
-        <PageHeader
-          title={
-            <span className="inline-flex items-center gap-2">
-              <FolderDot size={20} strokeWidth={2.5} /> {title}
-            </span>
-          }
-          actions={newProjectButton}
-        />
+        <PageHeader icon={FolderDot} title={title} actions={newProjectButton} />
       )}
       <section className="panel data-panel time-project-settings">
         {localMessage && (

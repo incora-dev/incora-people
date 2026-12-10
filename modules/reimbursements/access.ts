@@ -4,6 +4,13 @@ import {
   type CurrentUser,
 } from "@/lib/auth";
 
+/** Reimbursements are open to people managers and expense approvers only. */
+export function canViewReimbursements(
+  access: Pick<AccessPolicy, "managePeople" | "approveExpenses">,
+) {
+  return access.managePeople || access.approveExpenses;
+}
+
 /**
  * Expense approval is scoped to the organization for HR/super-admins and to
  * direct reports for managers. Keeping this in one policy function prevents

@@ -1,4 +1,5 @@
-import { getApiClientUser } from "@/lib/auth";
+import { getAccessPolicy, getApiClientUser } from "@/lib/auth";
+import { canViewReimbursements } from "@/modules/reimbursements/access";
 import {
   attachStoredFile,
   deleteStoredFile,
@@ -14,6 +15,11 @@ export async function POST(request: Request) {
   if (!clientUser?.user.employeeId)
     return Response.json(
       { error: "Employee account required." },
+      { status: 403 },
+    );
+  if (!canViewReimbursements(await getAccessPolicy(clientUser.user)))
+    return Response.json(
+      { error: "Reimbursement access required" },
       { status: 403 },
     );
   try {

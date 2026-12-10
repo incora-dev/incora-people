@@ -56,13 +56,24 @@ import {
   type EmployeeDirectoryLifecycleFilter,
 } from "@/modules/people/directory";
 import type { OrgUnitDto, ReferenceValueDto } from "@/modules/admin/types";
-import { formatCount } from "@/lib/i18n";
 import { OrgPlacementFields } from "@/components/OrgPlacementFields";
 import { addCalendarMonths } from "@/modules/people/dates";
+
+/** The only columns the Employee role sees; "open" is the row arrow. */
+const employeeRoleColumns = [
+  "person",
+  "position",
+  "department",
+  "location",
+  "manager",
+  "hireDate",
+  "open",
+];
 
 export function EmployeeDirectory({
   employees,
   canViewInactive,
+  showStaffing,
   showInvitationState = false,
   canCreate,
   canExport,
@@ -76,6 +87,8 @@ export function EmployeeDirectory({
   /** The filters this role may use, built on the server. */
   filterGroups: PeopleFilterGroup[];
   canViewInactive: boolean;
+  /** All columns; without it, only the Employee role's short list. */
+  showStaffing: boolean;
   /** People managers see the invitation state as its own column and filter. */
   showInvitationState?: boolean;
   canCreate: boolean;
@@ -107,6 +120,12 @@ export function EmployeeDirectory({
     key: "person",
     direction: "asc",
   });
+  // Search and filters return to page 1; DataTable does it for sorting.
+  const [page, setPage] = useState(1);
+  function changeFilters(next: PeopleFilters) {
+    setFilters(next);
+    setPage(1);
+  }
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [filterMenuKey, setFilterMenuKey] = useState<PeopleFilterKey | null>(
     null,
@@ -175,9 +194,8 @@ export function EmployeeDirectory({
   );
   const activeFilters = Object.keys(filters).length;
 
-  // Same columns and breakpoints as the old layout: screens up to 1500px
-  // show person, position, department, team and status; phones (up to
-  // 760px) show the person, with position and department underneath, and
+  // Screens up to 1500px hide only time at company and work mode; phones (up
+  // to 760px) show the person, with position and department underneath, and
   // the status. hideBelow N hides a column below N px, so 1501 and 761 match
   // the old max-width 1500px and 760px rules.
   const laptop = 1501;
@@ -185,7 +203,7 @@ export function EmployeeDirectory({
   // Very small phones (up to 480px) keep only the person: no status badges.
   const smallPhone = 481;
   // 3. Built once per locale/day: sorting and width sizing depend on it.
-  const employeeColumns = useMemo<DataTableColumn<EmployeeDirectoryItem>[]>(
+  const allColumns = useMemo<DataTableColumn<EmployeeDirectoryItem>[]>(
     () => [
       {
         key: "person",
@@ -233,7 +251,7 @@ export function EmployeeDirectory({
         key: "level",
         header: "Level",
         minWidth: 90,
-        hideBelow: laptop,
+        hideBelow: phone,
         sortValue: (employee) => employee.level,
         cell: (employee) => employee.level || "—",
       },
@@ -252,8 +270,8 @@ export function EmployeeDirectory({
       {
         key: "technologies",
         header: "Technologies",
-        minWidth: 180,
-        hideBelow: laptop,
+        minWidth: 110,
+        hideBelow: phone,
         sortValue: (employee) => employee.technologies,
         cell: (employee) => (
           <span className="technology-cell">
@@ -278,10 +296,18 @@ export function EmployeeDirectory({
         cell: (employee) => employee.team || "—",
       },
       {
+        key: "location",
+        header: "Location",
+        minWidth: 105,
+        hideBelow: phone,
+        sortValue: (employee) => employee.location,
+        cell: (employee) => employee.location || "—",
+      },
+      {
         key: "manager",
         header: "Manager",
         minWidth: 135,
-        hideBelow: laptop,
+        hideBelow: phone,
         sortValue: (employee) => employee.managerName,
         cell: (employee) => employee.managerName || "—",
       },
@@ -289,7 +315,7 @@ export function EmployeeDirectory({
         key: "hireDate",
         header: "Hire date",
         minWidth: 100,
-        hideBelow: laptop,
+        hideBelow: phone,
         sortValue: (employee) => employee.startDate,
         cell: (employee) => formatDate(employee.startDate, locale),
       },
@@ -364,6 +390,13 @@ export function EmployeeDirectory({
     ],
     [locale, showInvitationState, t, today],
   );
+  const employeeColumns = useMemo(
+    () =>
+      showStaffing
+        ? allColumns
+        : allColumns.filter(({ key }) => employeeRoleColumns.includes(key)),
+    [allColumns, showStaffing],
+  );
   return (
     <section className="panel directory-panel">
       <div className="directory-toolbar">
@@ -372,7 +405,10 @@ export function EmployeeDirectory({
             <Search size={18} />
             <input
               value={query}
-              onChange={(event) => setQuery(event.target.value)}
+              onChange={(event) => {
+                setQuery(event.target.value);
+                setPage(1);
+              }}
               placeholder={t("Search people…")}
               aria-label={t("Search people")}
             />
@@ -398,14 +434,14 @@ export function EmployeeDirectory({
                 groups={filterGroups}
                 filters={filters}
                 initialKey={filterMenuKey}
-                onChange={setFilters}
+                onChange={changeFilters}
                 onClose={closeFilters}
               />
             )}
           </div>
           <PeopleActiveFilters
             filters={filters}
-            onChange={setFilters}
+            onChange={changeFilters}
             onEdit={(key) => {
               setFilterMenuKey(key);
               setFiltersOpen(true);
@@ -419,6 +455,7 @@ export function EmployeeDirectory({
               value={lifecycleFilter}
               onChange={(value) => {
                 setLifecycleFilter(value);
+                setPage(1);
                 if (value !== "inactive") setInvitationFilter("all");
               }}
               options={(
@@ -469,11 +506,12 @@ export function EmployeeDirectory({
                     "data-pointer",
                   )
                 }
-                onChange={(event) =>
+                onChange={(event) => {
                   setInvitationFilter(
                     event.target.value as EmployeeDirectoryInvitationFilter,
-                  )
-                }
+                  );
+                  setPage(1);
+                }}
               >
                 <option value="all">{t("All inactive")}</option>
                 <option value="not_sent">{t("Not sent")}</option>
@@ -540,18 +578,6 @@ export function EmployeeDirectory({
         )}
       </div>
 
-      <div className="directory-meta">
-        <span>
-          {formatCount(
-            locale,
-            visible.length,
-            { one: "людина", few: "людини", many: "людей" },
-            { one: "person", many: "people" },
-          )}
-        </span>
-        <span>{t("Updated just now")}</span>
-      </div>
-
       <DataTable
         className="employee-directory-table"
         rows={visible}
@@ -560,7 +586,10 @@ export function EmployeeDirectory({
         ariaLabel={t("Employee directory")}
         sort={sort}
         onSortChange={setSort}
-        pageSize={false}
+        // No pager above the "No people found" message.
+        pageSize={visible.length > 0 ? 20 : false}
+        page={page}
+        onPageChange={setPage}
         rowHref={(employee) => `/employees/${employee.id}`}
       />
 

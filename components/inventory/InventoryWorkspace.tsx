@@ -2,6 +2,7 @@
 
 import { useMemo, useState, type FormEvent } from "react";
 import {
+  PackageSearch,
   Archive,
   ArrowDownToLine,
   ArrowLeftRight,
@@ -895,6 +896,7 @@ export function InventoryWorkspace({
   return (
     <div className="inventory-workspace">
       <PageHeader
+        icon={PackageSearch}
         title={t("Inventory management")}
         actions={
           <div className="inventory-heading-actions">

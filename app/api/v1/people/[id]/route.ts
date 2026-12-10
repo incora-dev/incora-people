@@ -1,5 +1,9 @@
 import { getAccessPolicy, getApiClientUser } from "@/lib/auth";
-import { canViewNotInvitedEmployees } from "@/modules/people/directory";
+import {
+  canViewNotInvitedEmployees,
+  canViewStaffingDetails,
+  withStaffingAccess,
+} from "@/modules/people/directory";
 import {
   getEmployeeDirectory,
   getEmployeeProfileRecords,
@@ -29,8 +33,16 @@ export async function GET(
   ).find((person) => person.id === employeeId);
   if (!employee)
     return Response.json({ error: "Employee not found." }, { status: 404 });
+  const records = await getEmployeeProfileRecords(employeeId, false);
+  // People always see their own details.
+  if (
+    client.user.employeeId === employeeId ||
+    canViewStaffingDetails(client.user.role)
+  )
+    return Response.json({ employee, records });
   return Response.json({
-    employee,
-    records: await getEmployeeProfileRecords(employeeId, false),
+    employee: withStaffingAccess(employee, client.user.role),
+    // Technologies are stored as skill records.
+    records: records.filter((record) => record.kind !== "skill"),
   });
 }

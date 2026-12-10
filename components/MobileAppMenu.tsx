@@ -45,6 +45,8 @@ type MobileSession = {
     lastName: string;
   };
   access: {
+    managePeople: boolean;
+    approveExpenses: boolean;
     manageSettings: boolean;
     manageProjects: boolean;
     viewAssets: boolean;
@@ -92,7 +94,14 @@ export function MobileAppMenu({
 }) {
   const { t } = useI18n();
   const visibleNavigation = mobileNavigation.filter(
-    (item) => !(item.href === "/assets" && !session?.access.viewAssets),
+    (item) =>
+      !(item.href === "/assets" && !session?.access.viewAssets) &&
+      !(item.href === "/one-on-one" && !session?.access.managePeople) &&
+      !(
+        item.href === "/expenses" &&
+        !session?.access.managePeople &&
+        !session?.access.approveExpenses
+      ),
   );
   const menuRef = useRef<HTMLDivElement>(null);
   const previousFocusRef = useRef<HTMLElement | null>(null);
@@ -270,15 +279,17 @@ export function MobileAppMenu({
                 </Link>
               );
             })}
-            <Link
-              className={pathname.startsWith("/org") ? "active" : ""}
-              href="/org"
-              onClick={onClose}
-              aria-current={pathname.startsWith("/org") ? "page" : undefined}
-            >
-              <Users size={18} />
-              <span>{t("Org chart")}</span>
-            </Link>
+            {session?.access.managePeople && (
+              <Link
+                className={pathname.startsWith("/org") ? "active" : ""}
+                href="/org"
+                onClick={onClose}
+                aria-current={pathname.startsWith("/org") ? "page" : undefined}
+              >
+                <Users size={18} />
+                <span>{t("Org chart")}</span>
+              </Link>
+            )}
             {session?.user.role === "super_admin" && (
               <Link
                 className={pathname.startsWith("/roadmap") ? "active" : ""}

@@ -9,7 +9,10 @@ import { getD1, getDb } from "@/db";
 import { getAccessPolicy, type CurrentUser } from "@/lib/auth";
 import { isOwnRecord } from "@/modules/view-as/policy";
 import { sendMobilePush } from "@/modules/notifications/push";
-import { canReviewExpense } from "@/modules/reimbursements/access";
+import {
+  canReviewExpense,
+  canViewReimbursements,
+} from "@/modules/reimbursements/access";
 
 type LeaveAction = "approved" | "rejected" | "withdrawn";
 type ExpenseAction = "approved" | "rejected" | "withdrawn";
@@ -142,6 +145,8 @@ export async function reviewExpenseForClient(
 ) {
   const db = getDb();
   const access = await getAccessPolicy(user);
+  if (!canViewReimbursements(access))
+    throw new ApprovalError("Reimbursement access required", 403);
   const [expense] = await db
     .select({
       id: reimbursementRequests.id,

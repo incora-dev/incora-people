@@ -82,6 +82,8 @@ type SessionInfo = {
     locale: "uk" | "en";
   };
   access: {
+    managePeople: boolean;
+    approveExpenses: boolean;
     viewAudit: boolean;
     manageSettings: boolean;
     manageProjects: boolean;
@@ -260,7 +262,13 @@ export function AppShell({
   const visibleNavigation = navigation.filter(
     (item) =>
       // Assets appear once the session confirms access to the page.
-      !(item.href === "/assets" && !session?.access.viewAssets),
+      !(item.href === "/assets" && !session?.access.viewAssets) &&
+      !(item.href === "/one-on-one" && !session?.access.managePeople) &&
+      !(
+        item.href === "/expenses" &&
+        !session?.access.managePeople &&
+        !session?.access.approveExpenses
+      ),
   );
   const unread = notifications.filter((item) => !item.readAt).length;
 
@@ -381,48 +389,60 @@ export function AppShell({
             icon={LayoutDashboard}
             pathname={pathname}
           />
-          <div className="nav-group" ref={peopleLayerRef}>
-            <button
-              type="button"
-              className={
-                pathname.startsWith("/employees") || pathname.startsWith("/org")
-                  ? "nav-item active"
-                  : "nav-item"
-              }
-              aria-expanded={peopleOpen}
-              aria-controls="people-submenu"
-              onClick={() => setPeopleOpen((open) => !open)}
-            >
-              <Users size={18} strokeWidth={1.8} />
-              <span>{t("People")}</span>
-              <ChevronDown
-                className={peopleOpen ? "nav-chevron open" : "nav-chevron"}
-                size={14}
-              />
-            </button>
-            {peopleOpen && (
-              <div className="nav-submenu" id="people-submenu">
-                <Link
-                  className={pathname.startsWith("/employees") ? "active" : ""}
-                  href="/employees"
-                  aria-current={
-                    pathname.startsWith("/employees") ? "page" : undefined
-                  }
-                >
-                  {t("People")}
-                </Link>
-                <Link
-                  className={pathname.startsWith("/org") ? "active" : ""}
-                  href="/org"
-                  aria-current={
-                    pathname.startsWith("/org") ? "page" : undefined
-                  }
-                >
-                  {t("Org chart")}
-                </Link>
-              </div>
-            )}
-          </div>
+          {!session?.access.managePeople ? (
+            <NavLink
+              href="/employees"
+              label={t("People")}
+              icon={Users}
+              pathname={pathname}
+            />
+          ) : (
+            <div className="nav-group" ref={peopleLayerRef}>
+              <button
+                type="button"
+                className={
+                  pathname.startsWith("/employees") ||
+                  pathname.startsWith("/org")
+                    ? "nav-item active"
+                    : "nav-item"
+                }
+                aria-expanded={peopleOpen}
+                aria-controls="people-submenu"
+                onClick={() => setPeopleOpen((open) => !open)}
+              >
+                <Users size={18} strokeWidth={1.8} />
+                <span>{t("People")}</span>
+                <ChevronDown
+                  className={peopleOpen ? "nav-chevron open" : "nav-chevron"}
+                  size={14}
+                />
+              </button>
+              {peopleOpen && (
+                <div className="nav-submenu" id="people-submenu">
+                  <Link
+                    className={
+                      pathname.startsWith("/employees") ? "active" : ""
+                    }
+                    href="/employees"
+                    aria-current={
+                      pathname.startsWith("/employees") ? "page" : undefined
+                    }
+                  >
+                    {t("People")}
+                  </Link>
+                  <Link
+                    className={pathname.startsWith("/org") ? "active" : ""}
+                    href="/org"
+                    aria-current={
+                      pathname.startsWith("/org") ? "page" : undefined
+                    }
+                  >
+                    {t("Org chart")}
+                  </Link>
+                </div>
+              )}
+            </div>
+          )}
           {visibleNavigation.slice(2).map((item) => (
             <NavLink
               {...item}

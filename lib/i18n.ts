@@ -134,7 +134,6 @@ const uk = {
   "Describe the issue in at least 10 characters.":
     "Опишіть проблему щонайменше 10 символами.",
   "Choose an image file.": "Оберіть файл зображення.",
-  "Language and personal shortcuts": "Мова та персональні параметри",
   "Interface language": "Мова інтерфейсу",
   Ukrainian: "Українська",
   English: "English",
@@ -202,8 +201,6 @@ const uk = {
   "Team snapshot": "Команда",
   "People at INCORA": "Команда INCORA",
   "View all": "Переглянути всіх",
-  "Submit work expenses and track repayment decisions.":
-    "Подавайте робочі витрати й стежте за їх відшкодуванням.",
   "New expense": "Новий запит",
   "Approved in": "Відшкодовано у",
   "Annual limit": "Річний ліміт",
@@ -396,8 +393,6 @@ const uk = {
   "Start break": "Почати перерву",
   "Keep the work session running": "Таймер продовжить працювати",
   "Calendar, entries and corrections": "Календар, записи та коригування",
-  "Balances, requests and manager approvals.":
-    "Залишки днів, ваші запити та погодження керівником.",
   "Team calendar": "Календар команди",
   "Leave sections": "Розділи відпусток",
   Requests: "Запити",
@@ -428,7 +423,6 @@ const uk = {
   Close: "Закрити",
   "Submit request": "Надіслати запит",
   "Could not submit the request.": "Не вдалося надіслати запит.",
-  "Company leave and availability.": "Відпустки та доступність команди.",
   "Calendar events": "Події календаря",
   "Absence by person and date range": "Відсутність за працівником і періодом",
   "Current month": "Поточний місяць",
@@ -467,7 +461,6 @@ const uk = {
   "Import CSV": "Імпортувати CSV",
   "Add person": "Додати працівника",
   people: "людей",
-  "Updated just now": "Щойно оновлено",
   "Employee directory": "Список працівників",
   Person: "Працівник",
   "No people found": "Людей не знайдено",
@@ -680,8 +673,6 @@ const uk = {
   "approved absence day(s) are credited in the monthly difference.":
     "погоджених днів відсутності враховано в місячній різниці.",
   "People operations": "Робота з командою",
-  "Personal work, onboarding and offboarding checklists.":
-    "Особисті завдання та списки справ для адаптації й завершення співпраці.",
   "Add task": "Додати завдання",
   "Open tasks": "Відкриті завдання",
   Onboarding: "Адаптація",
@@ -709,8 +700,6 @@ const uk = {
   "Uploading securely…": "Захищене завантаження…",
   "Creating…": "Створення…",
   "Create task": "Створити завдання",
-  "Manage leave rules, individual balances, roles and data access.":
-    "Керуйте правилами відпусток, балансами, ролями та доступом до даних.",
   Overview: "Огляд",
   "Leave policies": "Правила відпусток",
   Organization: "Організація",
@@ -736,13 +725,9 @@ const uk = {
   "Google sign-in could not be completed. Please try again.":
     "Не вдалося завершити вхід через Google. Спробуйте ще раз.",
   "Continue with Google": "Продовжити з Google",
-  "One reliable directory for every person at INCORA.":
-    "Єдиний актуальний довідник працівників INCORA.",
   "Employee account required": "Потрібен профіль працівника",
   "Your authenticated account is not linked to an employee record.":
     "Ваш акаунт не прив’язаний до профілю працівника.",
-  "Track work sessions and review your recent days.":
-    "Фіксуйте робочий час і переглядайте записи за останні дні.",
   "Team timesheets": "Табелі працівників",
   "Security & control": "Безпека та контроль",
   "A trace of important changes in the workspace.":
@@ -753,8 +738,6 @@ const uk = {
   Event: "Подія",
   Actor: "Виконавець",
   When: "Коли",
-  "Reporting lines and team structure across INCORA.":
-    "Структура команд і підпорядкування в INCORA.",
   "Organization units": "Підрозділи компанії",
   "Company structure": "Структура компанії",
   "Manager relationships": "Підпорядкування менеджерам",
@@ -1204,6 +1187,7 @@ const uk = {
   Administrator: "Адміністратор",
   "Equipment and merchandise": "Майно та брендована продукція",
   "HR access required": "Потрібен доступ HR",
+  "Reimbursement access required": "Потрібен доступ до відшкодувань",
   "Office inventory is available to HR and super administrators.":
     "Облік офісу доступний HR і суперадміністраторам.",
   "Track shared office equipment and branded merchandise stock.":
@@ -1250,8 +1234,6 @@ const uk = {
     "Позиція з таким обліковим кодом уже існує.",
   "One-on-one": "Зустрічі 1:1",
   "One-on-one meetings": "Зустрічі 1:1",
-  "Due-by dates, recorded conversations and private/shared feedback.":
-    "Строки проведення, записи розмов і приватний або поширений зворотний зв’язок.",
   Employees: "Працівники",
   "with a schedule": "з графіком",
   "Filter by one-on-one schedule": "Фільтр за графіком 1:1",
@@ -1614,8 +1596,6 @@ const uk = {
   "Knowledge base": "База знань",
   "Policies, guides and practical answers for the whole team.":
     "Політики, інструкції та практичні відповіді для всієї команди.",
-  "Choose a section and open the instruction you need.":
-    "Оберіть розділ і відкрийте потрібну інструкцію.",
   "New article": "Нова стаття",
   "New section": "Новий розділ",
   "Create section": "Створити розділ",
@@ -1679,8 +1659,6 @@ const uk = {
     "Не вдалося завантажити зображення опції.",
   "Could not save questionnaire.": "Не вдалося зберегти опитування.",
   "Invalid questionnaire.": "Некоректне опитування.",
-  "Shared policies, templates and company files.":
-    "Спільні політики, шаблони й корпоративні файли.",
   "New folder": "Нова папка",
   "Employee documents": "Документи працівника",
   "HR private": "Приватні HR-документи",
@@ -1752,8 +1730,6 @@ const uk = {
   "PDF, JPEG, PNG or WebP · maximum 10 MB.":
     "PDF, JPEG, PNG або WebP · до 10 МБ.",
   "No private documents uploaded.": "Приватних документів ще немає.",
-  "Review monthly totals and close completed payroll periods.":
-    "Перевіряйте підсумки за місяць і закривайте завершені розрахункові періоди.",
   "Timesheet month": "Місяць табеля",
   "Open month": "Відкрити місяць",
   "People in scope": "Доступні працівники",

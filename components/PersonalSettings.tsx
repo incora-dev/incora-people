@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Bug, Check, Languages } from "lucide-react";
+import { UserCog, Bug, Check, Languages } from "lucide-react";
 import { useI18n } from "@/components/LocaleProvider";
 import type { Locale } from "@/lib/i18n";
 import { Button } from "@/components/ui/Button";
@@ -41,10 +41,7 @@ export function PersonalSettings({
 
   return (
     <div className="personal-settings-page">
-      <PageHeader
-        title={t("Personal settings")}
-        description={t("Language and personal shortcuts")}
-      />
+      <PageHeader icon={UserCog} title={t("Personal settings")} />
       <div className="personal-settings-content">
         <article className="panel personal-setting-card">
           <Languages size={20} aria-hidden="true" />

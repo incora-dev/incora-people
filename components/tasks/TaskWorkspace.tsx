@@ -2,6 +2,7 @@
 
 import { FormEvent, useMemo, useState } from "react";
 import {
+  ListTodo,
   Check,
   CheckCircle2,
   ChevronLeft,
@@ -94,8 +95,8 @@ export function TaskWorkspace({
   return (
     <>
       <PageHeader
+        icon={ListTodo}
         title={t("Tasks")}
-        description={t("Personal work, onboarding and offboarding checklists.")}
         actions={
           canCreate && (
             <Button variant="primary" onClick={() => setDialogOpen(true)}>

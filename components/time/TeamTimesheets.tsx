@@ -274,10 +274,8 @@ export function TeamTimesheets({
   return (
     <>
       <PageHeader
+        icon={Users}
         title={t("Team timesheets")}
-        description={t(
-          "Review monthly totals and close completed payroll periods.",
-        )}
         actions={
           <div className="page-actions">
             <LinkButton variant="ghost" href="/time">

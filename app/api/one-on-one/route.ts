@@ -28,6 +28,7 @@ import {
 export async function POST(request: Request) {
   const user = await getCurrentUser();
   const access = await getAccessPolicy(user);
+  if (!access.managePeople) return forbidden();
   const parsed = await parseJsonRequest(request, oneOnOneCommandSchema);
   if (!parsed.ok) return parsed.response;
   const command = parsed.data;

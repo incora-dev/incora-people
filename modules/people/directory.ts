@@ -81,6 +81,23 @@ export function canViewNotInvitedEmployees(access: { managePeople: boolean }) {
   return access.managePeople;
 }
 
+/** Level, team and technologies are hidden from the Employee role only. */
+export function canViewStaffingDetails(role: string) {
+  return role !== "employee";
+}
+
+export function withStaffingAccess<
+  T extends {
+    level: string | null;
+    team: string | null;
+    technologies: string | null;
+  },
+>(employee: T, role: string): T {
+  return canViewStaffingDetails(role)
+    ? employee
+    : { ...employee, level: null, team: null, technologies: null };
+}
+
 export type EmployeeDirectorySort =
   "name-asc" | "name-desc" | "tenure-desc" | "tenure-asc";
 

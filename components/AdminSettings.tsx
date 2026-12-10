@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { type FormEvent, useEffect, useMemo, useState } from "react";
 import {
+  Settings,
   Bug,
   Activity,
   AlertCircle,
@@ -561,10 +562,8 @@ export function AdminSettings({
     <>
       <PageHeader
         className="settings-heading"
+        icon={Settings}
         title={t("Settings")}
-        description={t(
-          "Manage leave rules, individual balances, roles and data access.",
-        )}
         actions={
           message && (
             <span

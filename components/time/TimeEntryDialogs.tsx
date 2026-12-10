@@ -255,10 +255,13 @@ export function DayEntriesDialog({
 
   return (
     // Escape reaches both dialogs: while confirming it only cancels the delete.
-    <DialogBackdrop onClose={() => !deleting && onClose()}>
+    <DialogBackdrop
+      className="dialog-backdrop bg-transparent! backdrop-filter-none!"
+      onClose={() => !deleting && onClose()}
+    >
       <div
         ref={panelRef}
-        className="dialog day-entries-dialog"
+        className="dialog fixed inset-y-0 right-0 w-[min(440px,100vw)]! max-h-none! rounded-none!"
         role="dialog"
         aria-modal="true"
       >
@@ -358,7 +361,7 @@ export function DayEntriesDialog({
         ) : (
           <>
             {summary && (
-              <dl className="day-summary">
+              <dl className="mb-4 flex flex-wrap justify-between gap-2">
                 {(
                   [
                     ["Worked", summary.worked],
@@ -368,18 +371,25 @@ export function DayEntriesDialog({
                   ] as const
                 ).map(([label, minutes]) => (
                   <div key={label}>
-                    <dt>{t(label)}</dt>
-                    <dd>{minutes ? formatMinutes(minutes, t) : "–"}</dd>
+                    <dt className="text-[length:var(--text-xs)] text-(--muted)">
+                      {t(label)}
+                    </dt>
+                    <dd className="mt-[3px] font-bold">
+                      {minutes ? formatMinutes(minutes, t) : "–"}
+                    </dd>
                   </div>
                 ))}
               </dl>
             )}
             {error && <FormError>{error}</FormError>}
-            <div className="day-entry-list">
+            <div className="mb-4 grid">
               {sortedEntries.map((entry, index) => (
-                <article key={entry.id}>
-                  <header>
-                    <span className="day-entry-mode">
+                <article
+                  key={entry.id}
+                  className="grid gap-2.5 border-t border-(--neutral-bg) py-3.5"
+                >
+                  <header className="grid grid-cols-[36px_minmax(0,1fr)_auto] items-center gap-2.5">
+                    <span className="grid size-[34px] place-items-center rounded-[10px] bg-(--incora-yellow-light) text-(--incora-yellow-dark)">
                       {entry.workMode === "remote" ? (
                         <HousePlug size={16} />
                       ) : (
@@ -387,8 +397,10 @@ export function DayEntriesDialog({
                       )}
                     </span>
                     <span>
-                      <strong>{projectName(entry) ?? t("No project")}</strong>
-                      <small>
+                      <strong className="block wrap-anywhere">
+                        {projectName(entry) ?? t("No project")}
+                      </strong>
+                      <small className="mt-[3px] block wrap-anywhere text-(--muted)">
                         {t("Entry #")}
                         {index + 1} ·{" "}
                         {entry.workMode === "remote"
@@ -420,14 +432,14 @@ export function DayEntriesDialog({
                       </span>
                     )}
                   </header>
-                  <div className="day-entry-times">
+                  <div className="grid gap-1.5 rounded-xl border border-(--neutral-bg) px-3 py-2.5">
                     <span>
                       {t("Clock in")}{" "}
                       <strong>
                         {formatEntryTime(entry.clockIn, date, timeZone)}
                       </strong>
                     </span>
-                    <div>
+                    <div className="flex flex-wrap items-center justify-between gap-1.5">
                       <span>
                         {t("Clock out")}{" "}
                         <strong>
@@ -443,7 +455,9 @@ export function DayEntriesDialog({
                       </Chip>
                     </div>
                   </div>
-                  {entry.note && <p>{entry.note}</p>}
+                  {entry.note && (
+                    <p className="wrap-anywhere text-(--muted)">{entry.note}</p>
+                  )}
                 </article>
               ))}
               {entries.length === 0 && (

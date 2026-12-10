@@ -1,4 +1,9 @@
 import { addCalendarDays } from "@/modules/people/dates";
+import {
+  dateKeyInTimeZone,
+  formatTimeInZone,
+  zonedDateTimeToUtc,
+} from "@/modules/shared/date";
 
 export type TimeInterval = {
   start: Date;
@@ -161,6 +166,52 @@ export function clockOutDay(day: string, clockIn: string, clockOut: string) {
   return clockOut <= clockIn ? addCalendarDays(day, 1) : day;
 }
 
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+/**
+ * UTC times for an entry edited through HH:MM fields. Untouched fields keep
+ * the entry's own timestamps, so editing a note never shortens an entry that
+ * ran for days. A changed clock-out lands on the start day or the next one.
+ */
+export function editedEntryTimes(
+  entry: { clockIn: string; clockOut: string },
+  clockIn: string,
+  clockOut: string,
+  timeZone: string,
+) {
+  const sameIn = clockIn === formatTimeInZone(entry.clockIn, timeZone);
+  const sameOut = clockOut === formatTimeInZone(entry.clockOut, timeZone);
+  const ranForDays =
+    Date.parse(entry.clockOut) - Date.parse(entry.clockIn) >= DAY_MS;
+  const day = dateKeyInTimeZone(entry.clockIn, timeZone) ?? "";
+  const start = sameIn
+    ? entry.clockIn
+    : zonedDateTimeToUtc(day, clockIn, timeZone)?.toISOString();
+  const end =
+    sameOut && (sameIn || ranForDays)
+      ? entry.clockOut
+      : zonedDateTimeToUtc(
+          clockOutDay(day, clockIn, clockOut),
+          clockOut,
+          timeZone,
+        )?.toISOString();
+  if (!start || !end) throw new Error("Invalid date or time");
+  return { clockIn: start, clockOut: end };
+}
+
+/** Like parseTimeInterval, but an entry already over 24 hours may keep its
+ * times while its other fields are edited. */
+export function parseEditedInterval(
+  startValue: string,
+  endValue: string,
+  existing: { clockIn: string; clockOut: string },
+) {
+  const unchanged =
+    Date.parse(startValue) === Date.parse(existing.clockIn) &&
+    Date.parse(endValue) === Date.parse(existing.clockOut);
+  return parseTimeInterval(startValue, endValue, unchanged ? Infinity : 24);
+}
+
 /**
  * Days autofill may fill: work days by schedule (ISO weekdays, 1 = Monday)
  * from `from` to `to` inclusive, without a holiday, approved leave or any
@@ -199,4 +250,9 @@ export function entryDays(from: string | null, to: string | null) {
     day = addCalendarDays(day, 1);
   }
   return days;
+}
+
+/** "7 h 22 m" with translated units. */
+export function formatMinutes(minutes: number, t: (key: string) => string) {
+  return `${Math.floor(minutes / 60)} ${t("h")} ${minutes % 60} ${t("m")}`;
 }

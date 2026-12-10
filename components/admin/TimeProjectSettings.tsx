@@ -143,8 +143,7 @@ export function TimeProjectSettings({
     return projects.filter(
       (project) =>
         (tab === "all" || project.active === (tab === "active")) &&
-        (!term ||
-          `${project.code} ${project.name}`.toLocaleLowerCase().includes(term)),
+        (!term || project.name.toLocaleLowerCase().includes(term)),
     );
   }, [projects, query, tab]);
 

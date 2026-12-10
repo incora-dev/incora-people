@@ -1032,6 +1032,7 @@ export default async function EmployeeProfile({
                       periodLocked={timeOverview.periodLocked}
                       holidayDates={timeOverview.holidayDates}
                       projects={timeProjects}
+                      projectNames={timeOverview.projectNames}
                       readOnly={!isSelf}
                     />
                   ),

@@ -636,6 +636,18 @@ const uk = {
   "Could not update time.": "Не вдалося оновити час.",
   "Open day": "Відкрити день",
   "Work sessions": "Робочі сесії",
+  "Entry #": "Запис #",
+  "Enter a valid work interval under 24 hours.":
+    "Вкажіть правильний робочий інтервал до 24 годин.",
+  "This timesheet period is locked. Ask a manager or HR to reopen it.":
+    "Цей період табеля закрито. Попросіть керівника або HR відкрити його.",
+  "Delete time entry": "Видалити запис часу",
+  "Could not delete time entry.": "Не вдалося видалити запис часу.",
+  "Time entry not found.": "Запис часу не знайдено.",
+  "This entry has a pending correction request.":
+    "Для цього запису є нерозглянутий запит на коригування.",
+  "Time entry state changed. Refresh and retry.":
+    "Запис часу змінився. Оновіть сторінку та спробуйте ще раз.",
   "No work sessions for this day.": "Цього дня робочих сесій немає.",
   Duration: "Тривалість",
   "Full day": "Повний день",

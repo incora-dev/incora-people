@@ -6838,34 +6838,83 @@ h2 {
   font-size: var(--text-xs);
 }
 
+/* One day's time: a panel along the right edge of the screen. */
 .day-entries-dialog {
-  width: min(620px, calc(100vw - 32px));
+  position: fixed;
+  inset: 0 0 0 auto;
+  width: min(440px, 100vw);
+  max-height: none;
+  border-radius: 0;
+}
+
+.day-summary {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 0 0 16px;
+}
+
+.day-summary dt {
+  color: var(--muted);
+  font-size: var(--text-xs);
+}
+
+.day-summary dd {
+  margin: 3px 0 0;
+  font-weight: 700;
 }
 
 .day-entry-list {
   display: grid;
-  gap: 8px;
   margin-bottom: 16px;
 }
 
 .day-entry-list article {
   display: grid;
+  gap: 10px;
+  padding: 14px 0;
+  border-top: 1px solid var(--neutral-bg);
+}
+
+.day-entry-list header {
+  display: grid;
   grid-template-columns: 36px minmax(0, 1fr) auto;
   align-items: center;
   gap: 10px;
-  padding: 10px;
+}
+
+.day-entry-list header strong,
+.day-entry-list header small {
+  display: block;
+  overflow-wrap: anywhere;
+}
+
+.day-entry-list header small {
+  margin-top: 3px;
+  color: var(--muted);
+}
+
+.day-entry-list article > p {
+  margin: 0;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+.day-entry-times {
+  display: grid;
+  gap: 6px;
+  padding: 10px 12px;
   border: 1px solid var(--neutral-bg);
   border-radius: 12px;
 }
 
-.day-entry-list article > span:nth-child(2),
-.day-entry-list article small {
-  display: block;
-}
-
-.day-entry-list article small {
-  margin-top: 3px;
-  color: var(--muted);
+.day-entry-times > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
 }
 
 .day-entry-mode {

@@ -232,12 +232,9 @@ export function ProjectWorkspace({
             </Chip>
           </>
         }
-        description={[
-          project.code,
-          [project.startDate, project.endDate].filter(Boolean).join(" – "),
-        ]
+        description={[project.startDate, project.endDate]
           .filter(Boolean)
-          .join(" · ")}
+          .join(" – ")}
         actions={
           <Button variant="primary" onClick={() => setAdding(true)}>
             <Plus size={15} /> {t("Person")}

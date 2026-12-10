@@ -150,4 +150,133 @@ test("project detail totals and daily hours subtract breaks", async () => {
       { day: "2026-12-03", minutes: 120 },
     ],
   );
+
+  // The timesheet names the project even after the employee leaves it.
+  await projects.updateTimeProject(user, id, { removeMemberIds: [b] });
+  const { getTimeOverview } = await import("../modules/time/queries.ts");
+  const { getDateContext } = await import("../modules/shared/date.ts");
+  const december = getDateContext(new Date("2026-12-10T10:00:00Z"));
+  assert.equal(
+    (await getTimeOverview(b, december)).projectNames[id],
+    "Synthetic T3",
+  );
+
+  // A break before the month still counts for an entry that enters it.
+  const overnight = entry(
+    "2026-11-30T18:00:00.000Z",
+    "2026-12-01T02:00:00.000Z",
+  );
+  db.prepare(
+    "INSERT INTO break_entries(time_entry_id,started_at,ended_at) VALUES(?,?,?)",
+  ).run(overnight, "2026-11-30T20:00:00.000Z", "2026-11-30T20:30:00.000Z");
+  const { breakHistory } = await getTimeOverview(b, december);
+  assert.ok(breakHistory.some((item) => item.timeEntryId === overnight));
+});
+
+test("employees delete only their own finished, unlocked entries", async () => {
+  const { deleteOwnTimeEntry } = await import("../modules/time/entries.ts");
+  const owner = { ...user, employeeId: a };
+  const entry = (clockIn, clockOut) =>
+    Number(
+      db
+        .prepare(
+          "INSERT INTO time_entries(employee_id,clock_in,clock_out) VALUES(?,?,?)",
+        )
+        .run(a, clockIn, clockOut).lastInsertRowid,
+    );
+  const exists = (id) =>
+    Boolean(db.prepare("SELECT 1 FROM time_entries WHERE id=?").get(id));
+  const id = entry("2031-03-03T09:00:00.000Z", "2031-03-03T17:00:00.000Z");
+  db.prepare(
+    "INSERT INTO break_entries(time_entry_id,started_at,ended_at) VALUES(?,?,?)",
+  ).run(id, "2031-03-03T12:00:00.000Z", "2031-03-03T12:30:00.000Z");
+  const correction = Number(
+    db
+      .prepare(
+        "INSERT INTO time_corrections(employee_id,time_entry_id,requested_clock_in,requested_clock_out,reason) VALUES(?,?,?,?,?)",
+      )
+      .run(
+        a,
+        id,
+        "2031-03-03T08:00:00.000Z",
+        "2031-03-03T17:00:00.000Z",
+        "Synthetic",
+      ).lastInsertRowid,
+  );
+
+  assert.equal(
+    await deleteOwnTimeEntry({ ...user, employeeId: b }, id),
+    "not_found",
+  );
+  assert.equal(await deleteOwnTimeEntry(owner, id), "pending_correction");
+  db.prepare("UPDATE time_corrections SET status='rejected' WHERE id=?").run(
+    correction,
+  );
+  db.prepare(
+    "INSERT INTO timesheet_periods(employee_id,month,status) VALUES(?,'2031-03','locked')",
+  ).run(a);
+  assert.equal(await deleteOwnTimeEntry(owner, id), "locked");
+  assert.equal(exists(id), true);
+
+  db.prepare(
+    "UPDATE timesheet_periods SET status='open' WHERE employee_id=? AND month='2031-03'",
+  ).run(a);
+  // The month gets locked between the checks and the batch.
+  const { batch } = env.DB;
+  env.DB.batch = (statements) => {
+    db.prepare(
+      "UPDATE timesheet_periods SET status='locking' WHERE employee_id=? AND month='2031-03'",
+    ).run(a);
+    return batch(statements);
+  };
+  try {
+    assert.equal(await deleteOwnTimeEntry(owner, id), "conflict");
+  } finally {
+    env.DB.batch = batch;
+  }
+  assert.equal(exists(id), true);
+  assert.equal(
+    db
+      .prepare("SELECT COUNT(*) n FROM break_entries WHERE time_entry_id=?")
+      .get(id).n,
+    1,
+  );
+  assert.equal(
+    db
+      .prepare("SELECT time_entry_id id FROM time_corrections WHERE id=?")
+      .get(correction).id,
+    id,
+  );
+  db.prepare(
+    "UPDATE timesheet_periods SET status='open' WHERE employee_id=? AND month='2031-03'",
+  ).run(a);
+
+  assert.equal(await deleteOwnTimeEntry(owner, id), "deleted");
+  assert.equal(exists(id), false);
+  assert.equal(
+    db
+      .prepare("SELECT COUNT(*) n FROM break_entries WHERE time_entry_id=?")
+      .get(id).n,
+    0,
+  );
+  assert.equal(
+    db
+      .prepare("SELECT time_entry_id id FROM time_corrections WHERE id=?")
+      .get(correction).id,
+    null,
+  );
+  assert.equal(
+    db
+      .prepare(
+        "SELECT COUNT(*) n FROM audit_events WHERE action='time.entry_deleted' AND entity_id=?",
+      )
+      .get(String(id)).n,
+    1,
+  );
+
+  db.prepare(
+    "DELETE FROM time_entries WHERE employee_id=? AND clock_out IS NULL",
+  ).run(a);
+  const running = entry("2031-03-04T09:00:00.000Z", null);
+  assert.equal(await deleteOwnTimeEntry(owner, running), "running");
 });

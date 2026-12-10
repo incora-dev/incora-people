@@ -41,7 +41,6 @@ export async function GET() {
     // Projects the header timer may start on (also after stopping it).
     projects: (await getActiveTimeProjects(user.employeeId)).map((project) => ({
       id: project.id,
-      code: project.code,
       name: project.name,
     })),
   });

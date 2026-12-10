@@ -148,7 +148,7 @@ export async function createTimeProject(
           .prepare(
             `INSERT INTO audit_events
                (actor_email, impersonator_email, action, entity_type, entity_id, details)
-             SELECT ?, ?, 'create', 'time_project', CAST(id AS TEXT), code || ' · ' || name
+             SELECT ?, ?, 'create', 'time_project', CAST(id AS TEXT), name
              FROM time_projects WHERE id = last_insert_rowid()`,
           )
           .bind(user.email, user.previewActorEmail ?? null),

@@ -822,6 +822,8 @@ const uk = {
   "Employee profile": "Профіль працівника",
   "Unused leave balances": "Невикористані баланси відсутностей",
   "Company assets access grants": "Доступи до сторінки Company assets",
+  "Announcement manager grants": "Право керувати оголошеннями",
+  "Announcements, author cleared": "Оголошення, автора очищено",
   "Sign-in sessions and devices": "Сесії входу та пристрої",
   "In-app notifications": "Сповіщення в системі",
   "View-as preview sessions": "Сесії перегляду від імені",
@@ -1046,6 +1048,9 @@ const uk = {
   "Select employees": "Оберіть працівників",
   "Revoke access": "Відкликати доступ",
   "Nobody else has access yet.": "Більше ні в кого немає доступу.",
+  "Who manages announcements": "Хто керує оголошеннями",
+  "HR and super administrators always manage announcements. Grant it to anyone else here.":
+    "HR та суперадміністратори завжди керують оголошеннями. Тут можна надати це право будь-кому іншому.",
   "Could not update access.": "Не вдалося змінити доступ.",
   "Access may be granted to current employees only.":
     "Доступ можна надати лише чинним працівникам.",

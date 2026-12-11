@@ -16,9 +16,9 @@ import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import { Avatar } from "@/components/ui/Avatar";
 import { AssetDetailsDialog } from "@/components/assets/AssetDetailsDialog";
 import {
-  AssetAccessDialog,
-  type CompanyAssetsAccessData,
-} from "@/components/assets/AssetAccessDialog";
+  AccessGrantsDialog,
+  type AccessGrantsData,
+} from "@/components/AccessGrantsDialog";
 import {
   AssetActiveFilters,
   AssetFilterMenu,
@@ -66,7 +66,7 @@ export function CompanyAssetsWorkspace({
   assignablePeople?: EmployeeSelectOption[];
   filterOptions: AssetFilterOptions;
   /** HR and super administrators manage who else sees company assets. */
-  pageAccess?: CompanyAssetsAccessData;
+  pageAccess?: AccessGrantsData;
 }) {
   const { t } = useI18n();
   const router = useRouter();
@@ -372,7 +372,12 @@ export function CompanyAssetsWorkspace({
         />
       )}
       {accessOpen && pageAccess && (
-        <AssetAccessDialog
+        <AccessGrantsDialog
+          endpoint="/api/assets/access"
+          title={t("Access to assets")}
+          description={t(
+            "HR and super administrators always have access. Grant it to anyone else here.",
+          )}
           grants={accessGrants}
           people={pageAccess.people}
           onChange={setAccessGrants}

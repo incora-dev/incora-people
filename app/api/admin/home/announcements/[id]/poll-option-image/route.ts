@@ -7,6 +7,7 @@ import {
   storedFiles,
 } from "@/db/schema";
 import { getAccessPolicy, getCurrentUser } from "@/lib/auth";
+import { canEditAnnouncement } from "@/modules/announcements/managers";
 import {
   attachStoredFile,
   deleteStoredFile,
@@ -22,12 +23,6 @@ export async function POST(
 ) {
   const user = await getCurrentUser();
   const access = await getAccessPolicy(user);
-  if (!access.manageSettings) {
-    return Response.json(
-      { error: "Announcement administration access required." },
-      { status: 403 },
-    );
-  }
   if (!user.employeeId) {
     return Response.json(
       { error: "Employee account required." },
@@ -39,6 +34,12 @@ export async function POST(
     return Response.json(
       { error: "Invalid announcement id." },
       { status: 400 },
+    );
+  }
+  if (!(await canEditAnnouncement(user, access, announcementId))) {
+    return Response.json(
+      { error: "You can edit only your own announcements." },
+      { status: 403 },
     );
   }
   const form = await request.formData();

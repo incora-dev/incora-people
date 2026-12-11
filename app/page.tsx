@@ -18,6 +18,10 @@ import {
 import { HomeContentManager } from "@/components/home/HomeDashboardClient";
 import { getCurrentUser, getAccessPolicy } from "@/lib/auth";
 import { getEmployee } from "@/lib/data";
+import {
+  canEditAllAnnouncements,
+  canManageAnnouncements,
+} from "@/modules/announcements/managers";
 import { plainAnnouncementText } from "@/modules/announcements/content";
 import { getServerI18n } from "@/lib/i18n-server";
 import { getHomeContentAdminData } from "@/modules/admin/queries";
@@ -35,11 +39,24 @@ export default async function Home() {
   const user = await getCurrentUser();
   const access = await getAccessPolicy(user);
   const date = getDateContext();
-  const [stats, employee, adminData] = await Promise.all([
+  const [stats, employee, homeContent] = await Promise.all([
     getDashboardData(user, date),
     user.employeeId ? getEmployee(user.employeeId) : Promise.resolve(undefined),
-    access.manageSettings ? getHomeContentAdminData() : Promise.resolve(null),
+    canManageAnnouncements(user, access).then((allowed) =>
+      allowed ? getHomeContentAdminData(access.manageSettings) : null,
+    ),
   ]);
+  // Events and links stay with admin settings; an announcement grant alone
+  // receives neither, and only the announcements its holder created.
+  const adminData = access.manageSettings ? homeContent : null;
+  const editsAll = canEditAllAnnouncements(user, access);
+  const announcementData = homeContent && {
+    ...homeContent,
+    announcements: homeContent.announcements.filter(
+      (announcement) =>
+        editsAll || announcement.createdByEmployeeId === user.employeeId,
+    ),
+  };
   const hour = Number(
     new Intl.DateTimeFormat("en-GB", {
       hour: "2-digit",
@@ -89,15 +106,15 @@ export default async function Home() {
               <h2>{t("Announcements")}</h2>
             </div>
             <span className="home-heading-actions">
-              {adminData && (
+              {announcementData && (
                 <>
                   <HomeContentManager
-                    {...adminData}
+                    {...announcementData}
                     section="announcements"
                     action="create"
                   />
                   <HomeContentManager
-                    {...adminData}
+                    {...announcementData}
                     section="announcements"
                     action="edit"
                   />

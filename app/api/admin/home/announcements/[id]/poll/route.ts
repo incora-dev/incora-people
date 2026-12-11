@@ -7,6 +7,7 @@ import {
   storedFiles,
 } from "@/db/schema";
 import { getAccessPolicy, getCurrentUser } from "@/lib/auth";
+import { canEditAnnouncement } from "@/modules/announcements/managers";
 import { validatePollQuestions } from "@/modules/announcements/polls";
 import { deleteStoredFile } from "@/modules/files/storage";
 
@@ -16,17 +17,17 @@ export async function PATCH(
 ) {
   const user = await getCurrentUser();
   const access = await getAccessPolicy(user);
-  if (!access.manageSettings) {
-    return Response.json(
-      { error: "Announcement administration access required." },
-      { status: 403 },
-    );
-  }
   const announcementId = Number((await params).id);
   if (!Number.isInteger(announcementId) || announcementId <= 0) {
     return Response.json(
       { error: "Invalid announcement id." },
       { status: 400 },
+    );
+  }
+  if (!(await canEditAnnouncement(user, access, announcementId))) {
+    return Response.json(
+      { error: "You can edit only your own announcements." },
+      { status: 403 },
     );
   }
   const [announcement] = await getDb()

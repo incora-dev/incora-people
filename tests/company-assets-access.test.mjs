@@ -132,5 +132,5 @@ test("/assets shows company assets with access and own assets otherwise", async 
     profile,
     /showManageLink=\{isSelf \|\| viewerHasCompanyAssets\}/,
   );
-  assert.match(workspace, /AssetAccessDialog/);
+  assert.match(workspace, /AccessGrantsDialog/);
 });

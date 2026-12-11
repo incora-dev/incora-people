@@ -3,7 +3,16 @@ import type { Metadata } from "next";
 import { ShieldAlert } from "lucide-react";
 import { AdminSettings } from "@/components/AdminSettings";
 import { canManageProjects, getAccessPolicy, getCurrentUser } from "@/lib/auth";
-import { getAdminSettingsData, getAuditEvents } from "@/lib/data";
+import {
+  getAdminSettingsData,
+  getAuditEvents,
+  getEmployeeDirectory,
+} from "@/lib/data";
+import {
+  canGrantAnnouncementManagers,
+  getAnnouncementManagerGrants,
+} from "@/modules/announcements/managers";
+import { canViewNotInvitedEmployees } from "@/modules/people/directory";
 import {
   getAuthProvider,
   getIdentityConfiguration,
@@ -32,15 +41,29 @@ export default async function SettingsPage() {
     );
   }
   // The readiness check lists accounts across the company: Super Admin only.
-  const [data, auditEvents, invitationReadiness, manageProjects] =
-    await Promise.all([
-      getAdminSettingsData(),
-      access.viewAudit ? getAuditEvents() : Promise.resolve([]),
-      user.role === "super_admin"
-        ? getInvitationReadiness()
-        : Promise.resolve(null),
-      canManageProjects(user),
-    ]);
+  const grantManagers = canGrantAnnouncementManagers(user.role);
+  const [
+    data,
+    auditEvents,
+    invitationReadiness,
+    manageProjects,
+    managerGrants,
+    directory,
+  ] = await Promise.all([
+    getAdminSettingsData(),
+    access.viewAudit ? getAuditEvents() : Promise.resolve([]),
+    user.role === "super_admin"
+      ? getInvitationReadiness()
+      : Promise.resolve(null),
+    canManageProjects(user),
+    grantManagers ? getAnnouncementManagerGrants() : Promise.resolve([]),
+    grantManagers
+      ? getEmployeeDirectory({
+          includeInactive: false,
+          includeNotInvited: canViewNotInvitedEmployees(access),
+        })
+      : Promise.resolve([]),
+  ]);
   return (
     <AdminSettings
       {...data}
@@ -48,6 +71,19 @@ export default async function SettingsPage() {
       currentUserRole={user.role}
       canViewAudit={access.viewAudit}
       canManageProjects={manageProjects}
+      announcementManagers={
+        grantManagers
+          ? {
+              grants: managerGrants,
+              people: directory.map((person) => ({
+                id: person.id,
+                firstName: person.firstName,
+                lastName: person.lastName,
+                jobTitle: person.jobTitle ?? "",
+              })),
+            }
+          : undefined
+      }
       identity={getIdentityConfiguration()}
       invitationReadiness={
         invitationReadiness && {

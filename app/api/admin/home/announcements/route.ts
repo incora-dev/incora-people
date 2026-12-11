@@ -8,6 +8,7 @@ import {
 import { eq } from "drizzle-orm";
 import { z } from "zod";
 import { getAccessPolicy, getCurrentUser } from "@/lib/auth";
+import { canManageAnnouncements } from "@/modules/announcements/managers";
 import { announcementSchema } from "@/modules/admin/contracts";
 import {
   enqueueAnnouncementDelivery,
@@ -35,9 +36,9 @@ type ParsedAnnouncement =
 
 export async function POST(request: Request) {
   const user = await getCurrentUser();
-  if (!(await getAccessPolicy(user)).manageSettings) {
+  if (!(await canManageAnnouncements(user, await getAccessPolicy(user)))) {
     return Response.json(
-      { error: "Admin settings access required." },
+      { error: "Announcement administration access required." },
       { status: 403 },
     );
   }
@@ -123,6 +124,7 @@ export async function POST(request: Request) {
         expiresAt,
         active: image ? false : true,
         createdByEmail: user.email,
+        createdByEmployeeId: user.employeeId,
       })
       .returning();
     announcement = createdAnnouncement;

@@ -121,6 +121,9 @@ const referencePolicies: Record<string, ReferencePolicy> = {
   "employees.asset_page_access.employee_id": remove(
     "Company assets access grants",
   ),
+  "employees.announcement_managers.employee_id": remove(
+    "Announcement manager grants",
+  ),
   "employees.time_project_members.employee_id": remove("Project assignments"),
   "users.web_sessions.user_id": remove(SESSIONS),
   "users.client_sessions.user_id": remove(SESSIONS),
@@ -139,6 +142,9 @@ const referencePolicies: Record<string, ReferencePolicy> = {
   // Other people's records: kept, only the reference is cleared.
   "employees.employee_terminations.task_transfer_employee_id": unlink(
     "Other employees' terminations, task recipient cleared",
+  ),
+  "employees.announcements.created_by_employee_id": unlink(
+    "Announcements, author cleared",
   ),
   "users.protected_admin_accounts.granted_by_user_id": unlink(
     "Administrator protection grants, grantor cleared",

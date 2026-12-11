@@ -1,3 +1,4 @@
+import { PageHeader } from "@/components/ui/PageHeader";
 import type { Metadata } from "next";
 import { ShieldAlert } from "lucide-react";
 import { TeamTimesheets } from "@/components/time/TeamTimesheets";
@@ -19,10 +20,13 @@ export default async function TeamTimesheetsPage({
   const access = await getAccessPolicy(user);
   if (!access.approveTime) {
     return (
-      <section className="panel forbidden-panel">
-        <ShieldAlert size={28} />
-        <h1>{t("Time approval access required")}</h1>
-        <p>{t("Your access group cannot review team timesheets.")}</p>
+      <section className="panel forbidden-panel p-5">
+        <PageHeader
+          className="mb-0!"
+          icon={ShieldAlert}
+          title={t("Time approval access required")}
+          description={t("Your access group cannot review team timesheets.")}
+        />
       </section>
     );
   }

@@ -45,7 +45,7 @@ test("org chart, 1:1 and reimbursements refuse direct access without the right",
     assert.match(
       page,
       // The check comes before any data is loaded.
-      /if \(!access\.managePeople\)\s*(\{\s*const \{ t \} = await getServerI18n\(\);\s*)?return \(\s*<section className="panel forbidden-panel">[\s\S]*(getOrgPeople|getOneOnOneWorkspace)\(/,
+      /if \(!access\.managePeople\)\s*(\{\s*const \{ t \} = await getServerI18n\(\);\s*)?return \(\s*<section className="panel forbidden-panel p-5">[\s\S]*(getOrgPeople|getOneOnOneWorkspace)\(/,
     );
   assert.match(
     oneOnOneApi,
@@ -53,7 +53,7 @@ test("org chart, 1:1 and reimbursements refuse direct access without the right",
   );
   assert.match(
     expenses,
-    /if \(!canViewReimbursements\(access\)\)\s*return \(\s*<section className="panel forbidden-panel">[\s\S]*await getReimbursementOverview\(/,
+    /if \(!canViewReimbursements\(access\)\)\s*return \(\s*<section className="panel forbidden-panel p-5">[\s\S]*await getReimbursementOverview\(/,
   );
   // GET and POST both check before reading or storing anything.
   assert.equal(

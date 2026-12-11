@@ -1,3 +1,4 @@
+import { PageHeader } from "@/components/ui/PageHeader";
 import type { Metadata } from "next";
 import { ShieldAlert } from "lucide-react";
 import { ExpenseWorkspace } from "@/components/ExpenseWorkspace";
@@ -16,18 +17,25 @@ export default async function ExpensesPage() {
   const access = await getAccessPolicy(user);
   if (!canViewReimbursements(access))
     return (
-      <section className="panel forbidden-panel">
-        <ShieldAlert />
-        <h1>{t("Reimbursement access required")}</h1>
+      <section className="panel forbidden-panel p-5">
+        <PageHeader
+          className="mb-0!"
+          icon={ShieldAlert}
+          title={t("Reimbursement access required")}
+        />
       </section>
     );
   if (!user.employeeId) {
     return (
-      <section className="panel forbidden-panel">
-        <h1>{t("Employee account required")}</h1>
-        <p>
-          {t("Your authenticated account is not linked to an employee record.")}
-        </p>
+      <section className="panel forbidden-panel p-5">
+        <PageHeader
+          className="mb-0!"
+          icon={ShieldAlert}
+          title={t("Employee account required")}
+          description={t(
+            "Your authenticated account is not linked to an employee record.",
+          )}
+        />
       </section>
     );
   }

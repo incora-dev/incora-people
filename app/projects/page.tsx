@@ -1,3 +1,4 @@
+import { PageHeader } from "@/components/ui/PageHeader";
 import { ShieldAlert } from "lucide-react";
 import { TimeProjectSettings } from "@/components/admin/TimeProjectSettings";
 import { canManageProjects, getCurrentUser } from "@/lib/auth";
@@ -12,9 +13,12 @@ export default async function ProjectsPage() {
   const { t } = await getServerI18n();
   if (!allowed)
     return (
-      <section className="panel forbidden-panel">
-        <ShieldAlert />
-        <h1>{t("Project manager access required")}</h1>
+      <section className="panel forbidden-panel p-5">
+        <PageHeader
+          className="mb-0!"
+          icon={ShieldAlert}
+          title={t("Project manager access required")}
+        />
       </section>
     );
   const projects = await listTimeProjects();

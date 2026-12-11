@@ -460,7 +460,8 @@ export function AppShell({
               <span>{t("Time projects")}</span>
             </Link>
           )}
-          {session && (
+          {(session?.user.role === "super_admin" ||
+            session?.user.role === "hr_admin") && (
             <Link className="nav-item" href="/inventory">
               <PackageSearch size={18} strokeWidth={1.8} />
               <span>{t("Office inventory")}</span>

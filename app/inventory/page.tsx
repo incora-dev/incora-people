@@ -1,9 +1,14 @@
 import type { Metadata } from "next";
+import { redirect } from "next/navigation";
 import { asc, ne } from "drizzle-orm";
 import { getDb } from "@/db";
 import { employees } from "@/db/schema";
 import { InventoryWorkspace } from "@/components/inventory/InventoryWorkspace";
-import { getAccessPolicy, getCurrentUser } from "@/lib/auth";
+import {
+  getAccessPolicy,
+  getCurrentUser,
+  hasOrganizationScope,
+} from "@/lib/auth";
 import { getOfficeInventory } from "@/modules/inventory/queries";
 import { getOrgUnits } from "@/lib/data";
 
@@ -12,6 +17,7 @@ export const dynamic = "force-dynamic";
 
 export default async function InventoryPage() {
   const user = await getCurrentUser();
+  if (!hasOrganizationScope(user)) redirect("/");
   const access = await getAccessPolicy(user);
   const canManage =
     user.role === "super_admin" ||

@@ -2,6 +2,7 @@ import { getDb } from "@/db";
 import { announcements, auditEvents, notifications, users } from "@/db/schema";
 import { getAccessPolicy, getApiClientUser } from "@/lib/auth";
 import { getAnnouncements } from "@/lib/data";
+import { canManageAnnouncements } from "@/modules/announcements/managers";
 import { announcementSchema } from "@/modules/admin/contracts";
 import { parseJsonRequest } from "@/modules/shared/http";
 import { sendMobilePush } from "@/modules/notifications/push";
@@ -19,7 +20,7 @@ export async function GET(request: Request) {
   const access = await getAccessPolicy(client.user);
   return Response.json({
     announcements: await getAnnouncements(),
-    canCreate: access.manageSettings,
+    canCreate: await canManageAnnouncements(client.user, access),
   });
 }
 
@@ -32,9 +33,9 @@ export async function POST(request: Request) {
     );
   }
   const access = await getAccessPolicy(client.user);
-  if (!access.manageSettings) {
+  if (!(await canManageAnnouncements(client.user, access))) {
     return Response.json(
-      { error: "Admin settings access required." },
+      { error: "Announcement administration access required." },
       { status: 403 },
     );
   }
@@ -65,6 +66,7 @@ export async function POST(request: Request) {
       publishedAt,
       expiresAt,
       createdByEmail: client.user.email,
+      createdByEmployeeId: client.user.employeeId,
     })
     .returning();
   await getDb()

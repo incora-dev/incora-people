@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState, type FormEvent } from "react";
+import { useId, useMemo, useState, type FormEvent } from "react";
 import { Plus, Trash2 } from "lucide-react";
 import { useI18n } from "@/components/LocaleProvider";
 import { DialogBackdrop, DialogHeader } from "@/components/ui/Dialog";
@@ -13,28 +13,41 @@ import { Button } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Avatar } from "@/components/ui/Avatar";
 import { FormError } from "@/components/ui/FormError";
-import type { CompanyAssetsAccessGrant } from "@/modules/assets/company-assets-access";
+export type AccessGrant = {
+  employeeId: number;
+  firstName: string;
+  lastName: string;
+  jobTitle: string;
+};
 
-export type CompanyAssetsAccessData = {
-  grants: CompanyAssetsAccessGrant[];
+export type AccessGrantsData = {
+  grants: AccessGrant[];
   /** Current employees who may be granted access. */
   people: EmployeeSelectOption[];
 };
 
-/** HR and super administrators grant or revoke company assets per person. */
-export function AssetAccessDialog({
+/** HR and super administrators grant or revoke one right per person. */
+export function AccessGrantsDialog({
+  endpoint,
+  title,
+  description,
   grants,
   people,
   onChange,
   onClose,
 }: {
-  grants: CompanyAssetsAccessGrant[];
+  /** POST { employeeIds, granted } here; it answers with the saved grants. */
+  endpoint: string;
+  title: string;
+  description: string;
+  grants: AccessGrant[];
   people: EmployeeSelectOption[];
   /** Receives the saved grants after every change. */
-  onChange: (grants: CompanyAssetsAccessGrant[]) => void;
+  onChange: (grants: AccessGrant[]) => void;
   onClose: () => void;
 }) {
   const { t } = useI18n();
+  const titleId = useId();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   // Remounts the employee picker after a successful grant to clear it.
@@ -50,13 +63,13 @@ export function AssetAccessDialog({
     setBusy(true);
     setError("");
     try {
-      const response = await fetch("/api/assets/access", {
+      const response = await fetch(endpoint, {
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ employeeIds, granted }),
       });
       const result = (await response.json().catch(() => ({}))) as {
-        grants?: CompanyAssetsAccessGrant[];
+        grants?: AccessGrant[];
         error?: unknown;
       };
       if (!response.ok || !result.grants) {
@@ -94,21 +107,19 @@ export function AssetAccessDialog({
   return (
     <DialogBackdrop onClose={onClose} confirmWhenDirty={false}>
       <div
-        className="dialog asset-access-dialog"
+        className="dialog access-grants-dialog"
         role="dialog"
         aria-modal="true"
-        aria-labelledby="asset-access-title"
+        aria-labelledby={titleId}
       >
         <DialogHeader
-          title={t("Access to assets")}
-          titleId="asset-access-title"
+          title={title}
+          titleId={titleId}
           onClose={onClose}
-          description={t(
-            "HR and super administrators always have access. Grant it to anyone else here.",
-          )}
+          description={description}
         />
 
-        <form className="asset-access-form" onSubmit={grant} noValidate>
+        <form className="access-grants-form" onSubmit={grant} noValidate>
           <SearchableSelect
             multiOptions
             key={pickerKey}
@@ -134,7 +145,7 @@ export function AssetAccessDialog({
         {grants.length === 0 ? (
           <EmptyState>{t("Nobody else has access yet.")}</EmptyState>
         ) : (
-          <ul className="asset-access-list">
+          <ul className="access-grants-list">
             {grants.map((grant) => (
               <li key={grant.employeeId}>
                 <Avatar

@@ -18,6 +18,7 @@ import {
   getKnowledgeArticleAccess,
 } from "@/modules/knowledge/access";
 import { isFileScanAvailable } from "@/modules/files/scanning";
+import { canEditAnnouncement } from "@/modules/announcements/managers";
 import { canViewStaffingDetails } from "@/modules/people/directory";
 import { canReadCompensationAttachment } from "@/modules/people/privacy";
 
@@ -88,12 +89,18 @@ export async function getAuthorizedStoredFile(id: string, user: CurrentUser) {
       .where(eq(announcements.id, Number(record.relatedEntityId)))
       .limit(1);
     const now = new Date().toISOString();
+    // Hidden announcements stay visible to whoever may edit them; the
+    // cheap visibility test runs first so readers cost no extra query.
     if (
       !announcement ||
-      (!access.manageSettings &&
-        (!announcement.active ||
-          announcement.publishedAt > now ||
-          (announcement.expiresAt !== null && announcement.expiresAt < now)))
+      ((!announcement.active ||
+        announcement.publishedAt > now ||
+        (announcement.expiresAt !== null && announcement.expiresAt < now)) &&
+        !(await canEditAnnouncement(
+          user,
+          access,
+          Number(record.relatedEntityId),
+        )))
     ) {
       return null;
     }
@@ -130,10 +137,10 @@ export async function getAuthorizedStoredFile(id: string, user: CurrentUser) {
       !poll ||
       !poll.active ||
       !announcement ||
-      (!access.manageSettings &&
-        (!announcement.active ||
-          announcement.publishedAt > now ||
-          (announcement.expiresAt !== null && announcement.expiresAt < now)))
+      ((!announcement.active ||
+        announcement.publishedAt > now ||
+        (announcement.expiresAt !== null && announcement.expiresAt < now)) &&
+        !(await canEditAnnouncement(user, access, announcementId)))
     ) {
       return null;
     }

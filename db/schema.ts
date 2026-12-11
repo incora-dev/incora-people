@@ -669,6 +669,17 @@ export const assetEvents = sqliteTable(
   ],
 );
 
+/** Employees granted announcement management by HR or a super administrator. */
+export const announcementManagers = sqliteTable("announcement_managers", {
+  employeeId: integer("employee_id")
+    .primaryKey()
+    .references(() => employees.id, { onDelete: "cascade" }),
+  grantedByEmail: text("granted_by_email").notNull(),
+  grantedAt: text("granted_at")
+    .notNull()
+    .default(sql`CURRENT_TIMESTAMP`),
+});
+
 /** Employees granted company assets by HR or a super administrator. */
 export const assetPageAccess = sqliteTable("asset_page_access", {
   employeeId: integer("employee_id")
@@ -2044,6 +2055,10 @@ export const announcements = sqliteTable(
     pinned: integer("pinned", { mode: "boolean" }).notNull().default(false),
     active: integer("active", { mode: "boolean" }).notNull().default(true),
     createdByEmail: text("created_by_email").notNull(),
+    createdByEmployeeId: integer("created_by_employee_id").references(
+      () => employees.id,
+      { onDelete: "set null" },
+    ),
     createdAt: text("created_at")
       .notNull()
       .default(sql`CURRENT_TIMESTAMP`),

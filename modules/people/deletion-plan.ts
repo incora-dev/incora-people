@@ -181,6 +181,12 @@ const steps: DeletionStep[] = [
     label: "Other employees' terminations, task recipient cleared",
   },
   {
+    table: "announcements",
+    condition: "created_by_employee_id=?1",
+    clear: "created_by_employee_id",
+    label: "Announcements, author cleared",
+  },
+  {
     table: "employment_history",
     condition: "employee_id=?1",
     label: "Employment or termination history",
@@ -205,6 +211,11 @@ const steps: DeletionStep[] = [
     table: "asset_page_access",
     condition: "employee_id=?1",
     label: "Company assets access grants",
+  },
+  {
+    table: "announcement_managers",
+    condition: "employee_id=?1",
+    label: "Announcement manager grants",
   },
   {
     table: "time_project_members",

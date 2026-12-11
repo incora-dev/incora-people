@@ -142,15 +142,18 @@ export async function getAdminSettingsData(
   };
 }
 
-export async function getHomeContentAdminData() {
+/** Events and links only for admin settings; announcement editors skip them. */
+export async function getHomeContentAdminData(includeEventsAndLinks = true) {
   const db = getDb();
   const [events, announcementsList, polls, deliveries, links] =
     await Promise.all([
-      db
-        .select()
-        .from(companyEvents)
-        .orderBy(companyEvents.startsAt)
-        .limit(500),
+      includeEventsAndLinks
+        ? db
+            .select()
+            .from(companyEvents)
+            .orderBy(companyEvents.startsAt)
+            .limit(500)
+        : [],
       db
         .select()
         .from(announcements)
@@ -158,7 +161,13 @@ export async function getHomeContentAdminData() {
         .limit(500),
       db.select().from(announcementPolls).limit(500),
       db.select().from(announcementDeliveries).limit(1_000),
-      db.select().from(companyLinks).orderBy(companyLinks.sortOrder).limit(100),
+      includeEventsAndLinks
+        ? db
+            .select()
+            .from(companyLinks)
+            .orderBy(companyLinks.sortOrder)
+            .limit(100)
+        : [],
     ]);
   return {
     events,

@@ -21,8 +21,13 @@ import {
   PackageSearch,
   ReceiptText,
   Save,
+  UserCog,
   Users,
 } from "lucide-react";
+import {
+  AccessGrantsDialog,
+  type AccessGrantsData,
+} from "@/components/AccessGrantsDialog";
 import { BugTicketSettings } from "@/components/admin/BugTicketSettings";
 import {
   AuditSettings,
@@ -37,6 +42,7 @@ import { LinkButton } from "@/components/ui/LinkButton";
 import { Chip } from "@/components/ui/Chip";
 import { TabLink, TabNav } from "@/components/ui/TabNav";
 import { Avatar } from "@/components/ui/Avatar";
+import { EmptyState } from "@/components/ui/EmptyState";
 import { Field } from "@/components/ui/Field";
 import {
   BalanceDialog,
@@ -111,6 +117,7 @@ export function AdminSettings({
   integrity,
   systemSettings,
   invitationReadiness,
+  announcementManagers,
 }: {
   policies: Policy[];
   types: LeaveType[];
@@ -145,8 +152,14 @@ export function AdminSettings({
     enforced: boolean;
     googleSignIn: boolean;
   } | null;
+  /** HR and super administrators choose who else manages announcements. */
+  announcementManagers?: AccessGrantsData;
 }) {
   const { t } = useI18n();
+  const [managersOpen, setManagersOpen] = useState(false);
+  const [managerGrants, setManagerGrants] = useState(
+    announcementManagers?.grants ?? [],
+  );
   const [policies, setPolicies] = useState(initialPolicies);
   // What the server has: rows that differ from it have unsaved changes.
   const [savedPolicies, setSavedPolicies] = useState(initialPolicies);
@@ -644,7 +657,7 @@ export function AdminSettings({
         >
           {t("Profile dictionaries")}
         </TabLink>
-        {isSuperAdmin && (
+        {(isSuperAdmin || announcementManagers) && (
           <TabLink
             native
             href="#settings-access"
@@ -1102,6 +1115,61 @@ export function AdminSettings({
                 )}
               </p>
             </section>
+          )}
+          {announcementManagers && (
+            <section className="panel data-panel">
+              <PanelHeading
+                title={t("Who manages announcements")}
+                description={t(
+                  "HR and super administrators always manage announcements. Grant it to anyone else here.",
+                )}
+                actions={
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    onClick={() => setManagersOpen(true)}
+                  >
+                    <UserCog size={16} /> {t("Access")}
+                  </Button>
+                }
+              />
+              {managerGrants.length === 0 ? (
+                <EmptyState className="justify-start! px-[18px]! py-[14px]!">
+                  {t("Nobody else has access yet.")}
+                </EmptyState>
+              ) : (
+                <ul className="access-grants-list mt-0! px-[18px]! [&>li]:px-0! [&>li:last-child]:border-b-0!">
+                  {managerGrants.map((grant) => (
+                    <li key={grant.employeeId}>
+                      <Avatar
+                        size="sm"
+                        firstName={grant.firstName}
+                        lastName={grant.lastName}
+                      />
+                      <span>
+                        <strong>
+                          {grant.firstName} {grant.lastName}
+                        </strong>
+                        {grant.jobTitle && <small>{grant.jobTitle}</small>}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </section>
+          )}
+          {managersOpen && announcementManagers && (
+            <AccessGrantsDialog
+              endpoint="/api/admin/announcement-managers"
+              title={t("Who manages announcements")}
+              description={t(
+                "HR and super administrators always manage announcements. Grant it to anyone else here.",
+              )}
+              grants={managerGrants}
+              people={announcementManagers.people}
+              onChange={setManagerGrants}
+              onClose={() => setManagersOpen(false)}
+            />
           )}
         </section>
       )}

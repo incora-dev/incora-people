@@ -220,6 +220,7 @@ test("the agreed record categories block deletion and the rest are removed or un
   }
   for (const [parent, table, column] of [
     ["employees", "employee_terminations", "task_transfer_employee_id"],
+    ["employees", "announcements", "created_by_employee_id"],
     ["users", "protected_admin_accounts", "granted_by_user_id"],
     ["users", "one_on_one_meetings", "creator_user_id"],
     ["employees", "employee_invitation_attempts", "employee_id"],
@@ -343,6 +344,7 @@ function seedNonBlockingRecords(db) {
     INSERT INTO knowledge_articles (id, title, body, author_email) VALUES (1, 'Guide', 'Body', '${ADMIN.email}');
     INSERT INTO knowledge_article_access (article_id, employee_id, granted_by_email) VALUES (1, ${t.employeeId}, '${ADMIN.email}');
     INSERT INTO asset_page_access (employee_id, granted_by_email) VALUES (${t.employeeId}, '${ADMIN.email}');
+    INSERT INTO announcement_managers (employee_id, granted_by_email) VALUES (${t.employeeId}, '${ADMIN.email}');
     INSERT INTO leave_types (id, code, name, color) VALUES (9100, 'qa_vacation', 'QA vacation', '#000000');
     INSERT INTO leave_balances (employee_id, leave_type_id, year, used, adjustment)
       VALUES (${t.employeeId}, 9100, 2026, 0, 0);
@@ -464,6 +466,7 @@ test("deleting a manager removes their own records and keeps other people's", as
       "game_scores",
       "knowledge_article_access",
       "asset_page_access",
+      "announcement_managers",
       "leave_balances",
       "time_entries",
       "time_corrections",

@@ -15187,22 +15187,22 @@ button.setting-card-link {
 .asset-access-button {
   margin-left: auto;
 }
-.asset-access-dialog {
+.access-grants-dialog {
   width: min(520px, calc(100vw - 32px));
   font-size: var(--text-xs);
 }
-.asset-access-form {
+.access-grants-form {
   display: flex;
   align-items: flex-start;
   gap: 8px;
 }
-.asset-access-form .searchable-select {
+.access-grants-form .searchable-select {
   flex: 1;
   min-width: 0;
 }
 /* The dialog title names the field; the button lines up with the trigger
    and stays there when selected chips wrap below it. */
-.asset-access-form .searchable-multi-select > .field-label {
+.access-grants-form .searchable-multi-select > .field-label {
   position: absolute;
   width: 1px;
   height: 1px;
@@ -15211,26 +15211,26 @@ button.setting-card-link {
   white-space: nowrap;
 }
 
-.asset-access-list {
+.access-grants-list {
   display: grid;
   gap: 2px;
   margin: 16px 0 0;
   padding: 0;
   list-style: none;
 }
-.asset-access-list li {
+.access-grants-list li {
   display: flex;
   align-items: center;
   gap: 10px;
   padding: 8px 4px;
   border-bottom: 1px solid var(--neutral-bg);
 }
-.asset-access-list li > span:nth-child(2) {
+.access-grants-list li > span:nth-child(2) {
   display: grid;
   flex: 1;
   min-width: 0;
 }
-.asset-access-list small {
+.access-grants-list small {
   color: var(--muted);
   font-size: var(--text-xs);
 }

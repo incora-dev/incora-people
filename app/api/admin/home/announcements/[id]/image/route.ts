@@ -2,6 +2,7 @@ import { eq } from "drizzle-orm";
 import { getDb } from "@/db";
 import { announcements, auditEvents } from "@/db/schema";
 import { getAccessPolicy, getCurrentUser } from "@/lib/auth";
+import { canEditAnnouncement } from "@/modules/announcements/managers";
 import {
   attachStoredFile,
   deleteStoredFile,
@@ -14,14 +15,6 @@ async function getContext(rawId: string) {
   const user = await getCurrentUser();
   const access = await getAccessPolicy(user);
   const id = Number(rawId);
-  if (!access.manageSettings) {
-    return {
-      response: Response.json(
-        { error: "Admin settings access required." },
-        { status: 403 },
-      ),
-    } as const;
-  }
   if (!user.employeeId) {
     return {
       response: Response.json(
@@ -35,6 +28,14 @@ async function getContext(rawId: string) {
       response: Response.json(
         { error: "Invalid announcement id." },
         { status: 400 },
+      ),
+    } as const;
+  }
+  if (!(await canEditAnnouncement(user, access, id))) {
+    return {
+      response: Response.json(
+        { error: "You can edit only your own announcements." },
+        { status: 403 },
       ),
     } as const;
   }

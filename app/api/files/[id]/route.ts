@@ -9,6 +9,7 @@ import {
 import { getAccessPolicy, getCurrentUser } from "@/lib/auth";
 import { getAuthorizedStoredFile } from "@/modules/files/authorization";
 import { deleteStoredFile, getFilesBucket } from "@/modules/files/storage";
+import { canEditAnnouncement } from "@/modules/announcements/managers";
 import { canManageKnowledgeRole } from "@/modules/knowledge/queries";
 import { createFileDownloadHandler } from "@/modules/files/download-handler";
 
@@ -27,12 +28,6 @@ export async function DELETE(
 ) {
   const user = await getCurrentUser();
   const access = await getAccessPolicy(user);
-  if (!access.managePeople) {
-    return Response.json(
-      { error: "People administration access required." },
-      { status: 403 },
-    );
-  }
   const { id } = await params;
   const [record] = await getDb()
     .select({
@@ -46,6 +41,17 @@ export async function DELETE(
     .limit(1);
   if (!record) {
     return Response.json({ error: "File not found." }, { status: 404 });
+  }
+  const announcementFile =
+    record.kind === "announcement_image" ||
+    record.kind === "announcement_poll_option_image";
+  // Announcement images follow the announcement right, every other file
+  // people administration.
+  if (!announcementFile && !access.managePeople) {
+    return Response.json(
+      { error: "People administration access required." },
+      { status: 403 },
+    );
   }
   if (
     record.kind !== "employee_document" &&
@@ -87,26 +93,25 @@ export async function DELETE(
       );
     }
   }
-  if (record.kind === "announcement_image") {
-    if (!access.manageSettings) {
-      return Response.json(
-        { error: "Announcement administration access required." },
-        { status: 403 },
-      );
-    }
-    await getDb()
-      .update(announcements)
-      .set({ imageFileId: null })
-      .where(eq(announcements.imageFileId, record.id));
-  }
   if (
-    record.kind === "announcement_poll_option_image" &&
-    !access.manageSettings
+    announcementFile &&
+    !(await canEditAnnouncement(
+      user,
+      access,
+      // Poll option images are related as "announcement:question:option".
+      Number(record.relatedEntityId?.split(":", 1)[0]),
+    ))
   ) {
     return Response.json(
       { error: "Announcement administration access required." },
       { status: 403 },
     );
+  }
+  if (record.kind === "announcement_image") {
+    await getDb()
+      .update(announcements)
+      .set({ imageFileId: null })
+      .where(eq(announcements.imageFileId, record.id));
   }
   if (record.kind === "company_document") {
     await getDb()

@@ -92,7 +92,7 @@ export function CalendarWorkspace({
         >
           <ChevronRight size={16} />
         </Button>
-        <strong className="ml-[5px] text-(length:--text-sm)">
+        <strong className="ml-1 text-(length:--text-sm)">
           {new Intl.DateTimeFormat(locale === "uk" ? "uk-UA" : "en", {
             month: "long",
             year: "numeric",

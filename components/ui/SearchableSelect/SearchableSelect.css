@@ -6,7 +6,7 @@
 .searchable-select-chips {
   display: flex;
   flex-wrap: wrap;
-  gap: 5px;
+  gap: 4px;
   margin-top: 4px;
 }
 
@@ -15,7 +15,7 @@
   align-items: center;
   gap: 4px;
   max-width: 100%;
-  padding: 5px 8px;
+  padding: 4px 8px;
   border: 1px solid var(--neutral-bg);
   border-radius: 999px;
   color: var(--black);
@@ -75,7 +75,7 @@
   max-height: 230px;
   overflow-y: auto;
   overscroll-behavior: contain;
-  padding: 5px;
+  padding: 4px;
 }
 
 .searchable-select-menu [role="option"] {

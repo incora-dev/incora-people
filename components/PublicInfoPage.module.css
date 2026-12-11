@@ -31,7 +31,7 @@
 .logoFrame {
   display: inline-flex;
   align-items: center;
-  padding: 8px 11px;
+  padding: 8px 12px;
   border-radius: 9px;
   background: var(--black);
 }
@@ -189,7 +189,7 @@
   flex-wrap: wrap;
   justify-content: space-between;
   gap: 8px 24px;
-  padding: 16px 0 26px;
+  padding: 16px 0 24px;
   border-top: 1px solid var(--neutral-bg);
   color: var(--muted);
   font-size: var(--text-xs);

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Clock3, UsersRound } from "lucide-react";
+import { Clock3, ShieldAlert, UsersRound } from "lucide-react";
 import { getAccessPolicy, getCurrentUser } from "@/lib/auth";
 import { getActiveTimeProjects, getTimeOverview } from "@/lib/data";
 import { TimeTracker } from "@/components/TimeTracker";
@@ -20,6 +20,7 @@ export default async function TimePage() {
       <section className="panel forbidden-panel p-5">
         <PageHeader
           className="mb-0!"
+          icon={ShieldAlert}
           title={t("Employee account required")}
           description={t(
             "Your authenticated account is not linked to an employee record.",
@@ -37,7 +38,6 @@ export default async function TimePage() {
   return (
     <>
       <PageHeader
-        className="mb-0!"
         icon={Clock3}
         title={t("My time")}
         actions={

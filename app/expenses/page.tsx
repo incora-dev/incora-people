@@ -20,8 +20,8 @@ export default async function ExpensesPage() {
       <section className="panel forbidden-panel p-5">
         <PageHeader
           className="mb-0!"
-          title={t("Reimbursement access required")}
           icon={ShieldAlert}
+          title={t("Reimbursement access required")}
         />
       </section>
     );
@@ -30,6 +30,7 @@ export default async function ExpensesPage() {
       <section className="panel forbidden-panel p-5">
         <PageHeader
           className="mb-0!"
+          icon={ShieldAlert}
           title={t("Employee account required")}
           description={t(
             "Your authenticated account is not linked to an employee record.",

@@ -23,8 +23,8 @@ export default async function TeamTimesheetsPage({
       <section className="panel forbidden-panel p-5">
         <PageHeader
           className="mb-0!"
-          title={t("Time approval access required")}
           icon={ShieldAlert}
+          title={t("Time approval access required")}
           description={t("Your access group cannot review team timesheets.")}
         />
       </section>

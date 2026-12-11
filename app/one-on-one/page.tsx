@@ -1,3 +1,4 @@
+import { PageHeader } from "@/components/ui/PageHeader";
 import type { Metadata } from "next";
 import { ShieldAlert } from "lucide-react";
 import { OneOnOneWorkspace } from "@/components/one-on-one/OneOnOneWorkspace";
@@ -12,9 +13,12 @@ export default async function OneOnOnePage() {
   if (!access.managePeople) {
     const { t } = await getServerI18n();
     return (
-      <section className="panel forbidden-panel">
-        <ShieldAlert />
-        <h1>{t("HR access required")}</h1>
+      <section className="panel forbidden-panel p-5">
+        <PageHeader
+          className="mb-0!"
+          icon={ShieldAlert}
+          title={t("HR access required")}
+        />
       </section>
     );
   }

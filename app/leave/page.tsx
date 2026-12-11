@@ -1,3 +1,4 @@
+import { ShieldAlert } from "lucide-react";
 import { PageHeader } from "@/components/ui/PageHeader";
 import type { Metadata } from "next";
 import { getAccessPolicy, getCurrentUser } from "@/lib/auth";
@@ -36,6 +37,7 @@ export default async function LeavePage({
       <section className="panel forbidden-panel p-5">
         <PageHeader
           className="mb-0!"
+          icon={ShieldAlert}
           title={t("Employee account required")}
           description={t(
             "Your authenticated account is not linked to an employee record.",

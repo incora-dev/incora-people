@@ -24,8 +24,8 @@ export default async function SettingsPage() {
       <section className="panel forbidden-panel p-5">
         <PageHeader
           className="mb-0!"
-          title={t("Admin access required")}
           icon={ShieldAlert}
+          title={t("Admin access required")}
           description={t("Your access group cannot change workspace policies.")}
         />
       </section>

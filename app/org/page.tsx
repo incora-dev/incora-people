@@ -19,8 +19,8 @@ export default async function OrgPage() {
       <section className="panel forbidden-panel p-5">
         <PageHeader
           className="mb-0!"
-          title={t("HR access required")}
           icon={ShieldAlert}
+          title={t("HR access required")}
         />
       </section>
     );
@@ -31,7 +31,6 @@ export default async function OrgPage() {
   return (
     <>
       <PageHeader
-        className="mb-0!"
         icon={Network}
         title={t("Org chart")}
         actions={

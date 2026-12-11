@@ -16,8 +16,8 @@ export default async function ProjectsPage() {
       <section className="panel forbidden-panel p-5">
         <PageHeader
           className="mb-0!"
-          title={t("Project manager access required")}
           icon={ShieldAlert}
+          title={t("Project manager access required")}
         />
       </section>
     );

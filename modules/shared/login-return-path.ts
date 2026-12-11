@@ -8,3 +8,12 @@ export function loginReturnPath(requestUrl: URL) {
   if (url.pathname === "/login") return "/";
   return `${url.pathname}${url.search}`;
 }
+
+// Only same-site paths: `/\evil.com` or `/\t/evil.com` are parsed by browsers
+// as another host, so let the URL parser decide instead of string checks.
+export function safeReturnPath(candidate: string | null | undefined) {
+  if (!candidate?.startsWith("/")) return "/";
+  const base = "https://return.invalid";
+  const url = new URL(candidate, base);
+  return url.origin === base ? `${url.pathname}${url.search}${url.hash}` : "/";
+}

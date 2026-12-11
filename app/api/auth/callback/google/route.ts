@@ -9,6 +9,7 @@ import {
 } from "@/lib/google-auth";
 import { createClientAuthorizationCode } from "@/lib/client-auth";
 import { getGoogleAuthConfig } from "@/lib/runtime-config";
+import { safeReturnPath } from "@/modules/shared/login-return-path";
 
 export async function GET(request: Request) {
   const requestUrl = new URL(request.url);
@@ -82,7 +83,7 @@ export async function GET(request: Request) {
       status: 302,
       headers: {
         location: new URL(
-          oauthState.returnTo || "/",
+          safeReturnPath(oauthState.returnTo),
           requestUrl.origin,
         ).toString(),
       },

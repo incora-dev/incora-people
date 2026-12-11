@@ -1,6 +1,7 @@
 import Image from "next/image";
 import { getServerI18n } from "@/lib/i18n-server";
 import { LinkButton } from "@/components/ui/LinkButton";
+import { safeReturnPath } from "@/modules/shared/login-return-path";
 
 export const metadata = { title: "Sign in" };
 
@@ -11,10 +12,7 @@ export default async function LoginPage({
 }) {
   const { t } = await getServerI18n();
   const params = await searchParams;
-  const destination =
-    params.next?.startsWith("/") && !params.next.startsWith("//")
-      ? params.next
-      : "/";
+  const destination = safeReturnPath(params.next);
   return (
     <main className="login-page">
       <section className="login-card">

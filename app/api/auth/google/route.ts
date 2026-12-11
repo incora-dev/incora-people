@@ -7,14 +7,11 @@ import {
 import { getD1 } from "@/db";
 import { getGoogleAuthConfig } from "@/lib/runtime-config";
 import { inspectInvitationLink } from "@/modules/invitations/acceptance";
+import { safeReturnPath } from "@/modules/shared/login-return-path";
 
 export async function GET(request: Request) {
   const requestUrl = new URL(request.url);
-  const returnToCandidate = requestUrl.searchParams.get("returnTo") || "/";
-  const returnTo =
-    returnToCandidate.startsWith("/") && !returnToCandidate.startsWith("//")
-      ? returnToCandidate
-      : "/";
+  const returnTo = safeReturnPath(requestUrl.searchParams.get("returnTo"));
   const { clientId, authSecret } = getGoogleAuthConfig();
   const invitationToken = requestUrl.searchParams.get("invitation");
   let invitation: string | undefined;

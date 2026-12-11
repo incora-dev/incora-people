@@ -374,7 +374,7 @@ export function DayEntriesDialog({
                     <dt className="text-[length:var(--text-xs)] text-(--muted)">
                       {t(label)}
                     </dt>
-                    <dd className="mt-[3px] font-bold">
+                    <dd className="mt-1 font-bold">
                       {minutes ? formatMinutes(minutes, t) : "–"}
                     </dd>
                   </div>
@@ -386,9 +386,9 @@ export function DayEntriesDialog({
               {sortedEntries.map((entry, index) => (
                 <article
                   key={entry.id}
-                  className="grid gap-2.5 border-t border-(--neutral-bg) py-3.5"
+                  className="grid gap-2 border-t border-(--neutral-bg) py-3"
                 >
-                  <header className="grid grid-cols-[36px_minmax(0,1fr)_auto] items-center gap-2.5">
+                  <header className="grid grid-cols-[36px_minmax(0,1fr)_auto] items-center gap-2">
                     <span className="grid size-[34px] place-items-center rounded-[10px] bg-(--incora-yellow-light) text-(--incora-yellow-dark)">
                       {entry.workMode === "remote" ? (
                         <HousePlug size={16} />
@@ -400,7 +400,7 @@ export function DayEntriesDialog({
                       <strong className="block wrap-anywhere">
                         {projectName(entry) ?? t("No project")}
                       </strong>
-                      <small className="mt-[3px] block wrap-anywhere text-(--muted)">
+                      <small className="mt-1 block wrap-anywhere text-(--muted)">
                         {t("Entry #")}
                         {index + 1} ·{" "}
                         {entry.workMode === "remote"
@@ -432,14 +432,14 @@ export function DayEntriesDialog({
                       </span>
                     )}
                   </header>
-                  <div className="grid gap-1.5 rounded-xl border border-(--neutral-bg) px-3 py-2.5">
+                  <div className="grid gap-1 rounded-xl border border-(--neutral-bg) px-3 py-2">
                     <span>
                       {t("Clock in")}{" "}
                       <strong>
                         {formatEntryTime(entry.clockIn, date, timeZone)}
                       </strong>
                     </span>
-                    <div className="flex flex-wrap items-center justify-between gap-1.5">
+                    <div className="flex flex-wrap items-center justify-between gap-1">
                       <span>
                         {t("Clock out")}{" "}
                         <strong>

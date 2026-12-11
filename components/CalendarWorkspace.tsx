@@ -73,7 +73,7 @@ export function CalendarWorkspace({
           </Button>
         }
       />
-      <div className="mb-2.5 flex items-center gap-1.5">
+      <div className="mb-2 flex items-center gap-1">
         <Button variant="ghost" onClick={() => setMonth(currentMonth)}>
           {t("Current month")}
         </Button>

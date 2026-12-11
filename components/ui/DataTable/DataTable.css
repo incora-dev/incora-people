@@ -1,5 +1,5 @@
 .data-table-view-menu {
-  padding: 6px;
+  padding: 4px;
   font-size: var(--text-xs);
 }
 
@@ -56,9 +56,9 @@
 .data-table-sort-field > button {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 4px;
   height: 28px;
-  padding: 0 8px 0 10px;
+  padding: 0 8px 0 8px;
   border: 0;
   border-radius: 7px;
   background: #e9edf2;
@@ -88,7 +88,7 @@
 .data-table-sort-list button {
   position: relative;
   width: 100%;
-  padding: 7px 10px;
+  padding: 8px 8px;
   border: 0;
   border-radius: 6px;
   background: transparent;
@@ -123,11 +123,11 @@
 }
 
 .data-table-sort-row + .data-table-column-list {
-  margin-top: 6px;
+  margin-top: 4px;
 }
 
 .data-table-column-list strong {
-  padding: 4px 6px;
+  padding: 4px 4px;
   color: var(--muted);
   font-size: var(--text-xs);
   text-transform: uppercase;
@@ -137,7 +137,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 7px 8px;
+  padding: 8px 8px;
   border: 0;
   border-radius: 6px;
   background: transparent;
@@ -177,7 +177,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 7px 8px;
+  padding: 8px 8px;
   border: 0;
   border-radius: 6px;
   background: transparent;
@@ -234,7 +234,7 @@
   min-width: 0;
   align-self: stretch;
   align-items: center;
-  padding: 0 10px;
+  padding: 0 8px;
 }
 
 /* Same 15px side inset as the toolbar above. */
@@ -255,7 +255,7 @@
   display: block;
   grid-column: 1 / -1;
   align-self: start;
-  padding: 0 var(--data-table-inset, 15px) 10px;
+  padding: 0 var(--data-table-inset, 15px) 8px;
   contain: inline-size;
 }
 
@@ -300,7 +300,7 @@
   display: flex;
   min-width: 0;
   height: 0;
-  padding: 0 10px;
+  padding: 0 8px;
   overflow: hidden;
 }
 
@@ -391,7 +391,7 @@
   position: sticky;
   z-index: 1;
   right: 0;
-  gap: 6px;
+  gap: 4px;
   justify-content: flex-end;
   background: inherit;
 }
@@ -435,7 +435,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 10px calc(var(--data-table-inset, 15px) - 1px);
+  padding: 8px calc(var(--data-table-inset, 15px) - 1px);
   border-top: 1px solid var(--neutral-bg);
   color: var(--muted);
   font-size: var(--text-xs);

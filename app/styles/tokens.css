@@ -48,4 +48,21 @@
   --font-weight-medium: 500;
   --line-height-body: 1.45;
   --line-height-heading: 1.25;
+  /* Spacing scale: --space-N = N × 4px, the same step as Tailwind p-N, gap-N, m-N. */
+  --space-0-5: calc(var(--spacing) * 0.5); /* Tailwind p-0.5, gap-0.5 */
+  --space-1: calc(var(--spacing) * 1);
+  --space-2: calc(var(--spacing) * 2);
+  --space-3: calc(var(--spacing) * 3);
+  --space-4: calc(var(--spacing) * 4);
+  --space-5: calc(var(--spacing) * 5);
+  --space-6: calc(var(--spacing) * 6);
+  --space-8: calc(var(--spacing) * 8);
+  --space-10: calc(var(--spacing) * 10);
+  --space-12: calc(var(--spacing) * 12);
+  --space-16: calc(var(--spacing) * 16);
+}
+
+/* Tailwind spacing step in px, so utilities do not depend on the root font size. */
+@theme {
+  --spacing: 4px;
 }

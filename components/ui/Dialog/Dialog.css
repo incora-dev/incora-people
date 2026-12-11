@@ -31,7 +31,7 @@
 }
 
 .dialog-confirm h3 {
-  margin: 14px 0 5px;
+  margin: 12px 0 5px;
 }
 
 .dialog-confirm p {
@@ -43,7 +43,7 @@
   display: flex;
   gap: 8px;
   justify-content: center;
-  margin-top: 18px;
+  margin-top: 16px;
 }
 
 .dialog-backdrop {
@@ -65,7 +65,7 @@
   align-items: flex-start;
   justify-content: space-between;
   gap: 20px;
-  margin: -20px -20px 18px;
+  margin: -20px -20px 16px;
   padding: 17px 20px 13px;
   border-bottom: 1px solid var(--neutral-bg);
   background: #fff;
@@ -79,7 +79,7 @@
 .dialog-actions {
   display: flex;
   justify-content: flex-end;
-  gap: 10px;
+  gap: 8px;
   margin-top: 5px;
 }
 

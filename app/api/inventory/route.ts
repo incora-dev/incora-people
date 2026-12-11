@@ -1,5 +1,9 @@
 import { getD1 } from "@/db";
-import { getAccessPolicy, getCurrentUser } from "@/lib/auth";
+import {
+  getAccessPolicy,
+  getCurrentUser,
+  hasOrganizationScope,
+} from "@/lib/auth";
 import { getOfficeInventory } from "@/modules/inventory/queries";
 import { canManageInventory } from "@/modules/inventory/domain";
 import { inventoryAssignmentStatements } from "@/modules/inventory/assignment";
@@ -80,6 +84,8 @@ function errorResponse(error: unknown) {
 
 export async function GET(request: Request) {
   const user = await getCurrentUser();
+  if (!hasOrganizationScope(user))
+    return Response.json({ error: "Forbidden." }, { status: 403 });
   const access = await getAccessPolicy(user);
   const includeAssetDetails = canManageInventory(
     user.role,

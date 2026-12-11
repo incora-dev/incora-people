@@ -278,7 +278,11 @@ export function AdminSettings({
           <Checkbox
             className="permission-check"
             data-label={t(label)}
-            checked={policy[key]}
+            // Super Admin always manages inventory; the stored flag stays 0.
+            checked={
+              policy[key] ||
+              (policy.role === "super_admin" && key === "manageInventory")
+            }
             aria-label={`${t(label)} · ${policy.label}`}
             disabled={
               policy.role === "super_admin" ||
@@ -773,17 +777,19 @@ export function AdminSettings({
                     ?.scrollIntoView({ behavior: "smooth", block: "center" })
                 }
               />
-              <Link
-                className="panel setting-card setting-card-link"
-                href="/inventory"
-              >
-                <PackageSearch />
-                <div>
-                  <small>{t("Office inventory")}</small>
-                  <strong>{t("Equipment and merchandise")}</strong>
-                </div>
-                <Chip tone="success">{t("Open")}</Chip>
-              </Link>
+              {(isSuperAdmin || currentUserRole === "hr_admin") && (
+                <Link
+                  className="panel setting-card setting-card-link"
+                  href="/inventory"
+                >
+                  <PackageSearch />
+                  <div>
+                    <small>{t("Office inventory")}</small>
+                    <strong>{t("Equipment and merchandise")}</strong>
+                  </div>
+                  <Chip tone="success">{t("Open")}</Chip>
+                </Link>
+              )}
             </section>
             {isSuperAdmin && identity.mode === "protected" && (
               <AnnouncementEmailPreview />

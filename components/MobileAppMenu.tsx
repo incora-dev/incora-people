@@ -344,7 +344,8 @@ export function MobileAppMenu({
               <UserRoundCog size={17} />
               {t("Personal settings")}
             </Link>
-            {session && (
+            {(session?.user.role === "super_admin" ||
+              session?.user.role === "hr_admin") && (
               <Link href="/inventory" onClick={onClose}>
                 <PackageSearch size={17} />
                 {t("Office inventory")}

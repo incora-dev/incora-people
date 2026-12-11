@@ -139,9 +139,7 @@ export function ProjectWorkspace({
             />
             {member.firstName} {member.lastName}
             {!member.isMember && (
-              <small className="text-(--muted)">
-                {t("Removed from project")}
-              </small>
+              <small className="text-muted">{t("Removed from project")}</small>
             )}
             {member.isMember && !member.active && (
               <Chip status="inactive">{t("Inactive")}</Chip>

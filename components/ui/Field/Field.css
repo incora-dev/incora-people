@@ -29,12 +29,12 @@
 /* Every required control marks its field; the asterisk is not read aloud. */
 .field:has(:required) .field-label::after {
   content: "*" / "";
-  margin-left: 3px;
+  margin-left: 4px;
   color: var(--danger);
 }
 
 .field-label {
-  margin-bottom: 6px;
+  margin-bottom: 4px;
   color: var(--muted);
   font-family: var(--font-inter), sans-serif;
   font-size: var(--text-sm);
@@ -43,5 +43,5 @@
 }
 
 .field-body > small {
-  margin-top: 6px;
+  margin-top: 4px;
 }

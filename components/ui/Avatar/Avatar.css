@@ -13,21 +13,21 @@
 .avatar.avatar-sm {
   width: 33px;
   height: 33px;
-  border-radius: 10px;
+  border-radius: var(--radius-md);
   font-size: 10px;
 }
 
 .avatar.avatar-md {
   width: 42px;
   height: 42px;
-  border-radius: 13px;
+  border-radius: var(--radius-lg);
   font-size: var(--text-xs);
 }
 
 .avatar.avatar-lg {
   width: 62px;
   height: 62px;
-  border-radius: 22px;
+  border-radius: var(--radius-xl);
   font-size: var(--text-xl);
 }
 

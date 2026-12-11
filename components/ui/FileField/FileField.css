@@ -28,7 +28,7 @@
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   min-width: 0;
   cursor: pointer;
 }
@@ -63,7 +63,7 @@
   height: 28px;
   padding: 0;
   border: 0;
-  border-radius: 7px;
+  border-radius: var(--radius-sm);
   color: var(--muted);
   background: transparent;
   cursor: pointer;
@@ -80,6 +80,6 @@
 }
 
 .file-field-hint {
-  margin-top: 6px;
+  margin-top: 4px;
   color: var(--muted);
 }

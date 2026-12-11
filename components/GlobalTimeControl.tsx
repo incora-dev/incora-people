@@ -227,7 +227,7 @@ export function GlobalTimeControl() {
                 {/* Required like a Field's control: the same red asterisk. */}
                 <span className="field-label">
                   {t("Where are you working?")}
-                  <span aria-hidden className="ml-[3px] text-(--danger)">
+                  <span aria-hidden className="ml-1 text-danger">
                     *
                   </span>
                 </span>

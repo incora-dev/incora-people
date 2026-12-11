@@ -1134,11 +1134,11 @@ export function AdminSettings({
                 }
               />
               {managerGrants.length === 0 ? (
-                <EmptyState className="justify-start! px-[18px]! py-[14px]!">
+                <EmptyState className="justify-start! px-4! py-3!">
                   {t("Nobody else has access yet.")}
                 </EmptyState>
               ) : (
-                <ul className="access-grants-list mt-0! px-[18px]! [&>li]:px-0! [&>li:last-child]:border-b-0!">
+                <ul className="access-grants-list mt-0! px-4! [&>li]:px-0! [&>li:last-child]:border-b-0!">
                   {managerGrants.map((grant) => (
                     <li key={grant.employeeId}>
                       <Avatar

@@ -11,7 +11,7 @@
   --light-gray: #a8a8a8;
   /* Inputs, selects and search boxes. */
   --control-height: 38px;
-  --control-radius: 6px;
+  --control-radius: var(--radius-sm);
   /* Checkboxes: the box size (border --switch-track; checked: border --incora-yellow-strong, fill --incora-yellow; focus --incora-yellow-focus). */
   --checkbox-size: 16px;
   /* Switches: the track size, its colour off and on (focus outline is --incora-yellow-focus). */
@@ -48,4 +48,56 @@
   --font-weight-medium: 500;
   --line-height-body: 1.45;
   --line-height-heading: 1.25;
+  /* Spacing scale: --space-N = N × 4px, the same step as Tailwind p-N, gap-N, m-N. */
+  --space-0-5: calc(var(--spacing) * 0.5); /* Tailwind p-0.5, gap-0.5 */
+  --space-1: calc(var(--spacing) * 1);
+  --space-2: calc(var(--spacing) * 2);
+  --space-3: calc(var(--spacing) * 3);
+  --space-4: calc(var(--spacing) * 4);
+  --space-5: calc(var(--spacing) * 5);
+  --space-6: calc(var(--spacing) * 6);
+  --space-8: calc(var(--spacing) * 8);
+  --space-10: calc(var(--spacing) * 10);
+  --space-12: calc(var(--spacing) * 12);
+  --space-16: calc(var(--spacing) * 16);
+}
+
+/* Tailwind spacing step in px, so utilities do not depend on the root font size. */
+@theme {
+  --spacing: 4px;
+}
+
+/* Corner radius scale: rounded-xs … rounded-pill in markup, var(--radius-*) in CSS; 50% stays for circles.
+   Static so the variables exist even when only plain CSS uses them. */
+@theme static {
+  --radius-*: initial;
+  --radius-xs: 4px;
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+  --radius-pill: 999px;
+}
+
+/* Colour utilities (text-muted, bg-info-bg, border-neutral-bg) over the variables above; only these, no default palette. */
+@theme inline {
+  --color-*: initial;
+  --color-incora-yellow: var(--incora-yellow);
+  --color-incora-yellow-light: var(--incora-yellow-light);
+  --color-incora-yellow-strong: var(--incora-yellow-strong);
+  --color-incora-yellow-hover: var(--incora-yellow-hover);
+  --color-incora-yellow-muted: var(--incora-yellow-muted);
+  --color-incora-yellow-dark: var(--incora-yellow-dark);
+  --color-incora-yellow-focus: var(--incora-yellow-focus);
+  --color-black: var(--black);
+  --color-muted: var(--muted);
+  --color-light-gray: var(--light-gray);
+  --color-surface: var(--surface);
+  --color-danger: var(--danger);
+  --color-neutral-bg: var(--neutral-bg);
+  --color-success-text: var(--success-text);
+  --color-success-bg: var(--success-bg);
+  --color-error-text: var(--error-text);
+  --color-info-text: var(--info-text);
+  --color-info-bg: var(--info-bg);
 }

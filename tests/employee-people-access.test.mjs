@@ -314,3 +314,32 @@ test("People table is paged and every filter returns to page 1", async () => {
     );
   assert.doesNotMatch(directory, /onChange=\{setFilters\}/);
 });
+
+test("an employee sees their own HR-private fields but not HR-only documents", async () => {
+  const [page, clientProfile] = await Promise.all([
+    source("app/employees/[id]/page.tsx"),
+    source("app/api/v1/people/[id]/route.ts"),
+  ]);
+  for (const file of [page, clientProfile])
+    assert.match(file, /canReadEmployeePrivateDetails\(\s*employee(\.id|Id),/);
+  assert.match(
+    page,
+    /getEmployeeDocuments\(employee\.id, access\.viewSensitiveData\)/,
+  );
+  assert.match(
+    page,
+    /getEmployeeDocumentFolders\(employee\.id, access\.viewSensitiveData\)/,
+  );
+});
+
+test("only people administrators upload employee documents", async () => {
+  const [page, route] = await Promise.all([
+    source("app/employees/[id]/page.tsx"),
+    source("app/api/employees/[id]/documents/route.ts"),
+  ]);
+  assert.match(page, /canUpload=\{access\.managePeople\}/);
+  assert.match(
+    route,
+    /export async function POST[\s\S]*?if \(!access\.managePeople\) \{\s*return Response\.json\(\s*\{ error: "People administration access required\." \}/,
+  );
+});

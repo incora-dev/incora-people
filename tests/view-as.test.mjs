@@ -243,7 +243,7 @@ test("login-as UI uses the employee's own permissions and keeps a return banner"
   assert.match(profile, /accountAccess\.userId !== user\.userId/);
   assert.match(profile, /canReadEmployeeSensitiveData\(/);
   assert.match(profile, /canReadEmployeePrivateDetails\(/);
-  // Private fields still pass through the target's own checks.
+  // Private fields need the grant: "log in as" is not the owner reading them.
   assert.match(
     profile,
     /canViewPrivateDetails\s*\?\s*getEmployeePrivateDetails\(employee\.id\)/,

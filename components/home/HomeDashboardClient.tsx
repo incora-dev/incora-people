@@ -182,10 +182,9 @@ export function AbsenceWidget({ people }: { people: AbsentPerson[] }) {
     <article className="panel home-side-card">
       <div className="panel-heading">
         <div>
-          <p className="eyebrow">{t("Who’s out")}</p>
-          <h2>{t("Absent today")}</h2>
+          <h2 className="eyebrow">{t("Who’s out")}</h2>
         </div>
-        <Users size={19} />
+        <Users size={18} />
       </div>
       <div className="people-stack compact-stack">
         {visible.map((person) => (

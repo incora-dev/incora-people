@@ -950,9 +950,40 @@ test("restricts sensitive employee data to the employee or an explicit grant", (
   assert.equal(canReadEmployeeSensitiveData(12, null, false), false);
 });
 
-test("HR-only private employee details require an explicit sensitive-data grant", () => {
-  assert.equal(canReadEmployeePrivateDetails(false), false);
-  assert.equal(canReadEmployeePrivateDetails(true), true);
+test("HR-only private employee details: the employee themself or an explicit grant", () => {
+  assert.equal(
+    canReadEmployeePrivateDetails(12, { employeeId: 12 }, false),
+    true,
+  );
+  assert.equal(
+    canReadEmployeePrivateDetails(12, { employeeId: 13 }, false),
+    false,
+  );
+  assert.equal(
+    canReadEmployeePrivateDetails(12, { employeeId: 13 }, true),
+    true,
+  );
+  assert.equal(
+    canReadEmployeePrivateDetails(12, { employeeId: null }, false),
+    false,
+  );
+  // "Log in as" does not make the administrator the owner.
+  assert.equal(
+    canReadEmployeePrivateDetails(
+      12,
+      { employeeId: 12, isPreview: true },
+      false,
+    ),
+    false,
+  );
+  assert.equal(
+    canReadEmployeePrivateDetails(
+      12,
+      { employeeId: 12, isPreview: true },
+      true,
+    ),
+    true,
+  );
 });
 
 test("counts disjoint previous experience only before the current employment", () => {

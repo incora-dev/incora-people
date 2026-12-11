@@ -9,9 +9,19 @@ export function canReadEmployeeSensitiveData(
   return viewerEmployeeId === employeeId || viewSensitiveData;
 }
 
-/** HR-only private-record fields require the explicit sensitive-data grant. */
-export function canReadEmployeePrivateDetails(viewSensitiveData: boolean) {
-  return viewSensitiveData;
+/**
+ * Tax code, contract end, passport and legal entity: the employee themself or
+ * the explicit grant. Not in "log in as": the administrator is not the owner.
+ */
+export function canReadEmployeePrivateDetails(
+  employeeId: number,
+  viewer: { employeeId: number | null; isPreview?: boolean },
+  viewSensitiveData: boolean,
+) {
+  return (
+    viewSensitiveData ||
+    (viewer.isPreview !== true && viewer.employeeId === employeeId)
+  );
 }
 
 const sensitiveEmployeeMutationFields = new Set([

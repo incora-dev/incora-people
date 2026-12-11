@@ -257,9 +257,7 @@ export function EmployeeDocuments({
       )}
       {canUpload && folders.length === 0 && (
         <p className="document-upload-help">
-          {canManageFolders
-            ? t("Create a folder before uploading the first document.")
-            : t("Ask HR to create a document folder for your profile.")}
+          {t("Create a folder before uploading the first document.")}
         </p>
       )}
       <p className="document-upload-help">

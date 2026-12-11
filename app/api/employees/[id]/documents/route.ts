@@ -28,9 +28,9 @@ export async function POST(
   if (!Number.isInteger(employeeId)) {
     return Response.json({ error: "Invalid employee." }, { status: 400 });
   }
-  if (!access.managePeople && user.employeeId !== employeeId) {
+  if (!access.managePeople) {
     return Response.json(
-      { error: "You may upload documents to your own profile only." },
+      { error: "People administration access required." },
       { status: 403 },
     );
   }
@@ -65,12 +65,6 @@ export async function POST(
       return Response.json(
         { error: "Document folder not found." },
         { status: 404 },
-      );
-    }
-    if (!access.managePeople && folder.visibility === "hr_only") {
-      return Response.json(
-        { error: "This folder is restricted to HR." },
-        { status: 403 },
       );
     }
     const stored = await storePrivateFile({

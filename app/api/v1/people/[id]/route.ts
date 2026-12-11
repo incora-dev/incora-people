@@ -6,9 +6,11 @@ import {
 } from "@/modules/people/directory";
 import {
   getEmployeeDirectory,
+  getEmployeePrivateDetails,
   getEmployeeProfileRecords,
   getEmployeeWorkPhone,
 } from "@/modules/people/queries";
+import { canReadEmployeePrivateDetails } from "@/modules/people/privacy";
 
 export async function GET(
   request: Request,
@@ -43,6 +45,15 @@ export async function GET(
       employee: toColleagueProfile(employee),
       records: [],
     });
-  const records = await getEmployeeProfileRecords(employeeId, false);
-  return Response.json({ employee, records });
+  const [records, privateDetails] = await Promise.all([
+    getEmployeeProfileRecords(employeeId, false),
+    canReadEmployeePrivateDetails(
+      employeeId,
+      client.user,
+      access.viewSensitiveData,
+    )
+      ? getEmployeePrivateDetails(employeeId)
+      : Promise.resolve(null),
+  ]);
+  return Response.json({ employee, records, privateDetails });
 }

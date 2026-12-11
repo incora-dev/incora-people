@@ -156,6 +156,8 @@ export default async function EmployeeProfile({
     access.viewSensitiveData,
   );
   const canViewPrivateDetails = canReadEmployeePrivateDetails(
+    employee.id,
+    user,
     access.viewSensitiveData,
   );
   const employeeEditDto = toEmployeeEditDto(employee, access.viewSensitiveData);
@@ -1097,7 +1099,7 @@ export default async function EmployeeProfile({
                       employeeId={employee.id}
                       initialDocuments={documents}
                       initialFolders={documentFolders}
-                      canUpload={access.managePeople || isSelf}
+                      canUpload={access.managePeople}
                       canDelete={access.managePeople}
                       canManageFolders={access.managePeople}
                     />

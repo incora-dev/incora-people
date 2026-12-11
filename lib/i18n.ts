@@ -670,8 +670,6 @@ const uk = {
   "Create folder": "Створити папку",
   "Create a folder before uploading the first document.":
     "Перед завантаженням першого документа створіть папку.",
-  "Ask HR to create a document folder for your profile.":
-    "Попросіть HR створити папку документів у вашому профілі.",
   "Could not create the folder.": "Не вдалося створити папку.",
   "Could not move this document.": "Не вдалося перемістити документ.",
   "Move to folder": "Перемістити до папки",

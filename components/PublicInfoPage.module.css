@@ -57,7 +57,7 @@
 }
 
 .navigation a {
-  padding: 8px 8px;
+  padding: 8px;
   border-radius: var(--radius-md);
   color: var(--muted);
   font-size: var(--text-sm);
@@ -118,8 +118,8 @@
   padding: clamp(22px, 4vw, 34px);
   border: 1px solid var(--neutral-bg);
   border-radius: var(--radius-xl);
-  background: var(--surface, #fff);
-  box-shadow: var(--shadow, 0 12px 38px rgba(24, 24, 26, 0.07));
+  background: var(--surface);
+  box-shadow: var(--shadow);
 }
 
 .body h2 {

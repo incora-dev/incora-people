@@ -37,7 +37,7 @@
   justify-content: space-between;
   gap: 8px;
   min-height: var(--control-height);
-  padding: 8px 8px;
+  padding: 8px;
   cursor: pointer;
   text-align: left;
 }
@@ -60,7 +60,7 @@
   grid-template-columns: auto 1fr;
   align-items: center;
   gap: 8px;
-  padding: 8px 8px;
+  padding: 8px;
   border-bottom: 1px solid var(--neutral-bg);
 }
 

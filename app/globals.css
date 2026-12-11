@@ -255,7 +255,7 @@
   margin: 0;
   min-height: 64px;
   min-width: 0;
-  padding: 12px 12px;
+  padding: 12px;
   position: relative;
 }
 
@@ -955,7 +955,7 @@
 
 .inventory-count-location-prompt {
   margin: 0;
-  padding: 8px 8px;
+  padding: 8px;
   border-radius: var(--radius-sm);
   background: var(--surface-muted);
   color: var(--muted);
@@ -1093,7 +1093,7 @@
 
   .inventory-counts-dialog > header,
   .inventory-locations-dialog > header {
-    padding: 12px 12px;
+    padding: 12px;
   }
 
   .inventory-counts-dialog .inventory-count-list,
@@ -1164,7 +1164,7 @@
   color: inherit;
   display: grid;
   gap: 12px;
-  padding: 24px 24px;
+  padding: 24px;
   text-decoration: none;
   transition: background 150ms ease;
 }
@@ -1496,7 +1496,7 @@
   background: #fff;
   border: 1px solid var(--neutral-bg);
   border-radius: var(--radius-pill);
-  padding: 8px 8px;
+  padding: 8px;
 }
 
 @media (max-width: 980px) {
@@ -2014,7 +2014,7 @@ select {
 
 :where(textarea) {
   min-height: 76px;
-  padding: 8px 8px;
+  padding: 8px;
   resize: vertical;
 }
 
@@ -2378,7 +2378,7 @@ kbd {
 }
 
 .app-footer-actions small {
-  padding: 4px 4px;
+  padding: 4px;
   border-radius: var(--radius-pill);
   color: var(--incora-yellow-dark);
   background: var(--incora-yellow-light);
@@ -2420,7 +2420,7 @@ kbd {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  padding: 8px 8px;
+  padding: 8px;
   border: 1px solid var(--neutral-bg);
   border-radius: var(--radius-pill);
   color: var(--muted);
@@ -2871,7 +2871,7 @@ kbd {
   align-items: flex-start;
   gap: 12px;
   margin-top: 16px;
-  padding: 16px 16px;
+  padding: 16px;
   border: 1px solid var(--incora-yellow-muted);
   border-radius: var(--radius-md);
   color: var(--incora-yellow-dark);
@@ -3130,7 +3130,7 @@ h2 {
   grid-template-columns: minmax(0, 1fr);
   align-items: stretch;
   gap: 8px;
-  padding: 12px 12px;
+  padding: 12px;
   border-bottom: 1px solid var(--neutral-bg);
 }
 
@@ -3189,7 +3189,7 @@ h2 {
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  padding: 8px 8px;
+  padding: 8px;
   border: 0;
   border-radius: var(--radius-sm);
   background: transparent;
@@ -3377,7 +3377,7 @@ h2 {
   gap: 4px;
 }
 .technology-cell em {
-  padding: 4px 4px;
+  padding: 4px;
   border-radius: var(--radius-pill);
   background: var(--incora-yellow-light);
   color: var(--incora-yellow-dark);
@@ -4245,7 +4245,7 @@ h2 {
 }
 
 .week-total {
-  padding: 8px 8px;
+  padding: 8px;
   border-radius: var(--radius-md);
   color: var(--incora-yellow-dark);
   background: var(--incora-yellow-light);
@@ -4283,7 +4283,7 @@ h2 {
   align-items: center;
   gap: 4px;
   margin: 2px 0 0;
-  padding: 8px 8px;
+  padding: 8px;
   border-radius: var(--radius-pill);
   color: var(--incora-yellow-dark);
   background: var(--incora-yellow-light);
@@ -4910,7 +4910,7 @@ h2 {
 
   .mobile-brand {
     display: block;
-    padding: 8px 8px;
+    padding: 8px;
     border-radius: var(--radius-md);
     background: var(--black);
   }
@@ -5351,7 +5351,7 @@ h2 {
 .dropdown-heading {
   display: flex;
   justify-content: space-between;
-  padding: 8px 8px 8px;
+  padding: 8px;
   border-bottom: 1px solid var(--neutral-bg);
   font-size: var(--text-xs);
 }
@@ -5398,7 +5398,7 @@ h2 {
   display: flex;
   gap: 0;
   min-height: 38px;
-  padding: 8px 8px;
+  padding: 8px;
   border-radius: var(--radius-sm);
   color: var(--black);
   font-size: var(--text-nav);
@@ -5413,7 +5413,7 @@ h2 {
 
 .sidebar-user-menu-divider {
   border-top: 1px solid var(--neutral-bg);
-  margin: 4px 4px;
+  margin: 4px;
 }
 
 .page-actions {
@@ -5558,7 +5558,7 @@ h2 {
   font-weight: 700;
   gap: 4px;
   margin: 4px 0 12px;
-  padding: 8px 8px;
+  padding: 8px;
 }
 
 .settings-heading {
@@ -5569,7 +5569,7 @@ h2 {
   display: flex;
   align-items: center;
   gap: 4px;
-  padding: 8px 8px;
+  padding: 8px;
   border: 1px solid var(--success-bg);
   border-radius: var(--radius-sm);
   color: var(--success-text);
@@ -5694,8 +5694,8 @@ h2 {
 .filter-count {
   display: inline-grid;
   place-items: center;
-  min-width: 17px;
-  height: 17px;
+  min-width: 16px;
+  height: 16px;
   margin-left: 4px;
   border-radius: var(--radius-md);
   color: #111;
@@ -5971,7 +5971,7 @@ h2 {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 8px 8px;
+  padding: 8px;
   border-radius: var(--radius-md);
   background: var(--neutral-bg);
 }
@@ -6177,7 +6177,7 @@ h2 {
 }
 
 .task-list p {
-  margin: 4px 0 4px;
+  margin: 4px 0;
   color: var(--muted);
   font-size: var(--text-xs);
 }
@@ -6674,7 +6674,7 @@ h2 {
   align-items: center;
   gap: 8px;
   margin-top: 12px;
-  padding: 8px 8px;
+  padding: 8px;
   border-radius: var(--radius-sm);
   color: #8b5910;
   background: var(--incora-yellow-light);
@@ -7111,7 +7111,7 @@ h2 {
 
   .mobile-menu-links a small {
     margin-left: auto;
-    padding: 4px 4px;
+    padding: 4px;
     border-radius: var(--radius-pill);
     color: var(--incora-yellow-dark);
     background: var(--incora-yellow-light);
@@ -7263,7 +7263,7 @@ h2 {
   }
 
   .month-weekdays span {
-    padding: 4px 4px;
+    padding: 4px;
     text-align: center;
   }
 
@@ -7271,7 +7271,7 @@ h2 {
   .month-days > span {
     min-height: 48px;
     min-width: 0;
-    padding: 4px 4px;
+    padding: 4px;
   }
 
   .month-days strong,
@@ -7444,7 +7444,7 @@ h2 {
 
 .settings-section .policy-form .checkbox-field {
   min-height: 48px;
-  padding: 12px 12px;
+  padding: 12px;
   border-radius: var(--radius-md);
   font-size: var(--text-xs);
 }
@@ -7804,7 +7804,7 @@ body {
 
 .stat-card {
   min-height: 94px;
-  padding: 16px 16px;
+  padding: 16px;
   border-radius: var(--radius-md);
 }
 
@@ -8174,7 +8174,7 @@ body {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  padding: 8px 8px;
+  padding: 8px;
   border: 1px solid var(--neutral-bg);
   border-radius: var(--radius-sm);
   background: #fafafa;
@@ -8499,7 +8499,7 @@ body {
   min-width: 200px;
 }
 .asset-menu strong {
-  padding: 4px 4px;
+  padding: 4px;
   color: var(--muted);
   font-size: var(--text-xs);
   text-transform: uppercase;
@@ -8509,7 +8509,7 @@ body {
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 8px 8px;
+  padding: 8px;
   border: 0;
   border-radius: var(--radius-sm);
   background: transparent;
@@ -8544,7 +8544,7 @@ body {
   width: 100%;
   align-items: center;
   gap: 8px;
-  padding: 8px 8px;
+  padding: 8px;
   border: 0;
   border-radius: var(--radius-sm);
   background: transparent;
@@ -8581,7 +8581,7 @@ body {
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 8px 8px;
+  padding: 8px;
   border-bottom: 1px solid var(--neutral-bg);
   color: var(--muted);
 }
@@ -8920,7 +8920,7 @@ body {
   overflow-y: auto;
 }
 .asset-dialog-side {
-  padding: 16px 16px;
+  padding: 16px;
   border-left: 1px solid var(--neutral-bg);
 }
 .asset-dialog h3 {
@@ -9275,7 +9275,7 @@ button.inventory-summary {
   justify-content: space-between;
   gap: 12px;
   min-width: 0;
-  padding: 16px 16px;
+  padding: 16px;
   border-bottom: 1px solid var(--border);
 }
 .inventory-tree-panel > header {
@@ -9307,7 +9307,7 @@ button.inventory-summary {
   align-items: center;
   justify-content: space-between;
   min-width: 0;
-  padding: 8px 8px;
+  padding: 8px;
   border: 0;
   border-radius: var(--radius-md);
   background: transparent;
@@ -9696,7 +9696,7 @@ button.inventory-summary {
   .inventory-detail-panel > header,
   .inventory-counts-panel > header,
   .inventory-history-panel > header {
-    padding: 12px 12px;
+    padding: 12px;
   }
   .inventory-items-panel > header {
     align-items: flex-start;
@@ -9865,7 +9865,7 @@ button.setting-card-link {
 .announcement-poll button {
   display: flex;
   justify-content: space-between;
-  padding: 12px 12px;
+  padding: 12px;
   border: 1px solid var(--incora-yellow-muted);
   border-radius: var(--radius-md);
   background: #fff;
@@ -10300,7 +10300,7 @@ button.setting-card-link {
     display: none;
   }
   .knowledge-section > header {
-    padding: 16px 16px;
+    padding: 16px;
   }
   .knowledge-section-number {
     width: 40px;
@@ -10855,7 +10855,7 @@ button.setting-card-link {
   align-items: center;
   gap: 4px 12px;
   min-width: 0;
-  padding: 16px 16px;
+  padding: 16px;
   border: 1px solid var(--border);
   color: var(--black);
   text-align: left;
@@ -11258,7 +11258,7 @@ button.setting-card-link {
   align-items: center;
   gap: 8px;
   min-width: 0;
-  padding: 8px 8px;
+  padding: 8px;
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
   font-size: var(--text-xs);
@@ -11318,7 +11318,7 @@ button.setting-card-link {
   gap: 8px;
 }
 .inventory-count-select-option {
-  padding: 4px 4px;
+  padding: 4px;
   border-bottom: 1px solid var(--border);
   font-size: var(--text-xs);
 }
@@ -11365,7 +11365,7 @@ button.setting-card-link {
   }
   .one-on-one-employee-row {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    gap: 8px 8px;
+    gap: 8px;
   }
   .one-on-one-history-toolbar,
   .one-on-one-employees-heading {
@@ -12095,7 +12095,7 @@ button.setting-card-link {
   grid-template-columns: auto minmax(0, 1fr) minmax(220px, 360px);
   grid-template-areas: "avatar title actions";
   align-items: start;
-  gap: 16px 16px;
+  gap: 16px;
 }
 
 .profile-avatar-wrap {
@@ -12389,7 +12389,7 @@ button.setting-card-link {
   .profile-hero-actions-column {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     align-items: stretch;
-    gap: 8px 8px;
+    gap: 8px;
     padding-top: 0;
     box-sizing: border-box;
   }
@@ -13066,7 +13066,7 @@ button.setting-card-link {
   grid-template-columns: 38px minmax(0, 1fr) auto;
   gap: 12px;
   min-height: 68px;
-  padding: 12px 12px;
+  padding: 12px;
 }
 
 .employee-profile-workspace .document-name {
@@ -13106,7 +13106,7 @@ button.setting-card-link {
 }
 
 .topbar .global-search kbd {
-  padding: 4px 4px;
+  padding: 4px;
   border-radius: var(--radius-sm);
   font-size: 10px;
   line-height: 1.2;
@@ -13252,7 +13252,7 @@ button.setting-card-link {
 }
 
 .date-field-calendar-day.outside-month {
-  color: var(--text-muted, var(--muted));
+  color: var(--muted);
 }
 
 .date-field-calendar-day.today:not(.selected) {
@@ -13279,9 +13279,9 @@ button.setting-card-link {
   max-width: min(340px, calc(100vw - 24px));
   gap: 4px;
   padding: 4px;
-  border: 1px solid var(--border, #e5e7eb);
+  border: 1px solid #e5e7eb;
   border-radius: var(--radius-lg);
-  background: var(--surface, #fff);
+  background: var(--surface);
   box-shadow: 0 12px 32px rgb(15 23 42 / 16%);
 }
 
@@ -13291,7 +13291,7 @@ button.setting-card-link {
   min-height: 38px;
   align-items: center;
   gap: 8px;
-  padding: 8px 8px;
+  padding: 8px;
   border: 0;
   border-radius: var(--radius-md);
   background: transparent;
@@ -13331,8 +13331,8 @@ button.setting-card-link {
 .profile-invitation-summary {
   display: grid;
   gap: 4px;
-  padding: 8px 8px 8px;
-  border-bottom: 1px solid var(--border, #e5e7eb);
+  padding: 8px;
+  border-bottom: 1px solid #e5e7eb;
   color: var(--black);
 }
 
@@ -13372,8 +13372,8 @@ button.setting-card-link {
 
 .profile-actions-menu-separator {
   height: 1px;
-  margin: 4px 4px;
-  background: var(--border, #e5e7eb);
+  margin: 4px;
+  background: #e5e7eb;
 }
 
 .form-error.profile-actions-menu-error {
@@ -13491,7 +13491,7 @@ button.setting-card-link {
 }
 
 .inventory-kpi {
-  padding: 12px 12px;
+  padding: 12px;
 }
 
 .inventory-tree-panel,
@@ -13751,7 +13751,7 @@ button.setting-card-link {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     gap: 8px;
-    padding: 12px 12px;
+    padding: 12px;
   }
 
   .inventory-group-title-block h2 {
@@ -14057,7 +14057,7 @@ button.setting-card-link {
   justify-content: space-between;
   gap: 12px;
   margin-bottom: 12px;
-  padding: 12px 12px;
+  padding: 12px;
   border-radius: var(--radius-md);
   background: var(--surface-muted);
 }
@@ -14139,7 +14139,7 @@ button.setting-card-link {
 
   .inventory-location-admin-list {
     max-height: 48dvh;
-    margin: 12px 12px 12px;
+    margin: 12px;
   }
 
   .inventory-location-admin-row {
@@ -14160,7 +14160,7 @@ button.setting-card-link {
 
   .inventory-count-list {
     max-height: 26dvh;
-    margin: 12px 12px;
+    margin: 12px;
   }
 
   .inventory-count-choice {
@@ -14314,7 +14314,7 @@ button.setting-card-link {
 
 .inventory-low-label {
   justify-self: start;
-  padding: 4px 4px;
+  padding: 4px;
   border-radius: var(--radius-pill);
   background: #fafaf8;
   color: var(--error-text);
@@ -14960,7 +14960,7 @@ button.setting-card-link {
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 8px 8px;
+  padding: 8px;
   border: 0;
   border-radius: var(--radius-sm);
   background: transparent;

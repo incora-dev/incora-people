@@ -58,7 +58,7 @@
   align-items: center;
   gap: 4px;
   height: 28px;
-  padding: 0 8px 0 8px;
+  padding: 0 8px;
   border: 0;
   border-radius: var(--radius-sm);
   background: #e9edf2;
@@ -88,7 +88,7 @@
 .data-table-sort-list button {
   position: relative;
   width: 100%;
-  padding: 8px 8px;
+  padding: 8px;
   border: 0;
   border-radius: var(--radius-sm);
   background: transparent;
@@ -127,7 +127,7 @@
 }
 
 .data-table-column-list strong {
-  padding: 4px 4px;
+  padding: 4px;
   color: var(--muted);
   font-size: var(--text-xs);
   text-transform: uppercase;
@@ -137,7 +137,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 8px 8px;
+  padding: 8px;
   border: 0;
   border-radius: var(--radius-sm);
   background: transparent;
@@ -177,7 +177,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 8px 8px;
+  padding: 8px;
   border: 0;
   border-radius: var(--radius-sm);
   background: transparent;

@@ -1,32 +1,37 @@
-// Tailwind class names limited to the design tokens in app/styles/tokens.css; keep the lists in step with it.
+// Tailwind class names limited to the design tokens in app/styles/tokens.css; tests/tailwind-types.test.mjs keeps the lists in step with it.
+// Write whole class names in source (`rounded-md`, not `rounded-${size}`): Tailwind only generates classes it finds written out.
 
 /** Colour tokens, registered as --color-* in tokens.css: `text-muted`. */
-export type Colors =
-  | "incora-yellow"
-  | "incora-yellow-light"
-  | "incora-yellow-strong"
-  | "incora-yellow-hover"
-  | "incora-yellow-muted"
-  | "incora-yellow-dark"
-  | "incora-yellow-focus"
-  | "black"
-  | "muted"
-  | "light-gray"
-  | "surface"
-  | "danger"
-  | "neutral-bg"
-  | "success-text"
-  | "success-bg"
-  | "error-text"
-  | "info-text"
-  | "info-bg";
+export const COLORS = [
+  "incora-yellow",
+  "incora-yellow-light",
+  "incora-yellow-strong",
+  "incora-yellow-hover",
+  "incora-yellow-muted",
+  "incora-yellow-dark",
+  "incora-yellow-focus",
+  "black",
+  "muted",
+  "light-gray",
+  "surface",
+  "danger",
+  "neutral-bg",
+  "success-text",
+  "success-bg",
+  "error-text",
+  "info-text",
+  "info-bg",
+] as const;
+export type Colors = (typeof COLORS)[number];
 
 /** Steps of --space-*: Tailwind's --spacing is 4px, so p-2 is 8px. */
-export type Spacing = 0 | 0.5 | 1 | 2 | 3 | 4 | 5 | 6 | 8 | 10 | 12 | 16;
+export const SPACING = [0, 0.5, 1, 2, 3, 4, 5, 6, 8, 10, 12, 16] as const;
+export type Spacing = (typeof SPACING)[number];
 
-/** The --radius-* scale, plus Tailwind's own none and full. */
-export type BorderRadius =
-  "none" | "xs" | "sm" | "md" | "lg" | "xl" | "pill" | "full";
+/** The --radius-* scale. */
+export const RADII = ["xs", "sm", "md", "lg", "xl", "pill"] as const;
+/** Plus Tailwind's own none and full. */
+export type BorderRadius = (typeof RADII)[number] | "none" | "full";
 
 export type BorderWidth = 0 | 2 | 4 | 8;
 

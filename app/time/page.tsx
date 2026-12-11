@@ -17,11 +17,14 @@ export default async function TimePage() {
   const access = await getAccessPolicy(user);
   if (!user.employeeId) {
     return (
-      <section className="panel forbidden-panel">
-        <h1>{t("Employee account required")}</h1>
-        <p>
-          {t("Your authenticated account is not linked to an employee record.")}
-        </p>
+      <section className="panel forbidden-panel p-5">
+        <PageHeader
+          className="mb-0!"
+          title={t("Employee account required")}
+          description={t(
+            "Your authenticated account is not linked to an employee record.",
+          )}
+        />
       </section>
     );
   }
@@ -34,6 +37,7 @@ export default async function TimePage() {
   return (
     <>
       <PageHeader
+        className="mb-0!"
         icon={Clock3}
         title={t("My time")}
         actions={

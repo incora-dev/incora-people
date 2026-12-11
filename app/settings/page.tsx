@@ -1,3 +1,4 @@
+import { PageHeader } from "@/components/ui/PageHeader";
 import type { Metadata } from "next";
 import { ShieldAlert } from "lucide-react";
 import { AdminSettings } from "@/components/AdminSettings";
@@ -20,10 +21,13 @@ export default async function SettingsPage() {
   const access = await getAccessPolicy(user);
   if (!access.manageSettings) {
     return (
-      <section className="panel forbidden-panel">
-        <ShieldAlert size={28} />
-        <h1>{t("Admin access required")}</h1>
-        <p>{t("Your access group cannot change workspace policies.")}</p>
+      <section className="panel forbidden-panel p-5">
+        <PageHeader
+          className="mb-0!"
+          title={t("Admin access required")}
+          icon={ShieldAlert}
+          description={t("Your access group cannot change workspace policies.")}
+        />
       </section>
     );
   }

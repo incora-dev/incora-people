@@ -16,9 +16,12 @@ export default async function OrgPage() {
   const access = await getAccessPolicy(user);
   if (!access.managePeople)
     return (
-      <section className="panel forbidden-panel">
-        <ShieldAlert />
-        <h1>{t("HR access required")}</h1>
+      <section className="panel forbidden-panel p-5">
+        <PageHeader
+          className="mb-0!"
+          title={t("HR access required")}
+          icon={ShieldAlert}
+        />
       </section>
     );
   const [people, units] = await Promise.all([
@@ -28,6 +31,7 @@ export default async function OrgPage() {
   return (
     <>
       <PageHeader
+        className="mb-0!"
         icon={Network}
         title={t("Org chart")}
         actions={

@@ -1,3 +1,4 @@
+import { PageHeader } from "@/components/ui/PageHeader";
 import { notFound } from "next/navigation";
 import { ShieldAlert } from "lucide-react";
 import { ProjectWorkspace } from "@/components/projects/ProjectWorkspace";
@@ -23,9 +24,12 @@ export default async function ProjectPage({
   const { t } = await getServerI18n();
   if (!allowed)
     return (
-      <section className="panel forbidden-panel">
-        <ShieldAlert />
-        <h1>{t("Project manager access required")}</h1>
+      <section className="panel forbidden-panel p-5">
+        <PageHeader
+          className="mb-0!"
+          title={t("Project manager access required")}
+          icon={ShieldAlert}
+        />
       </section>
     );
   const id = Number((await params).id);

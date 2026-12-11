@@ -44,7 +44,7 @@
   }
 
   .data-panel-heading ~ .data-table-panel {
-    --data-table-inset: 15px;
+    --data-table-inset: 16px;
   }
 
   /* A heading search gets its own row. */

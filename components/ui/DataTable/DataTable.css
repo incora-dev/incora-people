@@ -240,13 +240,13 @@
 /* Same 15px side inset as the toolbar above. */
 .data-table-head > span:first-child,
 .data-table-row > span:first-child {
-  padding-left: var(--data-table-inset, 15px);
+  padding-left: var(--data-table-inset, 16px);
 }
 
 .data-table-head > span:last-child,
 .data-table-row > span:last-child,
 .data-table-row > span:has(+ .data-table-row-details) {
-  padding-right: var(--data-table-inset, 15px);
+  padding-right: var(--data-table-inset, 16px);
 }
 
 /* rowDetails: a line under the row across every column. Its text wraps and
@@ -255,7 +255,7 @@
   display: block;
   grid-column: 1 / -1;
   align-self: start;
-  padding: 0 var(--data-table-inset, 15px) 8px;
+  padding: 0 var(--data-table-inset, 16px) 8px;
   contain: inline-size;
 }
 
@@ -305,11 +305,11 @@
 }
 
 .data-table-sizer-cells > span:first-child {
-  padding-left: var(--data-table-inset, 15px);
+  padding-left: var(--data-table-inset, 16px);
 }
 
 .data-table-sizer-cells > span:last-child {
-  padding-right: var(--data-table-inset, 15px);
+  padding-right: var(--data-table-inset, 16px);
 }
 
 /* The panel edge or the pagination border closes the table. */
@@ -435,7 +435,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 8px calc(var(--data-table-inset, 15px) - 1px);
+  padding: 8px calc(var(--data-table-inset, 16px) - 1px);
   border-top: 1px solid var(--neutral-bg);
   color: var(--muted);
   font-size: var(--text-xs);

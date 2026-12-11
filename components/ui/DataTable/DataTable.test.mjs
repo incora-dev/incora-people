@@ -220,11 +220,11 @@ test("one grid template covers selection, columns and actions", () => {
       selectable: true,
       actionsWidth: actionsColumnWidth(1),
     }),
-    "44px minmax(max-content, 1fr) max-content calc(42px + var(--data-table-inset, 15px))",
+    "44px minmax(max-content, 1fr) max-content calc(42px + var(--data-table-inset, 16px))",
   );
   assert.equal(
     actionsColumnWidth(2),
-    "calc(80px + var(--data-table-inset, 15px))",
+    "calc(80px + var(--data-table-inset, 16px))",
   );
   assert.equal(gridTemplateFor([{ ...columns[0], width: "200px" }]), "200px");
 });

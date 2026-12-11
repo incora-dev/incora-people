@@ -274,7 +274,7 @@ export function actionsColumnWidth(maxActions: number) {
     count * ACTION_BUTTON_WIDTH +
     (count - 1) * ACTION_GAP +
     ACTIONS_PADDING_START;
-  return `calc(${buttons}px + var(--data-table-inset, 15px))`;
+  return `calc(${buttons}px + var(--data-table-inset, 16px))`;
 }
 
 /**
@@ -450,12 +450,12 @@ export function responsiveColumnsCss(
         ),
         ...(rule.first
           ? [
-              `${scope} ${col(rule.first)}{padding-left:var(--data-table-inset,15px)}`,
+              `${scope} ${col(rule.first)}{padding-left:var(--data-table-inset,16px)}`,
             ]
           : []),
         ...(rule.last
           ? [
-              `${scope} ${col(rule.last)}{padding-right:var(--data-table-inset,15px)}`,
+              `${scope} ${col(rule.last)}{padding-right:var(--data-table-inset,16px)}`,
             ]
           : []),
       ];

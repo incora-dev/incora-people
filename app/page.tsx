@@ -92,18 +92,14 @@ export default async function Home() {
             )}
             .
           </h1>
-          <p className="lede">
-            {t("Here’s what’s happening across INCORA today.")}
-          </p>
         </div>
       </section>
 
       <section className="home-layout-v2">
-        <div className="home-announcement-stage">
+        <div className="panel home-announcement-stage">
           <div className="home-section-heading">
             <div>
-              <p className="eyebrow">{t("Company news")}</p>
-              <h2>{t("Announcements")}</h2>
+              <h2 className="eyebrow">{t("Company news")}</h2>
             </div>
             <span className="home-heading-actions">
               {announcementData && (
@@ -120,7 +116,7 @@ export default async function Home() {
                   />
                 </>
               )}
-              <Megaphone size={21} />
+              <Megaphone size={18} />
             </span>
           </div>
           <div className="home-announcement-feed">
@@ -163,10 +159,9 @@ export default async function Home() {
           <article className="panel home-side-card">
             <div className="panel-heading">
               <div>
-                <p className="eyebrow">{t("Work anniversaries")}</p>
-                <h2>{t("Coming up")}</h2>
+                <h2 className="eyebrow">{t("Work anniversaries")}</h2>
               </div>
-              <PartyPopper size={19} />
+              <PartyPopper size={18} />
             </div>
             <div className="people-stack compact-stack">
               {stats.anniversaries.map((person) => (
@@ -245,10 +240,9 @@ export default async function Home() {
           <article className="panel home-side-card">
             <div className="panel-heading">
               <div>
-                <p className="eyebrow">{t("My tasks")}</p>
-                <h2>{t("What needs attention")}</h2>
+                <h2 className="eyebrow">{t("My tasks")}</h2>
               </div>
-              <ListTodo size={19} />
+              <ListTodo size={18} />
             </div>
             <div className="home-content-list">
               {stats.personalTasks.map((task) => (
@@ -273,26 +267,23 @@ export default async function Home() {
           <article className="panel home-side-card home-content-admin-card">
             <div className="panel-heading">
               <div>
-                <p className="eyebrow">{t("Planned events")}</p>
-                <h2>{t("Coming up")}</h2>
+                <h2 className="eyebrow">{t("Planned events")}</h2>
               </div>
-              <span className="home-heading-actions">
-                {adminData && (
-                  <>
-                    <HomeContentManager
-                      {...adminData}
-                      section="events"
-                      action="create"
-                    />
-                    <HomeContentManager
-                      {...adminData}
-                      section="events"
-                      action="edit"
-                    />
-                  </>
-                )}
-                <CalendarRange size={19} />
-              </span>
+              <CalendarRange size={18} />
+              {adminData && (
+                <span className="home-heading-actions">
+                  <HomeContentManager
+                    {...adminData}
+                    section="events"
+                    action="create"
+                  />
+                  <HomeContentManager
+                    {...adminData}
+                    section="events"
+                    action="edit"
+                  />
+                </span>
+              )}
             </div>
             <div className="home-content-list">
               {stats.plannedEvents.map((event) => (
@@ -316,26 +307,23 @@ export default async function Home() {
             <article className="panel home-side-card home-content-admin-card">
               <div className="panel-heading">
                 <div>
-                  <p className="eyebrow">{t("Useful resources")}</p>
-                  <h2>{t("Company links")}</h2>
+                  <h2 className="eyebrow">{t("Useful resources")}</h2>
                 </div>
-                <span className="home-heading-actions">
-                  {adminData && (
-                    <>
-                      <HomeContentManager
-                        {...adminData}
-                        section="links"
-                        action="create"
-                      />
-                      <HomeContentManager
-                        {...adminData}
-                        section="links"
-                        action="edit"
-                      />
-                    </>
-                  )}
-                  <Link2 size={19} />
-                </span>
+                <Link2 size={18} />
+                {adminData && (
+                  <span className="home-heading-actions">
+                    <HomeContentManager
+                      {...adminData}
+                      section="links"
+                      action="create"
+                    />
+                    <HomeContentManager
+                      {...adminData}
+                      section="links"
+                      action="edit"
+                    />
+                  </span>
+                )}
               </div>
               <div className="company-link-grid compact-links">
                 {stats.companyLinks.map((link) => (

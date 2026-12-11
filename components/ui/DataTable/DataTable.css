@@ -8,7 +8,7 @@
   align-items: center;
   gap: 8px;
   padding: 4px 4px 4px 8px;
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   background: var(--neutral-bg);
   white-space: nowrap;
 }
@@ -26,7 +26,7 @@
   display: flex;
   gap: 2px;
   padding: 2px;
-  border-radius: 7px;
+  border-radius: var(--radius-sm);
   background: #e9edf2;
 }
 
@@ -37,7 +37,7 @@
   place-items: center;
   padding: 0;
   border: 0;
-  border-radius: 5px;
+  border-radius: var(--radius-xs);
   background: transparent;
   color: var(--muted);
   cursor: pointer;
@@ -60,7 +60,7 @@
   height: 28px;
   padding: 0 8px 0 8px;
   border: 0;
-  border-radius: 7px;
+  border-radius: var(--radius-sm);
   background: #e9edf2;
   color: var(--black);
   font: inherit;
@@ -79,7 +79,7 @@
   margin: 0;
   padding: 4px;
   border: 1px solid var(--switch-track);
-  border-radius: 9px;
+  border-radius: var(--radius-md);
   background: #fff;
   box-shadow: 0 14px 40px rgba(24, 24, 26, 0.14);
   list-style: none;
@@ -90,7 +90,7 @@
   width: 100%;
   padding: 8px 8px;
   border: 0;
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   background: transparent;
   color: var(--black);
   font: inherit;
@@ -112,7 +112,7 @@
   bottom: 6px;
   left: -5px;
   width: 3px;
-  border-radius: 2px;
+  border-radius: var(--radius-xs);
   background: var(--incora-yellow);
   content: "";
 }
@@ -139,7 +139,7 @@
   gap: 8px;
   padding: 8px 8px;
   border: 0;
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   background: transparent;
   color: var(--black);
   font: inherit;
@@ -157,7 +157,7 @@
   height: 16px;
   place-items: center;
   border: 1px solid var(--neutral-bg);
-  border-radius: 4px;
+  border-radius: var(--radius-xs);
   background: #fff;
 }
 
@@ -179,7 +179,7 @@
   gap: 8px;
   padding: 8px 8px;
   border: 0;
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   background: transparent;
   font: inherit;
   text-align: left;
@@ -418,7 +418,7 @@
   width: 70%;
   max-width: 160px;
   height: 10px;
-  border-radius: 5px;
+  border-radius: var(--radius-xs);
   background: linear-gradient(90deg, var(--neutral-bg) 0%, #f8f8f6 50%, var(--neutral-bg) 100%);
   background-size: 200% 100%;
   animation: data-table-shimmer 1.2s ease-in-out infinite;
@@ -453,7 +453,7 @@
   min-width: 26px;
   height: 26px;
   border: 0;
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   background: transparent;
   color: var(--black);
   font: inherit;

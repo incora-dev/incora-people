@@ -371,7 +371,7 @@ export function DayEntriesDialog({
                   ] as const
                 ).map(([label, minutes]) => (
                   <div key={label}>
-                    <dt className="text-[length:var(--text-xs)] text-(--muted)">
+                    <dt className="text-[length:var(--text-xs)] text-muted">
                       {t(label)}
                     </dt>
                     <dd className="mt-1 font-bold">
@@ -386,10 +386,10 @@ export function DayEntriesDialog({
               {sortedEntries.map((entry, index) => (
                 <article
                   key={entry.id}
-                  className="grid gap-2 border-t border-(--neutral-bg) py-3"
+                  className="grid gap-2 border-t border-neutral-bg py-3"
                 >
                   <header className="grid grid-cols-[36px_minmax(0,1fr)_auto] items-center gap-2">
-                    <span className="grid size-[34px] place-items-center rounded-[10px] bg-(--incora-yellow-light) text-(--incora-yellow-dark)">
+                    <span className="grid size-[34px] place-items-center rounded-md bg-incora-yellow-light text-incora-yellow-dark">
                       {entry.workMode === "remote" ? (
                         <HousePlug size={16} />
                       ) : (
@@ -400,7 +400,7 @@ export function DayEntriesDialog({
                       <strong className="block wrap-anywhere">
                         {projectName(entry) ?? t("No project")}
                       </strong>
-                      <small className="mt-1 block wrap-anywhere text-(--muted)">
+                      <small className="mt-1 block wrap-anywhere text-muted">
                         {t("Entry #")}
                         {index + 1} ·{" "}
                         {entry.workMode === "remote"
@@ -432,7 +432,7 @@ export function DayEntriesDialog({
                       </span>
                     )}
                   </header>
-                  <div className="grid gap-1 rounded-xl border border-(--neutral-bg) px-3 py-2">
+                  <div className="grid gap-1 rounded-lg border border-neutral-bg px-3 py-2">
                     <span>
                       {t("Clock in")}{" "}
                       <strong>
@@ -456,7 +456,7 @@ export function DayEntriesDialog({
                     </div>
                   </div>
                   {entry.note && (
-                    <p className="wrap-anywhere text-(--muted)">{entry.note}</p>
+                    <p className="wrap-anywhere text-muted">{entry.note}</p>
                   )}
                 </article>
               ))}

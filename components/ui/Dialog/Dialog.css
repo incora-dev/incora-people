@@ -12,7 +12,7 @@
 .dialog-confirm {
   background: #fff;
   border: 1px solid var(--incora-yellow-focus);
-  border-radius: 16px;
+  border-radius: var(--radius-xl);
   box-shadow: 0 24px 70px rgba(0, 0, 0, 0.28);
   max-width: 440px;
   padding: 24px;

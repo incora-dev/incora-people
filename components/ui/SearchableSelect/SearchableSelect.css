@@ -17,7 +17,7 @@
   max-width: 100%;
   padding: 4px 8px;
   border: 1px solid var(--neutral-bg);
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   color: var(--black);
   background: var(--neutral-bg);
   cursor: pointer;
@@ -50,7 +50,7 @@
   left: 0;
   overflow: hidden;
   border: 1px solid var(--neutral-bg);
-  border-radius: 12px;
+  border-radius: var(--radius-lg);
   background: #fff;
   box-shadow: 0 16px 42px rgba(24, 24, 26, 0.18);
 }
@@ -86,7 +86,7 @@
   width: 100%;
   padding: 8px;
   border: 0;
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   background: transparent;
   cursor: pointer;
   text-align: left;
@@ -100,7 +100,7 @@
   width: var(--checkbox-size);
   height: var(--checkbox-size);
   border: 1px solid var(--switch-track);
-  border-radius: 4px;
+  border-radius: var(--radius-xs);
   color: var(--black);
   background: #fff;
 }

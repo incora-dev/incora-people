@@ -11,7 +11,7 @@
   min-width: 17px;
   height: 17px;
   padding: 0 4px;
-  border-radius: 9px;
+  border-radius: var(--radius-md);
   color: var(--black);
   background: var(--incora-yellow);
   font-size: var(--text-badge);
@@ -20,7 +20,7 @@
 .count-badge.count-badge-soft {
   min-width: 25px;
   height: 22px;
-  border-radius: 12px;
+  border-radius: var(--radius-lg);
   color: var(--black);
   background: var(--incora-yellow-light);
   font-size: var(--text-xs);
@@ -32,7 +32,7 @@
   align-items: center;
   gap: 4px;
   padding: 4px 8px;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   color: var(--muted);
   background: var(--incora-yellow-light);
   font-size: var(--text-xs);

@@ -43,7 +43,7 @@ export function ProjectHoursChart({
     <section className="panel flex min-w-0 flex-col gap-3 p-5">
       <p className="flex flex-wrap justify-between gap-x-2 font-medium">
         {t("Tracked hours by day")}
-        <span className="capitalize text-(--muted)">{monthLabel}</span>
+        <span className="capitalize text-muted">{monthLabel}</span>
       </p>
       <div className="h-40">
         <ResponsiveContainer width="100%" height="100%">

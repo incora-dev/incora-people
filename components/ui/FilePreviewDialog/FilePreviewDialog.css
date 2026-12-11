@@ -5,7 +5,7 @@
   height: min(780px, calc(100vh - 32px));
   overflow: hidden;
   border: 1px solid var(--neutral-bg);
-  border-radius: 16px;
+  border-radius: var(--radius-xl);
   background: #fff;
   box-shadow: 0 28px 90px rgba(0, 0, 0, 0.3);
 }
@@ -62,7 +62,7 @@
   .file-preview-dialog {
     width: calc(100vw - 16px);
     height: calc(100vh - 16px);
-    border-radius: 12px;
+    border-radius: var(--radius-lg);
   }
 
   .file-preview-dialog .compact-button {

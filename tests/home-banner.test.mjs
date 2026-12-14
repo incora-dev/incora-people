@@ -40,6 +40,7 @@ Object.assign(env, {
 const as = (role) => (env.DEMO_USER_EMAIL = account(role).email);
 
 const { POST, DELETE } = await import("../app/api/admin/home/banner/route.ts");
+const { shownHomeBanner } = await import("../modules/dashboard/banner.ts");
 const { getAuthorizedStoredFile } =
   await import("../modules/files/authorization.ts");
 
@@ -118,4 +119,19 @@ test("the banner file kind migration keeps every stored file", async () => {
       .get().n,
     4,
   );
+});
+
+test("with file scanning on, a banner waiting for its scan is not shown", () => {
+  const files = [
+    { id: "new", scanStatus: "unscanned" },
+    { id: "old", scanStatus: "clean" },
+  ];
+  assert.equal(shownHomeBanner(files)?.id, "new");
+  Object.assign(env, { APP_MODE: "protected", FILES_REQUIRE_SCAN: "true" });
+  try {
+    assert.equal(shownHomeBanner(files)?.id, "old");
+    assert.equal(shownHomeBanner([{ id: "bad", scanStatus: "failed" }]), null);
+  } finally {
+    Object.assign(env, { APP_MODE: "demo", FILES_REQUIRE_SCAN: undefined });
+  }
 });

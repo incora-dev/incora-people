@@ -3,7 +3,8 @@ import { auditEvents } from "@/db/schema";
 import { getCurrentUser, type CurrentUser } from "@/lib/auth";
 import {
   canManageHomeBanner,
-  getHomeBannerFileIds,
+  getHomeBannerFiles,
+  shownHomeBanner,
 } from "@/modules/dashboard/banner";
 import {
   deleteStoredFile,
@@ -48,7 +49,6 @@ export async function POST(request: Request) {
       { status: 400 },
     );
   }
-  const previous = await getHomeBannerFileIds();
   let stored: Awaited<ReturnType<typeof storePrivateFile>>;
   try {
     const file = validatePrivateImage((await request.formData()).get("image"));
@@ -62,9 +62,14 @@ export async function POST(request: Request) {
   } catch (error) {
     return applicationErrorResponse(error);
   }
-  // The new banner is saved first, so a failed upload keeps the old one.
-  for (const id of previous) {
-    await deleteStoredFile(id, user).catch(() => undefined);
+  // Read after storing, so concurrent uploads agree on the newest banner and
+  // clean up each other. While the newest waits for its file scan, the
+  // banner shown now stays.
+  const files = await getHomeBannerFiles();
+  const keep = new Set([files[0]?.id, shownHomeBanner(files)?.id]);
+  for (const file of files) {
+    if (!keep.has(file.id))
+      await deleteStoredFile(file.id, user).catch(() => undefined);
   }
   await audit(user, "home_banner.updated", stored.originalName);
   return Response.json({
@@ -75,8 +80,13 @@ export async function POST(request: Request) {
 export async function DELETE() {
   const context = await getManager();
   if ("response" in context) return context.response;
-  const ids = await getHomeBannerFileIds();
-  for (const id of ids) await deleteStoredFile(id, context.user);
-  if (ids.length) await audit(context.user, "home_banner.removed", "");
+  const files = await getHomeBannerFiles();
+  try {
+    for (const file of files) await deleteStoredFile(file.id, context.user);
+  } catch (error) {
+    // Files removed so far stay removed; a retry deletes the rest.
+    return applicationErrorResponse(error);
+  }
+  if (files.length) await audit(context.user, "home_banner.removed", "");
   return Response.json({ ok: true });
 }

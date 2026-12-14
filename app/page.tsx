@@ -32,7 +32,8 @@ import { getHomeContentAdminData } from "@/modules/admin/queries";
 import { getDashboardData } from "@/modules/dashboard/queries";
 import {
   canManageHomeBanner,
-  getHomeBannerFileIds,
+  getHomeBannerFiles,
+  shownHomeBanner,
 } from "@/modules/dashboard/banner";
 import { getDateContext } from "@/modules/shared/date";
 import { formatCount } from "@/lib/i18n";
@@ -47,12 +48,12 @@ export default async function Home() {
   const user = await getCurrentUser();
   const access = await getAccessPolicy(user);
   const date = getDateContext();
-  const [stats, homeContent, bannerFileIds] = await Promise.all([
+  const [stats, homeContent, bannerFiles] = await Promise.all([
     getDashboardData(user, date),
     canManageAnnouncements(user, access).then((allowed) =>
       allowed ? getHomeContentAdminData(access.manageSettings) : null,
     ),
-    getHomeBannerFileIds(),
+    getHomeBannerFiles(),
   ]);
   // Events and links stay with admin settings; an announcement grant alone
   // receives neither, and only the announcements its holder created.
@@ -85,7 +86,7 @@ export default async function Home() {
     <>
       <AnnouncementPopup announcement={stats.popupAnnouncement} />
       <HomeBanner
-        fileId={bannerFileIds[0] ?? null}
+        fileId={shownHomeBanner(bannerFiles)?.id ?? null}
         canManage={canManageHomeBanner(user)}
       />
       <section className="hero-row home-hero-v2 flex-wrap">

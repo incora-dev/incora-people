@@ -1,4 +1,4 @@
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { z } from "zod";
 import { getDb } from "@/db";
 import { announcements, auditEvents } from "@/db/schema";
@@ -35,7 +35,8 @@ export async function PATCH(
   const [announcement] = await db
     .update(announcements)
     .set({ pinned: parsed.data.pinned })
-    .where(eq(announcements.id, id))
+    // Archived announcements stay as they are and read as not found.
+    .where(and(eq(announcements.id, id), eq(announcements.active, true)))
     .returning({ id: announcements.id, pinned: announcements.pinned });
   if (!announcement) {
     return Response.json({ error: "Announcement not found." }, { status: 404 });

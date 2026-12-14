@@ -38,6 +38,7 @@ export function HomeContentSettings({
   editId,
   onMessage,
   onSaved,
+  onCancel,
 }: {
   events: CompanyEventDto[];
   announcements: AnnouncementDto[];
@@ -50,6 +51,8 @@ export function HomeContentSettings({
   editId?: number;
   onMessage: (message: string) => void;
   onSaved?: () => void;
+  /** Closes the dialog when an edit opened by editId is cancelled. */
+  onCancel?: () => void;
 }) {
   const { t } = useI18n();
   const router = useRouter();
@@ -538,7 +541,11 @@ export function HomeContentSettings({
                 <Button
                   variant="ghost"
                   type="button"
-                  onClick={() => setEditingAnnouncement(null)}
+                  onClick={() =>
+                    editId && onCancel
+                      ? onCancel()
+                      : setEditingAnnouncement(null)
+                  }
                 >
                   {t("Cancel")}
                 </Button>

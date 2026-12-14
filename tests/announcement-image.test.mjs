@@ -10,14 +10,20 @@ test("an original image fits whole under the chosen height", () => {
   );
 });
 
-test("a fixed proportion crops the image to it at the chosen height", () => {
+test("a fixed proportion keeps its shape under the chosen height", () => {
   const style = announcementImageStyle({
     imageAspect: "16:9",
     imageHeight: 240,
   });
   assert.equal(style.aspectRatio, "16 / 9");
-  assert.equal(style.height, 240);
+  // Narrow cards shrink the width, and the height follows the proportion.
+  assert.equal(style.width, "min(100%, 427px)");
+  assert.equal(style.height, undefined);
   assert.equal(style.objectFit, "cover");
+  assert.equal(
+    announcementImageStyle({ imageAspect: "4:3", imageHeight: 300 }).width,
+    "min(100%, 400px)",
+  );
 });
 
 test("announcement form accepts the image size and rejects bad values", () => {

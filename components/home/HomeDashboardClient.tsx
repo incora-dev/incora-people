@@ -156,6 +156,7 @@ function HomeContentDialog({
           editId={editId}
           onMessage={setMessage}
           onSaved={onClose}
+          onCancel={onClose}
         />
       </section>
     </DialogBackdrop>

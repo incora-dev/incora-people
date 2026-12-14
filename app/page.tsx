@@ -97,7 +97,7 @@ export default async function Home() {
         fileId={shownHomeBanner(bannerFiles)?.id ?? null}
         canManage={canManageHomeBanner(user)}
       />
-      <section className="hero-row home-hero-v2 flex-wrap">
+      <section className="hero-row home-hero-v2 flex-wrap gap-y-3!">
         <div>
           <div className="flex items-center gap-4">
             {employee && (
@@ -224,10 +224,10 @@ export default async function Home() {
                     )}
                     <div className="min-w-0 flex-1">
                       {hasAuthor && (
-                        <p className="m-0 font-medium">
+                        <span className="block font-medium">
                           {announcement.authorFirstName}{" "}
                           {announcement.authorLastName}
-                        </p>
+                        </span>
                       )}
                       <div className="announcement-card-meta">
                         {announcement.authorJobTitle && (

@@ -8,6 +8,7 @@ import {
   BookOpen,
   CalendarDays,
   Clock3,
+  Inbox,
   LayoutDashboard,
   ListTodo,
   Map,
@@ -56,6 +57,7 @@ type MobileSession = {
 
 const mobileNavigation = [
   { href: "/", label: "Home", icon: LayoutDashboard },
+  { href: "/notifications", label: "Notifications", icon: Inbox },
   { href: "/employees", label: "People", icon: Users },
   { href: "/leave", label: "Leave", icon: Umbrella },
   { href: "/calendar", label: "Calendar", icon: CalendarDays },

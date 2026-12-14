@@ -1,5 +1,8 @@
 import { getApiClientUser } from "@/lib/auth";
-import { getDashboardData } from "@/modules/dashboard/queries";
+import {
+  getClientHomeWork,
+  getDashboardData,
+} from "@/modules/dashboard/queries";
 
 export async function GET(request: Request) {
   const clientUser = await getApiClientUser(request);
@@ -9,5 +12,9 @@ export async function GET(request: Request) {
       { status: 401 },
     );
   }
-  return Response.json(await getDashboardData(clientUser.user));
+  const [home, work] = await Promise.all([
+    getDashboardData(clientUser.user),
+    getClientHomeWork(clientUser.user),
+  ]);
+  return Response.json({ ...home, ...work });
 }

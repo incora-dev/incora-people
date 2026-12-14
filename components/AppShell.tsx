@@ -11,6 +11,7 @@ import {
   CalendarDays,
   ChevronDown,
   Clock3,
+  Inbox,
   LayoutDashboard,
   ListTodo,
   MessagesSquare,
@@ -387,6 +388,12 @@ export function AppShell({
             href="/"
             label={t("Home")}
             icon={LayoutDashboard}
+            pathname={pathname}
+          />
+          <NavLink
+            href="/notifications"
+            label={t("Notifications")}
+            icon={Inbox}
             pathname={pathname}
           />
           {!session?.access.managePeople ? (

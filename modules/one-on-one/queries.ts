@@ -32,7 +32,7 @@ type PersonRow = {
   probationEnd: string | null;
 };
 
-function dueDateForPlan(
+export function dueDateForPlan(
   plan: typeof oneOnOnePlans.$inferSelect,
   meetings: (typeof oneOnOneMeetings.$inferSelect)[],
 ) {

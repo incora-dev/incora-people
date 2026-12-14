@@ -172,6 +172,12 @@ const uk = {
   "Request time off": "Запит на отримання вихідного",
   "Create a quick poll": "Створити швидке опитування",
   "Create announcement": "Створити оголошення",
+  "Upload banner": "Завантажити банер",
+  "Replace banner": "Замінити банер",
+  "Remove banner": "Видалити банер",
+  "Could not update the banner.": "Не вдалося оновити банер.",
+  "Super Admin or HR Admin access required.":
+    "Потрібні права Super Admin або HR Admin.",
   "Open directory": "Перейти до довідника",
   "People overview": "Огляд команди",
   "Active people": "Активні працівники",

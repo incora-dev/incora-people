@@ -72,6 +72,8 @@ export async function getAuthorizedStoredFile(id: string, user: CurrentUser) {
       : null;
   }
   if (record.kind === "compensation_attachment") return null;
+  // The home banner is company branding every signed-in person sees.
+  if (record.kind === "home_banner") return record;
   if (record.kind === "announcement_image") {
     if (
       record.relatedEntityType !== "announcement" ||

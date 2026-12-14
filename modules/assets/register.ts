@@ -8,6 +8,21 @@ import { getDateContext } from "@/modules/shared/date";
 
 export type AssetAttribute = { label: string; value: string };
 
+/** One holder period of an asset, planned, current or past. */
+export type AssetAssignmentRecord = {
+  id: number;
+  status: "scheduled" | "active" | "completed" | "cancelled";
+  startsOn: string;
+  endsOn: string | null;
+  employeeId: number;
+  employee: {
+    firstName: string;
+    lastName: string;
+    jobTitle: string;
+    photoFileId: string | null;
+  };
+};
+
 export type AssetRegisterItem = {
   id: number;
   name: string;
@@ -33,6 +48,8 @@ export type AssetRegisterItem = {
     assignedSince: string | null;
     cycle: ReturnType<typeof assetEmploymentCycle>;
   } | null;
+  /** Holder history, newest first; only for inventory managers. */
+  assignments: AssetAssignmentRecord[];
 };
 
 export function parseAssetAttributes(json: string): AssetAttribute[] {
@@ -146,6 +163,7 @@ export async function getAssetRegister(
       attributes: parseAssetAttributes(row.attributesJson),
       assignmentTracked: true,
       assignee,
+      assignments: [],
     };
   });
 }

@@ -6,7 +6,11 @@ import {
 } from "@/lib/auth";
 import { getOfficeInventory } from "@/modules/inventory/queries";
 import { canManageInventory } from "@/modules/inventory/domain";
-import { inventoryAssignmentStatements } from "@/modules/inventory/assignment";
+import {
+  cancelScheduledAssignmentSql,
+  inventoryAssignmentStatements,
+  scheduledAssignmentStatement,
+} from "@/modules/inventory/assignment";
 import { getDateContext } from "@/modules/shared/date";
 import {
   inventoryCommandSchema,
@@ -30,13 +34,25 @@ async function first<T extends ResultRow>(sql: string, ...values: unknown[]) {
  */
 async function validateItemHolder(command: InventoryCommand) {
   if (command.action === "item.assign") {
-    if (command.assignedSince > getDateContext().today)
-      return "The assignment date cannot be in the future.";
+    const scheduled = command.assignedSince > getDateContext().today;
+    if (command.assignmentId && !scheduled)
+      return "A scheduled assignment must start after today.";
+    if (scheduled) {
+      const current = await first<{ assignedEmployeeId: number | null }>(
+        "SELECT assigned_employee_id AS assignedEmployeeId FROM inventory_items WHERE id = ?",
+        command.itemId,
+      );
+      if (current?.assignedEmployeeId === command.assignedEmployeeId)
+        return "This employee already holds the asset.";
+    }
     return isCurrentEmployee(command.assignedEmployeeId);
   }
   if (command.action !== "item.save") return null;
   const employeeId = command.assetDetails?.assignedEmployeeId;
   if (!employeeId) return null;
+  // Only item.assign schedules; here the holder changes at once.
+  if ((command.assetDetails?.assignedSince ?? "") > getDateContext().today)
+    return "The issue date cannot be in the future.";
   if (command.id) {
     const current = await first<{ assignedEmployeeId: number | null }>(
       "SELECT assigned_employee_id AS assignedEmployeeId FROM inventory_items WHERE id = ?",
@@ -521,6 +537,29 @@ async function executeCommand(command: InventoryCommand, actor: string) {
       return;
     }
     case "item.assign": {
+      if (command.assignedSince > getDateContext().today) {
+        const plan = scheduledAssignmentStatement(command, actor, now);
+        let changes = 0;
+        try {
+          ({
+            meta: { changes },
+          } = await db
+            .prepare(plan.sql)
+            .bind(...plan.values)
+            .run());
+        } catch (error) {
+          if (/unique constraint failed/i.test(String(error)))
+            throw new Error(
+              "A scheduled assignment already exists for this asset.",
+            );
+          throw error;
+        }
+        if (!changes)
+          throw new Error(
+            "Inventory item is missing, inactive or cannot be assigned.",
+          );
+        return;
+      }
       const [update, event] = inventoryAssignmentStatements(
         command,
         actor,
@@ -534,6 +573,15 @@ async function executeCommand(command: InventoryCommand, actor: string) {
         throw new Error(
           "Inventory item is missing, inactive or cannot be assigned.",
         );
+      return;
+    }
+    case "item.assignment.cancel": {
+      const result = await db
+        .prepare(cancelScheduledAssignmentSql)
+        .bind(now, command.assignmentId, command.itemId)
+        .run();
+      if (!result.meta.changes)
+        throw new Error("The scheduled assignment is missing.");
       return;
     }
     case "stock.minimum": {

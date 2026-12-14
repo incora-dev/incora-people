@@ -8915,7 +8915,7 @@ body {
 .asset-dialog-body {
   display: grid;
   min-height: 0;
-  grid-template-columns: minmax(0, 1fr) 280px;
+  grid-template-columns: minmax(0, 1fr) 380px;
 }
 .asset-dialog-main {
   padding: 16px 20px 24px;

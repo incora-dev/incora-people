@@ -2,15 +2,18 @@
 
 import { useState, useTransition, type FormEvent } from "react";
 import {
+  CalendarClock,
   Coffee,
   Download,
   Laptop,
   Microwave,
   Monitor,
   MonitorSmartphone,
+  Pencil,
   PlugZap,
   Plus,
   Smartphone,
+  Trash2,
   UserPlus,
   X,
   type LucideIcon,
@@ -24,10 +27,13 @@ import {
   type EmployeeSelectOption,
 } from "@/components/ui/SearchableSelect";
 import { Button } from "@/components/ui/Button";
+import { ActionMenu } from "@/components/ui/ActionMenu";
 import { Avatar } from "@/components/ui/Avatar";
+import { Chip } from "@/components/ui/Chip";
 import { Field } from "@/components/ui/Field";
 import { FormError } from "@/components/ui/FormError";
 import { csvCell } from "@/lib/csv";
+import type { AssetAssignmentRecord } from "@/modules/assets/register";
 import { getDateContext } from "@/modules/shared/date";
 
 export type AssetDetails = {
@@ -56,6 +62,18 @@ export type AssetDetails = {
     /** ISO date the asset was handed over. */
     assignedSince: string | null;
   } | null;
+  /** Holder history, newest first; empty for people who cannot manage it. */
+  assignments: AssetAssignmentRecord[];
+};
+
+const assignmentStatus: Record<
+  AssetAssignmentRecord["status"],
+  { label: string; tone?: "success" | "warning" }
+> = {
+  scheduled: { label: "Assignment scheduled", tone: "warning" },
+  active: { label: "Assigned", tone: "success" },
+  completed: { label: "Assignment completed" },
+  cancelled: { label: "Assignment cancelled" },
 };
 
 const categoryIcons: Record<string, LucideIcon> = {
@@ -80,6 +98,12 @@ function formatShortDate(value: string) {
   return `${day}.${month}.${year}`;
 }
 
+function assignmentPhoto(item: AssetAssignmentRecord) {
+  return item.employee.photoFileId
+    ? `/api/files/${item.employee.photoFileId}`
+    : null;
+}
+
 /** Lets inventory managers hand the asset over to a current employee. */
 export type AssetAssignment = {
   people: EmployeeSelectOption[];
@@ -97,6 +121,10 @@ export function AssetDetailsDialog({
 }) {
   const { locale, t } = useI18n();
   const [assigning, setAssigning] = useState(false);
+  /** The planned handover being edited in the assign form. */
+  const [editingPlan, setEditingPlan] = useState<AssetAssignmentRecord | null>(
+    null,
+  );
   const [submitting, setSubmitting] = useState(false);
   const [refreshing, startRefresh] = useTransition();
   const saving = submitting || refreshing;
@@ -106,9 +134,11 @@ export function AssetDetailsDialog({
   const people = (assign?.people ?? []).filter(
     (person) => person.id !== asset.assignee?.id,
   );
+  const plan = asset.assignments.find((item) => item.status === "scheduled");
 
-  function startAssigning() {
+  function startAssigning(edit: AssetAssignmentRecord | null = null) {
     setError("");
+    setEditingPlan(edit);
     setAssigning(true);
   }
 
@@ -120,20 +150,25 @@ export function AssetDetailsDialog({
     if (!employeeId) return setError(t("Select employee"));
     if (!assignedSince)
       return setError(t("Enter a valid date in DD.MM.YYYY format."));
-    if (assignedSince > today)
-      return setError(t("The assignment date cannot be in the future."));
+    if (editingPlan && assignedSince <= today)
+      return setError(t("A scheduled assignment must start after today."));
+    await send({
+      action: "item.assign",
+      itemId: asset.id,
+      assignedEmployeeId: employeeId,
+      assignedSince,
+      ...(editingPlan && { assignmentId: editingPlan.id }),
+    });
+  }
+
+  async function send(command: Record<string, unknown>) {
     setSubmitting(true);
     setError("");
     try {
       const response = await fetch("/api/inventory", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({
-          action: "item.assign",
-          itemId: asset.id,
-          assignedEmployeeId: employeeId,
-          assignedSince,
-        }),
+        body: JSON.stringify(command),
       });
       // A proxy or worker error page is not JSON; fall back to a generic
       // message rather than showing a parser error.
@@ -152,6 +187,7 @@ export function AssetDetailsDialog({
       // never shows again and the button stays busy until the update lands.
       startRefresh(() => {
         setAssigning(false);
+        setEditingPlan(null);
         assign?.onAssigned();
       });
     } catch {
@@ -267,15 +303,15 @@ export function AssetDetailsDialog({
               type="button"
               variant="primary"
               className="asset-dialog-assign"
-              onClick={startAssigning}
+              onClick={() => startAssigning()}
             >
               <Plus size={16} /> {t("Assign")}
             </Button>
           )}
         </header>
 
-        <div className="asset-dialog-body">
-          <section className="asset-dialog-main">
+        <div className="asset-dialog-body grid-rows-[max-content] overflow-y-auto">
+          <section className="asset-dialog-main overflow-visible! min-[761px]:min-h-[425px]">
             <h3>{t("Details")}</h3>
             <dl className="asset-dialog-details">
               {details
@@ -316,6 +352,7 @@ export function AssetDetailsDialog({
                   <SearchableSelect
                     name="employeeId"
                     options={employeeSelectOptions(people)}
+                    defaultValue={editingPlan?.employeeId}
                     required
                     placeholder={t("Select employee")}
                     searchPlaceholder={t("Search employees")}
@@ -325,10 +362,21 @@ export function AssetDetailsDialog({
                 <DateField
                   name="assignedSince"
                   label={t("Assigned since")}
-                  value={today}
-                  max={today}
+                  value={editingPlan?.startsOn ?? today}
                   required
                 />
+                {plan && !editingPlan && (
+                  <p className="m-0 rounded-md bg-incora-yellow-light p-2">
+                    {t(
+                      "{name} is scheduled to receive this asset on {date}. That plan stays unless you cancel it.",
+                    )
+                      .replace(
+                        "{name}",
+                        `${plan.employee.firstName} ${plan.employee.lastName}`,
+                      )
+                      .replace("{date}", formatShortDate(plan.startsOn))}
+                  </p>
+                )}
                 {error && <FormError>{error}</FormError>}
                 <div className="asset-dialog-assign-actions">
                   <Button
@@ -336,7 +384,10 @@ export function AssetDetailsDialog({
                     variant="ghost"
                     disabled={saving}
                     aria-busy="false"
-                    onClick={() => setAssigning(false)}
+                    onClick={() => {
+                      setAssigning(false);
+                      setEditingPlan(null);
+                    }}
                   >
                     {t("Cancel")}
                   </Button>
@@ -397,7 +448,7 @@ export function AssetDetailsDialog({
                         type="button"
                         variant="ghost"
                         className="asset-dialog-assign-inline"
-                        onClick={startAssigning}
+                        onClick={() => startAssigning()}
                       >
                         <Plus size={16} /> {t("Assign")}
                       </Button>
@@ -406,7 +457,104 @@ export function AssetDetailsDialog({
                 }
               </div>
             )}
+            {plan && !assigning && (
+              <>
+                <h3 className="mt-4! flex items-center gap-2">
+                  <CalendarClock size={14} /> {t("Scheduled assignment")}
+                </h3>
+                <div className="asset-dialog-assignee bg-incora-yellow-light">
+                  <Avatar
+                    firstName={plan.employee.firstName}
+                    lastName={plan.employee.lastName}
+                    src={assignmentPhoto(plan)}
+                  />
+                  <div className="min-w-0 flex-1">
+                    <strong>
+                      {plan.employee.firstName} {plan.employee.lastName}
+                    </strong>
+                    {plan.employee.jobTitle && (
+                      <span>{plan.employee.jobTitle}</span>
+                    )}
+                    <small>
+                      {t("Since")} {formatShortDate(plan.startsOn)}
+                    </small>
+                    <Chip tone="warning" className="justify-self-start">
+                      {t("Assignment scheduled")}
+                    </Chip>
+                  </div>
+                  {canAssign && (
+                    <div className="-mt-2 [&_.icon-button]:border-0! [&_.icon-button]:bg-transparent!">
+                      <ActionMenu
+                        actions={[
+                          {
+                            icon: Pencil,
+                            label: t("Edit"),
+                            disabled: saving,
+                            onClick: () => startAssigning(plan),
+                          },
+                          {
+                            icon: Trash2,
+                            label: t("Cancel assignment"),
+                            danger: true,
+                            disabled: saving,
+                            confirmText: t(
+                              "The asset stays with its current holder.",
+                            ),
+                            onClick: () =>
+                              void send({
+                                action: "item.assignment.cancel",
+                                itemId: asset.id,
+                                assignmentId: plan.id,
+                              }),
+                          },
+                        ]}
+                      />
+                    </div>
+                  )}
+                </div>
+                {error && !assigning && <FormError>{error}</FormError>}
+              </>
+            )}
           </aside>
+          {asset.assignments.length > 0 && (
+            <section className="col-span-full border-t border-neutral-bg px-5 pt-4 pb-6">
+              <h3>{t("Assignment history")}</h3>
+              <ol className="m-0 grid max-h-80 list-none gap-2 overflow-y-auto p-0">
+                {asset.assignments.map((item) => (
+                  <li
+                    key={item.id}
+                    className={`flex items-center gap-3 rounded-md p-2 ${item.status === "scheduled" ? "bg-incora-yellow-light" : "border border-neutral-bg"}`}
+                  >
+                    <Avatar
+                      size="sm"
+                      firstName={item.employee.firstName}
+                      lastName={item.employee.lastName}
+                      src={assignmentPhoto(item)}
+                    />
+                    <div className="grid min-w-0 flex-1 gap-0.5">
+                      <strong className="font-medium">
+                        {item.employee.firstName} {item.employee.lastName}
+                      </strong>
+                      {item.employee.jobTitle && (
+                        <span className="text-muted">
+                          {item.employee.jobTitle}
+                        </span>
+                      )}
+                    </div>
+                    <span className="text-muted whitespace-nowrap">
+                      {formatShortDate(item.startsOn)}
+                      {item.status !== "scheduled" &&
+                        item.status !== "cancelled" &&
+                        ` — ${item.endsOn ? formatShortDate(item.endsOn) : t("present")}`}
+                    </span>
+                    <Chip tone={assignmentStatus[item.status].tone}>
+                      {t(assignmentStatus[item.status].label)}
+                    </Chip>
+                  </li>
+                ))}
+              </ol>
+            </section>
+          )}
         </div>
       </div>
     </DialogBackdrop>

@@ -86,12 +86,23 @@ const item = z.object({
   assetDetails: inventoryAssetDetailsSchema.optional(),
 });
 
-/** Hands an active inventory item over to a current employee. */
+/**
+ * Hands an active inventory item over to a current employee; a future date
+ * plans the handover. With assignmentId it changes that planned handover.
+ */
 const assign = z.object({
   action: z.literal("item.assign"),
   itemId: positiveId,
   assignedEmployeeId: positiveId,
   assignedSince: isoDate,
+  assignmentId: positiveId.optional(),
+});
+
+/** Withdraws a planned handover. */
+const cancelAssignment = z.object({
+  action: z.literal("item.assignment.cancel"),
+  itemId: positiveId,
+  assignmentId: positiveId,
 });
 
 const minimum = z.object({
@@ -252,6 +263,7 @@ export const inventoryCommandSchema = z.discriminatedUnion("action", [
   location,
   item,
   assign,
+  cancelAssignment,
   minimum,
   movement,
   countCreate,

@@ -863,6 +863,39 @@ export const inventoryItems = sqliteTable(
   ],
 );
 
+/** Holder history of inventory items; see 0084_inventory_item_assignments. */
+export const inventoryItemAssignments = sqliteTable(
+  "inventory_item_assignments",
+  {
+    id: integer("id").primaryKey({ autoIncrement: true }),
+    itemId: integer("item_id")
+      .notNull()
+      .references(() => inventoryItems.id),
+    employeeId: integer("employee_id")
+      .notNull()
+      .references(() => employees.id),
+    startsOn: text("starts_on").notNull(),
+    endsOn: text("ends_on"),
+    status: text("status", {
+      enum: ["scheduled", "active", "completed", "cancelled"],
+    }).notNull(),
+    createdByEmail: text("created_by_email").notNull(),
+    createdAt: text("created_at")
+      .notNull()
+      .default(sql`CURRENT_TIMESTAMP`),
+    updatedAt: text("updated_at")
+      .notNull()
+      .default(sql`CURRENT_TIMESTAMP`),
+  },
+  (table) => [
+    index("inventory_item_assignments_item_idx").on(
+      table.itemId,
+      table.startsOn,
+    ),
+    index("inventory_item_assignments_employee_idx").on(table.employeeId),
+  ],
+);
+
 export const inventoryItemStocks = sqliteTable(
   "inventory_item_stocks",
   {

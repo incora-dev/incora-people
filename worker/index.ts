@@ -14,6 +14,8 @@ import {
   emailOutboxConfig,
   processEmailOutbox,
 } from "../modules/notifications/email-outbox.ts";
+import { dueAssignmentStatements } from "../modules/inventory/assignment.ts";
+import { getDateContext } from "../modules/shared/date.ts";
 
 interface Env {
   ASSETS: Fetcher;
@@ -278,6 +280,7 @@ const worker = {
     ctx.waitUntil(cleanupExpiredAuthArtifacts(env));
     ctx.waitUntil(processNotificationOutbox(env));
     ctx.waitUntil(processEmailOutbox(env.DB, emailOutboxConfig(env)));
+    ctx.waitUntil(activateScheduledAssetAssignments(env));
     if (!env.ANNOUNCEMENT_CRON_SECRET) return;
     const publicOrigin =
       env.PUBLIC_APP_URL?.replace(/\/$/, "") ||
@@ -304,6 +307,23 @@ const worker = {
     );
   },
 };
+
+/** Hands over assets whose planned assignment date has come (Kyiv date). */
+async function activateScheduledAssetAssignments(env: Env) {
+  try {
+    await env.DB.batch(
+      dueAssignmentStatements(
+        getDateContext().today,
+        new Date().toISOString(),
+      ).map(({ sql, values }) => env.DB.prepare(sql).bind(...values)),
+    );
+  } catch {
+    // Retried by the next cron run; must not interrupt other scheduled work.
+    console.warn(
+      JSON.stringify({ event: "asset_assignment_activation_failed" }),
+    );
+  }
+}
 
 async function cleanupExpiredAuthArtifacts(env: Env) {
   const now = new Date().toISOString();

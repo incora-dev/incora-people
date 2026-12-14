@@ -1,7 +1,8 @@
 import { asc, eq, inArray, or } from "drizzle-orm";
-import { getDb } from "@/db";
+import { getD1, getDb } from "@/db";
 import { assetEvents, companyAssets, employees } from "@/db/schema";
 import type { AccessPolicy, CurrentUser } from "@/lib/auth";
+import { INVENTORY_ASSET_GROUPS } from "@/modules/assets/inventory-assets";
 
 export async function getAssetsWorkspaceData(
   user: CurrentUser,
@@ -76,6 +77,7 @@ export async function getAssetsWorkspaceData(
 export async function getEmployeeAssets(
   employeeId: number,
   includePrivateDetails: boolean,
+  includeInventorySerials: boolean,
 ) {
   const db = getDb();
   const assets = await db
@@ -104,11 +106,42 @@ export async function getEmployeeAssets(
         .where(inArray(assetEvents.assetId, ids))
         .orderBy(asc(assetEvents.assetId), asc(assetEvents.createdAt))
     : [];
-  return assets.map((asset) => ({
-    ...asset,
-    serialNumber: includePrivateDetails ? asset.serialNumber : "",
-    note: includePrivateDetails ? asset.note : "",
-    latestEvent:
-      events.filter((event) => event.assetId === asset.id).at(-1) ?? null,
-  }));
+  // Office inventory items the employee holds, as listed on /assets.
+  const groups = Object.keys(INVENTORY_ASSET_GROUPS);
+  const inventory = await getD1()
+    .prepare(
+      `SELECT item.id, item.name, item.sku AS assetTag, grp.name AS groupName,
+        item.serial_number AS serialNumber, item.updated_at AS updatedAt
+      FROM inventory_items item
+      JOIN inventory_groups grp ON grp.id = item.group_id
+      WHERE item.active = 1 AND item.assigned_employee_id = ?
+        AND grp.name IN (${groups.map(() => "?").join(", ")})
+      ORDER BY item.name`,
+    )
+    .bind(employeeId, ...groups)
+    .all<{
+      id: number;
+      name: string;
+      assetTag: string;
+      groupName: keyof typeof INVENTORY_ASSET_GROUPS;
+      serialNumber: string;
+      updatedAt: string;
+    }>();
+  return [
+    ...assets.map((asset) => ({
+      ...asset,
+      serialNumber: includePrivateDetails ? asset.serialNumber : "",
+      note: includePrivateDetails ? asset.note : "",
+      latestEvent:
+        events.filter((event) => event.assetId === asset.id).at(-1) ?? null,
+    })),
+    ...(inventory.results ?? []).map(({ groupName, ...item }) => ({
+      ...item,
+      category: INVENTORY_ASSET_GROUPS[groupName],
+      status: "assigned",
+      serialNumber: includeInventorySerials ? item.serialNumber : "",
+      note: "",
+      latestEvent: null,
+    })),
+  ];
 }

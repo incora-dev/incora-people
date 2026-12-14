@@ -35,48 +35,6 @@ export async function getDashboardData(
 ) {
   const db = getDb();
 
-  const [pendingLeave, pendingExpenses] =
-    user.role === "employee"
-      ? [[{ value: 0 }], [{ value: 0 }]]
-      : await Promise.all([
-          hasOrganizationScope(user)
-            ? db
-                .select({ value: sql<number>`count(*)` })
-                .from(leaveRequests)
-                .where(eq(leaveRequests.status, "pending"))
-            : db
-                .select({ value: sql<number>`count(*)` })
-                .from(leaveRequests)
-                .innerJoin(
-                  employees,
-                  eq(leaveRequests.employeeId, employees.id),
-                )
-                .where(
-                  and(
-                    eq(leaveRequests.status, "pending"),
-                    eq(employees.managerId, user.employeeId ?? -1),
-                  ),
-                ),
-          hasOrganizationScope(user)
-            ? db
-                .select({ value: sql<number>`count(*)` })
-                .from(reimbursementRequests)
-                .where(eq(reimbursementRequests.status, "pending"))
-            : db
-                .select({ value: sql<number>`count(*)` })
-                .from(reimbursementRequests)
-                .innerJoin(
-                  employees,
-                  eq(reimbursementRequests.employeeId, employees.id),
-                )
-                .where(
-                  and(
-                    eq(reimbursementRequests.status, "pending"),
-                    eq(employees.managerId, user.employeeId ?? -1),
-                  ),
-                ),
-        ]);
-
   const [vacationBalance] = await db
     .select({
       allowance: leaveBalances.allowance,
@@ -142,19 +100,8 @@ export async function getDashboardData(
     );
 
   const now = new Date().toISOString();
-  const [personalTasks, plannedEvents, homeAnnouncements, links, dismissed] =
+  const [plannedEvents, homeAnnouncements, links, dismissed] =
     await Promise.all([
-      db
-        .select()
-        .from(peopleTasks)
-        .where(
-          and(
-            eq(peopleTasks.assigneeEmployeeId, user.employeeId ?? -1),
-            ne(peopleTasks.status, "done"),
-          ),
-        )
-        .orderBy(asc(peopleTasks.dueDate), desc(peopleTasks.createdAt))
-        .limit(4),
       db
         .select()
         .from(companyEvents)
@@ -212,20 +159,83 @@ export async function getDashboardData(
 
   return {
     person: person ?? null,
-    pendingApprovals:
-      Number(pendingLeave[0]?.value ?? 0) +
-      Number(pendingExpenses[0]?.value ?? 0),
     vacationAvailable:
       (vacationBalance?.allowance ?? 0) +
       (vacationBalance?.adjustment ?? 0) -
       (vacationBalance?.used ?? 0),
     anniversaries: upcomingAnniversaries(anniversaryPeople, date.today),
     whoIsOut,
-    personalTasks,
     plannedEvents,
     announcements: safeAnnouncements,
     popupAnnouncement: popupAnnouncement ?? null,
     companyLinks: links,
+  };
+}
+
+/**
+ * Approval count and open tasks for client apps' home (/api/v1/home). The web
+ * home lists these in "Needs your action" instead.
+ */
+export async function getClientHomeWork(user: CurrentUser) {
+  const db = getDb();
+  const [pendingLeave, pendingExpenses] =
+    user.role === "employee"
+      ? [[{ value: 0 }], [{ value: 0 }]]
+      : await Promise.all([
+          hasOrganizationScope(user)
+            ? db
+                .select({ value: sql<number>`count(*)` })
+                .from(leaveRequests)
+                .where(eq(leaveRequests.status, "pending"))
+            : db
+                .select({ value: sql<number>`count(*)` })
+                .from(leaveRequests)
+                .innerJoin(
+                  employees,
+                  eq(leaveRequests.employeeId, employees.id),
+                )
+                .where(
+                  and(
+                    eq(leaveRequests.status, "pending"),
+                    eq(employees.managerId, user.employeeId ?? -1),
+                  ),
+                ),
+          hasOrganizationScope(user)
+            ? db
+                .select({ value: sql<number>`count(*)` })
+                .from(reimbursementRequests)
+                .where(eq(reimbursementRequests.status, "pending"))
+            : db
+                .select({ value: sql<number>`count(*)` })
+                .from(reimbursementRequests)
+                .innerJoin(
+                  employees,
+                  eq(reimbursementRequests.employeeId, employees.id),
+                )
+                .where(
+                  and(
+                    eq(reimbursementRequests.status, "pending"),
+                    eq(employees.managerId, user.employeeId ?? -1),
+                  ),
+                ),
+        ]);
+
+  const personalTasks = await db
+    .select()
+    .from(peopleTasks)
+    .where(
+      and(
+        eq(peopleTasks.assigneeEmployeeId, user.employeeId ?? -1),
+        ne(peopleTasks.status, "done"),
+      ),
+    )
+    .orderBy(asc(peopleTasks.dueDate), desc(peopleTasks.createdAt))
+    .limit(4);
+  return {
+    pendingApprovals:
+      Number(pendingLeave[0]?.value ?? 0) +
+      Number(pendingExpenses[0]?.value ?? 0),
+    personalTasks,
   };
 }
 

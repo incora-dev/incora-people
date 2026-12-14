@@ -21,6 +21,7 @@ import {
   DialogActions,
   DialogBackdrop,
   DialogHeader,
+  DialogBody,
 } from "@/components/ui/Dialog";
 import { DateField } from "@/components/ui/DateField";
 import { Button } from "@/components/ui/Button";
@@ -376,31 +377,34 @@ export function ExpenseWorkspace({
               onClose={() => setQuarterlyOpen(false)}
               description={year}
             />
-            <div className="reimbursement-quarter-grid">
-              {liveQuarterlyStats.map((quarter) => (
-                <article key={quarter.quarter}>
-                  <span>Q{quarter.quarter}</span>
-                  <strong>{money(quarter.totalCents, currency)}</strong>
-                  <small>
-                    {formatCount(
-                      locale,
-                      quarter.requestCount,
-                      { one: "запит", few: "запити", many: "запитів" },
-                      { one: "request", many: "requests" },
-                    )}
-                  </small>
-                  <details>
-                    <summary>{t("View employees")}</summary>
-                    {quarter.rows.map((row) => (
-                      <p key={row.id}>
-                        {row.employeeFirstName} {row.employeeLastName} ·{" "}
-                        {money(row.amountCents, row.currency)} · {t(row.status)}
-                      </p>
-                    ))}
-                  </details>
-                </article>
-              ))}
-            </div>
+            <DialogBody>
+              <div className="reimbursement-quarter-grid">
+                {liveQuarterlyStats.map((quarter) => (
+                  <article key={quarter.quarter}>
+                    <span>Q{quarter.quarter}</span>
+                    <strong>{money(quarter.totalCents, currency)}</strong>
+                    <small>
+                      {formatCount(
+                        locale,
+                        quarter.requestCount,
+                        { one: "запит", few: "запити", many: "запитів" },
+                        { one: "request", many: "requests" },
+                      )}
+                    </small>
+                    <details>
+                      <summary>{t("View employees")}</summary>
+                      {quarter.rows.map((row) => (
+                        <p key={row.id}>
+                          {row.employeeFirstName} {row.employeeLastName} ·{" "}
+                          {money(row.amountCents, row.currency)} ·{" "}
+                          {t(row.status)}
+                        </p>
+                      ))}
+                    </details>
+                  </article>
+                ))}
+              </div>
+            </DialogBody>
           </section>
         </DialogBackdrop>
       )}
@@ -557,54 +561,60 @@ function ExpenseDialog({
           title={t("New expense")}
           onClose={onClose}
         />
-        <form className="form-grid" onSubmit={submit}>
-          <Field label={t("Category")}>
-            <select name="category">
-              <option value="Sport">{t("Sport")}</option>
-              <option value="Health">{t("Health")}</option>
-              <option value="Education">{t("Education")}</option>
-              <option value="Other">{t("Other")}</option>
-            </select>
-          </Field>
-          <Field label={`${t("Amount")}, ${policy.currency}`}>
-            <input
-              name="amount"
-              type="number"
-              min="0.01"
-              max={policy.perRequestLimit / 100}
-              step="0.01"
-              required
-            />
-          </Field>
-          <div className="span-two">
-            <DateField name="expenseDate" label={t("Expense date")} required />
-          </div>
-          <Field label={t("Description")} className="span-two">
-            <textarea name="description" rows={3} required />
-          </Field>
-          <Field label={t("Receipt file")} className="span-two">
-            <input
-              name="receipt"
-              type="file"
-              accept=".pdf,.docx,.jpg,.jpeg,.png,.webp"
-              required={policy.requiresReceipt}
-            />
-            <small>
-              {t(
-                "PDF, DOCX, JPEG, PNG or WebP · maximum 10 MB. Stored privately.",
-              )}
-            </small>
-          </Field>
-          <p className="muted span-two">
-            {t("Policy")}: {money(policy.perRequestLimit, policy.currency)}{" "}
-            {t("per request")}, {policy.maxRequestsPerYear}{" "}
-            {t("requests per year")}.
-          </p>
-          {error && <FormError className="span-two">{error}</FormError>}
-          {busy && uploadNote && (
-            <p className="upload-progress-note span-two">{uploadNote}</p>
-          )}
-          <DialogActions className="span-two">
+        <form className="dialog-form" onSubmit={submit}>
+          <DialogBody className="form-grid">
+            <Field label={t("Category")}>
+              <select name="category">
+                <option value="Sport">{t("Sport")}</option>
+                <option value="Health">{t("Health")}</option>
+                <option value="Education">{t("Education")}</option>
+                <option value="Other">{t("Other")}</option>
+              </select>
+            </Field>
+            <Field label={`${t("Amount")}, ${policy.currency}`}>
+              <input
+                name="amount"
+                type="number"
+                min="0.01"
+                max={policy.perRequestLimit / 100}
+                step="0.01"
+                required
+              />
+            </Field>
+            <div className="span-two">
+              <DateField
+                name="expenseDate"
+                label={t("Expense date")}
+                required
+              />
+            </div>
+            <Field label={t("Description")} className="span-two">
+              <textarea name="description" rows={3} required />
+            </Field>
+            <Field label={t("Receipt file")} className="span-two">
+              <input
+                name="receipt"
+                type="file"
+                accept=".pdf,.docx,.jpg,.jpeg,.png,.webp"
+                required={policy.requiresReceipt}
+              />
+              <small>
+                {t(
+                  "PDF, DOCX, JPEG, PNG or WebP · maximum 10 MB. Stored privately.",
+                )}
+              </small>
+            </Field>
+            <p className="muted span-two">
+              {t("Policy")}: {money(policy.perRequestLimit, policy.currency)}{" "}
+              {t("per request")}, {policy.maxRequestsPerYear}{" "}
+              {t("requests per year")}.
+            </p>
+            {error && <FormError className="span-two">{error}</FormError>}
+            {busy && uploadNote && (
+              <p className="upload-progress-note span-two">{uploadNote}</p>
+            )}
+          </DialogBody>
+          <DialogActions>
             <Button type="button" variant="ghost" onClick={onClose}>
               {t("Cancel")}
             </Button>
@@ -643,24 +653,26 @@ function RejectReimbursementDialog({
           titleId="reject-reimbursement-title"
           onClose={onClose}
         />
-        <p>{employee}</p>
         <form
-          className="form-grid"
+          className="dialog-form"
           onSubmit={(event) => {
             event.preventDefault();
             onSubmit(note.trim());
           }}
         >
-          <Field label={t("Reason for rejection")} className="span-two">
-            <textarea
-              value={note}
-              onChange={(event) => setNote(event.target.value)}
-              maxLength={500}
-              rows={4}
-              required
-            />
-          </Field>
-          <DialogActions className="span-two">
+          <DialogBody className="form-grid">
+            <p className="span-two">{employee}</p>
+            <Field label={t("Reason for rejection")} className="span-two">
+              <textarea
+                value={note}
+                onChange={(event) => setNote(event.target.value)}
+                maxLength={500}
+                rows={4}
+                required
+              />
+            </Field>
+          </DialogBody>
+          <DialogActions>
             <Button type="button" variant="ghost" onClick={onClose}>
               {t("Cancel")}
             </Button>

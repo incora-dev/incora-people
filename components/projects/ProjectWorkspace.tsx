@@ -25,6 +25,7 @@ import {
   DialogActions,
   DialogBackdrop,
   DialogHeader,
+  DialogBody,
 } from "@/components/ui/Dialog";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { FormError } from "@/components/ui/FormError";
@@ -375,22 +376,26 @@ function AddPeopleDialog({
     <DialogBackdrop onClose={onClose}>
       <div className="dialog small-dialog" role="dialog" aria-modal="true">
         <DialogHeader title={t("Add employees to project")} onClose={onClose} />
-        <form className="form-grid" onSubmit={submit}>
-          <div className="span-two">
-            <SearchableSelect
-              multiOptions
-              name="employeeIds"
-              defaultValue={memberIds}
-              options={employeeSelectOptions(employees)}
-              label={t("Employees")}
-              placeholder={t("Select employees")}
-              searchPlaceholder={t("Search employees")}
-              emptyLabel={t("No employees found.")}
-              selectedLabel={(count) => `${t("Selected employees")}: ${count}`}
-            />
-          </div>
-          {error && <FormError className="span-two">{error}</FormError>}
-          <DialogActions className="span-two">
+        <form className="dialog-form" onSubmit={submit}>
+          <DialogBody className="form-grid">
+            <div className="span-two">
+              <SearchableSelect
+                multiOptions
+                name="employeeIds"
+                defaultValue={memberIds}
+                options={employeeSelectOptions(employees)}
+                label={t("Employees")}
+                placeholder={t("Select employees")}
+                searchPlaceholder={t("Search employees")}
+                emptyLabel={t("No employees found.")}
+                selectedLabel={(count) =>
+                  `${t("Selected employees")}: ${count}`
+                }
+              />
+            </div>
+            {error && <FormError className="span-two">{error}</FormError>}
+          </DialogBody>
+          <DialogActions>
             <Button type="button" variant="ghost" onClick={onClose}>
               {t("Cancel")}
             </Button>

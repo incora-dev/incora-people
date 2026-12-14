@@ -2,7 +2,12 @@
 import { FormEvent, useState } from "react";
 import { Download, FileText, Folder, Plus, Upload } from "lucide-react";
 import { useI18n } from "@/components/LocaleProvider";
-import { DialogActions, DialogBackdrop } from "@/components/ui/Dialog";
+import {
+  DialogActions,
+  DialogBackdrop,
+  DialogHeader,
+  DialogBody,
+} from "@/components/ui/Dialog";
 import { FilePreviewDialog } from "@/components/ui/FilePreviewDialog";
 import { Button } from "@/components/ui/Button";
 import { LinkButton } from "@/components/ui/LinkButton";
@@ -125,42 +130,46 @@ export function DocumentWorkspace({
       </section>
       {open && (
         <DialogBackdrop onClose={() => setOpen(null)}>
-          <form className="dialog compact-dialog form-grid" onSubmit={submit}>
-            <h2>{t(open === "folder" ? "New folder" : "Upload document")}</h2>
-            {open === "folder" ? (
-              <>
-                <Field label={t("Name")} className="span-two">
-                  <input name="name" autoFocus required />
-                </Field>
-                <Field label={t("Description")} className="span-two">
-                  <textarea name="description" rows={3} />
-                </Field>
-              </>
-            ) : (
-              <>
-                <Field label={t("Folder")}>
-                  <select name="folderId" required>
-                    {folders.map((folder) => (
-                      <option value={folder.id} key={folder.id}>
-                        {folder.name}
-                      </option>
-                    ))}
-                  </select>
-                </Field>
-                <Field label={t("Title")}>
-                  <input name="title" />
-                </Field>
-                <Field label={t("File")} className="span-two">
-                  <input
-                    name="file"
-                    type="file"
-                    accept=".pdf,.docx,.jpg,.jpeg,.png,.webp"
-                    required
-                  />
-                </Field>
-              </>
-            )}
-            {error && <FormError>{t(error)}</FormError>}
+          <form className="dialog compact-dialog" onSubmit={submit}>
+            <DialogHeader
+              title={t(open === "folder" ? "New folder" : "Upload document")}
+            />
+            <DialogBody className="form-grid">
+              {open === "folder" ? (
+                <>
+                  <Field label={t("Name")} className="span-two">
+                    <input name="name" autoFocus required />
+                  </Field>
+                  <Field label={t("Description")} className="span-two">
+                    <textarea name="description" rows={3} />
+                  </Field>
+                </>
+              ) : (
+                <>
+                  <Field label={t("Folder")}>
+                    <select name="folderId" required>
+                      {folders.map((folder) => (
+                        <option value={folder.id} key={folder.id}>
+                          {folder.name}
+                        </option>
+                      ))}
+                    </select>
+                  </Field>
+                  <Field label={t("Title")}>
+                    <input name="title" />
+                  </Field>
+                  <Field label={t("File")} className="span-two">
+                    <input
+                      name="file"
+                      type="file"
+                      accept=".pdf,.docx,.jpg,.jpeg,.png,.webp"
+                      required
+                    />
+                  </Field>
+                </>
+              )}
+              {error && <FormError>{t(error)}</FormError>}
+            </DialogBody>
             <DialogActions>
               <Button
                 type="button"

@@ -7,6 +7,7 @@ import {
   DialogActions,
   DialogBackdrop,
   DialogHeader,
+  DialogBody,
 } from "@/components/ui/Dialog";
 import { Button } from "@/components/ui/Button";
 import { Field } from "@/components/ui/Field";
@@ -101,57 +102,61 @@ export function BugReportDialog({ onClose }: { onClose: () => void }) {
           onClose={onClose}
         />
         {sent ? (
-          <div className="bug-report-success">
-            <Check size={24} />
-            <p>{message}</p>
-            <Button variant="primary" onClick={onClose}>
-              OK
-            </Button>
-          </div>
+          <DialogBody>
+            <div className="bug-report-success">
+              <Check size={24} />
+              <p>{message}</p>
+              <Button variant="primary" onClick={onClose}>
+                OK
+              </Button>
+            </div>
+          </DialogBody>
         ) : (
-          <form noValidate onSubmit={submit}>
-            <Field label={t("Describe what happened")}>
-              <textarea
-                value={description}
-                onChange={(event) => setDescription(event.target.value)}
-                rows={5}
-                maxLength={3000}
-                required
-              />
-            </Field>
-            <div className="bug-upload-row">
-              <label className="bug-upload">
-                <Camera size={18} aria-hidden="true" />
-                <span>
-                  <strong>{t("Add a screenshot")}</strong>
-                  <small>
-                    {fileName || t("PNG, JPEG or WebP, up to 10 MB")}
-                  </small>
-                </span>
-                <input
-                  ref={fileRef}
-                  type="file"
-                  accept="image/jpeg,image/png,image/webp"
-                  aria-label={t("Add a screenshot")}
-                  onChange={(event) =>
-                    selectScreenshot(event.target.files?.[0])
-                  }
+          <form className="dialog-form" noValidate onSubmit={submit}>
+            <DialogBody className="grid gap-4">
+              <Field label={t("Describe what happened")}>
+                <textarea
+                  value={description}
+                  onChange={(event) => setDescription(event.target.value)}
+                  rows={5}
+                  maxLength={3000}
                   required
                 />
-              </label>
-              {fileName && (
-                <Button
-                  type="button"
-                  variant="icon"
-                  className="bug-upload-remove"
-                  onClick={removeScreenshot}
-                  aria-label={t("Remove screenshot")}
-                >
-                  <X size={16} aria-hidden="true" />
-                </Button>
-              )}
-            </div>
-            {message && <FormError>{message}</FormError>}
+              </Field>
+              <div className="bug-upload-row">
+                <label className="bug-upload">
+                  <Camera size={18} aria-hidden="true" />
+                  <span>
+                    <strong>{t("Add a screenshot")}</strong>
+                    <small>
+                      {fileName || t("PNG, JPEG or WebP, up to 10 MB")}
+                    </small>
+                  </span>
+                  <input
+                    ref={fileRef}
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp"
+                    aria-label={t("Add a screenshot")}
+                    onChange={(event) =>
+                      selectScreenshot(event.target.files?.[0])
+                    }
+                    required
+                  />
+                </label>
+                {fileName && (
+                  <Button
+                    type="button"
+                    variant="icon"
+                    className="bug-upload-remove"
+                    onClick={removeScreenshot}
+                    aria-label={t("Remove screenshot")}
+                  >
+                    <X size={16} aria-hidden="true" />
+                  </Button>
+                )}
+              </div>
+              {message && <FormError>{message}</FormError>}
+            </DialogBody>
             <DialogActions>
               <Button type="button" variant="ghost" onClick={onClose}>
                 {t("Cancel")}

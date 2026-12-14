@@ -8,6 +8,7 @@ import {
   DialogActions,
   DialogBackdrop,
   DialogHeader,
+  DialogBody,
 } from "@/components/ui/Dialog";
 import { Button } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
@@ -258,110 +259,114 @@ function RecordDialog({
           title={t(record ? "Edit profile record" : "Add profile record")}
           onClose={onClose}
         />
-        <form className="form-grid" onSubmit={submit}>
-          <Field
-            label={t(
-              kind === "skill"
-                ? "Technology"
-                : kind === "emergency_contact"
-                  ? "Contact name"
-                  : "Name",
-            )}
-            className="span-two"
-          >
-            {kind === "skill" ? (
-              <select
-                name="title"
-                required
-                autoFocus
-                defaultValue={record?.title ?? ""}
-              >
-                <option value="" disabled>
-                  {t("Select a technology")}
-                </option>
-                {technologyOptions
-                  .filter((item) => item.kind === "technology" && item.active)
-                  .map((item) => (
-                    <option value={item.label} key={item.id}>
-                      {item.label}
-                    </option>
-                  ))}
-              </select>
-            ) : (
-              <input
-                name="title"
-                required
-                autoFocus
-                defaultValue={record?.title ?? ""}
-              />
-            )}
-          </Field>
-          <Field
-            label={t(kind === "emergency_contact" ? "Relationship" : "Details")}
-            className="span-two"
-          >
-            <input name="subtitle" defaultValue={record?.subtitle ?? ""} />
-          </Field>
-          {["education", "certification", "experience"].includes(kind) && (
-            <>
-              <DateField
-                name="startedOn"
-                label={t("From")}
-                value={record?.startedOn ?? ""}
-              />
-              <DateField
-                name="endedOn"
-                label={t("To")}
-                value={record?.endedOn ?? ""}
-                min={record?.startedOn ?? undefined}
-              />
-            </>
-          )}
-          {kind === "emergency_contact" && (
-            <Field label={t("Phone number")} className="span-two">
-              <input
-                name="notes"
-                type="tel"
-                defaultValue={record?.notes ?? ""}
-                required
-              />
-            </Field>
-          )}
-          {["skill", "education", "certification"].includes(kind) && (
+        <form className="dialog-form" onSubmit={submit}>
+          <DialogBody className="form-grid">
             <Field
               label={t(
-                record?.attachmentName
-                  ? "Replace attachment (optional)"
-                  : "Attachment (optional)",
+                kind === "skill"
+                  ? "Technology"
+                  : kind === "emergency_contact"
+                    ? "Contact name"
+                    : "Name",
               )}
-              className="span-two profile-record-file-picker"
+              className="span-two"
             >
-              <input
-                name="file"
-                type="file"
-                accept=".pdf,.docx,.jpg,.jpeg,.png,.webp"
-              />
-              {record?.attachmentName && (
-                <small>
-                  {t("Current attachment")}: {record.attachmentName}
-                </small>
+              {kind === "skill" ? (
+                <select
+                  name="title"
+                  required
+                  autoFocus
+                  defaultValue={record?.title ?? ""}
+                >
+                  <option value="" disabled>
+                    {t("Select a technology")}
+                  </option>
+                  {technologyOptions
+                    .filter((item) => item.kind === "technology" && item.active)
+                    .map((item) => (
+                      <option value={item.label} key={item.id}>
+                        {item.label}
+                      </option>
+                    ))}
+                </select>
+              ) : (
+                <input
+                  name="title"
+                  required
+                  autoFocus
+                  defaultValue={record?.title ?? ""}
+                />
               )}
-              <small>
-                {t("PDF, DOCX, JPEG, PNG or WebP · maximum 10 MB.")}
-              </small>
             </Field>
-          )}
-          {kind !== "emergency_contact" && (
-            <Field label={t("Notes")} className="span-two">
-              <textarea
-                name="notes"
-                rows={3}
-                defaultValue={record?.notes ?? ""}
-              />
+            <Field
+              label={t(
+                kind === "emergency_contact" ? "Relationship" : "Details",
+              )}
+              className="span-two"
+            >
+              <input name="subtitle" defaultValue={record?.subtitle ?? ""} />
             </Field>
-          )}
-          {error && <FormError className="span-two">{error}</FormError>}
-          <DialogActions className="span-two">
+            {["education", "certification", "experience"].includes(kind) && (
+              <>
+                <DateField
+                  name="startedOn"
+                  label={t("From")}
+                  value={record?.startedOn ?? ""}
+                />
+                <DateField
+                  name="endedOn"
+                  label={t("To")}
+                  value={record?.endedOn ?? ""}
+                  min={record?.startedOn ?? undefined}
+                />
+              </>
+            )}
+            {kind === "emergency_contact" && (
+              <Field label={t("Phone number")} className="span-two">
+                <input
+                  name="notes"
+                  type="tel"
+                  defaultValue={record?.notes ?? ""}
+                  required
+                />
+              </Field>
+            )}
+            {["skill", "education", "certification"].includes(kind) && (
+              <Field
+                label={t(
+                  record?.attachmentName
+                    ? "Replace attachment (optional)"
+                    : "Attachment (optional)",
+                )}
+                className="span-two profile-record-file-picker"
+              >
+                <input
+                  name="file"
+                  type="file"
+                  accept=".pdf,.docx,.jpg,.jpeg,.png,.webp"
+                />
+                {record?.attachmentName && (
+                  <small>
+                    {t("Current attachment")}: {record.attachmentName}
+                  </small>
+                )}
+                <small>
+                  {t("PDF, DOCX, JPEG, PNG or WebP · maximum 10 MB.")}
+                </small>
+              </Field>
+            )}
+            {kind !== "emergency_contact" && (
+              <Field label={t("Notes")} className="span-two">
+                <textarea
+                  name="notes"
+                  rows={3}
+                  defaultValue={record?.notes ?? ""}
+                />
+              </Field>
+            )}
+            {error && <FormError className="span-two">{error}</FormError>}
+          </DialogBody>
+          <DialogActions>
             <Button type="button" variant="ghost" onClick={onClose}>
               {t("Cancel")}
             </Button>

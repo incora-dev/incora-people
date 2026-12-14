@@ -23,6 +23,7 @@ import {
   DialogActions,
   DialogBackdrop,
   DialogHeader,
+  DialogBody,
 } from "@/components/ui/Dialog";
 import { DateField } from "@/components/ui/DateField";
 import { Button } from "@/components/ui/Button";
@@ -664,31 +665,33 @@ function ImportEmployeesDialog({ onClose }: { onClose: () => void }) {
           titleId="import-people-title"
           onClose={onClose}
         />
-        <form onSubmit={submit} className="form-grid">
-          <div className="import-guidance span-two">
-            <FileSpreadsheet size={28} />
-            <div>
-              <strong>{t("Upload up to 250 people in one CSV")}</strong>
-              <span>
-                {t(
-                  "Validate the column names with the template before importing.",
-                )}
-              </span>
+        <form onSubmit={submit} className="dialog-form">
+          <DialogBody className="form-grid">
+            <div className="import-guidance span-two">
+              <FileSpreadsheet size={28} />
+              <div>
+                <strong>{t("Upload up to 250 people in one CSV")}</strong>
+                <span>
+                  {t(
+                    "Validate the column names with the template before importing.",
+                  )}
+                </span>
+              </div>
             </div>
-          </div>
-          <Field label={t("CSV file")} className="span-two">
-            <input name="file" type="file" accept=".csv,text/csv" required />
-          </Field>
-          <LinkButton
-            variant="ghost"
-            className="import-template-link"
-            href="/api/employees/import"
-          >
-            {t("Download CSV template")}
-          </LinkButton>
-          {error && <FormError className="span-two">{error}</FormError>}
-          {message && <p className="form-success span-two">{message}</p>}
-          <DialogActions className="span-two">
+            <Field label={t("CSV file")} className="span-two">
+              <input name="file" type="file" accept=".csv,text/csv" required />
+            </Field>
+            <LinkButton
+              variant="ghost"
+              className="import-template-link"
+              href="/api/employees/import"
+            >
+              {t("Download CSV template")}
+            </LinkButton>
+            {error && <FormError className="span-two">{error}</FormError>}
+            {message && <p className="form-success span-two">{message}</p>}
+          </DialogBody>
+          <DialogActions>
             <Button type="button" variant="ghost" onClick={onClose}>
               {t("Close")}
             </Button>
@@ -887,24 +890,26 @@ function AddEmployeeDialog({
           onClose={closeDialog}
         />
         {createdEmployee ? (
-          <div className="employee-invitation-created">
-            <p>
-              <strong>
-                {createdEmployee.firstName} {createdEmployee.lastName}
-              </strong>{" "}
-              {t("and the employee account were created successfully.")}
-            </p>
-            <p>
-              {t(
-                "Email invitation is optional; the employee signs in with Google using the registered work email.",
-              )}
-            </p>
-            {invitationStatus === "sent" && (
-              <p className="form-success" role="status">
-                {t("The email provider accepted the invitation for sending.")}
+          <>
+            <DialogBody className="employee-invitation-created">
+              <p>
+                <strong>
+                  {createdEmployee.firstName} {createdEmployee.lastName}
+                </strong>{" "}
+                {t("and the employee account were created successfully.")}
               </p>
-            )}
-            {invitationError && <FormError>{invitationError}</FormError>}
+              <p>
+                {t(
+                  "Email invitation is optional; the employee signs in with Google using the registered work email.",
+                )}
+              </p>
+              {invitationStatus === "sent" && (
+                <p className="form-success" role="status">
+                  {t("The email provider accepted the invitation for sending.")}
+                </p>
+              )}
+              {invitationError && <FormError>{invitationError}</FormError>}
+            </DialogBody>
             <DialogActions>
               {invitationStatus !== "sent" && (
                 <Button
@@ -930,66 +935,68 @@ function AddEmployeeDialog({
                 {t(invitationStatus === "sent" ? "Done" : "Skip invitation")}
               </Button>
             </DialogActions>
-          </div>
+          </>
         ) : (
-          <form onSubmit={submit} className="form-grid">
-            <Field label={t("First name")}>
-              <input name="firstName" required autoFocus />
-            </Field>
-            <Field label={t("Last name")}>
-              <input name="lastName" required />
-            </Field>
-            <Field label={t("Work email")} className="span-two">
-              <input name="email" type="email" required />
-            </Field>
-            <Field label={t("Job title")}>
-              <select name="jobTitle" required defaultValue="">
-                <option value="" disabled>
-                  {t("Select value")}
-                </option>
-                {referenceValues
-                  .filter((item) => item.kind === "position" && item.active)
-                  .map((item) => (
-                    <option key={item.id}>{item.label}</option>
-                  ))}
-              </select>
-            </Field>
-            <OrgPlacementFields units={orgUnits} />
-            <Field label={t("Level")}>
-              <select name="level" defaultValue="">
-                <option value="">{t("Not specified")}</option>
-                {referenceValues
-                  .filter((item) => item.kind === "level" && item.active)
-                  .map((item) => (
-                    <option key={item.id}>{item.label}</option>
-                  ))}
-              </select>
-            </Field>
-            <DateField
-              name="startDate"
-              label={t("Start date")}
-              value={startDate}
-              required
-              onValueChange={(value) => {
-                setStartDate(value);
-                if (!probationManuallySet) {
-                  setProbationEnd(addCalendarMonths(value, probationMonths));
-                  setProbationResetToken((token) => token + 1);
-                }
-              }}
-            />
-            <DateField
-              name="probationEnd"
-              label={t("Probation end")}
-              value={probationEnd}
-              key={probationResetToken}
-              onValueChange={(value) => {
-                setProbationEnd(value);
-                setProbationManuallySet(true);
-              }}
-            />
-            {error && <FormError className="span-two">{error}</FormError>}
-            <DialogActions className="span-two">
+          <form onSubmit={submit} className="dialog-form">
+            <DialogBody className="form-grid">
+              <Field label={t("First name")}>
+                <input name="firstName" required autoFocus />
+              </Field>
+              <Field label={t("Last name")}>
+                <input name="lastName" required />
+              </Field>
+              <Field label={t("Work email")} className="span-two">
+                <input name="email" type="email" required />
+              </Field>
+              <Field label={t("Job title")}>
+                <select name="jobTitle" required defaultValue="">
+                  <option value="" disabled>
+                    {t("Select value")}
+                  </option>
+                  {referenceValues
+                    .filter((item) => item.kind === "position" && item.active)
+                    .map((item) => (
+                      <option key={item.id}>{item.label}</option>
+                    ))}
+                </select>
+              </Field>
+              <OrgPlacementFields units={orgUnits} />
+              <Field label={t("Level")}>
+                <select name="level" defaultValue="">
+                  <option value="">{t("Not specified")}</option>
+                  {referenceValues
+                    .filter((item) => item.kind === "level" && item.active)
+                    .map((item) => (
+                      <option key={item.id}>{item.label}</option>
+                    ))}
+                </select>
+              </Field>
+              <DateField
+                name="startDate"
+                label={t("Start date")}
+                value={startDate}
+                required
+                onValueChange={(value) => {
+                  setStartDate(value);
+                  if (!probationManuallySet) {
+                    setProbationEnd(addCalendarMonths(value, probationMonths));
+                    setProbationResetToken((token) => token + 1);
+                  }
+                }}
+              />
+              <DateField
+                name="probationEnd"
+                label={t("Probation end")}
+                value={probationEnd}
+                key={probationResetToken}
+                onValueChange={(value) => {
+                  setProbationEnd(value);
+                  setProbationManuallySet(true);
+                }}
+              />
+              {error && <FormError className="span-two">{error}</FormError>}
+            </DialogBody>
+            <DialogActions>
               <Button type="button" variant="ghost" onClick={onClose}>
                 {t("Cancel")}
               </Button>

@@ -6,6 +6,7 @@ import {
   DialogActions,
   DialogBackdrop,
   DialogHeader,
+  DialogBody,
 } from "@/components/ui/Dialog";
 import { DateField } from "@/components/ui/DateField";
 import { Button } from "@/components/ui/Button";
@@ -135,121 +136,127 @@ export function LeaveRequestDialog({
           }
         />
         {loading || loadError ? (
-          <div className="form-grid">
-            <p
-              className={loadError ? "form-error span-two" : "span-two"}
-              role={loadError ? "alert" : "status"}
-            >
-              {loadError || t("Loading…")}
-            </p>
-            <DialogActions className="span-two">
+          <>
+            <DialogBody>
+              <p
+                className={loadError ? "form-error" : undefined}
+                role={loadError ? "alert" : "status"}
+              >
+                {loadError || t("Loading…")}
+              </p>
+            </DialogBody>
+            <DialogActions>
               <Button type="button" variant="ghost" onClick={onClose}>
                 {t("Close")}
               </Button>
             </DialogActions>
-          </div>
+          </>
         ) : (
-          <form className="form-grid" onSubmit={submit}>
-            <Field label={t("Leave type")} className="span-two">
-              <select
-                name="leaveTypeId"
+          <form className="dialog-form" onSubmit={submit}>
+            <DialogBody className="form-grid">
+              <Field label={t("Leave type")} className="span-two">
+                <select
+                  name="leaveTypeId"
+                  required
+                  defaultValue={
+                    balances.some(
+                      (balance) => balance.leaveTypeId === defaultLeaveTypeId,
+                    )
+                      ? defaultLeaveTypeId
+                      : balances[0]?.leaveTypeId
+                  }
+                >
+                  {balances.map((balance) => {
+                    const available =
+                      balance.allowance + balance.adjustment - balance.used;
+                    return (
+                      <option value={balance.leaveTypeId} key={balance.id}>
+                        {t(balance.name)} · {available} {t("days available")}
+                      </option>
+                    );
+                  })}
+                </select>
+              </Field>
+              {balances.length === 0 && (
+                <FormError className="span-two">
+                  {t("No leave types are available for you this year.")}
+                </FormError>
+              )}
+              <DateField
+                name="startDate"
+                label={t("From")}
+                value={startDate}
                 required
-                defaultValue={
-                  balances.some(
-                    (balance) => balance.leaveTypeId === defaultLeaveTypeId,
-                  )
-                    ? defaultLeaveTypeId
-                    : balances[0]?.leaveTypeId
-                }
-              >
-                {balances.map((balance) => {
-                  const available =
-                    balance.allowance + balance.adjustment - balance.used;
-                  return (
-                    <option value={balance.leaveTypeId} key={balance.id}>
-                      {t(balance.name)} · {available} {t("days available")}
-                    </option>
-                  );
-                })}
-              </select>
-            </Field>
-            {balances.length === 0 && (
-              <FormError className="span-two">
-                {t("No leave types are available for you this year.")}
-              </FormError>
-            )}
-            <DateField
-              name="startDate"
-              label={t("From")}
-              value={startDate}
-              required
-              onValueChange={(value) => {
-                setStartDate(value);
-                if (!endDate || endDate < value) setEndDate(value);
-              }}
-            />
-            <DateField
-              key={endDate}
-              name="endDate"
-              label={t("To")}
-              value={endDate}
-              min={startDate || undefined}
-              required
-              onValueChange={setEndDate}
-            />
-            {selectedDays.length > 0 && (
-              <fieldset className="span-two leave-day-editor">
-                <legend>{t("Days in this request")}</legend>
-                <p>{t("Choose a full day, half day or skip each date.")}</p>
-                <div className="leave-day-editor-list">
-                  {selectedDays.map((day) => (
-                    <label key={day.date}>
-                      <span>
-                        <strong>{formatLeaveDay(day.date)}</strong>
-                        {!day.working && (
-                          <small>
-                            {day.holidayName || t("Non-working day")}
-                          </small>
-                        )}
-                      </span>
-                      <select
-                        value={dailyAmounts[day.date] ?? (day.working ? 1 : 0)}
-                        disabled={!day.working}
-                        onChange={(event) =>
-                          setDailyAmounts((current) => ({
-                            ...current,
-                            [day.date]: Number(event.target.value) as
-                              0 | 0.5 | 1,
-                          }))
-                        }
-                      >
-                        <option value={0}>{t("Skip")}</option>
-                        <option value={0.5}>{t("Half day")}</option>
-                        <option value={1}>{t("Full day")}</option>
-                      </select>
-                    </label>
-                  ))}
-                </div>
-                <strong className="leave-day-total">
-                  {t("Total")}:{" "}
-                  {formatCount(
-                    locale,
-                    selectedTotal,
-                    { one: "день", few: "дні", many: "днів" },
-                    { one: "day", many: "days" },
-                  )}
-                </strong>
-              </fieldset>
-            )}
-            <Field label={t("Comment")} className="span-two">
-              <textarea
-                name="reason"
-                rows={3}
-                placeholder={t("Optional context for your manager")}
+                onValueChange={(value) => {
+                  setStartDate(value);
+                  if (!endDate || endDate < value) setEndDate(value);
+                }}
               />
-            </Field>
-            {error && <FormError className="span-two">{error}</FormError>}
-            <DialogActions className="span-two">
+              <DateField
+                key={endDate}
+                name="endDate"
+                label={t("To")}
+                value={endDate}
+                min={startDate || undefined}
+                required
+                onValueChange={setEndDate}
+              />
+              {selectedDays.length > 0 && (
+                <fieldset className="span-two leave-day-editor">
+                  <legend>{t("Days in this request")}</legend>
+                  <p>{t("Choose a full day, half day or skip each date.")}</p>
+                  <div className="leave-day-editor-list">
+                    {selectedDays.map((day) => (
+                      <label key={day.date}>
+                        <span>
+                          <strong>{formatLeaveDay(day.date)}</strong>
+                          {!day.working && (
+                            <small>
+                              {day.holidayName || t("Non-working day")}
+                            </small>
+                          )}
+                        </span>
+                        <select
+                          value={
+                            dailyAmounts[day.date] ?? (day.working ? 1 : 0)
+                          }
+                          disabled={!day.working}
+                          onChange={(event) =>
+                            setDailyAmounts((current) => ({
+                              ...current,
+                              [day.date]: Number(event.target.value) as
+                                0 | 0.5 | 1,
+                            }))
+                          }
+                        >
+                          <option value={0}>{t("Skip")}</option>
+                          <option value={0.5}>{t("Half day")}</option>
+                          <option value={1}>{t("Full day")}</option>
+                        </select>
+                      </label>
+                    ))}
+                  </div>
+                  <strong className="leave-day-total">
+                    {t("Total")}:{" "}
+                    {formatCount(
+                      locale,
+                      selectedTotal,
+                      { one: "день", few: "дні", many: "днів" },
+                      { one: "day", many: "days" },
+                    )}
+                  </strong>
+                </fieldset>
+              )}
+              <Field label={t("Comment")} className="span-two">
+                <textarea
+                  name="reason"
+                  rows={3}
+                  placeholder={t("Optional context for your manager")}
+                />
+              </Field>
+              {error && <FormError className="span-two">{error}</FormError>}
+            </DialogBody>
+            <DialogActions>
               <Button type="button" variant="ghost" onClick={onClose}>
                 {t("Cancel")}
               </Button>

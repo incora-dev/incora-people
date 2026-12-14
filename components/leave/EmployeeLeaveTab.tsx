@@ -29,6 +29,7 @@ import {
   DialogActions,
   DialogBackdrop,
   DialogHeader,
+  DialogBody,
 } from "@/components/ui/Dialog";
 import { DateField } from "@/components/ui/DateField";
 import { FileField } from "@/components/ui/FileField";
@@ -858,67 +859,71 @@ function LeaveAdjustmentDialog({
           titleId="leave-adjustment-title"
           onClose={onClose}
         />
-        <form className="form-grid" onSubmit={submit}>
-          <Field label={t("Amount")} className="span-two">
-            <span className="employee-leave-amount">
-              <input
-                inputMode="decimal"
-                value={amount}
-                onChange={(event) => setAmount(event.target.value)}
-                aria-describedby="leave-adjustment-hint"
-                required
-              />
-              <span className="employee-leave-amount-steps">
-                <button
-                  type="button"
-                  onClick={() => step(-0.5)}
-                  aria-label={t("Decrease by half a day")}
-                >
-                  <Minus size={16} />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => step(0.5)}
-                  aria-label={t("Increase by half a day")}
-                >
-                  <Plus size={16} />
-                </button>
+        <form className="dialog-form" onSubmit={submit}>
+          <DialogBody className="form-grid">
+            <Field label={t("Amount")} className="span-two">
+              <span className="employee-leave-amount">
+                <input
+                  inputMode="decimal"
+                  value={amount}
+                  onChange={(event) => setAmount(event.target.value)}
+                  aria-describedby="leave-adjustment-hint"
+                  required
+                />
+                <span className="employee-leave-amount-steps">
+                  <button
+                    type="button"
+                    onClick={() => step(-0.5)}
+                    aria-label={t("Decrease by half a day")}
+                  >
+                    <Minus size={16} />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => step(0.5)}
+                    aria-label={t("Increase by half a day")}
+                  >
+                    <Plus size={16} />
+                  </button>
+                </span>
+                <span className="employee-leave-amount-unit">{t("d.")}</span>
               </span>
-              <span className="employee-leave-amount-unit">{t("d.")}</span>
-            </span>
-            <small id="leave-adjustment-hint" className="muted">
-              {t(
-                "Positive adds days, negative writes them off. Whole or half days.",
-              )}
-            </small>
-          </Field>
-          <div className="span-two">
-            <DateField
-              name="effectiveDateDisplay"
-              label={t("Date")}
-              value={date}
-              required
-              onValueChange={setDate}
-            />
-          </div>
-          <Field label={t("Comment")} className="span-two">
-            <textarea name="comment" rows={4} maxLength={500} />
-          </Field>
-          <div className="span-two">
-            <FileField
-              name="file"
-              onFilesChange={(files) =>
-                setFileError(files[0] ? (checkAttachment(files[0]) ?? "") : "")
-              }
-              label={t("Attachment")}
-              hint={t("PDF, DOCX, JPEG, PNG or WebP · maximum 10 MB.")}
-            />
-          </div>
-          {fileError && (
-            <FormError className="span-two">{t(fileError)}</FormError>
-          )}
-          {error && <FormError className="span-two">{error}</FormError>}
-          <DialogActions className="span-two">
+              <small id="leave-adjustment-hint" className="muted">
+                {t(
+                  "Positive adds days, negative writes them off. Whole or half days.",
+                )}
+              </small>
+            </Field>
+            <div className="span-two">
+              <DateField
+                name="effectiveDateDisplay"
+                label={t("Date")}
+                value={date}
+                required
+                onValueChange={setDate}
+              />
+            </div>
+            <Field label={t("Comment")} className="span-two">
+              <textarea name="comment" rows={4} maxLength={500} />
+            </Field>
+            <div className="span-two">
+              <FileField
+                name="file"
+                onFilesChange={(files) =>
+                  setFileError(
+                    files[0] ? (checkAttachment(files[0]) ?? "") : "",
+                  )
+                }
+                label={t("Attachment")}
+                hint={t("PDF, DOCX, JPEG, PNG or WebP · maximum 10 MB.")}
+              />
+            </div>
+            {fileError && (
+              <FormError className="span-two">{t(fileError)}</FormError>
+            )}
+            {error && <FormError className="span-two">{error}</FormError>}
+          </DialogBody>
+          <DialogActions>
             <Button
               type="submit"
               variant="primary"

@@ -59,5 +59,5 @@ test("bug report uses the shared dialog shell and scoped, recoverable form behav
   assert.match(css, /\.dialog\.bug-report-dialog\s*\{/);
   assert.match(css, /\.bug-report-dialog textarea\s*\{/);
   assert.match(css, /\.bug-report-dialog \.bug-upload\s*\{/);
-  assert.match(css, /\.bug-report-dialog \.dialog-actions\s*\{/);
+  assert.match(component, /<DialogBody/);
 });

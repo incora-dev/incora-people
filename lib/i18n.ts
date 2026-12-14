@@ -1077,8 +1077,6 @@ const uk = {
     "Керуйте місцями зберігання запасів.",
   "Review open drafts and completed physical counts.":
     "Переглядайте чернетки та завершені інвентаризації.",
-  "Close inventory counts": "Закрити інвентаризації",
-  "Close storage locations": "Закрити місця зберігання",
   Availability: "Наявність",
   Receipt: "Прихід",
   "Write-off": "Списання",

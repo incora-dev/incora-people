@@ -15,7 +15,12 @@ import {
 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useI18n } from "@/components/LocaleProvider";
-import { DialogActions, DialogBackdrop } from "@/components/ui/Dialog";
+import {
+  DialogActions,
+  DialogBackdrop,
+  DialogHeader,
+  DialogBody,
+} from "@/components/ui/Dialog";
 import { Checkbox } from "@/components/ui/Checkbox";
 import {
   DataTable,
@@ -1538,33 +1543,32 @@ export function OneOnOneWorkspace({
             setPlanEmployeeId(null);
           }}
         >
-          <form
-            className="dialog compact-dialog form-grid"
-            onSubmit={submitPlan}
-          >
-            <h2>{t("Set up one-on-one")}</h2>
-            <Field label={t("Employee")} className="span-two">
-              <SearchableSelect
-                name="employeeId"
-                options={employeeSelectOptions(people)}
-                defaultValue={planEmployeeId}
-                required
-                placeholder={t("Select employee")}
-                searchPlaceholder={t("Search by name or position")}
-                emptyLabel={t("No employees found.")}
-              />
-            </Field>
-            <Field label={t("Cadence in days")}>
-              <input
-                name="cadenceDays"
-                type="number"
-                min="7"
-                max="365"
-                defaultValue="30"
-                required
-              />
-            </Field>
-            <DialogActions className="span-two">
+          <form className="dialog compact-dialog" onSubmit={submitPlan}>
+            <DialogHeader title={t("Set up one-on-one")} />
+            <DialogBody className="form-grid">
+              <Field label={t("Employee")} className="span-two">
+                <SearchableSelect
+                  name="employeeId"
+                  options={employeeSelectOptions(people)}
+                  defaultValue={planEmployeeId}
+                  required
+                  placeholder={t("Select employee")}
+                  searchPlaceholder={t("Search by name or position")}
+                  emptyLabel={t("No employees found.")}
+                />
+              </Field>
+              <Field label={t("Cadence in days")}>
+                <input
+                  name="cadenceDays"
+                  type="number"
+                  min="7"
+                  max="365"
+                  defaultValue="30"
+                  required
+                />
+              </Field>
+            </DialogBody>
+            <DialogActions>
               <Button
                 type="button"
                 variant="ghost"
@@ -1586,31 +1590,33 @@ export function OneOnOneWorkspace({
       {editingPlan && (
         <DialogBackdrop onClose={() => setEditingPlan(null)}>
           <form
-            className="dialog compact-dialog form-grid"
+            className="dialog compact-dialog"
             onSubmit={submitPlanCorrection}
           >
-            <h2>{t("Correct conversation schedule")}</h2>
-            <p className="span-two">
-              {personName(editingPlan.employee)} ·{" "}
-              {t("This is a due-by date, not a confirmed appointment time.")}
-            </p>
-            <DateField
-              name="nextDueDate"
-              label={t("Next conversation due by")}
-              value={editingPlan.dueAt}
-              required
-            />
-            <Field label={t("Recurrence in days")}>
-              <input
-                name="cadenceDays"
-                type="number"
-                min="7"
-                max="365"
-                defaultValue={editingPlan.cadenceDays}
+            <DialogHeader title={t("Correct conversation schedule")} />
+            <DialogBody className="form-grid">
+              <p className="span-two">
+                {personName(editingPlan.employee)} ·{" "}
+                {t("This is a due-by date, not a confirmed appointment time.")}
+              </p>
+              <DateField
+                name="nextDueDate"
+                label={t("Next conversation due by")}
+                value={editingPlan.dueAt}
                 required
               />
-            </Field>
-            <DialogActions className="span-two">
+              <Field label={t("Recurrence in days")}>
+                <input
+                  name="cadenceDays"
+                  type="number"
+                  min="7"
+                  max="365"
+                  defaultValue={editingPlan.cadenceDays}
+                  required
+                />
+              </Field>
+            </DialogBody>
+            <DialogActions>
               <Button
                 type="button"
                 variant="ghost"
@@ -1630,294 +1636,302 @@ export function OneOnOneWorkspace({
         <DialogBackdrop onClose={resetMeetingDialog}>
           <form
             ref={meetingFormRef}
-            className="dialog one-on-one-meeting-dialog form-grid"
+            className="dialog one-on-one-meeting-dialog"
             onSubmit={submitMeeting}
           >
-            <h2 className="span-two">
-              {editingMeeting
-                ? t("Edit conversation")
-                : t("Record conversation")}
-            </h2>
-            <Field label={t("Employee")} className="span-two">
-              <input
-                value={`${personName(activeMeetingEmployee)} · ${activeMeetingEmployee.jobTitle}`}
-                readOnly
-              />
-            </Field>
-            <DateField
-              name="heldAt"
-              label={t("Feedback date")}
-              value={editingMeeting?.heldAt.slice(0, 10) ?? localDateKey()}
-              required
+            <DialogHeader
+              title={
+                editingMeeting
+                  ? t("Edit conversation")
+                  : t("Record conversation")
+              }
             />
-            <Field label={t("Manager / author")}>
-              <input value={currentName} readOnly />
-            </Field>
-            <Field label={t("Risk status")}>
-              <select
-                name="riskStatus"
-                defaultValue={editingMeeting?.riskStatus ?? ""}
-              >
-                <option value="">{t("Unassessed")}</option>
-                <option value="low_risk">{t("Low Risk")}</option>
-                <option value="medium_risk">{t("Medium Risk")}</option>
-                <option value="high_risk">{t("High Risk")}</option>
-                <option value="problem">{t("Problem")}</option>
-              </select>
-            </Field>
-            <Field label={t("Recurrence in days")}>
-              <input
-                name="cadenceDays"
-                type="number"
-                min="7"
-                max="365"
-                defaultValue={
-                  editingMeeting
-                    ? (plans.find((plan) => plan.id === editingMeeting.planId)
-                        ?.cadenceDays ?? 30)
-                    : (selectedActivePlan?.cadenceDays ?? 30)
-                }
-                disabled={Boolean(editingMeeting)}
+            <DialogBody className="form-grid">
+              <Field label={t("Employee")} className="span-two">
+                <input
+                  value={`${personName(activeMeetingEmployee)} · ${activeMeetingEmployee.jobTitle}`}
+                  readOnly
+                />
+              </Field>
+              <DateField
+                name="heldAt"
+                label={t("Feedback date")}
+                value={editingMeeting?.heldAt.slice(0, 10) ?? localDateKey()}
                 required
               />
-            </Field>
-            <Field label={t("Reason")} className="span-two">
-              <textarea
-                name="reason"
-                rows={2}
-                maxLength={4000}
-                defaultValue={editingMeeting?.reason ?? ""}
-              />
-            </Field>
-            <Field label={t("Feedback")} className="span-two">
-              <textarea
-                name="feedback"
-                rows={3}
-                maxLength={8000}
-                defaultValue={editingMeeting?.feedback ?? ""}
-              />
-            </Field>
-            <Field label={t("Ways to solve")} className="span-two">
-              <textarea
-                name="waysToSolve"
-                rows={3}
-                maxLength={8000}
-                defaultValue={editingMeeting?.waysToSolve ?? ""}
-              />
-            </Field>
-            <div className="one-on-one-note-editors span-two">
-              <h3>{t("Conversation notes")}</h3>
-              <p>
-                {t(
-                  "Each note has an independent audience. Saving a note does not share the other sections.",
-                )}
-              </p>
-              {noteTypes.map((type, index) => {
-                const draft = noteDrafts[type];
-                const expanded = expandedNote === type;
-                return (
-                  <section className="one-on-one-note-editor" key={type}>
-                    <button
-                      className="one-on-one-note-toggle"
-                      type="button"
-                      aria-expanded={expanded}
-                      onClick={() => ensureDraft(type)}
-                    >
-                      <span>
-                        {index + 1}. {noteTitle(type, t)}
-                      </span>
-                      <span>
-                        {draft?.saved
-                          ? t("Saved")
-                          : expanded
-                            ? t("Close")
-                            : t("Add note")}
-                      </span>
-                    </button>
-                    {expanded && (
-                      <div className="one-on-one-note-editor-body">
-                        <p>
-                          {type === "private_author"
-                            ? t("Only the note author can read this note.")
-                            : type === "selected_recipients"
-                              ? t(
-                                  "Only people explicitly selected below can read this note.",
-                                )
-                              : t(
-                                  "Choose the employee, team members and/or other people who can read this note.",
-                                )}
-                        </p>
-                        <Field label={t("Note text")}>
-                          <textarea
-                            rows={4}
-                            value={draft?.body ?? ""}
-                            onChange={(event) =>
-                              setDraft(type, {
-                                body: event.target.value,
-                                saved: false,
-                              })
-                            }
-                          />
-                        </Field>
-                        {type === "selected_recipients" && (
-                          <div className="one-on-one-recipient-list">
-                            <strong>{t("Select people")}</strong>
-                            <input
-                              type="search"
-                              value={recipientSearch}
-                              onChange={(event) =>
-                                setRecipientSearch(event.target.value)
-                              }
-                              placeholder={t("Search employees")}
-                              aria-label={t("Search employees")}
-                            />
-                            {filteredRecipientOptions.map((option) => (
-                              <Checkbox
-                                key={option.userId}
-                                checked={
-                                  draft?.recipientUserIds.includes(
-                                    option.userId,
-                                  ) ?? false
-                                }
-                                onChange={(event) =>
-                                  setDraft(type, {
-                                    recipientUserIds: event.target.checked
-                                      ? [
-                                          ...(draft?.recipientUserIds ?? []),
-                                          option.userId,
-                                        ]
-                                      : (draft?.recipientUserIds ?? []).filter(
-                                          (id) => id !== option.userId,
-                                        ),
-                                    saved: false,
-                                  })
-                                }
-                              >
-                                {option.firstName} {option.lastName} ·{" "}
-                                {option.jobTitle}
-                              </Checkbox>
-                            ))}
-                          </div>
-                        )}
-                        {type === "employee_or_team" && (
-                          <div className="one-on-one-recipient-list">
-                            <strong>{t("Recipients")}</strong>
-                            <input
-                              type="search"
-                              value={recipientSearch}
-                              onChange={(event) =>
-                                setRecipientSearch(event.target.value)
-                              }
-                              placeholder={t("Search employees")}
-                              aria-label={t("Search employees")}
-                            />
-                            {directory.find(
-                              (person) => person.id === meetingEmployeeId,
-                            )?.userId && (
-                              <Checkbox
-                                checked={draft?.includeEmployee ?? false}
-                                onChange={(event) =>
-                                  setDraft(type, {
-                                    includeEmployee: event.target.checked,
-                                    saved: false,
-                                  })
-                                }
-                              >
-                                {t("Conversation employee")}:{" "}
-                                {personName(activeMeetingEmployee)}
-                              </Checkbox>
-                            )}
-                            {teams.map((team) => (
-                              <Checkbox
-                                key={team.id}
-                                checked={
-                                  draft?.teamIds.includes(team.id) ?? false
-                                }
-                                onChange={(event) =>
-                                  setDraft(type, {
-                                    teamIds: event.target.checked
-                                      ? [...(draft?.teamIds ?? []), team.id]
-                                      : (draft?.teamIds ?? []).filter(
-                                          (id) => id !== team.id,
-                                        ),
-                                    saved: false,
-                                  })
-                                }
-                              >
-                                {t("Team")}: {team.name} · {team.memberCount}{" "}
-                                {t("people")} —{" "}
-                                {team.recipientUserIds
-                                  .map((id) =>
-                                    recipientName(id, recipientOptions),
+              <Field label={t("Manager / author")}>
+                <input value={currentName} readOnly />
+              </Field>
+              <Field label={t("Risk status")}>
+                <select
+                  name="riskStatus"
+                  defaultValue={editingMeeting?.riskStatus ?? ""}
+                >
+                  <option value="">{t("Unassessed")}</option>
+                  <option value="low_risk">{t("Low Risk")}</option>
+                  <option value="medium_risk">{t("Medium Risk")}</option>
+                  <option value="high_risk">{t("High Risk")}</option>
+                  <option value="problem">{t("Problem")}</option>
+                </select>
+              </Field>
+              <Field label={t("Recurrence in days")}>
+                <input
+                  name="cadenceDays"
+                  type="number"
+                  min="7"
+                  max="365"
+                  defaultValue={
+                    editingMeeting
+                      ? (plans.find((plan) => plan.id === editingMeeting.planId)
+                          ?.cadenceDays ?? 30)
+                      : (selectedActivePlan?.cadenceDays ?? 30)
+                  }
+                  disabled={Boolean(editingMeeting)}
+                  required
+                />
+              </Field>
+              <Field label={t("Reason")} className="span-two">
+                <textarea
+                  name="reason"
+                  rows={2}
+                  maxLength={4000}
+                  defaultValue={editingMeeting?.reason ?? ""}
+                />
+              </Field>
+              <Field label={t("Feedback")} className="span-two">
+                <textarea
+                  name="feedback"
+                  rows={3}
+                  maxLength={8000}
+                  defaultValue={editingMeeting?.feedback ?? ""}
+                />
+              </Field>
+              <Field label={t("Ways to solve")} className="span-two">
+                <textarea
+                  name="waysToSolve"
+                  rows={3}
+                  maxLength={8000}
+                  defaultValue={editingMeeting?.waysToSolve ?? ""}
+                />
+              </Field>
+              <div className="one-on-one-note-editors span-two">
+                <h3>{t("Conversation notes")}</h3>
+                <p>
+                  {t(
+                    "Each note has an independent audience. Saving a note does not share the other sections.",
+                  )}
+                </p>
+                {noteTypes.map((type, index) => {
+                  const draft = noteDrafts[type];
+                  const expanded = expandedNote === type;
+                  return (
+                    <section className="one-on-one-note-editor" key={type}>
+                      <button
+                        className="one-on-one-note-toggle"
+                        type="button"
+                        aria-expanded={expanded}
+                        onClick={() => ensureDraft(type)}
+                      >
+                        <span>
+                          {index + 1}. {noteTitle(type, t)}
+                        </span>
+                        <span>
+                          {draft?.saved
+                            ? t("Saved")
+                            : expanded
+                              ? t("Close")
+                              : t("Add note")}
+                        </span>
+                      </button>
+                      {expanded && (
+                        <div className="one-on-one-note-editor-body">
+                          <p>
+                            {type === "private_author"
+                              ? t("Only the note author can read this note.")
+                              : type === "selected_recipients"
+                                ? t(
+                                    "Only people explicitly selected below can read this note.",
                                   )
-                                  .filter(Boolean)
-                                  .join(", ")}
-                              </Checkbox>
-                            ))}
-                            {filteredRecipientOptions.map((option) => (
-                              <Checkbox
-                                key={option.userId}
-                                checked={
-                                  draft?.recipientUserIds.includes(
-                                    option.userId,
-                                  ) ?? false
-                                }
+                                : t(
+                                    "Choose the employee, team members and/or other people who can read this note.",
+                                  )}
+                          </p>
+                          <Field label={t("Note text")}>
+                            <textarea
+                              rows={4}
+                              value={draft?.body ?? ""}
+                              onChange={(event) =>
+                                setDraft(type, {
+                                  body: event.target.value,
+                                  saved: false,
+                                })
+                              }
+                            />
+                          </Field>
+                          {type === "selected_recipients" && (
+                            <div className="one-on-one-recipient-list">
+                              <strong>{t("Select people")}</strong>
+                              <input
+                                type="search"
+                                value={recipientSearch}
                                 onChange={(event) =>
-                                  setDraft(type, {
-                                    recipientUserIds: event.target.checked
-                                      ? [
-                                          ...(draft?.recipientUserIds ?? []),
-                                          option.userId,
-                                        ]
-                                      : (draft?.recipientUserIds ?? []).filter(
-                                          (id) => id !== option.userId,
-                                        ),
-                                    saved: false,
-                                  })
+                                  setRecipientSearch(event.target.value)
                                 }
-                              >
-                                {t("Other person")}: {option.firstName}{" "}
-                                {option.lastName}
-                              </Checkbox>
-                            ))}
+                                placeholder={t("Search employees")}
+                                aria-label={t("Search employees")}
+                              />
+                              {filteredRecipientOptions.map((option) => (
+                                <Checkbox
+                                  key={option.userId}
+                                  checked={
+                                    draft?.recipientUserIds.includes(
+                                      option.userId,
+                                    ) ?? false
+                                  }
+                                  onChange={(event) =>
+                                    setDraft(type, {
+                                      recipientUserIds: event.target.checked
+                                        ? [
+                                            ...(draft?.recipientUserIds ?? []),
+                                            option.userId,
+                                          ]
+                                        : (
+                                            draft?.recipientUserIds ?? []
+                                          ).filter(
+                                            (id) => id !== option.userId,
+                                          ),
+                                      saved: false,
+                                    })
+                                  }
+                                >
+                                  {option.firstName} {option.lastName} ·{" "}
+                                  {option.jobTitle}
+                                </Checkbox>
+                              ))}
+                            </div>
+                          )}
+                          {type === "employee_or_team" && (
+                            <div className="one-on-one-recipient-list">
+                              <strong>{t("Recipients")}</strong>
+                              <input
+                                type="search"
+                                value={recipientSearch}
+                                onChange={(event) =>
+                                  setRecipientSearch(event.target.value)
+                                }
+                                placeholder={t("Search employees")}
+                                aria-label={t("Search employees")}
+                              />
+                              {directory.find(
+                                (person) => person.id === meetingEmployeeId,
+                              )?.userId && (
+                                <Checkbox
+                                  checked={draft?.includeEmployee ?? false}
+                                  onChange={(event) =>
+                                    setDraft(type, {
+                                      includeEmployee: event.target.checked,
+                                      saved: false,
+                                    })
+                                  }
+                                >
+                                  {t("Conversation employee")}:{" "}
+                                  {personName(activeMeetingEmployee)}
+                                </Checkbox>
+                              )}
+                              {teams.map((team) => (
+                                <Checkbox
+                                  key={team.id}
+                                  checked={
+                                    draft?.teamIds.includes(team.id) ?? false
+                                  }
+                                  onChange={(event) =>
+                                    setDraft(type, {
+                                      teamIds: event.target.checked
+                                        ? [...(draft?.teamIds ?? []), team.id]
+                                        : (draft?.teamIds ?? []).filter(
+                                            (id) => id !== team.id,
+                                          ),
+                                      saved: false,
+                                    })
+                                  }
+                                >
+                                  {t("Team")}: {team.name} · {team.memberCount}{" "}
+                                  {t("people")} —{" "}
+                                  {team.recipientUserIds
+                                    .map((id) =>
+                                      recipientName(id, recipientOptions),
+                                    )
+                                    .filter(Boolean)
+                                    .join(", ")}
+                                </Checkbox>
+                              ))}
+                              {filteredRecipientOptions.map((option) => (
+                                <Checkbox
+                                  key={option.userId}
+                                  checked={
+                                    draft?.recipientUserIds.includes(
+                                      option.userId,
+                                    ) ?? false
+                                  }
+                                  onChange={(event) =>
+                                    setDraft(type, {
+                                      recipientUserIds: event.target.checked
+                                        ? [
+                                            ...(draft?.recipientUserIds ?? []),
+                                            option.userId,
+                                          ]
+                                        : (
+                                            draft?.recipientUserIds ?? []
+                                          ).filter(
+                                            (id) => id !== option.userId,
+                                          ),
+                                      saved: false,
+                                    })
+                                  }
+                                >
+                                  {t("Other person")}: {option.firstName}{" "}
+                                  {option.lastName}
+                                </Checkbox>
+                              ))}
+                            </div>
+                          )}
+                          <div className="one-on-one-note-save-row">
+                            <span>
+                              {draft?.saved
+                                ? t("Sharing state saved")
+                                : t("Not shared until saved")}
+                            </span>
+                            <Button
+                              type="button"
+                              variant="secondary"
+                              disabled={
+                                noteSaving === type || !draft?.body.trim()
+                              }
+                              onClick={() => void saveNote(type)}
+                            >
+                              {noteSaving === type
+                                ? t("Saving…")
+                                : draft?.saved
+                                  ? t("Save note and sharing")
+                                  : t("Save note")}
+                            </Button>
                           </div>
-                        )}
-                        <div className="one-on-one-note-save-row">
-                          <span>
-                            {draft?.saved
-                              ? t("Sharing state saved")
-                              : t("Not shared until saved")}
-                          </span>
-                          <Button
-                            type="button"
-                            variant="secondary"
-                            disabled={
-                              noteSaving === type || !draft?.body.trim()
-                            }
-                            onClick={() => void saveNote(type)}
-                          >
-                            {noteSaving === type
-                              ? t("Saving…")
-                              : draft?.saved
-                                ? t("Save note and sharing")
-                                : t("Save note")}
-                          </Button>
                         </div>
-                      </div>
-                    )}
-                  </section>
-                );
-              })}
-            </div>
-            {error && <FormError className="span-two">{t(error)}</FormError>}
-            {savedMeetingId && !editingMeeting && (
-              <p className="one-on-one-saved-hint span-two">
-                {t(
-                  "Conversation saved. You can continue adding independent notes.",
-                )}
-              </p>
-            )}
-            <DialogActions className="span-two">
+                      )}
+                    </section>
+                  );
+                })}
+              </div>
+              {error && <FormError className="span-two">{t(error)}</FormError>}
+              {savedMeetingId && !editingMeeting && (
+                <p className="one-on-one-saved-hint span-two">
+                  {t(
+                    "Conversation saved. You can continue adding independent notes.",
+                  )}
+                </p>
+              )}
+            </DialogBody>
+            <DialogActions>
               <Button
                 type="button"
                 variant="ghost"

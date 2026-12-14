@@ -25,11 +25,18 @@ const emptyQuestion = (): PollQuestion => ({
 
 export function PollBuilder({
   initialQuestions = [],
+  startWithQuestion = false,
 }: {
   initialQuestions?: PollQuestion[];
+  /** Open with one empty question (the home "quick poll" action). */
+  startWithQuestion?: boolean;
 }) {
   const { t } = useI18n();
-  const [questions, setQuestions] = useState<PollQuestion[]>(initialQuestions);
+  const [questions, setQuestions] = useState<PollQuestion[]>(() =>
+    initialQuestions.length || !startWithQuestion
+      ? initialQuestions
+      : [emptyQuestion()],
+  );
   function updateQuestion(index: number, patch: Partial<PollQuestion>) {
     setQuestions((items) =>
       items.map((item, i) => (i === index ? { ...item, ...patch } : item)),

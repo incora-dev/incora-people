@@ -3,7 +3,9 @@ import Link from "next/link";
 import {
   ArrowUpRight,
   CalendarRange,
+  ChartNoAxesColumnIncreasing,
   CheckCircle2,
+  Clock3,
   ExternalLink,
   Link2,
   ListTodo,
@@ -14,10 +16,11 @@ import {
 import {
   AbsenceWidget,
   AnnouncementPopup,
+  HomeContentManager,
+  LeaveRequestButton,
 } from "@/components/home/HomeDashboardClient";
-import { HomeContentManager } from "@/components/home/HomeDashboardClient";
+import { LinkButton } from "@/components/ui/LinkButton";
 import { getCurrentUser, getAccessPolicy } from "@/lib/auth";
-import { getEmployee } from "@/lib/data";
 import {
   canEditAllAnnouncements,
   canManageAnnouncements,
@@ -39,9 +42,8 @@ export default async function Home() {
   const user = await getCurrentUser();
   const access = await getAccessPolicy(user);
   const date = getDateContext();
-  const [stats, employee, homeContent] = await Promise.all([
+  const [stats, homeContent] = await Promise.all([
     getDashboardData(user, date),
-    user.employeeId ? getEmployee(user.employeeId) : Promise.resolve(undefined),
     canManageAnnouncements(user, access).then((allowed) =>
       allowed ? getHomeContentAdminData(access.manageSettings) : null,
     ),
@@ -70,29 +72,80 @@ export default async function Home() {
       : hour < 18
         ? t("Good afternoon")
         : t("Good evening");
+  const employee = stats.person;
   const greetingName = employee?.firstName ?? user.email.split("@")[0];
 
   return (
     <>
       <AnnouncementPopup announcement={stats.popupAnnouncement} />
-      <section className="hero-row home-hero-v2">
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        className="mb-4 block aspect-[40/7] w-full rounded-lg object-cover"
+        src="/home-banner.svg"
+        alt=""
+      />
+      <section className="hero-row home-hero-v2 flex-wrap">
         <div>
-          <p className="eyebrow">{formatHeadingDate(date.today, locale)}</p>
-          <h1>
-            {greeting},{" "}
-            {employee ? (
-              <Link
-                className="greeting-profile-link"
-                href={`/employees/${employee.id}`}
-              >
-                {greetingName}
-              </Link>
-            ) : (
-              greetingName
+          <div className="flex items-center gap-4">
+            {employee && (
+              <Avatar
+                size="lg"
+                firstName={employee.firstName}
+                lastName={employee.lastName}
+                src={
+                  employee.photoFileId
+                    ? `/api/files/${employee.photoFileId}`
+                    : null
+                }
+              />
             )}
-            .
-          </h1>
+            <div>
+              <p className="eyebrow">{formatHeadingDate(date.today, locale)}</p>
+              <h1 className="mb-0! font-light!">
+                {greeting},{" "}
+                {employee ? (
+                  <Link
+                    className="greeting-profile-link"
+                    href={`/employees/${employee.id}`}
+                  >
+                    {greetingName}
+                  </Link>
+                ) : (
+                  greetingName
+                )}
+                .
+              </h1>
+            </div>
+          </div>
+          {user.employeeId && (
+            <div className="mt-3 flex flex-wrap gap-2">
+              <LeaveRequestButton />
+              <LinkButton variant="ghost" href="/time">
+                <Clock3 size={16} /> {t("Time")}
+              </LinkButton>
+            </div>
+          )}
         </div>
+        {announcementData && (
+          <div className="flex flex-wrap gap-2">
+            <HomeContentManager
+              {...announcementData}
+              section="announcements"
+              action="create"
+              variant="ghost"
+              label={t("Create a quick poll")}
+              icon={<ChartNoAxesColumnIncreasing size={16} />}
+              withPoll
+            />
+            <HomeContentManager
+              {...announcementData}
+              section="announcements"
+              action="create"
+              label={t("Create announcement")}
+              icon={<Megaphone size={16} />}
+            />
+          </div>
+        )}
       </section>
 
       <section className="home-layout-v2">
@@ -103,18 +156,11 @@ export default async function Home() {
             </div>
             <span className="home-heading-actions">
               {announcementData && (
-                <>
-                  <HomeContentManager
-                    {...announcementData}
-                    section="announcements"
-                    action="create"
-                  />
-                  <HomeContentManager
-                    {...announcementData}
-                    section="announcements"
-                    action="edit"
-                  />
-                </>
+                <HomeContentManager
+                  {...announcementData}
+                  section="announcements"
+                  action="edit"
+                />
               )}
               <Megaphone size={18} />
             </span>

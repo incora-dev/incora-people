@@ -15,6 +15,7 @@ import {
   leaveTypes,
   peopleTasks,
   reimbursementRequests,
+  storedFiles,
 } from "@/db/schema";
 import {
   parsePollAnswers,
@@ -91,6 +92,24 @@ export async function getDashboardData(
         eq(leaveBalances.year, date.year),
       ),
     )
+    .limit(1);
+
+  const [person] = await db
+    .select({
+      id: employees.id,
+      firstName: employees.firstName,
+      lastName: employees.lastName,
+      photoFileId: sql<string | null>`(
+        SELECT ${storedFiles.id}
+        FROM ${storedFiles}
+        WHERE ${storedFiles.ownerEmployeeId} = ${employees.id}
+          AND ${storedFiles.kind} = 'profile_photo'
+        ORDER BY ${storedFiles.createdAt} DESC
+        LIMIT 1
+      )`.as("photo_file_id"),
+    })
+    .from(employees)
+    .where(eq(employees.id, user.employeeId ?? -1))
     .limit(1);
 
   const anniversaryPeople = await db
@@ -192,6 +211,7 @@ export async function getDashboardData(
     .find((item) => !dismissedIds.has(item.id));
 
   return {
+    person: person ?? null,
     pendingApprovals:
       Number(pendingLeave[0]?.value ?? 0) +
       Number(pendingExpenses[0]?.value ?? 0),

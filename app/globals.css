@@ -10587,7 +10587,7 @@ button.setting-card-link {
 }
 
 .home-layout-v2 {
-  grid-template-columns: minmax(0, 1fr) minmax(280px, 320px);
+  grid-template-columns: minmax(0, 65fr) minmax(280px, 35fr);
 }
 
 .team-calendar,

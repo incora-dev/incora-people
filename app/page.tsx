@@ -262,7 +262,9 @@ export default async function Home() {
                       />
                     )}
                     <h3>{announcement.title}</h3>
-                    <p>{plainAnnouncementText(announcement.body)}</p>
+                    {announcement.body && (
+                      <p>{plainAnnouncementText(announcement.body)}</p>
+                    )}
                     <span className="text-link">
                       {t("Read announcement")} <ArrowUpRight size={15} />
                     </span>

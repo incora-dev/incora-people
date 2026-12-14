@@ -6,6 +6,8 @@ import { useI18n } from "@/components/LocaleProvider";
 import type { PollQuestion } from "@/modules/announcements/polls";
 import { Button } from "@/components/ui/Button";
 import { Checkbox } from "@/components/ui/Checkbox";
+import { Field } from "@/components/ui/Field";
+import { FileField } from "@/components/ui/FileField";
 
 const id = () => crypto.randomUUID();
 const emptyOption = () => ({
@@ -28,7 +30,7 @@ export function PollBuilder({
   startWithQuestion = false,
 }: {
   initialQuestions?: PollQuestion[];
-  /** Open with one empty question (the home "quick poll" action). */
+  /** Quick poll: open with one empty question, no header, "Add question" below. */
   startWithQuestion?: boolean;
 }) {
   const { t } = useI18n();
@@ -37,33 +39,52 @@ export function PollBuilder({
       ? initialQuestions
       : [emptyQuestion()],
   );
+  const addQuestion = (
+    <Button
+      variant="ghost"
+      type="button"
+      onClick={() => setQuestions((items) => [...items, emptyQuestion()])}
+    >
+      <Plus size={15} /> {t("Add question")}
+    </Button>
+  );
   function updateQuestion(index: number, patch: Partial<PollQuestion>) {
     setQuestions((items) =>
       items.map((item, i) => (i === index ? { ...item, ...patch } : item)),
     );
   }
   return (
-    <section className="poll-builder">
+    <section
+      className={
+        // Quick poll: no outer box, the question cards are grey instead.
+        startWithQuestion
+          ? "poll-builder border-0! bg-transparent! p-0!"
+          : "poll-builder"
+      }
+    >
       <input
         type="hidden"
         name="pollQuestions"
         value={JSON.stringify(questions)}
       />
-      <header>
-        <div>
-          <strong>{t("Questionnaire")}</strong>
-          <small>{t("Build a form with one or more questions.")}</small>
-        </div>
-        <Button
-          variant="ghost"
-          type="button"
-          onClick={() => setQuestions((items) => [...items, emptyQuestion()])}
-        >
-          <Plus size={15} /> {t("Add question")}
-        </Button>
-      </header>
+      {!startWithQuestion && (
+        <header>
+          <div>
+            <strong>{t("Questionnaire")}</strong>
+            <small>{t("Build a form with one or more questions.")}</small>
+          </div>
+          {addQuestion}
+        </header>
+      )}
       {questions.map((question, questionIndex) => (
-        <article className="poll-question-editor" key={question.id}>
+        <article
+          className={
+            startWithQuestion
+              ? "poll-question-editor bg-[#fafaf8]!"
+              : "poll-question-editor"
+          }
+          key={question.id}
+        >
           <div className="poll-question-heading">
             <strong>
               {t("Question")} {questionIndex + 1}
@@ -81,34 +102,40 @@ export function PollBuilder({
               <Trash2 size={16} />
             </Button>
           </div>
-          <input
-            value={question.title}
-            onChange={(event) =>
-              updateQuestion(questionIndex, { title: event.target.value })
-            }
-            placeholder={t("Question title")}
-            required
-          />
-          <input
-            value={question.description}
-            onChange={(event) =>
-              updateQuestion(questionIndex, { description: event.target.value })
-            }
-            placeholder={t("Question description (optional)")}
-          />
-          <div className="poll-question-settings">
-            <select
-              value={question.type}
+          <Field label={t("Question title")}>
+            <input
+              value={question.title}
+              onChange={(event) =>
+                updateQuestion(questionIndex, { title: event.target.value })
+              }
+              required
+            />
+          </Field>
+          <Field label={t("Question description")}>
+            <input
+              value={question.description}
               onChange={(event) =>
                 updateQuestion(questionIndex, {
-                  type: event.target.value as PollQuestion["type"],
+                  description: event.target.value,
                 })
               }
-            >
-              <option value="single">{t("Single choice")}</option>
-              <option value="multiple">{t("Multiple choice")}</option>
-              <option value="text">{t("Text answer")}</option>
-            </select>
+            />
+          </Field>
+          <div className="poll-question-settings items-end!">
+            <Field label={t("Answer type")}>
+              <select
+                value={question.type}
+                onChange={(event) =>
+                  updateQuestion(questionIndex, {
+                    type: event.target.value as PollQuestion["type"],
+                  })
+                }
+              >
+                <option value="single">{t("Single choice")}</option>
+                <option value="multiple">{t("Multiple choice")}</option>
+                <option value="text">{t("Text answer")}</option>
+              </select>
+            </Field>
             <Checkbox
               checked={question.required}
               onChange={(event) =>
@@ -124,56 +151,56 @@ export function PollBuilder({
             <div className="poll-options-editor">
               {question.options.map((option, optionIndex) => (
                 <div className="poll-option-editor" key={option.id}>
-                  <input
-                    value={option.title}
-                    onChange={(event) =>
-                      updateQuestion(questionIndex, {
-                        options: question.options.map((item, i) =>
-                          i === optionIndex
-                            ? { ...item, title: event.target.value }
-                            : item,
-                        ),
-                      })
-                    }
-                    placeholder={t("Option title")}
-                    required
-                  />
-                  <input
-                    value={option.description}
-                    onChange={(event) =>
-                      updateQuestion(questionIndex, {
-                        options: question.options.map((item, i) =>
-                          i === optionIndex
-                            ? { ...item, description: event.target.value }
-                            : item,
-                        ),
-                      })
-                    }
-                    placeholder={t("Option description")}
-                  />
-                  <div className="poll-option-image-fields">
+                  <Field label={t("Option title")}>
                     <input
-                      value={option.imageUrl}
+                      value={option.title}
                       onChange={(event) =>
                         updateQuestion(questionIndex, {
                           options: question.options.map((item, i) =>
                             i === optionIndex
-                              ? { ...item, imageUrl: event.target.value }
+                              ? { ...item, title: event.target.value }
                               : item,
                           ),
                         })
                       }
-                      placeholder={t("Image URL (optional)")}
-                      type="url"
+                      required
                     />
-                    <label className="file-picker-compact">
-                      {t("Or upload an image")}
+                  </Field>
+                  <Field label={t("Option description")}>
+                    <input
+                      value={option.description}
+                      onChange={(event) =>
+                        updateQuestion(questionIndex, {
+                          options: question.options.map((item, i) =>
+                            i === optionIndex
+                              ? { ...item, description: event.target.value }
+                              : item,
+                          ),
+                        })
+                      }
+                    />
+                  </Field>
+                  <div className="poll-option-image-fields">
+                    <Field label={t("Image URL")}>
                       <input
-                        name={`pollOptionImage:${question.id}:${option.id}`}
-                        type="file"
-                        accept=".jpg,.jpeg,.png,.webp"
+                        value={option.imageUrl}
+                        onChange={(event) =>
+                          updateQuestion(questionIndex, {
+                            options: question.options.map((item, i) =>
+                              i === optionIndex
+                                ? { ...item, imageUrl: event.target.value }
+                                : item,
+                            ),
+                          })
+                        }
+                        type="url"
                       />
-                    </label>
+                    </Field>
+                    <FileField
+                      name={`pollOptionImage:${question.id}:${option.id}`}
+                      label={t("Or upload an image")}
+                      accept=".jpg,.jpeg,.png,.webp"
+                    />
                     {option.imageUrl && (
                       // eslint-disable-next-line @next/next/no-img-element
                       <img
@@ -214,6 +241,7 @@ export function PollBuilder({
           )}
         </article>
       ))}
+      {startWithQuestion && addQuestion}
       {questions.length === 0 && (
         <button
           className="poll-builder-empty"

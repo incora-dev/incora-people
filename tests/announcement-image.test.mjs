@@ -50,3 +50,17 @@ test("announcement form accepts the image size and rejects bad values", () => {
     false,
   );
 });
+
+test("announcement body may be empty only for a quick poll", () => {
+  const base = { title: "Lunch?", publishedAt: "2026-12-14T10:00" };
+  assert.equal(announcementSchema.safeParse(base).success, false);
+  assert.equal(
+    announcementSchema.safeParse({ ...base, pollQuestions: "[]" }).success,
+    false,
+  );
+  assert.equal(
+    announcementSchema.safeParse({ ...base, pollQuestions: '[{"id":"q"}]' })
+      .success,
+    true,
+  );
+});

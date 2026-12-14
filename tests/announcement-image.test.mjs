@@ -2,6 +2,21 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { announcementImageStyle } from "../components/home/announcement-image.ts";
 import { announcementSchema } from "../modules/admin/contracts.ts";
+import { announcementChatText } from "../modules/announcements/content.ts";
+
+const validPoll = JSON.stringify([
+  {
+    id: "q",
+    title: "Lunch?",
+    description: "",
+    type: "single",
+    required: true,
+    options: [
+      { id: "a", title: "Yes", description: "", imageUrl: "" },
+      { id: "b", title: "No", description: "", imageUrl: "" },
+    ],
+  },
+]);
 
 test("an original image fits whole under the chosen height", () => {
   assert.deepEqual(
@@ -48,5 +63,33 @@ test("announcement form accepts the image size and rejects bad values", () => {
   assert.equal(
     announcementSchema.safeParse({ ...base, imageHeight: 2000 }).success,
     false,
+  );
+});
+
+test("announcement body may be empty only for a quick poll", () => {
+  const base = { title: "Lunch?", publishedAt: "2026-12-14T10:00" };
+  assert.equal(announcementSchema.safeParse(base).success, false);
+  assert.equal(
+    announcementSchema.safeParse({ ...base, pollQuestions: "[]" }).success,
+    false,
+  );
+  assert.equal(
+    announcementSchema.safeParse({ ...base, pollQuestions: validPoll }).success,
+    true,
+  );
+});
+
+test("quick poll body check uses the strict poll validation", () => {
+  const base = { title: "Lunch?", publishedAt: "2026-12-14T10:00" };
+  assert.equal(
+    announcementSchema.safeParse({ ...base, pollQuestions: "[1]" }).success,
+    false,
+  );
+});
+
+test("chat text skips the empty body line", () => {
+  assert.equal(
+    announcementChatText("Lunch?", "", "https://x.test/a/1"),
+    "📣 *Lunch?*\nhttps://x.test/a/1",
   );
 });

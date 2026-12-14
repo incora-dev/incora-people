@@ -19,7 +19,7 @@ import {
 import { GlobalLeaveRequestDialog } from "@/components/LeaveRequestDialog";
 import { HomeContentSettings } from "@/components/admin/HomeContentSettings";
 import { useI18n } from "@/components/LocaleProvider";
-import { DialogBackdrop } from "@/components/ui/Dialog";
+import { DialogBackdrop, DialogHeader } from "@/components/ui/Dialog";
 import { Button, buttonClassName } from "@/components/ui/Button";
 import { FormError } from "@/components/ui/FormError";
 import { LinkButton } from "@/components/ui/LinkButton";
@@ -54,7 +54,7 @@ export function HomeContentManager({
   icon?: ReactNode;
   /** "link" renders a yellow text link instead of a button. */
   variant?: "primary" | "secondary" | "ghost" | "link";
-  /** The announcement create form opens with a poll question. */
+  /** The announcement create form is a quick poll (questions only). */
   withPoll?: boolean;
 }) {
   const { t } = useI18n();
@@ -117,6 +117,45 @@ function HomeContentDialog({
 }) {
   const { t } = useI18n();
   const [message, setMessage] = useState("");
+  const settings = (
+    <HomeContentSettings
+      events={events}
+      announcements={announcements}
+      companyLinks={companyLinks}
+      section={section}
+      initialView={action}
+      withPoll={withPoll}
+      editId={editId}
+      onMessage={setMessage}
+      onSaved={onClose}
+      onCancel={onClose}
+    />
+  );
+  const toast = message && (
+    <p className="settings-toast inline-toast">{message}</p>
+  );
+  if (withPoll) {
+    return (
+      <DialogBackdrop onClose={onClose}>
+        <div
+          // Wider than .dialog (an option row holds four fields); the form
+          // inside scrolls, not the dialog.
+          className="dialog flex! w-[min(960px,calc(100vw_-_32px))]! flex-col! overflow-hidden! [&>.dialog-header]:mb-0!"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="quick-poll-title"
+        >
+          <DialogHeader
+            title={t("Quick poll")}
+            titleId="quick-poll-title"
+            onClose={onClose}
+          />
+          {toast}
+          {settings}
+        </div>
+      </DialogBackdrop>
+    );
+  }
   return (
     <DialogBackdrop className="home-manager-backdrop" onClose={onClose}>
       <section
@@ -145,19 +184,8 @@ function HomeContentDialog({
             <X size={18} />
           </Button>
         </header>
-        {message && <p className="settings-toast inline-toast">{message}</p>}
-        <HomeContentSettings
-          events={events}
-          announcements={announcements}
-          companyLinks={companyLinks}
-          section={section}
-          initialView={action}
-          withPoll={withPoll}
-          editId={editId}
-          onMessage={setMessage}
-          onSaved={onClose}
-          onCancel={onClose}
-        />
+        {toast}
+        {settings}
       </section>
     </DialogBackdrop>
   );
@@ -201,8 +229,6 @@ export function AnnouncementCardMenu({
   return (
     <>
       <ActionMenu
-        // .icon-button is unlayered CSS, so Tailwind needs "!" to win.
-        triggerClassName="border-0! bg-transparent!"
         actions={[
           {
             icon: Pencil,
@@ -394,10 +420,12 @@ export function AnnouncementPopup({
             alt=""
           />
         )}
-        <div
-          className="announcement-popup-body"
-          dangerouslySetInnerHTML={{ __html: announcement.body }}
-        />
+        {announcement.body && (
+          <div
+            className="announcement-popup-body"
+            dangerouslySetInnerHTML={{ __html: announcement.body }}
+          />
+        )}
         <div className="announcement-popup-actions">
           <LinkButton
             variant="primary"

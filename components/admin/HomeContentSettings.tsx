@@ -22,6 +22,7 @@ import type {
 } from "@/modules/admin/types";
 import type { PollQuestion } from "@/modules/announcements/polls";
 import { Button, buttonClassName } from "@/components/ui/Button";
+import { DialogActions } from "@/components/ui/Dialog";
 import { Checkbox } from "@/components/ui/Checkbox";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import { Field } from "@/components/ui/Field";
@@ -45,7 +46,7 @@ export function HomeContentSettings({
   companyLinks: CompanyLinkDto[];
   section: "announcements" | "events" | "links";
   initialView: "create" | "edit";
-  /** The create form opens with a poll question. */
+  /** The create form is a quick poll: questions only, titled by the first one. */
   withPoll?: boolean;
   /** Opens the edit form of this announcement straight away. */
   editId?: number;
@@ -152,6 +153,12 @@ export function HomeContentSettings({
     setBusy(true);
     const form = event.currentTarget;
     const formData = new FormData(form);
+    if (kind === "announcements" && withPoll) {
+      const [first] =
+        parsePollQuestionsValue(formData.get("pollQuestions") ?? undefined) ??
+        [];
+      formData.set("title", (first?.title ?? "").trim().slice(0, 160));
+    }
     const pollUploads = collectPollOptionUploads(formData);
     pollUploads.forEach((upload) => formData.delete(upload.fieldName));
     const image = formData.get("image");
@@ -406,7 +413,12 @@ export function HomeContentSettings({
   }
 
   return (
-    <div className="home-admin-grid single-section">
+    // Quick poll has its own dialog, outside the 3-column home-admin grid.
+    <div
+      className={
+        withPoll ? "flex min-h-0 flex-col" : "home-admin-grid single-section"
+      }
+    >
       {section === "events" && (
         <ContentPanel
           icon={<CalendarRange size={18} />}
@@ -479,7 +491,7 @@ export function HomeContentSettings({
       {section === "announcements" && (
         <ContentPanel
           icon={<Megaphone size={18} />}
-          title={t("Announcements")}
+          title={withPoll ? "" : t("Announcements")}
           subtitle={t("Short company updates for the home page.")}
         >
           {editingAnnouncement ? (
@@ -554,47 +566,85 @@ export function HomeContentSettings({
           ) : initialView === "create" ? (
             <form
               key={announcementDraftKey}
+              className={withPoll ? "flex min-h-0 flex-col" : undefined}
               onSubmit={(event) => create(event, "announcements")}
             >
-              <input
-                name="title"
-                placeholder={t("Announcement title")}
-                required
-              />
-              <RichTextEditor name="body" />
-              <AnnouncementImageField t={t} />
-              <div className="field">
-                <span className="field-label">{t("Publication")}</span>
-                <PublicationMode
-                  mode={announcementScheduleMode}
-                  onChange={setAnnouncementScheduleMode}
-                  t={t}
-                />
-              </div>
-              {announcementScheduleMode === "scheduled" && (
-                <Field label={t("Publication date and time")}>
-                  <input
-                    name="publishedAt"
-                    type="datetime-local"
-                    defaultValue={localDateTime()}
-                    min={localDateTime()}
-                    required
-                  />
-                </Field>
-              )}
-              <Field label={t("Expire at")}>
-                <input name="expiresAt" type="datetime-local" />
-              </Field>
-              <Checkbox name="pinned"> {t("Pin announcement")}</Checkbox>
-              <PollBuilder startWithQuestion={withPoll} />
-              <AddButton
-                busy={busy}
-                label={
-                  announcementScheduleMode === "now"
-                    ? t("Publish now")
-                    : t("Schedule publication")
+              {/* Quick poll: only the fields scroll, header and buttons stay. */}
+              <div
+                className={
+                  withPoll
+                    ? "-mx-5 grid min-h-0 flex-1 gap-4 overflow-y-auto px-5 pb-4"
+                    : "contents"
                 }
-              />
+              >
+                {withPoll ? (
+                  <PollBuilder startWithQuestion />
+                ) : (
+                  <>
+                    <input
+                      name="title"
+                      placeholder={t("Announcement title")}
+                      required
+                    />
+                    <RichTextEditor name="body" />
+                    <AnnouncementImageField t={t} />
+                  </>
+                )}
+                {/* Quick poll: publication fields share one row. */}
+                <div
+                  className={
+                    withPoll
+                      ? "grid grid-cols-[repeat(auto-fit,minmax(220px,1fr))] items-end gap-3"
+                      : "contents"
+                  }
+                >
+                  <div className="field">
+                    <span className="field-label">{t("Publication")}</span>
+                    <PublicationMode
+                      mode={announcementScheduleMode}
+                      onChange={setAnnouncementScheduleMode}
+                      t={t}
+                    />
+                  </div>
+                  {announcementScheduleMode === "scheduled" && (
+                    <Field label={t("Publication date and time")}>
+                      <input
+                        name="publishedAt"
+                        type="datetime-local"
+                        defaultValue={localDateTime()}
+                        min={localDateTime()}
+                        required
+                      />
+                    </Field>
+                  )}
+                  <Field label={t("Expire at")}>
+                    <input name="expiresAt" type="datetime-local" />
+                  </Field>
+                </div>
+                <Checkbox name="pinned"> {t("Pin announcement")}</Checkbox>
+                {!withPoll && <PollBuilder />}
+              </div>
+              {withPoll ? (
+                <DialogActions className="dialog-actions-footer">
+                  <Button type="button" variant="ghost" onClick={onCancel}>
+                    {t("Cancel")}
+                  </Button>
+                  <Button variant="primary" disabled={busy} type="submit">
+                    {announcementScheduleMode === "now"
+                      ? t("Publish now")
+                      : t("Schedule publication")}
+                  </Button>
+                </DialogActions>
+              ) : (
+                <AddButton
+                  busy={busy}
+                  label={
+                    announcementScheduleMode === "now"
+                      ? t("Publish now")
+                      : t("Schedule publication")
+                  }
+                />
+              )}
             </form>
           ) : null}
           {initialView === "edit" && !editingAnnouncement && (
@@ -742,6 +792,8 @@ function ContentPanel({
   subtitle: string;
   children: React.ReactNode;
 }) {
+  // No title: the form sits straight in its own dialog (quick poll).
+  if (!title) return <>{children}</>;
   return (
     <section className="panel data-panel home-admin-panel">
       <PanelHeading

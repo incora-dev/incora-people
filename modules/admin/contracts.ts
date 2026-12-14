@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { validatePollQuestions } from "@/modules/announcements/polls";
 
 export const companyHolidaySchema = z.object({
   date: z.iso.date(),
@@ -31,25 +32,39 @@ export const companyEventSchema = z.object({
   url: optionalHttpUrl.optional().default(""),
 });
 
-export const announcementSchema = z.object({
-  title: z.string().trim().min(2).max(160),
-  body: z.string().trim().min(2).max(20000),
-  publishedAt: z.iso.datetime({ local: true }),
-  expiresAt: z.iso.datetime({ local: true }).optional().or(z.literal("")),
-  pinned: z.boolean().optional().default(false),
-  imageAspect: z
-    .enum(["original", "16:9", "4:3"])
-    .optional()
-    .default("original"),
-  imageHeight: z.coerce
-    .number()
-    .int()
-    .min(160)
-    .max(560)
-    .optional()
-    .default(280),
-  pollQuestions: z.string().trim().max(30000).optional().default("[]"),
-});
+export const announcementSchema = z
+  .object({
+    title: z.string().trim().min(2).max(160),
+    body: z.string().trim().max(20000).default(""),
+    publishedAt: z.iso.datetime({ local: true }),
+    expiresAt: z.iso.datetime({ local: true }).optional().or(z.literal("")),
+    pinned: z.boolean().optional().default(false),
+    imageAspect: z
+      .enum(["original", "16:9", "4:3"])
+      .optional()
+      .default("original"),
+    imageHeight: z.coerce
+      .number()
+      .int()
+      .min(160)
+      .max(560)
+      .optional()
+      .default(280),
+    pollQuestions: z.string().trim().max(30000).optional().default("[]"),
+  })
+  // A quick poll needs no text; anything else needs a body.
+  .refine(
+    (data) => data.body.length >= 2 || hasPollQuestions(data.pollQuestions),
+    {
+      path: ["body"],
+      message: "Body is required.",
+    },
+  );
+
+function hasPollQuestions(value: string) {
+  const questions = validatePollQuestions(value);
+  return questions.ok && questions.value.length > 0;
+}
 
 export const companyLinkSchema = z.object({
   label: z.string().trim().min(2).max(100),

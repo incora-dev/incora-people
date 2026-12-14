@@ -13,14 +13,7 @@ export type ActionMenuItem = DataTableRowAction & {
 };
 
 /** Three-dot menu; positioned fixed so a table's scroll box cannot clip it. */
-export function ActionMenu({
-  actions,
-  triggerClassName,
-}: {
-  actions: ActionMenuItem[];
-  /** Extra classes for the three-dot button, e.g. to drop its frame. */
-  triggerClassName?: string;
-}) {
+export function ActionMenu({ actions }: { actions: ActionMenuItem[] }) {
   const { t } = useI18n();
   const anchorRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
@@ -93,7 +86,6 @@ export function ActionMenu({
         ref={triggerRef}
         type="button"
         variant="icon"
-        className={triggerClassName}
         aria-label={t("More actions")}
         title={t("More actions")}
         aria-haspopup="menu"

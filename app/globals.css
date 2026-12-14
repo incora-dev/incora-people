@@ -3447,36 +3447,21 @@ h2 {
 }
 .poll-option-editor {
   display: grid;
-  grid-template-columns: 1fr 1fr 1fr 34px;
+  grid-template-columns: 1fr 1fr 2fr 34px;
   gap: 8px;
-  align-items: center;
+  align-items: end;
 }
 
 .poll-option-image-fields {
   display: grid;
-  gap: 4px;
-  min-width: 0;
-}
-
-.file-picker-compact {
-  display: flex;
-  align-items: center;
+  grid-template-columns: 1fr 1fr;
   gap: 8px;
+  align-items: end;
   min-width: 0;
-  color: var(--muted);
-  font-size: var(--text-xs);
-}
-
-.file-picker-compact input[type="file"] {
-  min-width: 0;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  font: inherit;
-  font-size: var(--text-sm);
 }
 
 .poll-option-image-preview {
+  grid-column: 1 / -1;
   width: 56px;
   height: 40px;
   object-fit: cover;
@@ -3554,6 +3539,7 @@ h2 {
 
 @media (max-width: 760px) {
   .poll-option-editor,
+  .poll-option-image-fields,
   .poll-answer-grid {
     grid-template-columns: 1fr;
   }

@@ -1,8 +1,17 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
-import { Link2, Megaphone, Pencil, Plus, Users, X } from "lucide-react";
+import { useState, type ReactNode } from "react";
+import {
+  Link2,
+  Megaphone,
+  Pencil,
+  Plus,
+  Umbrella,
+  Users,
+  X,
+} from "lucide-react";
+import { GlobalLeaveRequestDialog } from "@/components/LeaveRequestDialog";
 import { HomeContentSettings } from "@/components/admin/HomeContentSettings";
 import { useI18n } from "@/components/LocaleProvider";
 import { DialogBackdrop } from "@/components/ui/Dialog";
@@ -22,12 +31,23 @@ export function HomeContentManager({
   companyLinks,
   section,
   action = "create",
+  label,
+  icon,
+  variant,
+  withPoll = false,
 }: {
   events: CompanyEventDto[];
   announcements: AnnouncementDto[];
   companyLinks: CompanyLinkDto[];
   section: "announcements" | "events" | "links";
   action?: "create" | "edit";
+  /** Button text in place of Create/Edit. */
+  label?: string;
+  /** Button icon in place of Plus/Pencil. */
+  icon?: ReactNode;
+  variant?: "primary" | "secondary" | "ghost";
+  /** The announcement create form opens with a poll question. */
+  withPoll?: boolean;
 }) {
   const { t } = useI18n();
   const [open, setOpen] = useState(false);
@@ -36,12 +56,13 @@ export function HomeContentManager({
   return (
     <>
       <Button
-        variant={action === "create" ? "primary" : "ghost"}
+        variant={variant ?? (action === "create" ? "primary" : "ghost")}
         type="button"
         onClick={() => setOpen(true)}
       >
-        {action === "create" ? <Plus size={16} /> : <Pencil size={15} />}
-        {action === "create" ? t("Create") : t("Edit")}
+        {icon ??
+          (action === "create" ? <Plus size={16} /> : <Pencil size={15} />)}
+        {label ?? (action === "create" ? t("Create") : t("Edit"))}
       </Button>
       {open && (
         <DialogBackdrop
@@ -83,12 +104,27 @@ export function HomeContentManager({
               companyLinks={companyLinks}
               section={section}
               initialView={action}
+              withPoll={withPoll}
               onMessage={setMessage}
               onSaved={() => setOpen(false)}
             />
           </section>
         </DialogBackdrop>
       )}
+    </>
+  );
+}
+
+/** Home quick action: the leave request form opens on the page. */
+export function LeaveRequestButton() {
+  const { t } = useI18n();
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <Button variant="ghost" type="button" onClick={() => setOpen(true)}>
+        <Umbrella size={16} /> {t("Request time off")}
+      </Button>
+      {open && <GlobalLeaveRequestDialog onClose={() => setOpen(false)} />}
     </>
   );
 }

@@ -33,6 +33,7 @@ export function HomeContentSettings({
   companyLinks: initialLinks,
   section,
   initialView,
+  withPoll = false,
   onMessage,
   onSaved,
 }: {
@@ -41,6 +42,8 @@ export function HomeContentSettings({
   companyLinks: CompanyLinkDto[];
   section: "announcements" | "events" | "links";
   initialView: "create" | "edit";
+  /** The create form opens with a poll question. */
+  withPoll?: boolean;
   onMessage: (message: string) => void;
   onSaved?: () => void;
 }) {
@@ -563,7 +566,7 @@ export function HomeContentSettings({
                 <input name="expiresAt" type="datetime-local" />
               </Field>
               <Checkbox name="pinned"> {t("Pin announcement")}</Checkbox>
-              <PollBuilder />
+              <PollBuilder startWithQuestion={withPoll} />
               <AddButton
                 busy={busy}
                 label={

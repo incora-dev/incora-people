@@ -187,7 +187,10 @@ export async function processAnnouncementDeliveries(
             : {
                 recipients: recipients.map((recipient) => recipient.email),
                 subject: announcementTitleText(item.announcement.title),
-                text: plainAnnouncementText(item.announcement.body),
+                // A quick poll has no text; some providers reject an empty one.
+                text:
+                  plainAnnouncementText(item.announcement.body) ||
+                  announcementTitleText(item.announcement.title),
                 url: announcementUrl,
                 secret: config.webhookSecret,
               };

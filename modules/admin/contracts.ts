@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { validatePollQuestions } from "@/modules/announcements/polls";
 
 export const companyHolidaySchema = z.object({
   date: z.iso.date(),
@@ -61,12 +62,8 @@ export const announcementSchema = z
   );
 
 function hasPollQuestions(value: string) {
-  try {
-    const questions = JSON.parse(value) as unknown;
-    return Array.isArray(questions) && questions.length > 0;
-  } catch {
-    return false;
-  }
+  const questions = validatePollQuestions(value);
+  return questions.ok && questions.value.length > 0;
 }
 
 export const companyLinkSchema = z.object({

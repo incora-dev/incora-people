@@ -56,10 +56,12 @@ export default async function AnnouncementPage({
             alt=""
           />
         )}
-        <div
-          className="announcement-detail-body"
-          dangerouslySetInnerHTML={{ __html: announcement.body }}
-        />
+        {announcement.body && (
+          <div
+            className="announcement-detail-body"
+            dangerouslySetInnerHTML={{ __html: announcement.body }}
+          />
+        )}
         {poll && <AnnouncementPoll poll={poll} />}
         <CopyAnnouncementLink />
         <AnnouncementEngagement

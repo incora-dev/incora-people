@@ -520,6 +520,8 @@ const uk = {
   "Search projects": "Пошук проєкту",
   "2–20 letters, digits, - or _": "2–20 латинських літер, цифр, - або _",
   "Check the submitted fields.": "Перевірте заповнені поля.",
+  "An announcement without text needs at least one question.":
+    "Оголошення без тексту має містити хоча б одне запитання.",
   "Request body is too large.": "Запит завеликий.",
   "No matching projects.": "Проєктів за цим пошуком немає.",
   "Project code already exists.": "Проєкт з таким кодом уже існує.",

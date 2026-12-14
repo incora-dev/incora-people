@@ -55,5 +55,11 @@ export function plainAnnouncementText(value: string) {
 }
 
 export function announcementChatText(title: string, body: string, url: string) {
-  return `📣 *${announcementTitleText(title)}*\n${plainAnnouncementText(body)}\n${url}`;
+  return [
+    `📣 *${announcementTitleText(title)}*`,
+    plainAnnouncementText(body),
+    url,
+  ]
+    .filter(Boolean)
+    .join("\n");
 }

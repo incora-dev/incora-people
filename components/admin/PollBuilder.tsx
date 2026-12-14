@@ -89,18 +89,21 @@ export function PollBuilder({
             <strong>
               {t("Question")} {questionIndex + 1}
             </strong>
-            <Button
-              type="button"
-              variant="icon"
-              onClick={() =>
-                setQuestions((items) =>
-                  items.filter((_, i) => i !== questionIndex),
-                )
-              }
-              aria-label={t("Remove question")}
-            >
-              <Trash2 size={16} />
-            </Button>
+            {/* A quick poll is nothing but questions: keep at least one. */}
+            {!(startWithQuestion && questions.length === 1) && (
+              <Button
+                type="button"
+                variant="icon"
+                onClick={() =>
+                  setQuestions((items) =>
+                    items.filter((_, i) => i !== questionIndex),
+                  )
+                }
+                aria-label={t("Remove question")}
+              >
+                <Trash2 size={16} />
+              </Button>
+            )}
           </div>
           <Field label={t("Question title")}>
             <input
@@ -109,6 +112,10 @@ export function PollBuilder({
                 updateQuestion(questionIndex, { title: event.target.value })
               }
               required
+              // The first question titles a quick poll (title needs 2+ chars).
+              minLength={
+                startWithQuestion && questionIndex === 0 ? 2 : undefined
+              }
             />
           </Field>
           <Field label={t("Question description")}>
@@ -242,7 +249,7 @@ export function PollBuilder({
         </article>
       ))}
       {startWithQuestion && addQuestion}
-      {questions.length === 0 && (
+      {questions.length === 0 && !startWithQuestion && (
         <button
           className="poll-builder-empty"
           type="button"

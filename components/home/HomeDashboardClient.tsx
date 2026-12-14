@@ -420,10 +420,12 @@ export function AnnouncementPopup({
             alt=""
           />
         )}
-        <div
-          className="announcement-popup-body"
-          dangerouslySetInnerHTML={{ __html: announcement.body }}
-        />
+        {announcement.body && (
+          <div
+            className="announcement-popup-body"
+            dangerouslySetInnerHTML={{ __html: announcement.body }}
+          />
+        )}
         <div className="announcement-popup-actions">
           <LinkButton
             variant="primary"

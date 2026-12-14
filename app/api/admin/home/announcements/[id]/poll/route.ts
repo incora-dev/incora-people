@@ -31,7 +31,11 @@ export async function PATCH(
     );
   }
   const [announcement] = await getDb()
-    .select({ id: announcements.id, title: announcements.title })
+    .select({
+      id: announcements.id,
+      title: announcements.title,
+      body: announcements.body,
+    })
     .from(announcements)
     .where(eq(announcements.id, announcementId))
     .limit(1);
@@ -54,6 +58,13 @@ export async function PATCH(
   const questions = validatePollQuestions(rawQuestions);
   if (!questions.ok) {
     return Response.json({ error: questions.error }, { status: 400 });
+  }
+  // A quick poll has no text: removing its questions would leave it empty.
+  if (questions.value.length === 0 && announcement.body.trim().length < 2) {
+    return Response.json(
+      { error: "An announcement without text needs at least one question." },
+      { status: 400 },
+    );
   }
   const db = getDb();
   const [existingPoll] = await db

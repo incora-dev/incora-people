@@ -7,6 +7,7 @@ import {
   DialogActions,
   DialogBackdrop,
   DialogHeader,
+  DialogBody,
 } from "@/components/ui/Dialog";
 import { Field } from "@/components/ui/Field";
 import { FormError } from "@/components/ui/FormError";
@@ -87,37 +88,39 @@ export function AutofillDialog({
     <DialogBackdrop onClose={onClose}>
       <div className="dialog small-dialog" role="dialog" aria-modal="true">
         <DialogHeader title={t("Autofill entries")} onClose={onClose} />
-        <form className="form-grid" onSubmit={submit}>
-          <p className="span-two">
-            {t(
-              "Adds the time below to every work day of this month up to today that has no entries. Approved leave, company holidays and days off by the work schedule are skipped.",
-            )}
-          </p>
-          <Field label={t("Project")} className="span-two">
-            <select name="projectId" defaultValue="">
-              <option value="">{t("No project")}</option>
-              {projects.map((project) => (
-                <option key={project.id} value={project.id}>
-                  {project.name}
-                </option>
-              ))}
-            </select>
-          </Field>
-          <Field label={t("Comment")} className="span-two">
-            <textarea name="note" rows={3} maxLength={500} />
-          </Field>
-          <Field label={t("Worked hours")} className="span-two">
-            <input
-              name="hours"
-              defaultValue="08:00"
-              placeholder={t("HH:MM")}
-              pattern="(0?\d|1[0-6]):[0-5]\d"
-              title={t("HH:MM")}
-              required
-            />
-          </Field>
-          {error && <FormError className="span-two">{error}</FormError>}
-          <DialogActions className="span-two">
+        <form className="dialog-form" onSubmit={submit}>
+          <DialogBody className="form-grid">
+            <p className="span-two">
+              {t(
+                "Adds the time below to every work day of this month up to today that has no entries. Approved leave, company holidays and days off by the work schedule are skipped.",
+              )}
+            </p>
+            <Field label={t("Project")} className="span-two">
+              <select name="projectId" defaultValue="">
+                <option value="">{t("No project")}</option>
+                {projects.map((project) => (
+                  <option key={project.id} value={project.id}>
+                    {project.name}
+                  </option>
+                ))}
+              </select>
+            </Field>
+            <Field label={t("Comment")} className="span-two">
+              <textarea name="note" rows={3} maxLength={500} />
+            </Field>
+            <Field label={t("Worked hours")} className="span-two">
+              <input
+                name="hours"
+                defaultValue="08:00"
+                placeholder={t("HH:MM")}
+                pattern="(0?\d|1[0-6]):[0-5]\d"
+                title={t("HH:MM")}
+                required
+              />
+            </Field>
+            {error && <FormError className="span-two">{error}</FormError>}
+          </DialogBody>
+          <DialogActions>
             <Button type="button" variant="ghost" onClick={onClose}>
               {t("Cancel")}
             </Button>

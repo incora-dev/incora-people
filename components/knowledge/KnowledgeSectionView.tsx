@@ -12,7 +12,12 @@ import {
   Trash2,
 } from "lucide-react";
 import { useI18n } from "@/components/LocaleProvider";
-import { DialogActions, DialogBackdrop } from "@/components/ui/Dialog";
+import {
+  DialogActions,
+  DialogBackdrop,
+  DialogHeader,
+  DialogBody,
+} from "@/components/ui/Dialog";
 import { Checkbox } from "@/components/ui/Checkbox";
 import {
   SearchableSelect,
@@ -233,53 +238,52 @@ export function KnowledgeSectionView({
 
       {articleDialog && (
         <DialogBackdrop onClose={() => setArticleDialog(false)}>
-          <form
-            className="dialog compact-dialog form-grid"
-            onSubmit={createArticle}
-          >
-            <h2>{t("New article")}</h2>
-            <Field label={t("Title")} className="span-two">
-              <input name="title" required autoFocus />
-            </Field>
-            <Field label={t("Minimum access")}>
-              <select name="minimumRole" defaultValue={section.minimumRole}>
-                <option value="employee">{t("employee")}</option>
-                <option value="manager">{t("manager")}</option>
-                <option value="hr_admin">{t("hr_admin")}</option>
-                <option value="super_admin">{t("super_admin")}</option>
-              </select>
-            </Field>
-            <Checkbox name="published" defaultChecked>
-              {t("Publish now")}
-            </Checkbox>
-            <div className="span-two">
-              <SearchableSelect
-                multiOptions
-                name="sharedEmployeeIds"
-                options={employeeMultiSelect}
-                label={t("Share with specific people")}
-                placeholder={t("Everyone with the selected role")}
-                searchPlaceholder={t("Search employees")}
-                emptyLabel={t("No employees found")}
-                selectedLabel={(count) =>
-                  `${t("Selected employees")}: ${count}`
-                }
-              />
-              <small className="form-help">
-                {t(
-                  "People shared here can read the published article in addition to its role access.",
-                )}
-              </small>
-            </div>
-            <div className="span-two knowledge-editor-field">
-              <span>{t("Content")}</span>
-              <RichTextEditor
-                name="body"
-                placeholder={t("Write the article content…")}
-              />
-            </div>
-            {error && <FormError className="span-two">{t(error)}</FormError>}
-            <DialogActions className="span-two">
+          <form className="dialog compact-dialog" onSubmit={createArticle}>
+            <DialogHeader title={t("New article")} />
+            <DialogBody className="form-grid">
+              <Field label={t("Title")} className="span-two">
+                <input name="title" required autoFocus />
+              </Field>
+              <Field label={t("Minimum access")}>
+                <select name="minimumRole" defaultValue={section.minimumRole}>
+                  <option value="employee">{t("employee")}</option>
+                  <option value="manager">{t("manager")}</option>
+                  <option value="hr_admin">{t("hr_admin")}</option>
+                  <option value="super_admin">{t("super_admin")}</option>
+                </select>
+              </Field>
+              <Checkbox name="published" defaultChecked>
+                {t("Publish now")}
+              </Checkbox>
+              <div className="span-two">
+                <SearchableSelect
+                  multiOptions
+                  name="sharedEmployeeIds"
+                  options={employeeMultiSelect}
+                  label={t("Share with specific people")}
+                  placeholder={t("Everyone with the selected role")}
+                  searchPlaceholder={t("Search employees")}
+                  emptyLabel={t("No employees found")}
+                  selectedLabel={(count) =>
+                    `${t("Selected employees")}: ${count}`
+                  }
+                />
+                <small className="form-help">
+                  {t(
+                    "People shared here can read the published article in addition to its role access.",
+                  )}
+                </small>
+              </div>
+              <div className="span-two knowledge-editor-field">
+                <span>{t("Content")}</span>
+                <RichTextEditor
+                  name="body"
+                  placeholder={t("Write the article content…")}
+                />
+              </div>
+              {error && <FormError className="span-two">{t(error)}</FormError>}
+            </DialogBody>
+            <DialogActions>
               <Button
                 type="button"
                 variant="ghost"
@@ -295,44 +299,43 @@ export function KnowledgeSectionView({
 
       {sectionDialog && (
         <DialogBackdrop onClose={() => setSectionDialog(false)}>
-          <form
-            className="dialog compact-dialog form-grid"
-            onSubmit={saveSection}
-          >
-            <h2>{t("Edit section")}</h2>
-            <Field label={t("Section title")} className="span-two">
-              <input
-                name="title"
-                defaultValue={section.title}
-                required
-                autoFocus
-              />
-            </Field>
-            <Field label={t("Description")} className="span-two">
-              <textarea
-                name="description"
-                rows={3}
-                defaultValue={section.description}
-              />
-            </Field>
-            <Field label={t("Minimum access")}>
-              <select name="minimumRole" defaultValue={section.minimumRole}>
-                <option value="employee">{t("employee")}</option>
-                <option value="manager">{t("manager")}</option>
-                <option value="hr_admin">{t("hr_admin")}</option>
-                <option value="super_admin">{t("super_admin")}</option>
-              </select>
-            </Field>
-            <Field label={t("Order")}>
-              <input
-                name="sortOrder"
-                type="number"
-                min="0"
-                defaultValue={section.sortOrder}
-              />
-            </Field>
-            {error && <FormError className="span-two">{t(error)}</FormError>}
-            <DialogActions className="span-two knowledge-section-dialog-actions">
+          <form className="dialog compact-dialog" onSubmit={saveSection}>
+            <DialogHeader title={t("Edit section")} />
+            <DialogBody className="form-grid">
+              <Field label={t("Section title")} className="span-two">
+                <input
+                  name="title"
+                  defaultValue={section.title}
+                  required
+                  autoFocus
+                />
+              </Field>
+              <Field label={t("Description")} className="span-two">
+                <textarea
+                  name="description"
+                  rows={3}
+                  defaultValue={section.description}
+                />
+              </Field>
+              <Field label={t("Minimum access")}>
+                <select name="minimumRole" defaultValue={section.minimumRole}>
+                  <option value="employee">{t("employee")}</option>
+                  <option value="manager">{t("manager")}</option>
+                  <option value="hr_admin">{t("hr_admin")}</option>
+                  <option value="super_admin">{t("super_admin")}</option>
+                </select>
+              </Field>
+              <Field label={t("Order")}>
+                <input
+                  name="sortOrder"
+                  type="number"
+                  min="0"
+                  defaultValue={section.sortOrder}
+                />
+              </Field>
+              {error && <FormError className="span-two">{t(error)}</FormError>}
+            </DialogBody>
+            <DialogActions className="knowledge-section-dialog-actions">
               <Button type="button" variant="danger" onClick={removeSection}>
                 <Trash2 size={15} /> {t("Delete section")}
               </Button>

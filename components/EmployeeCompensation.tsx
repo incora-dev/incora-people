@@ -8,6 +8,7 @@ import {
   DialogActions,
   DialogBackdrop,
   DialogHeader,
+  DialogBody,
 } from "@/components/ui/Dialog";
 import { DateField } from "@/components/ui/DateField";
 import { Button } from "@/components/ui/Button";
@@ -384,134 +385,140 @@ export function EmployeeCompensation({
                 setEditingItem(null);
               }}
             />
-            <form className="form-grid" onSubmit={save}>
-              {editingItem ? (
-                <>
-                  <input type="hidden" name="kind" value={editingItem.kind} />
-                  <Field label={t("Kind")} className="span-two">
+            <form className="dialog-form" onSubmit={save}>
+              <DialogBody className="form-grid">
+                {editingItem ? (
+                  <>
+                    <input type="hidden" name="kind" value={editingItem.kind} />
+                    <Field label={t("Kind")} className="span-two">
+                      <input
+                        value={t(
+                          editingItem.kind === "base"
+                            ? "Base compensation"
+                            : "Additional compensation",
+                        )}
+                        readOnly
+                      />
+                    </Field>
+                  </>
+                ) : (
+                  kind === "additional" && (
+                    <Field label={t("Name")} className="span-two">
+                      <input name="label" maxLength={120} />
+                    </Field>
+                  )
+                )}
+                {editingItem?.kind === "additional" && (
+                  <Field label={t("Name")} className="span-two">
                     <input
-                      value={t(
-                        editingItem.kind === "base"
-                          ? "Base compensation"
-                          : "Additional compensation",
-                      )}
-                      readOnly
+                      name="label"
+                      maxLength={120}
+                      defaultValue={editingItem.label ?? ""}
                     />
                   </Field>
-                </>
-              ) : (
-                kind === "additional" && (
-                  <Field label={t("Name")} className="span-two">
-                    <input name="label" maxLength={120} />
+                )}
+                <DateField
+                  name="effectiveFrom"
+                  label={t("Effective from")}
+                  value={editingItem?.effectiveFrom ?? ""}
+                  required
+                />
+                <div className="compensation-amount-fields span-two">
+                  <Field label={t("Amount")}>
+                    <input
+                      name="amount"
+                      type="number"
+                      min="0"
+                      step="0.01"
+                      required={!editingItem}
+                      placeholder={
+                        editingItem
+                          ? t("Leave blank to keep current")
+                          : undefined
+                      }
+                    />
                   </Field>
-                )
-              )}
-              {editingItem?.kind === "additional" && (
-                <Field label={t("Name")} className="span-two">
-                  <input
-                    name="label"
-                    maxLength={120}
-                    defaultValue={editingItem.label ?? ""}
-                  />
-                </Field>
-              )}
-              <DateField
-                name="effectiveFrom"
-                label={t("Effective from")}
-                value={editingItem?.effectiveFrom ?? ""}
-                required
-              />
-              <div className="compensation-amount-fields span-two">
-                <Field label={t("Amount")}>
-                  <input
-                    name="amount"
-                    type="number"
-                    min="0"
-                    step="0.01"
-                    required={!editingItem}
-                    placeholder={
-                      editingItem ? t("Leave blank to keep current") : undefined
-                    }
-                  />
-                </Field>
-                <Field label={t("Currency")}>
-                  <select
-                    name="currency"
-                    defaultValue={editingItem?.currency ?? "UAH"}
-                  >
-                    <option>USD</option>
-                    <option>EUR</option>
-                    <option>UAH</option>
-                  </select>
-                </Field>
-                <Field label={t("Period")}>
-                  <select
-                    name="period"
-                    defaultValue={editingItem?.period ?? "month"}
-                  >
-                    {["year", "month", "week", "day", "hour"].map((value) => (
-                      <option key={value} value={value}>
-                        {t(value)}
-                      </option>
-                    ))}
-                  </select>
-                </Field>
-              </div>
-              {editingItem && (
-                <p className="muted span-two">
-                  {t("Leave blank to keep the current amount.")}
-                </p>
-              )}
-              <Field label={t("Payment schedule")} className="span-two">
-                <select
-                  name="paymentSchedule"
-                  defaultValue={editingItem?.paymentSchedule ?? "monthly"}
-                >
-                  <option value="weekly">{t("Weekly")}</option>
-                  <option value="monthly">{t("Monthly")}</option>
-                  <option value="quarterly">{t("Quarterly")}</option>
-                </select>
-              </Field>
-              <Field label={t("Comment")} className="span-two">
-                <textarea
-                  name="comment"
-                  rows={3}
-                  maxLength={2000}
-                  defaultValue={editingItem?.comment ?? ""}
-                />
-              </Field>
-              {editingItem?.attachments.length ? (
-                <fieldset className="span-two compensation-existing-files">
-                  <legend>{t("Current attachments")}</legend>
-                  {editingItem.attachments.map((attachment) => (
-                    <Checkbox
-                      key={attachment.id}
-                      name="removeAttachmentIds"
-                      value={attachment.id}
+                  <Field label={t("Currency")}>
+                    <select
+                      name="currency"
+                      defaultValue={editingItem?.currency ?? "UAH"}
                     >
-                      <span>
-                        {t("Remove")}: {attachment.name}
-                      </span>
-                    </Checkbox>
-                  ))}
-                </fieldset>
-              ) : null}
-              <Field
-                label={t("Attachments (optional)")}
-                className="span-two profile-record-file-picker"
-              >
-                <input
-                  name="files"
-                  type="file"
-                  multiple
-                  accept=".pdf,.docx,.jpg,.jpeg,.png,.webp"
-                />
-                <small>
-                  {t("PDF, DOCX, JPEG, PNG or WebP · maximum 10 MB.")}
-                </small>
-              </Field>
-              {error && <FormError className="span-two">{t(error)}</FormError>}
-              <DialogActions className="span-two">
+                      <option>USD</option>
+                      <option>EUR</option>
+                      <option>UAH</option>
+                    </select>
+                  </Field>
+                  <Field label={t("Period")}>
+                    <select
+                      name="period"
+                      defaultValue={editingItem?.period ?? "month"}
+                    >
+                      {["year", "month", "week", "day", "hour"].map((value) => (
+                        <option key={value} value={value}>
+                          {t(value)}
+                        </option>
+                      ))}
+                    </select>
+                  </Field>
+                </div>
+                {editingItem && (
+                  <p className="muted span-two">
+                    {t("Leave blank to keep the current amount.")}
+                  </p>
+                )}
+                <Field label={t("Payment schedule")} className="span-two">
+                  <select
+                    name="paymentSchedule"
+                    defaultValue={editingItem?.paymentSchedule ?? "monthly"}
+                  >
+                    <option value="weekly">{t("Weekly")}</option>
+                    <option value="monthly">{t("Monthly")}</option>
+                    <option value="quarterly">{t("Quarterly")}</option>
+                  </select>
+                </Field>
+                <Field label={t("Comment")} className="span-two">
+                  <textarea
+                    name="comment"
+                    rows={3}
+                    maxLength={2000}
+                    defaultValue={editingItem?.comment ?? ""}
+                  />
+                </Field>
+                {editingItem?.attachments.length ? (
+                  <fieldset className="span-two compensation-existing-files">
+                    <legend>{t("Current attachments")}</legend>
+                    {editingItem.attachments.map((attachment) => (
+                      <Checkbox
+                        key={attachment.id}
+                        name="removeAttachmentIds"
+                        value={attachment.id}
+                      >
+                        <span>
+                          {t("Remove")}: {attachment.name}
+                        </span>
+                      </Checkbox>
+                    ))}
+                  </fieldset>
+                ) : null}
+                <Field
+                  label={t("Attachments (optional)")}
+                  className="span-two profile-record-file-picker"
+                >
+                  <input
+                    name="files"
+                    type="file"
+                    multiple
+                    accept=".pdf,.docx,.jpg,.jpeg,.png,.webp"
+                  />
+                  <small>
+                    {t("PDF, DOCX, JPEG, PNG or WebP · maximum 10 MB.")}
+                  </small>
+                </Field>
+                {error && (
+                  <FormError className="span-two">{t(error)}</FormError>
+                )}
+              </DialogBody>
+              <DialogActions>
                 <Button
                   type="button"
                   variant="ghost"

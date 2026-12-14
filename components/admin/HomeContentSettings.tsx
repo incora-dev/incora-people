@@ -414,11 +414,7 @@ export function HomeContentSettings({
 
   return (
     // Quick poll has its own dialog, outside the 3-column home-admin grid.
-    <div
-      className={
-        withPoll ? "flex min-h-0 flex-col" : "home-admin-grid single-section"
-      }
-    >
+    <div className={withPoll ? "contents" : "home-admin-grid single-section"}>
       {section === "events" && (
         <ContentPanel
           icon={<CalendarRange size={18} />}
@@ -566,17 +562,11 @@ export function HomeContentSettings({
           ) : initialView === "create" ? (
             <form
               key={announcementDraftKey}
-              className={withPoll ? "flex min-h-0 flex-col" : undefined}
+              className={withPoll ? "dialog-form" : undefined}
               onSubmit={(event) => create(event, "announcements")}
             >
               {/* Quick poll: only the fields scroll, header and buttons stay. */}
-              <div
-                className={
-                  withPoll
-                    ? "-mx-5 grid min-h-0 flex-1 gap-4 overflow-y-auto px-5 pb-4"
-                    : "contents"
-                }
-              >
+              <div className={withPoll ? "dialog-body grid gap-4" : "contents"}>
                 {withPoll ? (
                   <PollBuilder startWithQuestion />
                 ) : (
@@ -625,7 +615,7 @@ export function HomeContentSettings({
                 {!withPoll && <PollBuilder />}
               </div>
               {withPoll ? (
-                <DialogActions className="dialog-actions-footer">
+                <DialogActions>
                   <Button type="button" variant="ghost" onClick={onCancel}>
                     {t("Cancel")}
                   </Button>

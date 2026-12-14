@@ -6,6 +6,7 @@ import {
   DialogActions,
   DialogBackdrop,
   DialogHeader,
+  DialogBody,
 } from "@/components/ui/Dialog";
 import { Button } from "@/components/ui/Button";
 import { Checkbox } from "@/components/ui/Checkbox";
@@ -70,35 +71,37 @@ export function LeavePolicyDialog({
           }
           onClose={onClose}
         />
-        <form className="form-grid" onSubmit={submit}>
-          <Field label={t("Name")} className="span-two">
-            <input name="name" defaultValue={policy.name} required />
-          </Field>
-          <Field label={t("Default days")}>
-            <input
-              name="defaultAllowance"
-              type="number"
-              min="0"
-              defaultValue={policy.defaultAllowance}
-              required
-            />
-          </Field>
-          <Field label={t("Color")}>
-            <input name="color" type="color" defaultValue={policy.color} />
-          </Field>
-          <Checkbox
-            className="span-two"
-            name="requiresApproval"
-            defaultChecked={policy.requiresApproval}
-          >
-            {t("Requests require approval")}
-          </Checkbox>
-          <Checkbox className="span-two" name="applyToExisting">
-            {t("Apply the default allowance to all existing")} {year}{" "}
-            {t("balances")}
-          </Checkbox>
-          {error && <FormError className="span-two">{error}</FormError>}
-          <DialogActions className="span-two">
+        <form className="dialog-form" onSubmit={submit}>
+          <DialogBody className="form-grid">
+            <Field label={t("Name")} className="span-two">
+              <input name="name" defaultValue={policy.name} required />
+            </Field>
+            <Field label={t("Default days")}>
+              <input
+                name="defaultAllowance"
+                type="number"
+                min="0"
+                defaultValue={policy.defaultAllowance}
+                required
+              />
+            </Field>
+            <Field label={t("Color")}>
+              <input name="color" type="color" defaultValue={policy.color} />
+            </Field>
+            <Checkbox
+              className="span-two"
+              name="requiresApproval"
+              defaultChecked={policy.requiresApproval}
+            >
+              {t("Requests require approval")}
+            </Checkbox>
+            <Checkbox className="span-two" name="applyToExisting">
+              {t("Apply the default allowance to all existing")} {year}{" "}
+              {t("balances")}
+            </Checkbox>
+            {error && <FormError className="span-two">{error}</FormError>}
+          </DialogBody>
+          <DialogActions>
             <Button type="button" variant="ghost" onClick={onClose}>
               {t("Cancel")}
             </Button>
@@ -155,32 +158,34 @@ export function BalanceDialog({
           }
           onClose={onClose}
         />
-        <form className="form-grid" onSubmit={submit}>
-          <Field label={t("Annual allowance")}>
-            <input
-              name="allowance"
-              type="number"
-              min="0"
-              defaultValue={balance.allowance}
-              required
-            />
-          </Field>
-          <Field label={t("Adjustment")}>
-            <input
-              name="adjustment"
-              type="number"
-              defaultValue={balance.adjustment}
-              required
-            />
-          </Field>
-          <p className="muted span-two">
-            {t("Used days")} ({balance.used}){" "}
-            {t(
-              "are calculated from approved requests and cannot be edited directly.",
-            )}
-          </p>
-          {error && <FormError className="span-two">{error}</FormError>}
-          <DialogActions className="span-two">
+        <form className="dialog-form" onSubmit={submit}>
+          <DialogBody className="form-grid">
+            <Field label={t("Annual allowance")}>
+              <input
+                name="allowance"
+                type="number"
+                min="0"
+                defaultValue={balance.allowance}
+                required
+              />
+            </Field>
+            <Field label={t("Adjustment")}>
+              <input
+                name="adjustment"
+                type="number"
+                defaultValue={balance.adjustment}
+                required
+              />
+            </Field>
+            <p className="muted span-two">
+              {t("Used days")} ({balance.used}){" "}
+              {t(
+                "are calculated from approved requests and cannot be edited directly.",
+              )}
+            </p>
+            {error && <FormError className="span-two">{error}</FormError>}
+          </DialogBody>
+          <DialogActions>
             <Button type="button" variant="ghost" onClick={onClose}>
               {t("Cancel")}
             </Button>
@@ -414,53 +419,55 @@ function AddUnitDialog({
           title={t("Add organization unit")}
           onClose={onClose}
         />
-        <form className="form-grid" onSubmit={submit}>
-          <Field label={t("Type")}>
-            <select
-              name="type"
-              value={unitType}
-              onChange={(event) =>
-                setUnitType(event.target.value as typeof unitType)
-              }
-            >
-              <option value="division">{t("Division")}</option>
-              <option value="department">{t("Department")}</option>
-              <option value="team">{t("Team")}</option>
-            </select>
-          </Field>
-          <Field label={t("Name")}>
-            <input name="name" required />
-          </Field>
-          <Field label={t("Parent")}>
-            <select
-              name="parentId"
-              required={parentType !== null}
-              disabled={parentType === null}
-            >
-              <option value="">
-                {t(parentType ? "Select parent" : "No parent")}
-              </option>
-              {units
-                .filter((unit) => unit.type === parentType && unit.active)
-                .map((unit) => (
-                  <option value={unit.id} key={unit.id}>
-                    {unit.name}
+        <form className="dialog-form" onSubmit={submit}>
+          <DialogBody className="form-grid">
+            <Field label={t("Type")}>
+              <select
+                name="type"
+                value={unitType}
+                onChange={(event) =>
+                  setUnitType(event.target.value as typeof unitType)
+                }
+              >
+                <option value="division">{t("Division")}</option>
+                <option value="department">{t("Department")}</option>
+                <option value="team">{t("Team")}</option>
+              </select>
+            </Field>
+            <Field label={t("Name")}>
+              <input name="name" required />
+            </Field>
+            <Field label={t("Parent")}>
+              <select
+                name="parentId"
+                required={parentType !== null}
+                disabled={parentType === null}
+              >
+                <option value="">
+                  {t(parentType ? "Select parent" : "No parent")}
+                </option>
+                {units
+                  .filter((unit) => unit.type === parentType && unit.active)
+                  .map((unit) => (
+                    <option value={unit.id} key={unit.id}>
+                      {unit.name}
+                    </option>
+                  ))}
+              </select>
+            </Field>
+            <Field label={t("Lead")}>
+              <select name="leadEmployeeId">
+                <option value="">{t("No lead")}</option>
+                {people.map((person) => (
+                  <option value={person.id} key={person.id}>
+                    {person.firstName} {person.lastName}
                   </option>
                 ))}
-            </select>
-          </Field>
-          <Field label={t("Lead")}>
-            <select name="leadEmployeeId">
-              <option value="">{t("No lead")}</option>
-              {people.map((person) => (
-                <option value={person.id} key={person.id}>
-                  {person.firstName} {person.lastName}
-                </option>
-              ))}
-            </select>
-          </Field>
-          {error && <FormError className="span-two">{error}</FormError>}
-          <DialogActions className="span-two">
+              </select>
+            </Field>
+            {error && <FormError className="span-two">{error}</FormError>}
+          </DialogBody>
+          <DialogActions>
             <Button type="button" variant="ghost" onClick={onClose}>
               {t("Cancel")}
             </Button>

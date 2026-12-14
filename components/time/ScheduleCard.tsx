@@ -7,6 +7,7 @@ import {
   DialogActions,
   DialogBackdrop,
   DialogHeader,
+  DialogBody,
 } from "@/components/ui/Dialog";
 import { Button } from "@/components/ui/Button";
 import { Field } from "@/components/ui/Field";
@@ -78,54 +79,56 @@ export function ScheduleCard({
               title={t("Work schedule")}
               onClose={() => setEditing(false)}
             />
-            <form className="form-grid" onSubmit={submit}>
-              <Field label={t("Start time")}>
-                <input
-                  name="startTime"
-                  type="time"
-                  defaultValue={schedule?.startTime ?? "09:00"}
-                  required
-                />
-              </Field>
-              <Field label={t("End time")}>
-                <input
-                  name="endTime"
-                  type="time"
-                  defaultValue={schedule?.endTime ?? "18:00"}
-                  required
-                />
-              </Field>
-              <Field label={t("Break, minutes")}>
-                <input
-                  name="breakMinutes"
-                  type="number"
-                  min="0"
-                  max="180"
-                  defaultValue={schedule?.breakMinutes ?? 60}
-                  required
-                />
-              </Field>
-              <Field label={t("Timezone")}>
-                <select
-                  name="timezone"
-                  defaultValue={schedule?.timezone ?? "Europe/Kyiv"}
-                >
-                  <option>Europe/Kyiv</option>
-                  <option>Europe/Warsaw</option>
-                  <option>UTC</option>
-                </select>
-              </Field>
-              <Field label={t("Work days")} className="span-two">
-                <select
-                  name="workDays"
-                  defaultValue={schedule?.workDays ?? "1,2,3,4,5"}
-                >
-                  <option value="1,2,3,4,5">{t("Monday–Friday")}</option>
-                  <option value="1,2,3,4">{t("Monday–Thursday")}</option>
-                  <option value="2,3,4,5,6">{t("Tuesday–Saturday")}</option>
-                </select>
-              </Field>
-              <DialogActions className="span-two">
+            <form className="dialog-form" onSubmit={submit}>
+              <DialogBody className="form-grid">
+                <Field label={t("Start time")}>
+                  <input
+                    name="startTime"
+                    type="time"
+                    defaultValue={schedule?.startTime ?? "09:00"}
+                    required
+                  />
+                </Field>
+                <Field label={t("End time")}>
+                  <input
+                    name="endTime"
+                    type="time"
+                    defaultValue={schedule?.endTime ?? "18:00"}
+                    required
+                  />
+                </Field>
+                <Field label={t("Break, minutes")}>
+                  <input
+                    name="breakMinutes"
+                    type="number"
+                    min="0"
+                    max="180"
+                    defaultValue={schedule?.breakMinutes ?? 60}
+                    required
+                  />
+                </Field>
+                <Field label={t("Timezone")}>
+                  <select
+                    name="timezone"
+                    defaultValue={schedule?.timezone ?? "Europe/Kyiv"}
+                  >
+                    <option>Europe/Kyiv</option>
+                    <option>Europe/Warsaw</option>
+                    <option>UTC</option>
+                  </select>
+                </Field>
+                <Field label={t("Work days")} className="span-two">
+                  <select
+                    name="workDays"
+                    defaultValue={schedule?.workDays ?? "1,2,3,4,5"}
+                  >
+                    <option value="1,2,3,4,5">{t("Monday–Friday")}</option>
+                    <option value="1,2,3,4">{t("Monday–Thursday")}</option>
+                    <option value="2,3,4,5,6">{t("Tuesday–Saturday")}</option>
+                  </select>
+                </Field>
+              </DialogBody>
+              <DialogActions>
                 <Button
                   type="button"
                   variant="ghost"

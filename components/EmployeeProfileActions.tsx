@@ -21,6 +21,7 @@ import {
   DialogActions,
   DialogBackdrop,
   DialogHeader,
+  DialogBody,
 } from "@/components/ui/Dialog";
 import {
   SearchableSelect,
@@ -723,120 +724,123 @@ export function EmployeeProfileActions({
             aria-labelledby="delete-employee-title"
             onSubmit={deleteErroneousEmployee}
           >
-            <h2 id="delete-employee-title">
-              {t("Delete employee permanently")}
-            </h2>
-            <p>
-              {t("You are about to permanently remove")}{" "}
-              <strong>{employeeName}</strong>.{" "}
-              {t("This action cannot be undone.")}
-            </p>
-            <p>
-              {t(
-                "This is not termination or disabling system access. The employee and linked account will be removed only if no protected HR or shared business records exist.",
-              )}
-            </p>
-            {deletionPreviewLoading && (
-              <p className="employee-delete-loading" role="status">
-                {t("Checking linked records…")}
+            <DialogHeader
+              title={t("Delete employee permanently")}
+              titleId="delete-employee-title"
+            />
+            <DialogBody>
+              <p>
+                {t("You are about to permanently remove")}{" "}
+                <strong>{employeeName}</strong>.{" "}
+                {t("This action cannot be undone.")}
               </p>
-            )}
-            {deletionPreviewFailed && !deletionPreviewLoading && (
-              <Button
-                type="button"
-                variant="ghost"
-                onClick={() => {
-                  setDeleteError("");
-                  void loadDeletionPreview();
-                }}
-              >
-                {t("Try again")}
-              </Button>
-            )}
-            {deletionPreview && !deletionPreview.deletable && (
-              <section
-                className="employee-delete-blockers"
-                aria-labelledby="delete-employee-blockers"
-              >
-                <h3 id="delete-employee-blockers">
-                  {t("Deletion is blocked")}
-                </h3>
-                {deletionPreview.error && (
-                  <p role="alert">{t(deletionPreview.error)}</p>
-                )}
-                {deletionPreview.blockingRecords.length > 0 && (
-                  <ul>
-                    {deletionPreview.blockingRecords.map((record) => (
-                      <li key={record.category}>
-                        {t(record.category)}
-                        <span>{record.count}</span>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </section>
-            )}
-            {deletionPreview?.deletable && (
-              <div className="employee-delete-outcome">
-                <section aria-labelledby="delete-employee-removed">
-                  <h3 id="delete-employee-removed">{t("Will be deleted")}</h3>
-                  <ul>
-                    {deletionPreview.removals.map((item) => (
-                      <li key={item.label}>
-                        {t(item.label)}
-                        <span>{item.count}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </section>
-                <section aria-labelledby="delete-employee-retained">
-                  <h3 id="delete-employee-retained">{t("Will be kept")}</h3>
-                  <ul>
-                    {deletionPreview.retained.map((item) => (
-                      <li key={item.label}>
-                        {t(item.label)}
-                        <span>{item.count}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </section>
-              </div>
-            )}
-            <div className="form-grid">
-              <Field
-                label={t("Type the employee name to confirm")}
-                className="employee-delete-confirmation span-two"
-              >
-                <input
-                  type="text"
-                  autoComplete="off"
-                  placeholder={employeeName}
-                  maxLength={240}
-                  value={deleteConfirmationName}
-                  disabled={deleteBusy}
-                  onChange={(event) =>
-                    setDeleteConfirmationName(event.target.value)
-                  }
-                  required
-                />
-              </Field>
-            </div>
-            <Checkbox
-              className="employee-delete-attestation"
-              required
-              disabled={deleteBusy}
-              checked={confirmsErroneousTestRecord}
-              onChange={(event) =>
-                setConfirmsErroneousTestRecord(event.target.checked)
-              }
-            >
-              <span>
+              <p>
                 {t(
-                  "I confirm this employee was created by mistake or for testing.",
+                  "This is not termination or disabling system access. The employee and linked account will be removed only if no protected HR or shared business records exist.",
                 )}
-              </span>
-            </Checkbox>
-            {deleteError && <FormError>{deleteError}</FormError>}
+              </p>
+              {deletionPreviewLoading && (
+                <p className="employee-delete-loading" role="status">
+                  {t("Checking linked records…")}
+                </p>
+              )}
+              {deletionPreviewFailed && !deletionPreviewLoading && (
+                <Button
+                  type="button"
+                  variant="ghost"
+                  onClick={() => {
+                    setDeleteError("");
+                    void loadDeletionPreview();
+                  }}
+                >
+                  {t("Try again")}
+                </Button>
+              )}
+              {deletionPreview && !deletionPreview.deletable && (
+                <section
+                  className="employee-delete-blockers"
+                  aria-labelledby="delete-employee-blockers"
+                >
+                  <h3 id="delete-employee-blockers">
+                    {t("Deletion is blocked")}
+                  </h3>
+                  {deletionPreview.error && (
+                    <p role="alert">{t(deletionPreview.error)}</p>
+                  )}
+                  {deletionPreview.blockingRecords.length > 0 && (
+                    <ul>
+                      {deletionPreview.blockingRecords.map((record) => (
+                        <li key={record.category}>
+                          {t(record.category)}
+                          <span>{record.count}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </section>
+              )}
+              {deletionPreview?.deletable && (
+                <div className="employee-delete-outcome">
+                  <section aria-labelledby="delete-employee-removed">
+                    <h3 id="delete-employee-removed">{t("Will be deleted")}</h3>
+                    <ul>
+                      {deletionPreview.removals.map((item) => (
+                        <li key={item.label}>
+                          {t(item.label)}
+                          <span>{item.count}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </section>
+                  <section aria-labelledby="delete-employee-retained">
+                    <h3 id="delete-employee-retained">{t("Will be kept")}</h3>
+                    <ul>
+                      {deletionPreview.retained.map((item) => (
+                        <li key={item.label}>
+                          {t(item.label)}
+                          <span>{item.count}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </section>
+                </div>
+              )}
+              <div className="form-grid">
+                <Field
+                  label={t("Type the employee name to confirm")}
+                  className="employee-delete-confirmation span-two"
+                >
+                  <input
+                    type="text"
+                    autoComplete="off"
+                    placeholder={employeeName}
+                    maxLength={240}
+                    value={deleteConfirmationName}
+                    disabled={deleteBusy}
+                    onChange={(event) =>
+                      setDeleteConfirmationName(event.target.value)
+                    }
+                    required
+                  />
+                </Field>
+              </div>
+              <Checkbox
+                className="employee-delete-attestation"
+                required
+                disabled={deleteBusy}
+                checked={confirmsErroneousTestRecord}
+                onChange={(event) =>
+                  setConfirmsErroneousTestRecord(event.target.checked)
+                }
+              >
+                <span>
+                  {t(
+                    "I confirm this employee was created by mistake or for testing.",
+                  )}
+                </span>
+              </Checkbox>
+              {deleteError && <FormError>{deleteError}</FormError>}
+            </DialogBody>
             <DialogActions>
               <Button
                 type="button"
@@ -1058,27 +1062,32 @@ function TerminateEmployeeDialog({
           onClose={onClose}
         />
         {reviewing && pendingPayload ? (
-          <div
-            className="termination-review"
-            aria-live="polite"
-            aria-labelledby="termination-review-title"
-          >
-            <h3
-              id="termination-review-title"
-              ref={reviewHeadingRef}
-              tabIndex={-1}
-            >
-              {t("Confirm employment end")}
-            </h3>
-            <p>
-              {employee.firstName} {employee.lastName} · {t("Last working day")}
-              : <strong>{pendingPayload.lastWorkingDay}</strong>
-            </p>
-            <p>
-              {t(
-                "Pending leave, reimbursement, correction and task workflows will be closed or transferred.",
-              )}
-            </p>
+          <>
+            <DialogBody>
+              <div
+                className="termination-review"
+                aria-live="polite"
+                aria-labelledby="termination-review-title"
+              >
+                <h3
+                  id="termination-review-title"
+                  ref={reviewHeadingRef}
+                  tabIndex={-1}
+                >
+                  {t("Confirm employment end")}
+                </h3>
+                <p>
+                  {employee.firstName} {employee.lastName} ·{" "}
+                  {t("Last working day")}:{" "}
+                  <strong>{pendingPayload.lastWorkingDay}</strong>
+                </p>
+                <p>
+                  {t(
+                    "Pending leave, reimbursement, correction and task workflows will be closed or transferred.",
+                  )}
+                </p>
+              </div>
+            </DialogBody>
             <DialogActions>
               <Button
                 type="button"
@@ -1097,95 +1106,97 @@ function TerminateEmployeeDialog({
                 {busy ? t("Saving…") : t("Confirm and end employment")}
               </Button>
             </DialogActions>
-          </div>
+          </>
         ) : (
-          <form className="form-grid" onSubmit={submit}>
-            <DateField
-              name="lastWorkingDay"
-              label={t("Last working day")}
-              value={lastWorkingDay}
-              max={today}
-              required
-              onValueChange={setLastWorkingDay}
-            />
-            <Field label={t("Termination type")}>
-              <select
-                name="terminationType"
-                value={terminationType}
-                onChange={(event) => setTerminationType(event.target.value)}
+          <form className="dialog-form" onSubmit={submit}>
+            <DialogBody className="form-grid">
+              <DateField
+                name="lastWorkingDay"
+                label={t("Last working day")}
+                value={lastWorkingDay}
+                max={today}
+                required
+                onValueChange={setLastWorkingDay}
+              />
+              <Field label={t("Termination type")}>
+                <select
+                  name="terminationType"
+                  value={terminationType}
+                  onChange={(event) => setTerminationType(event.target.value)}
+                >
+                  <option value="resignation">{t("Resignation")}</option>
+                  <option value="mutual_agreement">
+                    {t("Mutual agreement")}
+                  </option>
+                  <option value="involuntary">{t("Involuntary")}</option>
+                  <option value="project_completion">
+                    {t("Project completion")}
+                  </option>
+                </select>
+              </Field>
+              <fieldset
+                className="span-two managed-multi-select"
+                id="termination-reasons"
+                tabIndex={-1}
+                aria-describedby={error ? "termination-error" : undefined}
+                aria-invalid={selectedReasons.length === 0 && Boolean(error)}
               >
-                <option value="resignation">{t("Resignation")}</option>
-                <option value="mutual_agreement">
-                  {t("Mutual agreement")}
-                </option>
-                <option value="involuntary">{t("Involuntary")}</option>
-                <option value="project_completion">
-                  {t("Project completion")}
-                </option>
-              </select>
-            </Field>
-            <fieldset
-              className="span-two managed-multi-select"
-              id="termination-reasons"
-              tabIndex={-1}
-              aria-describedby={error ? "termination-error" : undefined}
-              aria-invalid={selectedReasons.length === 0 && Boolean(error)}
-            >
-              <legend>{t("Termination reasons")}</legend>
-              <div>
-                {reasons.map((item) => {
-                  const [code, label] =
-                    "code" in item ? [item.code, item.label] : item;
-                  return (
-                    <Checkbox
-                      key={code}
-                      name="reasonCodes"
-                      value={code}
-                      checked={selectedReasons.includes(code)}
-                      onChange={(event) =>
-                        setSelectedReasons((current) =>
-                          event.target.checked
-                            ? [...current, code]
-                            : current.filter((item) => item !== code),
-                        )
-                      }
-                    >
-                      <span>{label}</span>
-                    </Checkbox>
-                  );
-                })}
-              </div>
-            </fieldset>
-            <Field label={t("Additional description")} className="span-two">
-              <textarea
-                name="description"
-                rows={3}
-                maxLength={2000}
-                value={description}
-                onChange={(event) => setDescription(event.target.value)}
-              />
-            </Field>
-            <Field label={t("Transfer open tasks to")} className="span-two">
-              <SearchableSelect
-                name="taskTransferEmployeeId"
-                defaultValue={employee.managerId ?? ""}
-                options={employeeSelectOptions(
-                  managerOptions.filter((item) => item.id !== employee.id),
-                )}
-                placeholder={t("Leave unassigned")}
-                searchPlaceholder={t("Search by name or position")}
-                emptyLabel={t("No employees found.")}
-              />
-            </Field>
-            <Checkbox className="span-two" name="rehireEligible">
-              {t("Eligible for rehire")}
-            </Checkbox>
-            {error && (
-              <FormError className="span-two" id="termination-error">
-                {error}
-              </FormError>
-            )}
-            <DialogActions className="span-two">
+                <legend>{t("Termination reasons")}</legend>
+                <div>
+                  {reasons.map((item) => {
+                    const [code, label] =
+                      "code" in item ? [item.code, item.label] : item;
+                    return (
+                      <Checkbox
+                        key={code}
+                        name="reasonCodes"
+                        value={code}
+                        checked={selectedReasons.includes(code)}
+                        onChange={(event) =>
+                          setSelectedReasons((current) =>
+                            event.target.checked
+                              ? [...current, code]
+                              : current.filter((item) => item !== code),
+                          )
+                        }
+                      >
+                        <span>{label}</span>
+                      </Checkbox>
+                    );
+                  })}
+                </div>
+              </fieldset>
+              <Field label={t("Additional description")} className="span-two">
+                <textarea
+                  name="description"
+                  rows={3}
+                  maxLength={2000}
+                  value={description}
+                  onChange={(event) => setDescription(event.target.value)}
+                />
+              </Field>
+              <Field label={t("Transfer open tasks to")} className="span-two">
+                <SearchableSelect
+                  name="taskTransferEmployeeId"
+                  defaultValue={employee.managerId ?? ""}
+                  options={employeeSelectOptions(
+                    managerOptions.filter((item) => item.id !== employee.id),
+                  )}
+                  placeholder={t("Leave unassigned")}
+                  searchPlaceholder={t("Search by name or position")}
+                  emptyLabel={t("No employees found.")}
+                />
+              </Field>
+              <Checkbox className="span-two" name="rehireEligible">
+                {t("Eligible for rehire")}
+              </Checkbox>
+              {error && (
+                <FormError className="span-two" id="termination-error">
+                  {error}
+                </FormError>
+              )}
+            </DialogBody>
+            <DialogActions>
               <Button type="button" variant="ghost" onClick={onClose}>
                 {t("Cancel")}
               </Button>
@@ -1302,269 +1313,275 @@ function EditEmployeeDialog({
             t("Record a meaningful employment change for this employee.")
           }
         />
-        <form className="form-grid" onSubmit={submit}>
-          {mode === "profile" && (
-            <>
-              <div className="form-section-title span-two">
-                {t("Personal details")}
-              </div>
-              <Field label={t("First name")}>
-                <input
-                  name="firstName"
-                  defaultValue={employee.firstName}
-                  required
-                />
-              </Field>
-              <Field label={t("Last name")}>
-                <input
-                  name="lastName"
-                  defaultValue={employee.lastName}
-                  required
-                />
-              </Field>
-              <Field label={t("Full name in Ukrainian")} className="span-two">
-                <input
-                  name="ukrainianName"
-                  defaultValue={employee.ukrainianName ?? ""}
-                />
-              </Field>
-              <Field label={t("Work email")} className="span-two">
-                <input
-                  name="email"
-                  type="email"
-                  defaultValue={employee.email}
-                  required
-                />
-              </Field>
-              <Field label={t("Work phone")} className="span-two">
-                <input
-                  name="workPhone"
-                  type="tel"
-                  maxLength={50}
-                  defaultValue={employee.workPhone ?? ""}
-                />
-              </Field>
-              {canEditSensitive && (
-                <>
-                  <Field label={t("Personal email")}>
-                    <input
-                      name="personalEmail"
-                      type="email"
-                      defaultValue={employee.personalEmail ?? ""}
-                    />
-                  </Field>
-                  <Field label={t("Phone")}>
-                    <input
-                      name="phone"
-                      type="tel"
-                      defaultValue={employee.phone ?? ""}
-                    />
-                  </Field>
-                  <DateField
-                    name="birthDate"
-                    label={t("Birth date")}
-                    value={employee.birthDate ?? ""}
+        <form className="dialog-form" onSubmit={submit}>
+          <DialogBody className="form-grid">
+            {mode === "profile" && (
+              <>
+                <div className="form-section-title span-two">
+                  {t("Personal details")}
+                </div>
+                <Field label={t("First name")}>
+                  <input
+                    name="firstName"
+                    defaultValue={employee.firstName}
+                    required
                   />
-                  <Field label={t("Gender")}>
-                    <select name="gender" defaultValue={employee.gender ?? ""}>
-                      <option value="">{t("Not specified")}</option>
-                      <option value="Female">{t("Female")}</option>
-                      <option value="Male">{t("Male")}</option>
-                      <option value="Non-binary">{t("Non-binary")}</option>
-                    </select>
-                  </Field>
-                  <Field label={t("Address")} className="span-two">
-                    <input
-                      name="address"
-                      defaultValue={employee.address ?? ""}
-                    />
-                  </Field>
-                  <div className="form-section-title span-two">
-                    {t("Sensitive HR information")}
-                  </div>
-                  <Field label={t("Tax Code")}>
-                    <input
-                      name="taxCode"
-                      defaultValue={privateDetails?.taxCode ?? ""}
-                      maxLength={40}
-                    />
-                  </Field>
-                  <DateField
-                    name="contractEndDate"
-                    label={t("Contract End Date")}
-                    value={privateDetails?.contractEndDate ?? ""}
+                </Field>
+                <Field label={t("Last name")}>
+                  <input
+                    name="lastName"
+                    defaultValue={employee.lastName}
+                    required
                   />
-                  <Field label={t("Passport Number")}>
-                    <input
-                      name="passportNumber"
-                      defaultValue={privateDetails?.passportNumber ?? ""}
-                      maxLength={80}
-                    />
-                  </Field>
-                  <DateField
-                    name="passportDate"
-                    label={t("Passport Date")}
-                    value={privateDetails?.passportDate ?? ""}
+                </Field>
+                <Field label={t("Full name in Ukrainian")} className="span-two">
+                  <input
+                    name="ukrainianName"
+                    defaultValue={employee.ukrainianName ?? ""}
                   />
-                  <Field label={t("Passport Authority")}>
-                    <input
-                      name="passportAuthority"
-                      defaultValue={privateDetails?.passportAuthority ?? ""}
-                      maxLength={200}
+                </Field>
+                <Field label={t("Work email")} className="span-two">
+                  <input
+                    name="email"
+                    type="email"
+                    defaultValue={employee.email}
+                    required
+                  />
+                </Field>
+                <Field label={t("Work phone")} className="span-two">
+                  <input
+                    name="workPhone"
+                    type="tel"
+                    maxLength={50}
+                    defaultValue={employee.workPhone ?? ""}
+                  />
+                </Field>
+                {canEditSensitive && (
+                  <>
+                    <Field label={t("Personal email")}>
+                      <input
+                        name="personalEmail"
+                        type="email"
+                        defaultValue={employee.personalEmail ?? ""}
+                      />
+                    </Field>
+                    <Field label={t("Phone")}>
+                      <input
+                        name="phone"
+                        type="tel"
+                        defaultValue={employee.phone ?? ""}
+                      />
+                    </Field>
+                    <DateField
+                      name="birthDate"
+                      label={t("Birth date")}
+                      value={employee.birthDate ?? ""}
                     />
-                  </Field>
-                  <Field label={t("Legal Entity")}>
-                    <select
-                      name="legalEntityValueId"
-                      defaultValue={privateDetails?.legalEntityValueId ?? ""}
-                    >
-                      <option value="">{t("Not specified")}</option>
-                      {referenceValues
-                        .filter(
-                          (item) => item.kind === "legal_entity" && item.active,
-                        )
-                        .map((item) => (
-                          <option key={item.id} value={item.id}>
-                            {item.label}
-                          </option>
-                        ))}
-                    </select>
-                  </Field>
-                </>
-              )}
-            </>
-          )}
-          <div className="form-section-title span-two">{t("Employment")}</div>
-          {mode === "profile" && (
-            <Field label={t("Employee ID")}>
-              <input
-                name="employeeCode"
-                defaultValue={employee.employeeCode ?? ""}
-              />
-            </Field>
-          )}
-          <Field label={t("Job title")}>
-            <select name="jobTitle" defaultValue={employee.jobTitle} required>
-              {optionsWithCurrent(
-                referenceValues,
-                "position",
-                employee.jobTitle,
-              ).map((value) => (
-                <option key={value}>{value}</option>
-              ))}
-            </select>
-          </Field>
-          <OrgPlacementFields
-            units={orgUnits}
-            initialDivisionId={employee.divisionUnitId}
-            initialDepartmentId={employee.departmentUnitId}
-            initialTeamId={employee.teamUnitId}
-            division={employee.division}
-            department={employee.department}
-            team={employee.team ?? ""}
-          />
-          <Field label={t("Level")}>
-            <select name="level" defaultValue={employee.level ?? ""}>
-              <option value="">{t("Not specified")}</option>
-              {optionsWithCurrent(referenceValues, "level", employee.level)
-                .filter(Boolean)
-                .map((value) => (
+                    <Field label={t("Gender")}>
+                      <select
+                        name="gender"
+                        defaultValue={employee.gender ?? ""}
+                      >
+                        <option value="">{t("Not specified")}</option>
+                        <option value="Female">{t("Female")}</option>
+                        <option value="Male">{t("Male")}</option>
+                        <option value="Non-binary">{t("Non-binary")}</option>
+                      </select>
+                    </Field>
+                    <Field label={t("Address")} className="span-two">
+                      <input
+                        name="address"
+                        defaultValue={employee.address ?? ""}
+                      />
+                    </Field>
+                    <div className="form-section-title span-two">
+                      {t("Sensitive HR information")}
+                    </div>
+                    <Field label={t("Tax Code")}>
+                      <input
+                        name="taxCode"
+                        defaultValue={privateDetails?.taxCode ?? ""}
+                        maxLength={40}
+                      />
+                    </Field>
+                    <DateField
+                      name="contractEndDate"
+                      label={t("Contract End Date")}
+                      value={privateDetails?.contractEndDate ?? ""}
+                    />
+                    <Field label={t("Passport Number")}>
+                      <input
+                        name="passportNumber"
+                        defaultValue={privateDetails?.passportNumber ?? ""}
+                        maxLength={80}
+                      />
+                    </Field>
+                    <DateField
+                      name="passportDate"
+                      label={t("Passport Date")}
+                      value={privateDetails?.passportDate ?? ""}
+                    />
+                    <Field label={t("Passport Authority")}>
+                      <input
+                        name="passportAuthority"
+                        defaultValue={privateDetails?.passportAuthority ?? ""}
+                        maxLength={200}
+                      />
+                    </Field>
+                    <Field label={t("Legal Entity")}>
+                      <select
+                        name="legalEntityValueId"
+                        defaultValue={privateDetails?.legalEntityValueId ?? ""}
+                      >
+                        <option value="">{t("Not specified")}</option>
+                        {referenceValues
+                          .filter(
+                            (item) =>
+                              item.kind === "legal_entity" && item.active,
+                          )
+                          .map((item) => (
+                            <option key={item.id} value={item.id}>
+                              {item.label}
+                            </option>
+                          ))}
+                      </select>
+                    </Field>
+                  </>
+                )}
+              </>
+            )}
+            <div className="form-section-title span-two">{t("Employment")}</div>
+            {mode === "profile" && (
+              <Field label={t("Employee ID")}>
+                <input
+                  name="employeeCode"
+                  defaultValue={employee.employeeCode ?? ""}
+                />
+              </Field>
+            )}
+            <Field label={t("Job title")}>
+              <select name="jobTitle" defaultValue={employee.jobTitle} required>
+                {optionsWithCurrent(
+                  referenceValues,
+                  "position",
+                  employee.jobTitle,
+                ).map((value) => (
                   <option key={value}>{value}</option>
                 ))}
-            </select>
-          </Field>
-          <Field label={t("Location")}>
-            <input name="location" defaultValue={employee.location} />
-          </Field>
-          {mode === "profile" && (
-            <fieldset className="span-two managed-multi-select">
-              <legend>{t("Technologies")}</legend>
-              <p>
-                {t("Select values maintained in admin profile dictionaries.")}
-              </p>
-              <div>
-                {referenceValues
-                  .filter((item) => item.kind === "technology" && item.active)
-                  .map((item) => (
-                    <Checkbox
-                      key={item.id}
-                      name="technologies"
-                      value={item.label}
-                      defaultChecked={technologies.includes(item.label)}
-                    >
-                      <span>{item.label}</span>
-                    </Checkbox>
+              </select>
+            </Field>
+            <OrgPlacementFields
+              units={orgUnits}
+              initialDivisionId={employee.divisionUnitId}
+              initialDepartmentId={employee.departmentUnitId}
+              initialTeamId={employee.teamUnitId}
+              division={employee.division}
+              department={employee.department}
+              team={employee.team ?? ""}
+            />
+            <Field label={t("Level")}>
+              <select name="level" defaultValue={employee.level ?? ""}>
+                <option value="">{t("Not specified")}</option>
+                {optionsWithCurrent(referenceValues, "level", employee.level)
+                  .filter(Boolean)
+                  .map((value) => (
+                    <option key={value}>{value}</option>
                   ))}
-              </div>
-            </fieldset>
-          )}
-          <Field label={t("Employment")}>
-            <select
-              name="employmentType"
-              defaultValue={employee.employmentType}
-            >
-              {optionsWithCurrent(
-                referenceValues,
-                "employment_type",
-                employee.employmentType,
-              ).map((value) => (
-                <option key={value}>{value}</option>
-              ))}
-            </select>
-          </Field>
-          <Field label={t("Manager")} className="span-two">
-            <SearchableSelect
-              name="managerId"
-              defaultValue={employee.managerId ?? ""}
-              options={employeeSelectOptions(
-                managerOptions.filter((person) => person.id !== employee.id),
-              )}
-              placeholder={t("Not assigned")}
-              searchPlaceholder={t("Search by name or position")}
-              emptyLabel={t("No employees found.")}
-            />
-          </Field>
-          {mode === "profile" ? (
-            <>
-              <Field label={t("Status")}>
-                <select name="status" defaultValue={employee.status}>
-                  <option value="active">{t("Active")}</option>
-                  <option value="on_leave">{t("On leave")}</option>
-                  <option value="inactive">{t("Inactive")}</option>
-                </select>
-              </Field>
-              <DateField
-                name="startDate"
-                label={t("Start date")}
-                value={employee.startDate}
-                required
-                readOnly
-              />
-              <DateField
-                name="probationEnd"
-                label={t("Probation end")}
-                value={employee.probationEnd ?? ""}
-              />
-            </>
-          ) : mode === "employment-change" ? (
-            <DateField
-              name="effectiveDate"
-              label={t("Effective date")}
-              value={localDateKey()}
-              required
-            />
-          ) : null}
-          {mode === "employment-change" && (
-            <Field label={t("Reason for change")} className="span-two">
-              <input
-                name="changeReason"
-                placeholder={t("Promotion, transfer, profile correction…")}
-                required
+              </select>
+            </Field>
+            <Field label={t("Location")}>
+              <input name="location" defaultValue={employee.location} />
+            </Field>
+            {mode === "profile" && (
+              <fieldset className="span-two managed-multi-select">
+                <legend>{t("Technologies")}</legend>
+                <p>
+                  {t("Select values maintained in admin profile dictionaries.")}
+                </p>
+                <div>
+                  {referenceValues
+                    .filter((item) => item.kind === "technology" && item.active)
+                    .map((item) => (
+                      <Checkbox
+                        key={item.id}
+                        name="technologies"
+                        value={item.label}
+                        defaultChecked={technologies.includes(item.label)}
+                      >
+                        <span>{item.label}</span>
+                      </Checkbox>
+                    ))}
+                </div>
+              </fieldset>
+            )}
+            <Field label={t("Employment")}>
+              <select
+                name="employmentType"
+                defaultValue={employee.employmentType}
+              >
+                {optionsWithCurrent(
+                  referenceValues,
+                  "employment_type",
+                  employee.employmentType,
+                ).map((value) => (
+                  <option key={value}>{value}</option>
+                ))}
+              </select>
+            </Field>
+            <Field label={t("Manager")} className="span-two">
+              <SearchableSelect
+                name="managerId"
+                defaultValue={employee.managerId ?? ""}
+                options={employeeSelectOptions(
+                  managerOptions.filter((person) => person.id !== employee.id),
+                )}
+                placeholder={t("Not assigned")}
+                searchPlaceholder={t("Search by name or position")}
+                emptyLabel={t("No employees found.")}
               />
             </Field>
-          )}
-          {error && <FormError className="span-two">{error}</FormError>}
-          <DialogActions className="span-two">
+            {mode === "profile" ? (
+              <>
+                <Field label={t("Status")}>
+                  <select name="status" defaultValue={employee.status}>
+                    <option value="active">{t("Active")}</option>
+                    <option value="on_leave">{t("On leave")}</option>
+                    <option value="inactive">{t("Inactive")}</option>
+                  </select>
+                </Field>
+                <DateField
+                  name="startDate"
+                  label={t("Start date")}
+                  value={employee.startDate}
+                  required
+                  readOnly
+                />
+                <DateField
+                  name="probationEnd"
+                  label={t("Probation end")}
+                  value={employee.probationEnd ?? ""}
+                />
+              </>
+            ) : mode === "employment-change" ? (
+              <DateField
+                name="effectiveDate"
+                label={t("Effective date")}
+                value={localDateKey()}
+                required
+              />
+            ) : null}
+            {mode === "employment-change" && (
+              <Field label={t("Reason for change")} className="span-two">
+                <input
+                  name="changeReason"
+                  placeholder={t("Promotion, transfer, profile correction…")}
+                  required
+                />
+              </Field>
+            )}
+            {error && <FormError className="span-two">{error}</FormError>}
+          </DialogBody>
+          <DialogActions>
             <Button type="button" variant="ghost" onClick={onClose}>
               {t("Cancel")}
             </Button>

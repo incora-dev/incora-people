@@ -22,6 +22,7 @@ import {
   DialogActions,
   DialogBackdrop,
   DialogHeader,
+  DialogBody,
 } from "@/components/ui/Dialog";
 import { Field } from "@/components/ui/Field";
 import { FormError } from "@/components/ui/FormError";
@@ -414,31 +415,33 @@ export function ProjectDialog({
           title={project ? t("Edit project") : t("New project")}
           onClose={onClose}
         />
-        <form className="form-grid" onSubmit={submit}>
-          <Field label={t("Project name")} className="span-two">
-            <input
-              name="name"
-              minLength={2}
-              maxLength={120}
+        <form className="dialog-form" onSubmit={submit}>
+          <DialogBody className="form-grid">
+            <Field label={t("Project name")} className="span-two">
+              <input
+                name="name"
+                minLength={2}
+                maxLength={120}
+                required
+                defaultValue={project?.name}
+              />
+            </Field>
+            <DateField
+              name="startDate"
+              label={t("Start date")}
+              value={project?.startDate ?? ""}
               required
-              defaultValue={project?.name}
+              onValueChange={setStartDate}
             />
-          </Field>
-          <DateField
-            name="startDate"
-            label={t("Start date")}
-            value={project?.startDate ?? ""}
-            required
-            onValueChange={setStartDate}
-          />
-          <DateField
-            name="endDate"
-            label={t("End date")}
-            value={project?.endDate ?? ""}
-            min={startDate || undefined}
-          />
-          {error && <FormError className="span-two">{error}</FormError>}
-          <DialogActions className="span-two">
+            <DateField
+              name="endDate"
+              label={t("End date")}
+              value={project?.endDate ?? ""}
+              min={startDate || undefined}
+            />
+            {error && <FormError className="span-two">{error}</FormError>}
+          </DialogBody>
+          <DialogActions>
             <Button type="button" variant="ghost" onClick={onClose}>
               {t("Cancel")}
             </Button>

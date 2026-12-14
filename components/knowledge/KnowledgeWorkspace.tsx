@@ -4,7 +4,12 @@ import { FormEvent, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { BookOpen, ChevronRight, FolderPlus, Search } from "lucide-react";
 import { useI18n } from "@/components/LocaleProvider";
-import { DialogActions, DialogBackdrop } from "@/components/ui/Dialog";
+import {
+  DialogActions,
+  DialogBackdrop,
+  DialogHeader,
+  DialogBody,
+} from "@/components/ui/Dialog";
 import { Button } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Field } from "@/components/ui/Field";
@@ -204,35 +209,34 @@ export function KnowledgeWorkspace({
 
       {open && (
         <DialogBackdrop onClose={() => setOpen(false)}>
-          <form
-            className="dialog compact-dialog form-grid"
-            onSubmit={createSection}
-          >
-            <h2>{t("New section")}</h2>
-            <Field label={t("Section title")} className="span-two">
-              <input name="title" required autoFocus />
-            </Field>
-            <Field label={t("Description")} className="span-two">
-              <textarea name="description" rows={3} />
-            </Field>
-            <Field label={t("Minimum access")}>
-              <select name="minimumRole" defaultValue="employee">
-                <option value="employee">{t("employee")}</option>
-                <option value="manager">{t("manager")}</option>
-                <option value="hr_admin">{t("hr_admin")}</option>
-                <option value="super_admin">{t("super_admin")}</option>
-              </select>
-            </Field>
-            <Field label={t("Order")}>
-              <input
-                name="sortOrder"
-                type="number"
-                min="0"
-                defaultValue="100"
-              />
-            </Field>
-            {error && <FormError className="span-two">{t(error)}</FormError>}
-            <DialogActions className="span-two">
+          <form className="dialog compact-dialog" onSubmit={createSection}>
+            <DialogHeader title={t("New section")} />
+            <DialogBody className="form-grid">
+              <Field label={t("Section title")} className="span-two">
+                <input name="title" required autoFocus />
+              </Field>
+              <Field label={t("Description")} className="span-two">
+                <textarea name="description" rows={3} />
+              </Field>
+              <Field label={t("Minimum access")}>
+                <select name="minimumRole" defaultValue="employee">
+                  <option value="employee">{t("employee")}</option>
+                  <option value="manager">{t("manager")}</option>
+                  <option value="hr_admin">{t("hr_admin")}</option>
+                  <option value="super_admin">{t("super_admin")}</option>
+                </select>
+              </Field>
+              <Field label={t("Order")}>
+                <input
+                  name="sortOrder"
+                  type="number"
+                  min="0"
+                  defaultValue="100"
+                />
+              </Field>
+              {error && <FormError className="span-two">{t(error)}</FormError>}
+            </DialogBody>
+            <DialogActions>
               <Button
                 type="button"
                 variant="ghost"

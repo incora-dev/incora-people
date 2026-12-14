@@ -18,6 +18,7 @@ import {
   DialogActions,
   DialogBackdrop,
   DialogHeader,
+  DialogBody,
 } from "@/components/ui/Dialog";
 import { DateField } from "@/components/ui/DateField";
 import {
@@ -368,43 +369,45 @@ function TaskDialog({
           titleId="task-dialog-title"
           onClose={onClose}
         />
-        <form className="form-grid" onSubmit={submit}>
-          <Field label={t("Task")} className="span-two">
-            <input name="title" required autoFocus />
-          </Field>
-          <Field label={t("Category")}>
-            <select name="category" defaultValue="general">
-              <option value="general">{t("General")}</option>
-              <option value="onboarding">{t("Onboarding")}</option>
-              <option value="offboarding">{t("Offboarding")}</option>
-            </select>
-          </Field>
-          <Field label={t("Priority")}>
-            <select name="priority" defaultValue="medium">
-              <option value="low">{t("Low")}</option>
-              <option value="medium">{t("Medium")}</option>
-              <option value="high">{t("High")}</option>
-            </select>
-          </Field>
-          <div className="span-two">
-            <DateField name="dueDate" label={t("Due date")} />
-          </div>
-          <Field label={t("Assignee")} className="span-two">
-            <SearchableSelect
-              name="assigneeEmployeeId"
-              options={employeeSelectOptions(assignees)}
-              defaultValue={assignees[0]?.id}
-              required
-              placeholder={t("Select employee")}
-              searchPlaceholder={t("Search by name or position")}
-              emptyLabel={t("No employees found.")}
-            />
-          </Field>
-          <Field label={t("Description")} className="span-two">
-            <textarea name="description" rows={3} />
-          </Field>
-          {error && <FormError className="span-two">{error}</FormError>}
-          <DialogActions className="span-two">
+        <form className="dialog-form" onSubmit={submit}>
+          <DialogBody className="form-grid">
+            <Field label={t("Task")} className="span-two">
+              <input name="title" required autoFocus />
+            </Field>
+            <Field label={t("Category")}>
+              <select name="category" defaultValue="general">
+                <option value="general">{t("General")}</option>
+                <option value="onboarding">{t("Onboarding")}</option>
+                <option value="offboarding">{t("Offboarding")}</option>
+              </select>
+            </Field>
+            <Field label={t("Priority")}>
+              <select name="priority" defaultValue="medium">
+                <option value="low">{t("Low")}</option>
+                <option value="medium">{t("Medium")}</option>
+                <option value="high">{t("High")}</option>
+              </select>
+            </Field>
+            <div className="span-two">
+              <DateField name="dueDate" label={t("Due date")} />
+            </div>
+            <Field label={t("Assignee")} className="span-two">
+              <SearchableSelect
+                name="assigneeEmployeeId"
+                options={employeeSelectOptions(assignees)}
+                defaultValue={assignees[0]?.id}
+                required
+                placeholder={t("Select employee")}
+                searchPlaceholder={t("Search by name or position")}
+                emptyLabel={t("No employees found.")}
+              />
+            </Field>
+            <Field label={t("Description")} className="span-two">
+              <textarea name="description" rows={3} />
+            </Field>
+            {error && <FormError className="span-two">{error}</FormError>}
+          </DialogBody>
+          <DialogActions>
             <Button type="button" variant="ghost" onClick={onClose}>
               {t("Cancel")}
             </Button>

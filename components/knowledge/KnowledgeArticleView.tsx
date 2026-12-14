@@ -12,7 +12,12 @@ import {
   Upload,
 } from "lucide-react";
 import { useI18n } from "@/components/LocaleProvider";
-import { DialogActions, DialogBackdrop } from "@/components/ui/Dialog";
+import {
+  DialogActions,
+  DialogBackdrop,
+  DialogHeader,
+  DialogBody,
+} from "@/components/ui/Dialog";
 import { Checkbox } from "@/components/ui/Checkbox";
 import { FilePreviewDialog } from "@/components/ui/FilePreviewDialog";
 import {
@@ -275,53 +280,55 @@ export function KnowledgeArticleView({
 
       {editing && (
         <DialogBackdrop onClose={() => setEditing(false)}>
-          <form className="dialog compact-dialog form-grid" onSubmit={save}>
-            <h2>{t("Edit article")}</h2>
-            <Field label={t("Title")} className="span-two">
-              <input name="title" defaultValue={article.title} required />
-            </Field>
-            <Field label={t("Minimum access")}>
-              <select name="minimumRole" defaultValue={article.minimumRole}>
-                <option value="employee">{t("employee")}</option>
-                <option value="manager">{t("manager")}</option>
-                <option value="hr_admin">{t("hr_admin")}</option>
-                <option value="super_admin">{t("super_admin")}</option>
-              </select>
-            </Field>
-            <Checkbox name="published" defaultChecked={article.published}>
-              {t("Publish now")}
-            </Checkbox>
-            <div className="span-two">
-              <SearchableSelect
-                multiOptions
-                name="sharedEmployeeIds"
-                options={employeeMultiSelect}
-                defaultValue={article.sharedEmployeeIds}
-                label={t("Share with specific people")}
-                placeholder={t("Everyone with the selected role")}
-                searchPlaceholder={t("Search employees")}
-                emptyLabel={t("No employees found")}
-                selectedLabel={(count) =>
-                  `${t("Selected employees")}: ${count}`
-                }
-              />
-              <small className="form-help">
-                {t(
-                  "People shared here can read the published article in addition to its role access.",
-                )}
-              </small>
-            </div>
-            <div className="span-two knowledge-editor-field">
-              <span>{t("Content")}</span>
-              <RichTextEditor
-                name="body"
-                initialValue={editorBody(article.body)}
-                placeholder={t("Write the article content…")}
-                onUploadImage={uploadInlineImage}
-              />
-            </div>
-            {error && <FormError className="span-two">{t(error)}</FormError>}
-            <DialogActions className="span-two">
+          <form className="dialog compact-dialog" onSubmit={save}>
+            <DialogHeader title={t("Edit article")} />
+            <DialogBody className="form-grid">
+              <Field label={t("Title")} className="span-two">
+                <input name="title" defaultValue={article.title} required />
+              </Field>
+              <Field label={t("Minimum access")}>
+                <select name="minimumRole" defaultValue={article.minimumRole}>
+                  <option value="employee">{t("employee")}</option>
+                  <option value="manager">{t("manager")}</option>
+                  <option value="hr_admin">{t("hr_admin")}</option>
+                  <option value="super_admin">{t("super_admin")}</option>
+                </select>
+              </Field>
+              <Checkbox name="published" defaultChecked={article.published}>
+                {t("Publish now")}
+              </Checkbox>
+              <div className="span-two">
+                <SearchableSelect
+                  multiOptions
+                  name="sharedEmployeeIds"
+                  options={employeeMultiSelect}
+                  defaultValue={article.sharedEmployeeIds}
+                  label={t("Share with specific people")}
+                  placeholder={t("Everyone with the selected role")}
+                  searchPlaceholder={t("Search employees")}
+                  emptyLabel={t("No employees found")}
+                  selectedLabel={(count) =>
+                    `${t("Selected employees")}: ${count}`
+                  }
+                />
+                <small className="form-help">
+                  {t(
+                    "People shared here can read the published article in addition to its role access.",
+                  )}
+                </small>
+              </div>
+              <div className="span-two knowledge-editor-field">
+                <span>{t("Content")}</span>
+                <RichTextEditor
+                  name="body"
+                  initialValue={editorBody(article.body)}
+                  placeholder={t("Write the article content…")}
+                  onUploadImage={uploadInlineImage}
+                />
+              </div>
+              {error && <FormError className="span-two">{t(error)}</FormError>}
+            </DialogBody>
+            <DialogActions>
               <Button
                 type="button"
                 variant="ghost"

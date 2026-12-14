@@ -138,9 +138,8 @@ function HomeContentDialog({
     return (
       <DialogBackdrop onClose={onClose}>
         <div
-          // Wider than .dialog (an option row holds four fields); the form
-          // inside scrolls, not the dialog.
-          className="dialog flex! w-[min(960px,calc(100vw_-_32px))]! flex-col! overflow-hidden! [&>.dialog-header]:mb-0!"
+          // Wider than .dialog: an option row holds four fields.
+          className="dialog w-[min(960px,calc(100vw_-_32px))]!"
           role="dialog"
           aria-modal="true"
           aria-labelledby="quick-poll-title"
@@ -150,7 +149,10 @@ function HomeContentDialog({
             titleId="quick-poll-title"
             onClose={onClose}
           />
-          {toast}
+          {message && (
+            // .dialog has no padding: keep the message off its edges.
+            <p className="settings-toast mx-5! mt-3! mb-0!">{message}</p>
+          )}
           {settings}
         </div>
       </DialogBackdrop>

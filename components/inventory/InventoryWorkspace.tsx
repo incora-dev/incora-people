@@ -24,7 +24,12 @@ import {
 import { DateField } from "@/components/ui/DateField";
 import { Checkbox } from "@/components/ui/Checkbox";
 import { Switch } from "@/components/ui/Switch";
-import { DialogActions, DialogBackdrop } from "@/components/ui/Dialog";
+import {
+  DialogActions,
+  DialogBackdrop,
+  DialogHeader,
+  DialogBody,
+} from "@/components/ui/Dialog";
 import { DataTable, type DataTableColumn } from "@/components/ui/DataTable";
 import { Button } from "@/components/ui/Button";
 import { Chip } from "@/components/ui/Chip";
@@ -1416,248 +1421,246 @@ export function InventoryWorkspace({
                 aria-modal="true"
                 aria-labelledby="inventory-counts-title"
               >
-                <header>
-                  <div>
-                    <h2 id="inventory-counts-title">{t("Inventory counts")}</h2>
-                    <p className="inventory-dialog-hint">
-                      {t("Review open drafts and completed physical counts.")}
-                    </p>
-                  </div>
-                  <Button
-                    type="button"
-                    variant="icon"
-                    aria-label={t("Close inventory counts")}
-                    onClick={() => setCountsDialogOpen(false)}
-                  >
-                    ×
-                  </Button>
-                </header>
-                <div className="inventory-count-list">
-                  {data.counts.map((count) => (
-                    <button
-                      key={count.id}
-                      className={`inventory-count-choice ${selectedCount?.id === count.id ? "selected" : ""}`}
-                      aria-pressed={selectedCount?.id === count.id}
-                      onClick={() => {
-                        setSelectedCountId(count.id);
-                        setDraftSelectionIds(
-                          count.lines.map((line) => line.itemId),
-                        );
-                        setCountInputs(
-                          Object.fromEntries(
-                            count.lines.map((line) => [
-                              line.itemId,
-                              line.countedQuantity === null
-                                ? ""
-                                : String(line.countedQuantity),
-                            ]),
-                          ),
-                        );
-                      }}
-                    >
-                      <span>
-                        <strong>
-                          {data.locations.find(
-                            (location) => location.id === count.locationId,
-                          )?.name ?? t("Unknown location")}
-                        </strong>
-                        <small>
-                          {ukDate(count.countDate)} · {count.lines.length}{" "}
-                          {t("items")}
-                        </small>
-                      </span>
-                      <Chip
-                        tone={
-                          count.status === "finalized" ? "success" : "warning"
-                        }
-                      >
-                        {count.status === "finalized"
-                          ? t("Finalized")
-                          : t("Draft")}
-                      </Chip>
-                    </button>
-                  ))}
-                  {data.counts.length === 0 && (
-                    <EmptyState>{t("No inventory counts yet.")}</EmptyState>
+                <DialogHeader
+                  title={t("Inventory counts")}
+                  titleId="inventory-counts-title"
+                  description={t(
+                    "Review open drafts and completed physical counts.",
                   )}
-                </div>
-                {selectedCount && (
-                  <div className="inventory-count-detail">
-                    <div className="inventory-count-heading">
-                      <div>
-                        <h3>
-                          {t("Inventory count")} ·{" "}
-                          {ukDate(selectedCount.countDate)}
-                        </h3>
-                        <p>
-                          {
-                            data.locations.find(
-                              (location) =>
-                                location.id === selectedCount.locationId,
-                            )?.name
-                          }
-                        </p>
-                        <small>
-                          {t("Count scope")}:{" "}
-                          {selectedCount.scopeType === "item"
-                            ? `${t("One item")}: ${selectedCount.lines[0]?.itemName ?? "—"}`
-                            : selectedCount.scopeType === "group"
-                              ? `${t("Group")}: ${data.groups.find((group) => group.id === selectedCount.scopeId)?.name ?? "—"}`
-                              : t("Legacy location-wide draft")}
-                        </small>
-                      </div>
-                      <Chip
-                        tone={
-                          selectedCount.status === "finalized"
-                            ? "success"
-                            : "warning"
-                        }
+                  onClose={() => setCountsDialogOpen(false)}
+                />
+                {/* Children keep their own padding and inner scroll areas. */}
+                <DialogBody className="p-0!">
+                  <div className="inventory-count-list">
+                    {data.counts.map((count) => (
+                      <button
+                        key={count.id}
+                        className={`inventory-count-choice ${selectedCount?.id === count.id ? "selected" : ""}`}
+                        aria-pressed={selectedCount?.id === count.id}
+                        onClick={() => {
+                          setSelectedCountId(count.id);
+                          setDraftSelectionIds(
+                            count.lines.map((line) => line.itemId),
+                          );
+                          setCountInputs(
+                            Object.fromEntries(
+                              count.lines.map((line) => [
+                                line.itemId,
+                                line.countedQuantity === null
+                                  ? ""
+                                  : String(line.countedQuantity),
+                              ]),
+                            ),
+                          );
+                        }}
                       >
-                        {selectedCount.status === "finalized"
-                          ? t("Finalized")
-                          : t("Draft")}
-                      </Chip>
-                    </div>
-                    {selectedCount.status === "draft" ? (
-                      <>
-                        <div className="inventory-count-selection">
-                          <div className="inventory-count-selection-heading">
-                            <strong>
-                              {t("Selected items")}: {draftSelectionIds.length}
-                            </strong>
-                            {selectedCount.scopeType !== "item" && (
-                              <Button
-                                type="button"
-                                variant="ghost"
-                                onClick={() =>
-                                  setDraftSelectionIds(
-                                    draftCountCandidates.map((item) => item.id),
+                        <span>
+                          <strong>
+                            {data.locations.find(
+                              (location) => location.id === count.locationId,
+                            )?.name ?? t("Unknown location")}
+                          </strong>
+                          <small>
+                            {ukDate(count.countDate)} · {count.lines.length}{" "}
+                            {t("items")}
+                          </small>
+                        </span>
+                        <Chip
+                          tone={
+                            count.status === "finalized" ? "success" : "warning"
+                          }
+                        >
+                          {count.status === "finalized"
+                            ? t("Finalized")
+                            : t("Draft")}
+                        </Chip>
+                      </button>
+                    ))}
+                    {data.counts.length === 0 && (
+                      <EmptyState>{t("No inventory counts yet.")}</EmptyState>
+                    )}
+                  </div>
+                  {selectedCount && (
+                    <div className="inventory-count-detail">
+                      <div className="inventory-count-heading">
+                        <div>
+                          <h3>
+                            {t("Inventory count")} ·{" "}
+                            {ukDate(selectedCount.countDate)}
+                          </h3>
+                          <p>
+                            {
+                              data.locations.find(
+                                (location) =>
+                                  location.id === selectedCount.locationId,
+                              )?.name
+                            }
+                          </p>
+                          <small>
+                            {t("Count scope")}:{" "}
+                            {selectedCount.scopeType === "item"
+                              ? `${t("One item")}: ${selectedCount.lines[0]?.itemName ?? "—"}`
+                              : selectedCount.scopeType === "group"
+                                ? `${t("Group")}: ${data.groups.find((group) => group.id === selectedCount.scopeId)?.name ?? "—"}`
+                                : t("Legacy location-wide draft")}
+                          </small>
+                        </div>
+                        <Chip
+                          tone={
+                            selectedCount.status === "finalized"
+                              ? "success"
+                              : "warning"
+                          }
+                        >
+                          {selectedCount.status === "finalized"
+                            ? t("Finalized")
+                            : t("Draft")}
+                        </Chip>
+                      </div>
+                      {selectedCount.status === "draft" ? (
+                        <>
+                          <div className="inventory-count-selection">
+                            <div className="inventory-count-selection-heading">
+                              <strong>
+                                {t("Selected items")}:{" "}
+                                {draftSelectionIds.length}
+                              </strong>
+                              {selectedCount.scopeType !== "item" && (
+                                <Button
+                                  type="button"
+                                  variant="ghost"
+                                  onClick={() =>
+                                    setDraftSelectionIds(
+                                      draftCountCandidates.map(
+                                        (item) => item.id,
+                                      ),
+                                    )
+                                  }
+                                >
+                                  {t("Select all")}
+                                </Button>
+                              )}
+                            </div>
+                            {draftCountCandidates.map((item) => (
+                              <Checkbox
+                                className="inventory-count-select-option"
+                                key={item.id}
+                                checked={draftSelectionIds.includes(item.id)}
+                                disabled={selectedCount.scopeType === "item"}
+                                onChange={(event) =>
+                                  setDraftSelectionIds((current) =>
+                                    event.target.checked
+                                      ? [...current, item.id]
+                                      : current.filter((id) => id !== item.id),
                                   )
                                 }
                               >
-                                {t("Select all")}
+                                <span>
+                                  {item.name} ·{" "}
+                                  {item.stocks.find(
+                                    (stock) =>
+                                      stock.locationId ===
+                                      selectedCount.locationId,
+                                  )?.quantity ?? 0}{" "}
+                                  {item.unit}
+                                </span>
+                              </Checkbox>
+                            ))}
+                            {selectedCount.scopeType !== "item" && (
+                              <Button
+                                type="button"
+                                variant="secondary"
+                                disabled={busy || !draftSelectionIds.length}
+                                onClick={saveDraftSelection}
+                              >
+                                {t(
+                                  "Save item selection and refresh expected quantities",
+                                )}
                               </Button>
                             )}
                           </div>
-                          {draftCountCandidates.map((item) => (
-                            <Checkbox
-                              className="inventory-count-select-option"
-                              key={item.id}
-                              checked={draftSelectionIds.includes(item.id)}
-                              disabled={selectedCount.scopeType === "item"}
-                              onChange={(event) =>
-                                setDraftSelectionIds((current) =>
-                                  event.target.checked
-                                    ? [...current, item.id]
-                                    : current.filter((id) => id !== item.id),
-                                )
-                              }
-                            >
-                              <span>
-                                {item.name} ·{" "}
-                                {item.stocks.find(
-                                  (stock) =>
-                                    stock.locationId ===
-                                    selectedCount.locationId,
-                                )?.quantity ?? 0}{" "}
-                                {item.unit}
-                              </span>
-                            </Checkbox>
-                          ))}
-                          {selectedCount.scopeType !== "item" && (
-                            <Button
-                              type="button"
-                              variant="secondary"
-                              disabled={busy || !draftSelectionIds.length}
-                              onClick={saveDraftSelection}
-                            >
-                              {t(
-                                "Save item selection and refresh expected quantities",
-                              )}
-                            </Button>
-                          )}
-                        </div>
-                        <form onSubmit={saveCountLines}>
-                          <DataTable
-                            className="inventory-count-table"
-                            rows={selectedCount.lines}
-                            rowKey={(line) => line.id}
-                            columns={draftCountColumns}
-                            ariaLabel={t("Count items")}
-                            pageSize={false}
-                            empty={{
-                              icon: Boxes,
-                              text: t("No items in this count."),
-                            }}
-                          />
-                          <div className="inventory-count-actions">
-                            <Button variant="secondary" disabled={busy}>
-                              {t("Save count draft")}
-                            </Button>
-                            <Button
-                              type="button"
-                              variant="ghost"
-                              disabled={busy}
-                              onClick={async () => {
-                                if (
-                                  await send({
-                                    action: "count.refresh",
-                                    countId: selectedCount.id,
-                                  })
-                                )
-                                  setCountInputs({});
+                          <form onSubmit={saveCountLines}>
+                            <DataTable
+                              className="inventory-count-table"
+                              rows={selectedCount.lines}
+                              rowKey={(line) => line.id}
+                              columns={draftCountColumns}
+                              ariaLabel={t("Count items")}
+                              pageSize={false}
+                              empty={{
+                                icon: Boxes,
+                                text: t("No items in this count."),
                               }}
-                            >
-                              {t("Refresh expected quantities")}
-                            </Button>
-                            <Button
-                              type="button"
-                              variant="primary"
-                              disabled={busy}
-                              onClick={() => setConfirmCountFinalize(true)}
-                            >
-                              {t("Finalize count")}
-                            </Button>
-                          </div>
-                        </form>
-                      </>
-                    ) : (
-                      <DataTable
-                        className="inventory-count-table"
-                        rows={selectedCount.lines}
-                        rowKey={(line) => line.id}
-                        columns={finalCountColumns}
-                        ariaLabel={t("Count items")}
-                        pageSize={false}
-                        empty={{
-                          icon: Boxes,
-                          text: t("No items in this count."),
-                        }}
-                        rowActions={
-                          isSuperAdmin
-                            ? (line) => [
-                                {
-                                  icon: History,
-                                  label: `${t("Correct history")} · ${line.itemName}`,
-                                  onClick: () => {
-                                    setCorrectionTarget({
-                                      type: "count_line",
-                                      id: line.id,
-                                      value:
-                                        line.effectiveCountedQuantity ??
-                                        line.countedQuantity ??
-                                        0,
-                                    });
-                                    openModal("correction");
+                            />
+                            <div className="inventory-count-actions">
+                              <Button variant="secondary" disabled={busy}>
+                                {t("Save count draft")}
+                              </Button>
+                              <Button
+                                type="button"
+                                variant="ghost"
+                                disabled={busy}
+                                onClick={async () => {
+                                  if (
+                                    await send({
+                                      action: "count.refresh",
+                                      countId: selectedCount.id,
+                                    })
+                                  )
+                                    setCountInputs({});
+                                }}
+                              >
+                                {t("Refresh expected quantities")}
+                              </Button>
+                              <Button
+                                type="button"
+                                variant="primary"
+                                disabled={busy}
+                                onClick={() => setConfirmCountFinalize(true)}
+                              >
+                                {t("Finalize count")}
+                              </Button>
+                            </div>
+                          </form>
+                        </>
+                      ) : (
+                        <DataTable
+                          className="inventory-count-table"
+                          rows={selectedCount.lines}
+                          rowKey={(line) => line.id}
+                          columns={finalCountColumns}
+                          ariaLabel={t("Count items")}
+                          pageSize={false}
+                          empty={{
+                            icon: Boxes,
+                            text: t("No items in this count."),
+                          }}
+                          rowActions={
+                            isSuperAdmin
+                              ? (line) => [
+                                  {
+                                    icon: History,
+                                    label: `${t("Correct history")} · ${line.itemName}`,
+                                    onClick: () => {
+                                      setCorrectionTarget({
+                                        type: "count_line",
+                                        id: line.id,
+                                        value:
+                                          line.effectiveCountedQuantity ??
+                                          line.countedQuantity ??
+                                          0,
+                                      });
+                                      openModal("correction");
+                                    },
                                   },
-                                },
-                              ]
-                            : undefined
-                        }
-                      />
-                    )}
-                  </div>
-                )}
+                                ]
+                              : undefined
+                          }
+                        />
+                      )}
+                    </div>
+                  )}
+                </DialogBody>
               </section>
             </DialogBackdrop>
           )}
@@ -1765,79 +1768,73 @@ export function InventoryWorkspace({
             aria-modal="true"
             aria-labelledby="inventory-locations-title"
           >
-            <header>
-              <div>
-                <h2 id="inventory-locations-title">{t("Storage locations")}</h2>
-                <p>{t("Manage the places where stock is kept.")}</p>
-              </div>
-              <Button
-                type="button"
-                variant="icon"
-                aria-label={t("Close storage locations")}
-                onClick={() => setLocationsDialogOpen(false)}
-              >
-                ×
-              </Button>
-            </header>
-            <div className="inventory-location-admin-toolbar">
-              <Switch
-                checked={showArchived}
-                onChange={(event) => setShowArchived(event.target.checked)}
-              >
-                {t("Show archived")}
-              </Switch>
-              {canManage && (
-                <Button
-                  type="button"
-                  variant="secondary"
-                  onClick={() => openModal("location")}
+            <DialogHeader
+              title={t("Storage locations")}
+              titleId="inventory-locations-title"
+              description={t("Manage the places where stock is kept.")}
+              onClose={() => setLocationsDialogOpen(false)}
+            />
+            <DialogBody className="p-0!">
+              <div className="inventory-location-admin-toolbar">
+                <Switch
+                  checked={showArchived}
+                  onChange={(event) => setShowArchived(event.target.checked)}
                 >
-                  <Plus size={14} /> {t("Add location")}
-                </Button>
-              )}
-            </div>
-            {visibleLocations.length === 0 ? (
-              <EmptyState>
-                {t("Add a storage location to start tracking stock.")}
-              </EmptyState>
-            ) : (
-              <div className="inventory-location-admin-list" role="list">
-                {visibleLocations.map((location) => (
-                  <div
-                    className={`inventory-location-admin-row ${!location.active ? "archived" : ""}`}
-                    key={location.id}
-                    role="listitem"
+                  {t("Show archived")}
+                </Switch>
+                {canManage && (
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    onClick={() => openModal("location")}
                   >
-                    <span className="inventory-location-icon">
-                      <MapPin size={14} />
-                    </span>
-                    <span className="inventory-location-admin-copy">
-                      <strong>{location.name}</strong>
-                      {location.description && (
-                        <small>
-                          {location.description ===
-                          "Migrated from office inventory"
-                            ? t("Migrated from office inventory")
-                            : location.description}
-                        </small>
-                      )}
-                    </span>
-                    {!location.active && <Chip>{t("Archived")}</Chip>}
-                    {canManage && (
-                      <Button
-                        type="button"
-                        variant="icon"
-                        className="inventory-location-edit"
-                        aria-label={`${t("Edit")} ${location.name}`}
-                        onClick={() => openModal("location", location.id)}
-                      >
-                        <Pencil size={13} />
-                      </Button>
-                    )}
-                  </div>
-                ))}
+                    <Plus size={14} /> {t("Add location")}
+                  </Button>
+                )}
               </div>
-            )}
+              {visibleLocations.length === 0 ? (
+                <EmptyState>
+                  {t("Add a storage location to start tracking stock.")}
+                </EmptyState>
+              ) : (
+                <div className="inventory-location-admin-list" role="list">
+                  {visibleLocations.map((location) => (
+                    <div
+                      className={`inventory-location-admin-row ${!location.active ? "archived" : ""}`}
+                      key={location.id}
+                      role="listitem"
+                    >
+                      <span className="inventory-location-icon">
+                        <MapPin size={14} />
+                      </span>
+                      <span className="inventory-location-admin-copy">
+                        <strong>{location.name}</strong>
+                        {location.description && (
+                          <small>
+                            {location.description ===
+                            "Migrated from office inventory"
+                              ? t("Migrated from office inventory")
+                              : location.description}
+                          </small>
+                        )}
+                      </span>
+                      {!location.active && <Chip>{t("Archived")}</Chip>}
+                      {canManage && (
+                        <Button
+                          type="button"
+                          variant="icon"
+                          className="inventory-location-edit"
+                          aria-label={`${t("Edit")} ${location.name}`}
+                          onClick={() => openModal("location", location.id)}
+                        >
+                          <Pencil size={13} />
+                        </Button>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              )}
+            </DialogBody>
           </section>
         </DialogBackdrop>
       )}
@@ -1852,421 +1849,434 @@ export function InventoryWorkspace({
       {modal && (
         <DialogBackdrop onClose={() => setModal(null)}>
           <form
-            className="dialog compact-dialog form-grid inventory-dialog"
+            className="dialog compact-dialog inventory-dialog"
             onSubmit={submitModal}
           >
-            <h2 className="span-two">{t(modalTitle[modal])}</h2>
-            {(modal === "category" ||
-              modal === "group" ||
-              modal === "location" ||
-              modal === "item") && (
-              <>
-                {modal === "group" && (
-                  <Field label={t("Category")}>
-                    <select
-                      name="categoryId"
-                      defaultValue={String(selectedCategory?.id ?? "")}
-                      required
-                    >
-                      {data.categories.map((category) => (
-                        <option key={category.id} value={category.id}>
-                          {category.name}
-                        </option>
-                      ))}
-                    </select>
-                  </Field>
-                )}
-                {modal === "item" && (
-                  <Field label={t("Group")}>
-                    <select
-                      name="groupId"
-                      defaultValue={String(
-                        itemGroupId ?? selectedGroup?.id ?? "",
-                      )}
-                      onChange={(event) =>
-                        setItemGroupId(Number(event.target.value))
-                      }
-                      required
-                    >
-                      {data.groups
-                        .filter((group) => group.active)
-                        .map((group) => (
-                          <option key={group.id} value={group.id}>
-                            {
-                              data.categories.find(
-                                (category) => category.id === group.categoryId,
-                              )?.name
-                            }{" "}
-                            · {group.name}
-                          </option>
-                        ))}
-                    </select>
-                  </Field>
-                )}
-                {field(
-                  "Name",
-                  "name",
-                  String(currentEdit?.name ?? ""),
-                  "text",
-                  true,
-                )}
-                {(modal === "category" || modal === "location") &&
-                  field(
-                    "Description",
-                    "description",
-                    String(
-                      (currentEdit as { description?: string } | null)
-                        ?.description ?? "",
-                    ),
-                  )}
-                {modal === "category" &&
-                  field(
-                    "Order",
-                    "sortOrder",
-                    String(editingCategory?.sortOrder ?? 0),
-                    "number",
-                  )}
-                {modal === "group" && (
-                  <>
-                    <Field label={t("Default storage location")}>
+            <DialogHeader title={t(modalTitle[modal])} />
+            <DialogBody className="form-grid">
+              {(modal === "category" ||
+                modal === "group" ||
+                modal === "location" ||
+                modal === "item") && (
+                <>
+                  {modal === "group" && (
+                    <Field label={t("Category")}>
                       <select
-                        name="defaultLocationId"
-                        defaultValue={String(
-                          (
-                            currentEdit as {
-                              defaultLocationId?: number | null;
-                            } | null
-                          )?.defaultLocationId ?? "",
-                        )}
+                        name="categoryId"
+                        defaultValue={String(selectedCategory?.id ?? "")}
+                        required
                       >
-                        <option value="">{t("None")}</option>
-                        {activeLocations.map((location) => (
-                          <option key={location.id} value={location.id}>
-                            {location.name}
+                        {data.categories.map((category) => (
+                          <option key={category.id} value={category.id}>
+                            {category.name}
                           </option>
                         ))}
                       </select>
                     </Field>
-                    {field(
-                      "Notes",
-                      "notes",
-                      String(
-                        (currentEdit as { notes?: string } | null)?.notes ?? "",
-                      ),
-                    )}
-                  </>
-                )}
-                {modal === "item" && (
-                  <>
-                    {field(
-                      "Inventory code",
-                      "sku",
-                      editingItem?.sku ?? "",
-                      "text",
-                      true,
-                    )}
-                    {field(
-                      "Notes",
-                      "description",
-                      editingItem?.description ?? "",
-                    )}
-                    <div className="inventory-date-field">
-                      <DateField
-                        name="next-inventory-date"
-                        label={t("Next planned count")}
-                        value={
-                          editingItem
-                            ? (editingItem.nextInventoryDate ?? "")
-                            : ""
-                        }
-                        onValueChange={setDateValue}
-                      />
-                    </div>
-                    {canManage && (
-                      <InventoryAssetFields
-                        key={editingItem?.id ?? "new"}
-                        asset={editingItem?.asset}
-                        people={people}
-                        orgUnits={orgUnits}
-                        groupName={
-                          data.groups.find((group) => group.id === itemGroupId)
-                            ?.name ?? ""
-                        }
-                      />
-                    )}
-                  </>
-                )}
-                <Checkbox
-                  className={`inventory-active-field ${modal === "category" ? "inventory-category-active-field span-two" : ""}`}
-                  name="active"
-                  defaultChecked={
-                    Number(
-                      (currentEdit as { active?: number } | null)?.active ?? 1,
-                    ) === 1
-                  }
-                >
-                  <span>{t("Active status")}</span>
-                </Checkbox>
-              </>
-            )}
-            {(modal === "receipt" ||
-              modal === "decrease" ||
-              modal === "transfer") &&
-              selectedItem && (
-                <>
-                  <p className="inventory-dialog-hint span-two">
-                    {selectedItem.name} · {selectedItem.unit} ·{" "}
-                    {t("Current total")}: {selectedItem.totalQuantity}{" "}
-                    {selectedItem.unit}
-                  </p>
-                  <Field
-                    label={t(
-                      modal === "transfer"
-                        ? "From storage location"
-                        : "Storage location",
-                    )}
-                  >
-                    <select name="sourceLocationId" defaultValue="" required>
-                      <option value="" disabled>
-                        {t("Select location")}
-                      </option>
-                      {activeLocations.map((location) => (
-                        <option key={location.id} value={location.id}>
-                          {location.name} (
-                          {selectedItem.stocks.find(
-                            (stock) => stock.locationId === location.id,
-                          )?.quantity ?? 0}{" "}
-                          {selectedItem.unit})
-                        </option>
-                      ))}
-                    </select>
-                  </Field>
-                  {modal === "transfer" && (
-                    <Field label={t("To storage location")}>
+                  )}
+                  {modal === "item" && (
+                    <Field label={t("Group")}>
                       <select
-                        name="destinationLocationId"
-                        defaultValue=""
+                        name="groupId"
+                        defaultValue={String(
+                          itemGroupId ?? selectedGroup?.id ?? "",
+                        )}
+                        onChange={(event) =>
+                          setItemGroupId(Number(event.target.value))
+                        }
                         required
                       >
-                        <option value="" disabled>
-                          {t("Select location")}
-                        </option>
-                        {activeLocations
-                          .filter(
-                            (location) =>
-                              location.id !==
-                              selectedItem.stocks[0]?.locationId,
-                          )
-                          .map((location) => (
-                            <option key={location.id} value={location.id}>
-                              {location.name}
+                        {data.groups
+                          .filter((group) => group.active)
+                          .map((group) => (
+                            <option key={group.id} value={group.id}>
+                              {
+                                data.categories.find(
+                                  (category) =>
+                                    category.id === group.categoryId,
+                                )?.name
+                              }{" "}
+                              · {group.name}
                             </option>
                           ))}
                       </select>
                     </Field>
                   )}
-                  {field("Quantity", "quantity", "1", "number", true)}
-                  {field("Reason", "reason", "", "text", true)}
+                  {field(
+                    "Name",
+                    "name",
+                    String(currentEdit?.name ?? ""),
+                    "text",
+                    true,
+                  )}
+                  {(modal === "category" || modal === "location") &&
+                    field(
+                      "Description",
+                      "description",
+                      String(
+                        (currentEdit as { description?: string } | null)
+                          ?.description ?? "",
+                      ),
+                    )}
+                  {modal === "category" &&
+                    field(
+                      "Order",
+                      "sortOrder",
+                      String(editingCategory?.sortOrder ?? 0),
+                      "number",
+                    )}
+                  {modal === "group" && (
+                    <>
+                      <Field label={t("Default storage location")}>
+                        <select
+                          name="defaultLocationId"
+                          defaultValue={String(
+                            (
+                              currentEdit as {
+                                defaultLocationId?: number | null;
+                              } | null
+                            )?.defaultLocationId ?? "",
+                          )}
+                        >
+                          <option value="">{t("None")}</option>
+                          {activeLocations.map((location) => (
+                            <option key={location.id} value={location.id}>
+                              {location.name}
+                            </option>
+                          ))}
+                        </select>
+                      </Field>
+                      {field(
+                        "Notes",
+                        "notes",
+                        String(
+                          (currentEdit as { notes?: string } | null)?.notes ??
+                            "",
+                        ),
+                      )}
+                    </>
+                  )}
+                  {modal === "item" && (
+                    <>
+                      {field(
+                        "Inventory code",
+                        "sku",
+                        editingItem?.sku ?? "",
+                        "text",
+                        true,
+                      )}
+                      {field(
+                        "Notes",
+                        "description",
+                        editingItem?.description ?? "",
+                      )}
+                      <div className="inventory-date-field">
+                        <DateField
+                          name="next-inventory-date"
+                          label={t("Next planned count")}
+                          value={
+                            editingItem
+                              ? (editingItem.nextInventoryDate ?? "")
+                              : ""
+                          }
+                          onValueChange={setDateValue}
+                        />
+                      </div>
+                      {canManage && (
+                        <InventoryAssetFields
+                          key={editingItem?.id ?? "new"}
+                          asset={editingItem?.asset}
+                          people={people}
+                          orgUnits={orgUnits}
+                          groupName={
+                            data.groups.find(
+                              (group) => group.id === itemGroupId,
+                            )?.name ?? ""
+                          }
+                        />
+                      )}
+                    </>
+                  )}
+                  <Checkbox
+                    className={`inventory-active-field ${modal === "category" ? "inventory-category-active-field span-two" : ""}`}
+                    name="active"
+                    defaultChecked={
+                      Number(
+                        (currentEdit as { active?: number } | null)?.active ??
+                          1,
+                      ) === 1
+                    }
+                  >
+                    <span>{t("Active status")}</span>
+                  </Checkbox>
                 </>
               )}
-            {modal === "count" && (
-              <>
-                <p className="inventory-dialog-hint span-two">
-                  {countScope?.type === "item"
-                    ? `${t("Inventory count for item")}: ${countCandidates[0]?.name ?? "—"}`
-                    : `${t("Inventory count for group")}: ${countGroup?.name ?? "—"}`}
-                  {countCategory ? ` · ${countCategory.name}` : ""}
-                </p>
-                <Field label={t("Storage location")}>
-                  <select
-                    name="locationId"
-                    value={countLocationId ?? ""}
-                    onChange={(event) =>
-                      setCountLocationId(
-                        event.target.value ? Number(event.target.value) : null,
-                      )
-                    }
-                    required
-                  >
-                    <option value="" disabled>
-                      {t("Select location")}
-                    </option>
-                    {activeLocations.map((location) => (
-                      <option key={location.id} value={location.id}>
-                        {location.name}
-                      </option>
-                    ))}
-                  </select>
-                </Field>
-                {countScope?.type === "group" && (
-                  <fieldset className="inventory-count-candidates span-two">
-                    <legend>{t("Choose exactly which items to count")}</legend>
-                    {!countLocationId ? (
-                      <p className="inventory-count-location-prompt">
-                        {t(
-                          "First choose a storage location to see its quantities and select items.",
-                        )}
-                      </p>
-                    ) : (
-                      <>
-                        <div className="inventory-count-selection-heading">
-                          <span>
-                            {t("Selected items")}: {countItemIds.length}
-                          </span>
-                          <Button
-                            type="button"
-                            variant="ghost"
-                            onClick={() =>
-                              setCountItemIds(
-                                countCandidates
-                                  .filter((item) => item.active)
-                                  .map((item) => item.id),
-                              )
-                            }
-                          >
-                            {t("Select all")}
-                          </Button>
-                        </div>
-                        {countCandidates.map((item) => {
-                          const stock = item.stocks.find(
-                            (entry) => entry.locationId === countLocationId,
-                          );
-                          return (
-                            <div
-                              className="inventory-count-candidate"
-                              key={item.id}
-                            >
-                              <Checkbox
-                                className="inventory-count-select-option"
-                                checked={countItemIds.includes(item.id)}
-                                disabled={!item.active}
-                                onChange={(event) =>
-                                  setCountItemIds((current) =>
-                                    event.target.checked
-                                      ? [...current, item.id]
-                                      : current.filter((id) => id !== item.id),
-                                  )
-                                }
-                              >
-                                <span>
-                                  <strong>{item.name}</strong>
-                                  <small>
-                                    {t("Book quantity")}: {stock?.quantity ?? 0}{" "}
-                                    {item.unit}
-                                    {" · "}
-                                    {t("Minimum")}:{" "}
-                                    {stock?.minimumQuantity ?? 0} {item.unit}
-                                  </small>
-                                </span>
-                              </Checkbox>
-                              <details>
-                                <summary>{t("Item details")}</summary>
-                                <p>
-                                  {t("Last inventory count (any location)")}:{" "}
-                                  {ukDate(item.lastInventoryDate) ||
-                                    t("Not counted yet.")}
-                                </p>
-                                <p>
-                                  {t("Next planned count")}:{" "}
-                                  {ukDate(item.nextInventoryDate) ||
-                                    t("Not planned.")}
-                                </p>
-                                <p>
-                                  {t("Notes")}:{" "}
-                                  {item.description || t("No notes added.")}
-                                </p>
-                              </details>
-                            </div>
-                          );
-                        })}
-                      </>
-                    )}
-                  </fieldset>
-                )}
-                {countScope?.type === "item" &&
-                  countCandidates.map((item) => (
-                    <div
-                      className="inventory-count-review span-two"
-                      key={item.id}
-                    >
-                      <strong>
-                        {t("Only this item will be included")}: {item.name}
-                      </strong>
-                      <span>
-                        {countLocationId
-                          ? `${t("Storage location")}: ${data.locations.find((location) => location.id === countLocationId)?.name ?? "—"} · ${t("Book quantity")}: ${item.stocks.find((stock) => stock.locationId === countLocationId)?.quantity ?? 0} ${item.unit} · ${t("Minimum")}: ${item.stocks.find((stock) => stock.locationId === countLocationId)?.minimumQuantity ?? 0} ${item.unit}`
-                          : t("Choose a location first")}
-                      </span>
-                      {countLocationId && (
-                        <small>
-                          {t("Last inventory count (any location)")}:{" "}
-                          {ukDate(item.lastInventoryDate) ||
-                            t("Not counted yet.")}{" "}
-                          · {t("Next planned count")}:{" "}
-                          {ukDate(item.nextInventoryDate) || t("Not planned.")}{" "}
-                          · {t("Notes")}:{" "}
-                          {item.description || t("No notes added.")}
-                        </small>
+              {(modal === "receipt" ||
+                modal === "decrease" ||
+                modal === "transfer") &&
+                selectedItem && (
+                  <>
+                    <p className="inventory-dialog-hint span-two">
+                      {selectedItem.name} · {selectedItem.unit} ·{" "}
+                      {t("Current total")}: {selectedItem.totalQuantity}{" "}
+                      {selectedItem.unit}
+                    </p>
+                    <Field
+                      label={t(
+                        modal === "transfer"
+                          ? "From storage location"
+                          : "Storage location",
                       )}
-                    </div>
-                  ))}
-                {countScope?.type === "group" &&
-                  countLocationId &&
-                  countItemIds.length > 0 && (
-                    <div className="inventory-count-review span-two">
-                      <strong>
-                        {t("Review selected scope")}: {countItemIds.length}{" "}
-                        {t("items")}
-                      </strong>
-                      <span>
-                        {countCandidates
-                          .filter((item) => countItemIds.includes(item.id))
-                          .map(
-                            (item) =>
-                              `${item.name}: ${item.stocks.find((stock) => stock.locationId === countLocationId)?.quantity ?? 0} ${item.unit}`,
-                          )
-                          .join(" · ")}
-                      </span>
-                    </div>
-                  )}
-                <div className="inventory-date-field">
-                  <DateField
-                    name="count-date"
-                    label={t("Count date")}
-                    value={dateValue}
-                    required
-                    onValueChange={setDateValue}
-                  />
-                </div>
-                <Field label={t("Notes")} className="span-two">
-                  <textarea name="notes" rows={2} />
-                </Field>
-              </>
-            )}
-            {modal === "correction" && correctionTarget && (
-              <>
-                <p className="inventory-dialog-hint span-two">
-                  {t("Original value")}: {correctionTarget.value}
-                </p>
-                {field(
-                  "Corrected quantity",
-                  "correctedValue",
-                  String(correctionTarget.value),
-                  "number",
-                  true,
+                    >
+                      <select name="sourceLocationId" defaultValue="" required>
+                        <option value="" disabled>
+                          {t("Select location")}
+                        </option>
+                        {activeLocations.map((location) => (
+                          <option key={location.id} value={location.id}>
+                            {location.name} (
+                            {selectedItem.stocks.find(
+                              (stock) => stock.locationId === location.id,
+                            )?.quantity ?? 0}{" "}
+                            {selectedItem.unit})
+                          </option>
+                        ))}
+                      </select>
+                    </Field>
+                    {modal === "transfer" && (
+                      <Field label={t("To storage location")}>
+                        <select
+                          name="destinationLocationId"
+                          defaultValue=""
+                          required
+                        >
+                          <option value="" disabled>
+                            {t("Select location")}
+                          </option>
+                          {activeLocations
+                            .filter(
+                              (location) =>
+                                location.id !==
+                                selectedItem.stocks[0]?.locationId,
+                            )
+                            .map((location) => (
+                              <option key={location.id} value={location.id}>
+                                {location.name}
+                              </option>
+                            ))}
+                        </select>
+                      </Field>
+                    )}
+                    {field("Quantity", "quantity", "1", "number", true)}
+                    {field("Reason", "reason", "", "text", true)}
+                  </>
                 )}
-                <Field label={t("Correction reason")} className="span-two">
-                  <textarea name="reason" rows={3} required minLength={5} />
-                </Field>
-                <p className="inventory-dialog-hint span-two">
-                  {t(
-                    "The original history record stays unchanged; a compensating event is added.",
+              {modal === "count" && (
+                <>
+                  <p className="inventory-dialog-hint span-two">
+                    {countScope?.type === "item"
+                      ? `${t("Inventory count for item")}: ${countCandidates[0]?.name ?? "—"}`
+                      : `${t("Inventory count for group")}: ${countGroup?.name ?? "—"}`}
+                    {countCategory ? ` · ${countCategory.name}` : ""}
+                  </p>
+                  <Field label={t("Storage location")}>
+                    <select
+                      name="locationId"
+                      value={countLocationId ?? ""}
+                      onChange={(event) =>
+                        setCountLocationId(
+                          event.target.value
+                            ? Number(event.target.value)
+                            : null,
+                        )
+                      }
+                      required
+                    >
+                      <option value="" disabled>
+                        {t("Select location")}
+                      </option>
+                      {activeLocations.map((location) => (
+                        <option key={location.id} value={location.id}>
+                          {location.name}
+                        </option>
+                      ))}
+                    </select>
+                  </Field>
+                  {countScope?.type === "group" && (
+                    <fieldset className="inventory-count-candidates span-two">
+                      <legend>
+                        {t("Choose exactly which items to count")}
+                      </legend>
+                      {!countLocationId ? (
+                        <p className="inventory-count-location-prompt">
+                          {t(
+                            "First choose a storage location to see its quantities and select items.",
+                          )}
+                        </p>
+                      ) : (
+                        <>
+                          <div className="inventory-count-selection-heading">
+                            <span>
+                              {t("Selected items")}: {countItemIds.length}
+                            </span>
+                            <Button
+                              type="button"
+                              variant="ghost"
+                              onClick={() =>
+                                setCountItemIds(
+                                  countCandidates
+                                    .filter((item) => item.active)
+                                    .map((item) => item.id),
+                                )
+                              }
+                            >
+                              {t("Select all")}
+                            </Button>
+                          </div>
+                          {countCandidates.map((item) => {
+                            const stock = item.stocks.find(
+                              (entry) => entry.locationId === countLocationId,
+                            );
+                            return (
+                              <div
+                                className="inventory-count-candidate"
+                                key={item.id}
+                              >
+                                <Checkbox
+                                  className="inventory-count-select-option"
+                                  checked={countItemIds.includes(item.id)}
+                                  disabled={!item.active}
+                                  onChange={(event) =>
+                                    setCountItemIds((current) =>
+                                      event.target.checked
+                                        ? [...current, item.id]
+                                        : current.filter(
+                                            (id) => id !== item.id,
+                                          ),
+                                    )
+                                  }
+                                >
+                                  <span>
+                                    <strong>{item.name}</strong>
+                                    <small>
+                                      {t("Book quantity")}:{" "}
+                                      {stock?.quantity ?? 0} {item.unit}
+                                      {" · "}
+                                      {t("Minimum")}:{" "}
+                                      {stock?.minimumQuantity ?? 0} {item.unit}
+                                    </small>
+                                  </span>
+                                </Checkbox>
+                                <details>
+                                  <summary>{t("Item details")}</summary>
+                                  <p>
+                                    {t("Last inventory count (any location)")}:{" "}
+                                    {ukDate(item.lastInventoryDate) ||
+                                      t("Not counted yet.")}
+                                  </p>
+                                  <p>
+                                    {t("Next planned count")}:{" "}
+                                    {ukDate(item.nextInventoryDate) ||
+                                      t("Not planned.")}
+                                  </p>
+                                  <p>
+                                    {t("Notes")}:{" "}
+                                    {item.description || t("No notes added.")}
+                                  </p>
+                                </details>
+                              </div>
+                            );
+                          })}
+                        </>
+                      )}
+                    </fieldset>
                   )}
-                </p>
-              </>
-            )}
-            {error && <FormError className="span-two">{t(error)}</FormError>}
-            <DialogActions className="span-two">
+                  {countScope?.type === "item" &&
+                    countCandidates.map((item) => (
+                      <div
+                        className="inventory-count-review span-two"
+                        key={item.id}
+                      >
+                        <strong>
+                          {t("Only this item will be included")}: {item.name}
+                        </strong>
+                        <span>
+                          {countLocationId
+                            ? `${t("Storage location")}: ${data.locations.find((location) => location.id === countLocationId)?.name ?? "—"} · ${t("Book quantity")}: ${item.stocks.find((stock) => stock.locationId === countLocationId)?.quantity ?? 0} ${item.unit} · ${t("Minimum")}: ${item.stocks.find((stock) => stock.locationId === countLocationId)?.minimumQuantity ?? 0} ${item.unit}`
+                            : t("Choose a location first")}
+                        </span>
+                        {countLocationId && (
+                          <small>
+                            {t("Last inventory count (any location)")}:{" "}
+                            {ukDate(item.lastInventoryDate) ||
+                              t("Not counted yet.")}{" "}
+                            · {t("Next planned count")}:{" "}
+                            {ukDate(item.nextInventoryDate) ||
+                              t("Not planned.")}{" "}
+                            · {t("Notes")}:{" "}
+                            {item.description || t("No notes added.")}
+                          </small>
+                        )}
+                      </div>
+                    ))}
+                  {countScope?.type === "group" &&
+                    countLocationId &&
+                    countItemIds.length > 0 && (
+                      <div className="inventory-count-review span-two">
+                        <strong>
+                          {t("Review selected scope")}: {countItemIds.length}{" "}
+                          {t("items")}
+                        </strong>
+                        <span>
+                          {countCandidates
+                            .filter((item) => countItemIds.includes(item.id))
+                            .map(
+                              (item) =>
+                                `${item.name}: ${item.stocks.find((stock) => stock.locationId === countLocationId)?.quantity ?? 0} ${item.unit}`,
+                            )
+                            .join(" · ")}
+                        </span>
+                      </div>
+                    )}
+                  <div className="inventory-date-field">
+                    <DateField
+                      name="count-date"
+                      label={t("Count date")}
+                      value={dateValue}
+                      required
+                      onValueChange={setDateValue}
+                    />
+                  </div>
+                  <Field label={t("Notes")} className="span-two">
+                    <textarea name="notes" rows={2} />
+                  </Field>
+                </>
+              )}
+              {modal === "correction" && correctionTarget && (
+                <>
+                  <p className="inventory-dialog-hint span-two">
+                    {t("Original value")}: {correctionTarget.value}
+                  </p>
+                  {field(
+                    "Corrected quantity",
+                    "correctedValue",
+                    String(correctionTarget.value),
+                    "number",
+                    true,
+                  )}
+                  <Field label={t("Correction reason")} className="span-two">
+                    <textarea name="reason" rows={3} required minLength={5} />
+                  </Field>
+                  <p className="inventory-dialog-hint span-two">
+                    {t(
+                      "The original history record stays unchanged; a compensating event is added.",
+                    )}
+                  </p>
+                </>
+              )}
+              {error && <FormError className="span-two">{t(error)}</FormError>}
+            </DialogBody>
+            <DialogActions>
               <Button
                 type="button"
                 variant="ghost"
@@ -2300,39 +2310,43 @@ export function InventoryWorkspace({
             aria-modal="true"
             aria-labelledby="inventory-finalize-title"
           >
-            <h2 id="inventory-finalize-title">
-              {t("Confirm inventory count")}
-            </h2>
-            <p>
-              {
-                data.locations.find(
-                  (location) => location.id === selectedCount.locationId,
-                )?.name
-              }{" "}
-              · {ukDate(selectedCount.countDate)}
-            </p>
-            <div className="inventory-finalize-lines">
-              {selectedCount.lines.map((line) => {
-                const value = countInputs[line.itemId];
-                return (
-                  <div key={line.id}>
-                    <strong>{line.itemName}</strong>
-                    <span>
-                      {t("Expected stock")}: {line.expectedQuantity} {line.unit}
-                    </span>
-                    <span>
-                      {t("Counted")}: {value || t("Not counted")}
-                      {value ? ` ${line.unit}` : ""}
-                    </span>
-                    <span>
-                      {value === undefined || value === ""
-                        ? t("Difference unavailable until counted")
-                        : `${t("Difference")}: ${Number(value) - line.expectedQuantity} ${line.unit}`}
-                    </span>
-                  </div>
-                );
-              })}
-            </div>
+            <DialogHeader
+              title={t("Confirm inventory count")}
+              titleId="inventory-finalize-title"
+            />
+            <DialogBody>
+              <p>
+                {
+                  data.locations.find(
+                    (location) => location.id === selectedCount.locationId,
+                  )?.name
+                }{" "}
+                · {ukDate(selectedCount.countDate)}
+              </p>
+              <div className="inventory-finalize-lines">
+                {selectedCount.lines.map((line) => {
+                  const value = countInputs[line.itemId];
+                  return (
+                    <div key={line.id}>
+                      <strong>{line.itemName}</strong>
+                      <span>
+                        {t("Expected stock")}: {line.expectedQuantity}{" "}
+                        {line.unit}
+                      </span>
+                      <span>
+                        {t("Counted")}: {value || t("Not counted")}
+                        {value ? ` ${line.unit}` : ""}
+                      </span>
+                      <span>
+                        {value === undefined || value === ""
+                          ? t("Difference unavailable until counted")
+                          : `${t("Difference")}: ${Number(value) - line.expectedQuantity} ${line.unit}`}
+                      </span>
+                    </div>
+                  );
+                })}
+              </div>
+            </DialogBody>
             <DialogActions>
               <Button
                 type="button"

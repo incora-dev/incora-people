@@ -3,7 +3,11 @@
 import { useId, useMemo, useState, type FormEvent } from "react";
 import { Plus, Trash2 } from "lucide-react";
 import { useI18n } from "@/components/LocaleProvider";
-import { DialogBackdrop, DialogHeader } from "@/components/ui/Dialog";
+import {
+  DialogBackdrop,
+  DialogHeader,
+  DialogBody,
+} from "@/components/ui/Dialog";
 import {
   SearchableSelect,
   employeeSelectOptions,
@@ -118,61 +122,62 @@ export function AccessGrantsDialog({
           onClose={onClose}
           description={description}
         />
+        <DialogBody>
+          <form className="access-grants-form" onSubmit={grant} noValidate>
+            <SearchableSelect
+              multiOptions
+              key={pickerKey}
+              name="employeeIds"
+              options={candidateOptions}
+              label={t("Employees")}
+              placeholder={t("Select employees")}
+              searchPlaceholder={t("Search employees")}
+              emptyLabel={t("No employees found.")}
+              selectedLabel={(count) => `${t("Selected employees")}: ${count}`}
+            />
+            <Button
+              type="submit"
+              variant="primary"
+              disabled={busy}
+              aria-busy={busy}
+            >
+              <Plus size={16} /> {t("Grant access")}
+            </Button>
+          </form>
+          {error && <FormError>{error}</FormError>}
 
-        <form className="access-grants-form" onSubmit={grant} noValidate>
-          <SearchableSelect
-            multiOptions
-            key={pickerKey}
-            name="employeeIds"
-            options={candidateOptions}
-            label={t("Employees")}
-            placeholder={t("Select employees")}
-            searchPlaceholder={t("Search employees")}
-            emptyLabel={t("No employees found.")}
-            selectedLabel={(count) => `${t("Selected employees")}: ${count}`}
-          />
-          <Button
-            type="submit"
-            variant="primary"
-            disabled={busy}
-            aria-busy={busy}
-          >
-            <Plus size={16} /> {t("Grant access")}
-          </Button>
-        </form>
-        {error && <FormError>{error}</FormError>}
-
-        {grants.length === 0 ? (
-          <EmptyState>{t("Nobody else has access yet.")}</EmptyState>
-        ) : (
-          <ul className="access-grants-list">
-            {grants.map((grant) => (
-              <li key={grant.employeeId}>
-                <Avatar
-                  size="sm"
-                  firstName={grant.firstName}
-                  lastName={grant.lastName}
-                />
-                <span>
-                  <strong>
-                    {grant.firstName} {grant.lastName}
-                  </strong>
-                  {grant.jobTitle && <small>{grant.jobTitle}</small>}
-                </span>
-                <Button
-                  type="button"
-                  variant="icon"
-                  disabled={busy}
-                  aria-label={`${t("Revoke access")} ${grant.firstName} ${grant.lastName}`}
-                  title={t("Revoke access")}
-                  onClick={() => void update([grant.employeeId], false)}
-                >
-                  <Trash2 size={16} />
-                </Button>
-              </li>
-            ))}
-          </ul>
-        )}
+          {grants.length === 0 ? (
+            <EmptyState>{t("Nobody else has access yet.")}</EmptyState>
+          ) : (
+            <ul className="access-grants-list">
+              {grants.map((grant) => (
+                <li key={grant.employeeId}>
+                  <Avatar
+                    size="sm"
+                    firstName={grant.firstName}
+                    lastName={grant.lastName}
+                  />
+                  <span>
+                    <strong>
+                      {grant.firstName} {grant.lastName}
+                    </strong>
+                    {grant.jobTitle && <small>{grant.jobTitle}</small>}
+                  </span>
+                  <Button
+                    type="button"
+                    variant="icon"
+                    disabled={busy}
+                    aria-label={`${t("Revoke access")} ${grant.firstName} ${grant.lastName}`}
+                    title={t("Revoke access")}
+                    onClick={() => void update([grant.employeeId], false)}
+                  >
+                    <Trash2 size={16} />
+                  </Button>
+                </li>
+              ))}
+            </ul>
+          )}
+        </DialogBody>
       </div>
     </DialogBackdrop>
   );

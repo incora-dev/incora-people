@@ -46,6 +46,8 @@ export type AnnouncementDto = {
   title: string;
   body: string;
   imageFileId: string | null;
+  imageAspect: "original" | "16:9" | "4:3";
+  imageHeight: number;
   publishedAt: string;
   expiresAt: string | null;
   pinned: boolean;

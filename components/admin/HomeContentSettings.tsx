@@ -26,6 +26,7 @@ import { Checkbox } from "@/components/ui/Checkbox";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import { Field } from "@/components/ui/Field";
 import { PanelHeading } from "@/components/ui/PanelHeading";
+import { announcementImageStyle } from "@/components/home/announcement-image";
 
 export function HomeContentSettings({
   events: initialEvents,
@@ -34,8 +35,10 @@ export function HomeContentSettings({
   section,
   initialView,
   withPoll = false,
+  editId,
   onMessage,
   onSaved,
+  onCancel,
 }: {
   events: CompanyEventDto[];
   announcements: AnnouncementDto[];
@@ -44,8 +47,12 @@ export function HomeContentSettings({
   initialView: "create" | "edit";
   /** The create form opens with a poll question. */
   withPoll?: boolean;
+  /** Opens the edit form of this announcement straight away. */
+  editId?: number;
   onMessage: (message: string) => void;
   onSaved?: () => void;
+  /** Closes the dialog when an edit opened by editId is cancelled. */
+  onCancel?: () => void;
 }) {
   const { t } = useI18n();
   const router = useRouter();
@@ -54,11 +61,18 @@ export function HomeContentSettings({
   const [links, setLinks] = useState(initialLinks);
   const [busy, setBusy] = useState(false);
   const [announcementDraftKey, setAnnouncementDraftKey] = useState(0);
+  const [editingAnnouncement, setEditingAnnouncement] =
+    useState<AnnouncementDto | null>(
+      () => initialAnnouncements.find((item) => item.id === editId) ?? null,
+    );
   const [announcementScheduleMode, setAnnouncementScheduleMode] = useState<
     "now" | "scheduled"
-  >("now");
-  const [editingAnnouncement, setEditingAnnouncement] =
-    useState<AnnouncementDto | null>(null);
+  >(() =>
+    editingAnnouncement &&
+    new Date(editingAnnouncement.publishedAt).getTime() > Date.now()
+      ? "scheduled"
+      : "now",
+  );
   const [editingEvent, setEditingEvent] = useState<CompanyEventDto | null>(
     null,
   );
@@ -482,6 +496,8 @@ export function HomeContentSettings({
               />
               <AnnouncementImageField
                 imageFileId={editingAnnouncement.imageFileId}
+                imageAspect={editingAnnouncement.imageAspect}
+                imageHeight={editingAnnouncement.imageHeight}
                 t={t}
               />
               <div className="field">
@@ -525,7 +541,11 @@ export function HomeContentSettings({
                 <Button
                   variant="ghost"
                   type="button"
-                  onClick={() => setEditingAnnouncement(null)}
+                  onClick={() =>
+                    editId && onCancel
+                      ? onCancel()
+                      : setEditingAnnouncement(null)
+                  }
                 >
                   {t("Cancel")}
                 </Button>
@@ -771,11 +791,18 @@ function PublicationMode({
 
 function AnnouncementImageField({
   imageFileId,
+  imageAspect: initialAspect = "original",
+  imageHeight: initialHeight = 280,
   t,
 }: {
   imageFileId?: string | null;
+  imageAspect?: AnnouncementDto["imageAspect"];
+  imageHeight?: number;
   t: (value: string) => string;
 }) {
+  const [imageAspect, setImageAspect] = useState(initialAspect);
+  const [imageHeight, setImageHeight] = useState(initialHeight);
+  const imageStyle = announcementImageStyle({ imageAspect, imageHeight });
   const [selectedFileName, setSelectedFileName] = useState("");
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
 
@@ -796,6 +823,7 @@ function AnnouncementImageField({
           <img
             src={`/api/files/${imageFileId}?preview=1`}
             alt={t("Current announcement image")}
+            style={imageStyle}
           />
           <Checkbox name="removeImage">{t("Remove current image")}</Checkbox>
         </div>
@@ -803,7 +831,11 @@ function AnnouncementImageField({
       {previewUrl && (
         <div className="announcement-image-selected-preview">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={previewUrl} alt={t("Selected announcement image")} />
+          <img
+            src={previewUrl}
+            alt={t("Selected announcement image")}
+            style={imageStyle}
+          />
           <small>{selectedFileName}</small>
         </div>
       )}
@@ -830,6 +862,31 @@ function AnnouncementImageField({
           <ImagePlus size={15} /> {t("Choose announcement image")}
         </span>
         <small>{t("JPEG, PNG or WebP · maximum 10 MB.")}</small>
+      </label>
+      <input type="hidden" name="imageAspect" value={imageAspect} />
+      <SegmentedControl
+        ariaLabel={t("Image proportions")}
+        value={imageAspect}
+        onChange={setImageAspect}
+        options={[
+          { value: "original", label: t("Original") },
+          { value: "16:9", label: "16:9" },
+          { value: "4:3", label: "4:3" },
+        ]}
+      />
+      <label className="flex items-center gap-3">
+        <span>{t("Image height")}</span>
+        <input
+          className="flex-1"
+          name="imageHeight"
+          type="range"
+          min="160"
+          max="560"
+          step="20"
+          value={imageHeight}
+          onChange={(event) => setImageHeight(Number(event.target.value))}
+        />
+        <output>{imageHeight} px</output>
       </label>
     </div>
   );

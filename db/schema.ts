@@ -2083,6 +2083,12 @@ export const announcements = sqliteTable(
     title: text("title").notNull(),
     body: text("body").notNull(),
     imageFileId: text("image_file_id").references(() => storedFiles.id),
+    imageAspect: text("image_aspect", {
+      enum: ["original", "16:9", "4:3"],
+    })
+      .notNull()
+      .default("original"),
+    imageHeight: integer("image_height").notNull().default(280),
     publishedAt: text("published_at").notNull(),
     expiresAt: text("expires_at"),
     pinned: integer("pinned", { mode: "boolean" }).notNull().default(false),

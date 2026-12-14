@@ -1,4 +1,16 @@
-import { and, asc, desc, eq, gte, isNull, lte, ne, or, sql } from "drizzle-orm";
+import {
+  and,
+  asc,
+  desc,
+  eq,
+  getTableColumns,
+  gte,
+  isNull,
+  lte,
+  ne,
+  or,
+  sql,
+} from "drizzle-orm";
 import { getDb } from "@/db";
 import {
   announcementDismissals,
@@ -114,8 +126,26 @@ export async function getDashboardData(
         .orderBy(asc(companyEvents.startsAt))
         .limit(4),
       db
-        .select()
+        .select({
+          ...getTableColumns(announcements),
+          // Directory-level author details: name, position and profile photo.
+          authorFirstName: employees.firstName,
+          authorLastName: employees.lastName,
+          authorJobTitle: employees.jobTitle,
+          authorPhotoFileId: sql<string | null>`(
+            SELECT ${storedFiles.id}
+            FROM ${storedFiles}
+            WHERE ${storedFiles.ownerEmployeeId} = ${employees.id}
+              AND ${storedFiles.kind} = 'profile_photo'
+            ORDER BY ${storedFiles.createdAt} DESC
+            LIMIT 1
+          )`.as("author_photo_file_id"),
+        })
         .from(announcements)
+        .leftJoin(
+          employees,
+          eq(employees.id, announcements.createdByEmployeeId),
+        )
         .where(
           and(
             eq(announcements.active, true),

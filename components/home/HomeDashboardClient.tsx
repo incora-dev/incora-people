@@ -159,8 +159,8 @@ export function HomeBanner({
     <div className="relative mb-4">
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
-        className="block aspect-[40/7] w-full rounded-lg object-cover"
-        src={fileId ? `/api/files/${fileId}?preview=1` : "/home-banner.svg"}
+        className="block aspect-[4242/600] w-full rounded-lg object-cover"
+        src={fileId ? `/api/files/${fileId}?preview=1` : "/home-banner.png"}
         alt=""
       />
       {canManage && (

@@ -8,6 +8,8 @@ import {
   Link2,
   Megaphone,
   Pencil,
+  Pin,
+  PinOff,
   Plus,
   Trash2,
   Umbrella,
@@ -23,6 +25,7 @@ import { FormError } from "@/components/ui/FormError";
 import { LinkButton } from "@/components/ui/LinkButton";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Avatar } from "@/components/ui/Avatar";
+import { ActionMenu } from "@/components/ui/ActionMenu";
 import type {
   AnnouncementDto,
   CompanyEventDto,
@@ -49,71 +52,196 @@ export function HomeContentManager({
   label?: string;
   /** Button icon in place of Plus/Pencil. */
   icon?: ReactNode;
-  variant?: "primary" | "secondary" | "ghost";
+  /** "link" renders a yellow text link instead of a button. */
+  variant?: "primary" | "secondary" | "ghost" | "link";
   /** The announcement create form opens with a poll question. */
   withPoll?: boolean;
 }) {
   const { t } = useI18n();
   const [open, setOpen] = useState(false);
-  const [message, setMessage] = useState("");
 
   return (
     <>
-      <Button
-        variant={variant ?? (action === "create" ? "primary" : "ghost")}
-        type="button"
-        onClick={() => setOpen(true)}
-      >
-        {icon ??
-          (action === "create" ? <Plus size={16} /> : <Pencil size={15} />)}
-        {label ?? (action === "create" ? t("Create") : t("Edit"))}
-      </Button>
-      {open && (
-        <DialogBackdrop
-          className="home-manager-backdrop"
-          onClose={() => setOpen(false)}
+      {variant === "link" ? (
+        <button
+          className="text-link inline-flex cursor-pointer items-center gap-1 border-0 bg-transparent p-0"
+          type="button"
+          onClick={() => setOpen(true)}
         >
-          <section
-            className="home-manager-dialog"
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="home-manager-title"
+          {label} {icon}
+        </button>
+      ) : (
+        <Button
+          variant={variant ?? (action === "create" ? "primary" : "ghost")}
+          type="button"
+          onClick={() => setOpen(true)}
+        >
+          {icon ??
+            (action === "create" ? <Plus size={16} /> : <Pencil size={15} />)}
+          {label ?? (action === "create" ? t("Create") : t("Edit"))}
+        </Button>
+      )}
+      {open && (
+        <HomeContentDialog
+          events={events}
+          announcements={announcements}
+          companyLinks={companyLinks}
+          section={section}
+          action={action}
+          withPoll={withPoll}
+          onClose={() => setOpen(false)}
+        />
+      )}
+    </>
+  );
+}
+
+function HomeContentDialog({
+  events,
+  announcements,
+  companyLinks,
+  section,
+  action,
+  withPoll,
+  editId,
+  onClose,
+}: {
+  events: CompanyEventDto[];
+  announcements: AnnouncementDto[];
+  companyLinks: CompanyLinkDto[];
+  section: "announcements" | "events" | "links";
+  action: "create" | "edit";
+  withPoll?: boolean;
+  editId?: number;
+  onClose: () => void;
+}) {
+  const { t } = useI18n();
+  const [message, setMessage] = useState("");
+  return (
+    <DialogBackdrop className="home-manager-backdrop" onClose={onClose}>
+      <section
+        className="home-manager-dialog"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="home-manager-title"
+      >
+        <header>
+          <div>
+            <span className="eyebrow">{t("Home administration")}</span>
+            <h2 id="home-manager-title">
+              {section === "announcements"
+                ? t("Announcements")
+                : section === "events"
+                  ? t("Planned events")
+                  : t("Company links")}
+            </h2>
+          </div>
+          <Button
+            variant="icon"
+            type="button"
+            onClick={onClose}
+            aria-label={t("Close")}
           >
-            <header>
-              <div>
-                <span className="eyebrow">{t("Home administration")}</span>
-                <h2 id="home-manager-title">
-                  {section === "announcements"
-                    ? t("Announcements")
-                    : section === "events"
-                      ? t("Planned events")
-                      : t("Company links")}
-                </h2>
-              </div>
-              <Button
-                variant="icon"
-                type="button"
-                onClick={() => setOpen(false)}
-                aria-label={t("Close")}
-              >
-                <X size={18} />
-              </Button>
-            </header>
-            {message && (
-              <p className="settings-toast inline-toast">{message}</p>
-            )}
-            <HomeContentSettings
-              events={events}
-              announcements={announcements}
-              companyLinks={companyLinks}
-              section={section}
-              initialView={action}
-              withPoll={withPoll}
-              onMessage={setMessage}
-              onSaved={() => setOpen(false)}
-            />
-          </section>
-        </DialogBackdrop>
+            <X size={18} />
+          </Button>
+        </header>
+        {message && <p className="settings-toast inline-toast">{message}</p>}
+        <HomeContentSettings
+          events={events}
+          announcements={announcements}
+          companyLinks={companyLinks}
+          section={section}
+          initialView={action}
+          withPoll={withPoll}
+          editId={editId}
+          onMessage={setMessage}
+          onSaved={onClose}
+        />
+      </section>
+    </DialogBackdrop>
+  );
+}
+
+/** Three-dot menu of a home announcement card: edit, pin or unpin, delete. */
+export function AnnouncementCardMenu({
+  announcement,
+  events,
+  announcements,
+  companyLinks,
+}: {
+  announcement: AnnouncementDto;
+  events: CompanyEventDto[];
+  announcements: AnnouncementDto[];
+  companyLinks: CompanyLinkDto[];
+}) {
+  const { t } = useI18n();
+  const router = useRouter();
+  const [editing, setEditing] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+
+  async function send(path: string, init: RequestInit) {
+    setBusy(true);
+    setError("");
+    const response = await fetch(
+      `/api/admin/home/announcements/${announcement.id}${path}`,
+      init,
+    ).catch(() => null);
+    setBusy(false);
+    if (!response?.ok) {
+      const result = (await response?.json().catch(() => ({}))) as
+        { error?: string } | undefined;
+      setError(t(result?.error ?? "Could not update the announcement."));
+      return;
+    }
+    router.refresh();
+  }
+
+  return (
+    <>
+      <ActionMenu
+        // .icon-button is unlayered CSS, so Tailwind needs "!" to win.
+        triggerClassName="border-0! bg-transparent!"
+        actions={[
+          {
+            icon: Pencil,
+            label: t("Edit"),
+            disabled: busy,
+            onClick: () => setEditing(true),
+          },
+          {
+            icon: announcement.pinned ? PinOff : Pin,
+            label: announcement.pinned ? t("Unpin") : t("Pin"),
+            disabled: busy,
+            onClick: () =>
+              void send("/pin", {
+                method: "PATCH",
+                headers: { "content-type": "application/json" },
+                body: JSON.stringify({ pinned: !announcement.pinned }),
+              }),
+          },
+          {
+            icon: Trash2,
+            label: t("Delete"),
+            danger: true,
+            confirmTitle: t("Delete announcement?"),
+            confirmText: t("The announcement disappears from the home page."),
+            disabled: busy,
+            onClick: () => void send("", { method: "DELETE" }),
+          },
+        ]}
+      />
+      {error && <FormError>{error}</FormError>}
+      {editing && (
+        <HomeContentDialog
+          events={events}
+          announcements={announcements}
+          companyLinks={companyLinks}
+          section="announcements"
+          action="edit"
+          editId={announcement.id}
+          onClose={() => setEditing(false)}
+        />
       )}
     </>
   );

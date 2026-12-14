@@ -37,6 +37,17 @@ export const announcementSchema = z.object({
   publishedAt: z.iso.datetime({ local: true }),
   expiresAt: z.iso.datetime({ local: true }).optional().or(z.literal("")),
   pinned: z.boolean().optional().default(false),
+  imageAspect: z
+    .enum(["original", "16:9", "4:3"])
+    .optional()
+    .default("original"),
+  imageHeight: z.coerce
+    .number()
+    .int()
+    .min(160)
+    .max(560)
+    .optional()
+    .default(280),
   pollQuestions: z.string().trim().max(30000).optional().default("[]"),
 });
 

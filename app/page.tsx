@@ -15,12 +15,14 @@ import {
 } from "lucide-react";
 import {
   AbsenceWidget,
+  AnnouncementCardMenu,
   AnnouncementPopup,
   HomeBanner,
   HomeContentManager,
   LeaveRequestButton,
 } from "@/components/home/HomeDashboardClient";
 import { LinkButton } from "@/components/ui/LinkButton";
+import { announcementImageStyle } from "@/components/home/announcement-image";
 import { getCurrentUser, getAccessPolicy } from "@/lib/auth";
 import {
   canEditAllAnnouncements,
@@ -138,7 +140,7 @@ export default async function Home() {
           )}
         </div>
         {announcementData && (
-          <div className="flex flex-wrap gap-2">
+          <div className="flex flex-wrap gap-2 self-start">
             <HomeContentManager
               {...announcementData}
               section="announcements"
@@ -184,54 +186,95 @@ export default async function Home() {
               {t("View inbox")} <ChevronRight size={15} />
             </Link>
           </article>
-          <div className="panel home-announcement-stage">
-            <div className="home-section-heading">
-              <div>
-                <h2 className="eyebrow">{t("Company news")}</h2>
-              </div>
-              <span className="home-heading-actions">
-                {announcementData && (
-                  <HomeContentManager
-                    {...announcementData}
-                    section="announcements"
-                    action="edit"
-                  />
-                )}
-                <Megaphone size={18} />
-              </span>
+          {announcementData && (
+            <div className="flex justify-end">
+              <HomeContentManager
+                {...announcementData}
+                section="announcements"
+                action="edit"
+                variant="link"
+                label={t("Manage announcements")}
+                icon={<ChevronRight size={15} />}
+              />
             </div>
-            <div className="home-announcement-feed">
-              {stats.announcements.map((announcement) => (
-                <Link
-                  className="home-announcement-card"
-                  href={`/announcements/${announcement.id}`}
+          )}
+          <div className="home-announcement-feed grid min-w-0 gap-3">
+            {stats.announcements.map((announcement) => {
+              const editable = announcementData?.announcements.find(
+                (item) => item.id === announcement.id,
+              );
+              const hasAuthor = announcement.authorFirstName !== null;
+              return (
+                <article
+                  className="panel home-announcement-card"
                   key={announcement.id}
                 >
-                  <div className="announcement-card-meta">
-                    <span>{formatDate(announcement.publishedAt, locale)}</span>
-                    {announcement.pinned && <strong>{t("Pinned")}</strong>}
-                  </div>
-                  {announcement.imageFileId && (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img
-                      className="home-announcement-image"
-                      src={`/api/files/${announcement.imageFileId}?preview=1`}
-                      alt=""
-                    />
-                  )}
-                  <h3>{announcement.title}</h3>
-                  <p>{plainAnnouncementText(announcement.body)}</p>
-                  <span className="text-link">
-                    {t("Read announcement")} <ArrowUpRight size={15} />
-                  </span>
-                </Link>
-              ))}
-              {stats.announcements.length === 0 && (
-                <EmptyState variant="centered" icon={Megaphone}>
-                  {t("No announcements right now.")}
-                </EmptyState>
-              )}
-            </div>
+                  <header className="flex items-center gap-3">
+                    {hasAuthor && (
+                      <Avatar
+                        size="sm"
+                        firstName={announcement.authorFirstName ?? ""}
+                        lastName={announcement.authorLastName ?? ""}
+                        src={
+                          announcement.authorPhotoFileId
+                            ? `/api/files/${announcement.authorPhotoFileId}`
+                            : null
+                        }
+                      />
+                    )}
+                    <div className="min-w-0 flex-1">
+                      {hasAuthor && (
+                        <p className="m-0 font-medium">
+                          {announcement.authorFirstName}{" "}
+                          {announcement.authorLastName}
+                        </p>
+                      )}
+                      <div className="announcement-card-meta">
+                        {announcement.authorJobTitle && (
+                          <span>{announcement.authorJobTitle} ·</span>
+                        )}
+                        <span>
+                          {formatDate(announcement.publishedAt, locale)}
+                        </span>
+                        {announcement.pinned && <strong>{t("Pinned")}</strong>}
+                      </div>
+                    </div>
+                    {editable && announcementData && (
+                      <div className="-mt-2 self-start">
+                        <AnnouncementCardMenu
+                          {...announcementData}
+                          announcement={editable}
+                        />
+                      </div>
+                    )}
+                  </header>
+                  <Link
+                    className="grid gap-2 text-inherit no-underline"
+                    href={`/announcements/${announcement.id}`}
+                  >
+                    {announcement.imageFileId && (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        className="home-announcement-image"
+                        src={`/api/files/${announcement.imageFileId}?preview=1`}
+                        style={announcementImageStyle(announcement)}
+                        alt=""
+                      />
+                    )}
+                    <h3>{announcement.title}</h3>
+                    <p>{plainAnnouncementText(announcement.body)}</p>
+                    <span className="text-link">
+                      {t("Read announcement")} <ArrowUpRight size={15} />
+                    </span>
+                  </Link>
+                </article>
+              );
+            })}
+            {stats.announcements.length === 0 && (
+              <EmptyState variant="centered" icon={Megaphone}>
+                {t("No announcements right now.")}
+              </EmptyState>
+            )}
           </div>
         </div>
 

@@ -56,6 +56,8 @@ export async function POST(request: Request) {
       publishedAt: String(form.get("publishedAt") ?? ""),
       expiresAt: String(form.get("expiresAt") ?? ""),
       pinned: ["on", "true", "1"].includes(String(form.get("pinned") ?? "")),
+      imageAspect: form.get("imageAspect") ?? undefined,
+      imageHeight: form.get("imageHeight") ?? undefined,
       pollQuestions: String(form.get("pollQuestions") ?? "[]"),
     });
     parsed = formResult.success

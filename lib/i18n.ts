@@ -2076,6 +2076,16 @@ const uk = {
   "Announcement title": "Заголовок оголошення",
   "Announcement text": "Текст оголошення",
   "Pin announcement": "Закріпити оголошення",
+  Pin: "Закріпити",
+  Unpin: "Відкріпити",
+  "Manage announcements": "Керувати оголошеннями",
+  "Delete announcement?": "Видалити оголошення?",
+  "The announcement disappears from the home page.":
+    "Оголошення зникне з головної сторінки.",
+  "Could not update the announcement.": "Не вдалося змінити оголошення.",
+  "Image proportions": "Пропорції зображення",
+  Original: "Оригінал",
+  "Image height": "Висота зображення",
   Publish: "Опублікувати",
   "Useful resources available to every employee.":
     "Корисні ресурси, доступні всім працівникам.",

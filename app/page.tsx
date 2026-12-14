@@ -16,6 +16,7 @@ import {
 import {
   AbsenceWidget,
   AnnouncementPopup,
+  HomeBanner,
   HomeContentManager,
   LeaveRequestButton,
 } from "@/components/home/HomeDashboardClient";
@@ -29,6 +30,11 @@ import { plainAnnouncementText } from "@/modules/announcements/content";
 import { getServerI18n } from "@/lib/i18n-server";
 import { getHomeContentAdminData } from "@/modules/admin/queries";
 import { getDashboardData } from "@/modules/dashboard/queries";
+import {
+  canManageHomeBanner,
+  getHomeBannerFiles,
+  shownHomeBanner,
+} from "@/modules/dashboard/banner";
 import { getDateContext } from "@/modules/shared/date";
 import { formatCount } from "@/lib/i18n";
 import { EmptyState } from "@/components/ui/EmptyState";
@@ -42,11 +48,12 @@ export default async function Home() {
   const user = await getCurrentUser();
   const access = await getAccessPolicy(user);
   const date = getDateContext();
-  const [stats, homeContent] = await Promise.all([
+  const [stats, homeContent, bannerFiles] = await Promise.all([
     getDashboardData(user, date),
     canManageAnnouncements(user, access).then((allowed) =>
       allowed ? getHomeContentAdminData(access.manageSettings) : null,
     ),
+    getHomeBannerFiles(),
   ]);
   // Events and links stay with admin settings; an announcement grant alone
   // receives neither, and only the announcements its holder created.
@@ -78,11 +85,9 @@ export default async function Home() {
   return (
     <>
       <AnnouncementPopup announcement={stats.popupAnnouncement} />
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
-        className="mb-4 block aspect-[40/7] w-full rounded-lg object-cover"
-        src="/home-banner.svg"
-        alt=""
+      <HomeBanner
+        fileId={shownHomeBanner(bannerFiles)?.id ?? null}
+        canManage={canManageHomeBanner(user)}
       />
       <section className="hero-row home-hero-v2 flex-wrap">
         <div>

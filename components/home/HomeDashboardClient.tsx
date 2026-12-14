@@ -1,12 +1,15 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useState, type ReactNode } from "react";
 import {
+  ImageUp,
   Link2,
   Megaphone,
   Pencil,
   Plus,
+  Trash2,
   Umbrella,
   Users,
   X,
@@ -15,7 +18,8 @@ import { GlobalLeaveRequestDialog } from "@/components/LeaveRequestDialog";
 import { HomeContentSettings } from "@/components/admin/HomeContentSettings";
 import { useI18n } from "@/components/LocaleProvider";
 import { DialogBackdrop } from "@/components/ui/Dialog";
-import { Button } from "@/components/ui/Button";
+import { Button, buttonClassName } from "@/components/ui/Button";
+import { FormError } from "@/components/ui/FormError";
 import { LinkButton } from "@/components/ui/LinkButton";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Avatar } from "@/components/ui/Avatar";
@@ -112,6 +116,87 @@ export function HomeContentManager({
         </DialogBackdrop>
       )}
     </>
+  );
+}
+
+/** Company banner; Super Admin and HR Admin upload, replace or remove it. */
+export function HomeBanner({
+  fileId,
+  canManage,
+}: {
+  fileId: string | null;
+  canManage: boolean;
+}) {
+  const { t } = useI18n();
+  const router = useRouter();
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+
+  async function send(init: RequestInit) {
+    setBusy(true);
+    setError("");
+    const response = await fetch("/api/admin/home/banner", init).catch(
+      () => null,
+    );
+    setBusy(false);
+    if (!response?.ok) {
+      const result = (await response?.json().catch(() => ({}))) as
+        { error?: string } | undefined;
+      setError(t(result?.error ?? "Could not update the banner."));
+      return;
+    }
+    router.refresh();
+  }
+
+  function upload(file: File | undefined) {
+    if (!file) return;
+    const body = new FormData();
+    body.set("image", file);
+    void send({ method: "POST", body });
+  }
+
+  return (
+    <div className="relative mb-4">
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        className="block aspect-[4242/600] w-full rounded-lg object-cover"
+        src={fileId ? `/api/files/${fileId}?preview=1` : "/home-banner.png"}
+        alt=""
+      />
+      {canManage && (
+        <div className="absolute top-3 right-3 flex gap-2">
+          <label
+            className={buttonClassName({ variant: "ghost" })}
+            aria-disabled={busy}
+          >
+            <ImageUp size={16} />
+            {fileId ? t("Replace banner") : t("Upload banner")}
+            <input
+              className="sr-only"
+              type="file"
+              accept="image/jpeg,image/png,image/webp"
+              disabled={busy}
+              onChange={(event) => {
+                upload(event.currentTarget.files?.[0]);
+                event.currentTarget.value = "";
+              }}
+            />
+          </label>
+          {fileId && (
+            <Button
+              variant="icon"
+              type="button"
+              disabled={busy}
+              aria-label={t("Remove banner")}
+              onClick={() => void send({ method: "DELETE" })}
+            >
+              <Trash2 size={16} />
+            </Button>
+          )}
+        </div>
+      )}
+      {error && <FormError className="mt-2">{error}</FormError>}
+    </div>
   );
 }
 

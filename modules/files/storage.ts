@@ -28,7 +28,8 @@ type FileKind =
   | "compensation_attachment"
   | "leave_adjustment_attachment"
   | "announcement_image"
-  | "announcement_poll_option_image";
+  | "announcement_poll_option_image"
+  | "home_banner";
 
 type FilesEnv = {
   FILES?: R2Bucket;

@@ -2,7 +2,12 @@ import assert from "node:assert/strict";
 import { readFile, readdir } from "node:fs/promises";
 import { DatabaseSync } from "node:sqlite";
 import test from "node:test";
-import { inventoryAssignmentStatements } from "../modules/inventory/assignment.ts";
+import {
+  cancelScheduledAssignmentSql,
+  dueAssignmentStatements,
+  inventoryAssignmentStatements,
+  scheduledAssignmentStatement,
+} from "../modules/inventory/assignment.ts";
 
 const root = new URL("../", import.meta.url);
 
@@ -104,4 +109,113 @@ test("employees who have left cannot receive assets", async () => {
   const db = await database();
   assert.equal(assign(db, 9001, "gone@example.test"), 0);
   assert.deepEqual(assignedEvents(db), []);
+});
+
+const history = (db, itemId = 9001) =>
+  db
+    .prepare(
+      "SELECT employee_id AS employeeId, starts_on AS startsOn, ends_on AS endsOn, status FROM inventory_item_assignments WHERE item_id = ? ORDER BY id",
+    )
+    .all(itemId)
+    .map((row) => ({ ...row }));
+
+function run(db, statements) {
+  return statements.map(
+    ({ sql, values }) => db.prepare(sql).run(...values).changes,
+  );
+}
+
+function schedule(db, email, date, assignmentId) {
+  return run(db, [
+    scheduledAssignmentStatement(
+      {
+        itemId: 9001,
+        assignedEmployeeId: employeeId(db, email),
+        assignedSince: date,
+        assignmentId,
+      },
+      "admin@example.test",
+      "2026-12-01T10:00:00.000Z",
+    ),
+  ])[0];
+}
+
+test("a scheduled handover waits for its date, then replaces the holder and keeps history", async () => {
+  const db = await database();
+  db.exec(`INSERT INTO employees (first_name, last_name, email, job_title, department, start_date, status)
+    VALUES ('Next', 'Person', 'next@example.test', 'QA', 'Engineering', '2024-01-01', 'active')`);
+  const demo = employeeId(db, "demo@example.test");
+  const next = employeeId(db, "next@example.test");
+  assign(db, 9001);
+  assert.equal(schedule(db, "next@example.test", "2026-12-10"), 1);
+  // One plan per item: a second one is refused.
+  assert.throws(
+    () => schedule(db, "demo@example.test", "2026-12-12"),
+    /UNIQUE constraint failed/,
+  );
+
+  run(db, dueAssignmentStatements("2026-12-09", "2026-12-09T00:05:00.000Z"));
+  assert.equal(
+    db
+      .prepare(
+        "SELECT assigned_employee_id AS id FROM inventory_items WHERE id = 9001",
+      )
+      .get().id,
+    demo,
+  );
+
+  run(db, dueAssignmentStatements("2026-12-10", "2026-12-10T00:05:00.000Z"));
+  assert.deepEqual(
+    {
+      ...db
+        .prepare(
+          "SELECT assigned_employee_id AS id, assigned_since AS since FROM inventory_items WHERE id = 9001",
+        )
+        .get(),
+    },
+    { id: next, since: "2026-12-10" },
+  );
+  assert.deepEqual(history(db), [
+    {
+      employeeId: demo,
+      startsOn: "2026-12-01",
+      endsOn: "2026-12-09",
+      status: "completed",
+    },
+    {
+      employeeId: next,
+      startsOn: "2026-12-10",
+      endsOn: null,
+      status: "active",
+    },
+  ]);
+  // Running the cron again changes nothing.
+  run(db, dueAssignmentStatements("2026-12-11", "2026-12-11T00:05:00.000Z"));
+  assert.equal(history(db).length, 2);
+});
+
+test("a scheduled handover can be edited and cancelled; one for a leaver is dropped", async () => {
+  const db = await database();
+  assign(db, 9001);
+  schedule(db, "demo@example.test", "2026-12-10");
+  const [{ id }] = db
+    .prepare(
+      "SELECT id FROM inventory_item_assignments WHERE status = 'scheduled'",
+    )
+    .all();
+  assert.equal(schedule(db, "demo@example.test", "2026-12-20", id), 1);
+  assert.equal(
+    db.prepare(cancelScheduledAssignmentSql).run("now", id, 9001).changes,
+    1,
+  );
+  assert.equal(
+    db.prepare(cancelScheduledAssignmentSql).run("now", id, 9001).changes,
+    0,
+  );
+  // An employee who has left cannot be planned at all.
+  assert.equal(schedule(db, "gone@example.test", "2026-12-15"), 0);
+  assert.deepEqual(
+    history(db).map((row) => row.status),
+    ["active", "cancelled"],
+  );
 });

@@ -81,6 +81,7 @@ const referencePolicies: Record<string, ReferencePolicy> = {
   "employees.asset_events.previous_employee_id": block("Asset records"),
   "employees.company_assets.assigned_employee_id": block("Asset records"),
   "employees.inventory_items.assigned_employee_id": block("Asset records"),
+  "employees.inventory_item_assignments.employee_id": block("Asset records"),
   "employees.bug_reports.employee_id": block("Bug reports"),
   "users.bug_reports.reporter_user_id": block("Bug reports"),
   // Append-only in the database: it cannot be deleted or unlinked.

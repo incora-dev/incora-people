@@ -1580,8 +1580,27 @@ const uk = {
   Assign: "Призначити",
   "Inventory item is missing, inactive or cannot be assigned.":
     "Предмет не знайдено, його деактивовано або його не можна призначити.",
-  "The assignment date cannot be in the future.":
+  "Scheduled assignment": "Заплановане призначення",
+  "Assignment scheduled": "Заплановано",
+  "Assignment completed": "Завершено",
+  "Assignment cancelled": "Скасовано",
+  "Assignment history": "Історія призначень",
+  present: "дотепер",
+  "Cancel assignment": "Скасувати призначення",
+  "The asset stays with its current holder.":
+    "Актив залишиться за поточним працівником.",
+  "A scheduled assignment must start after today.":
+    "Дата запланованого призначення має бути пізніше за сьогодні.",
+  "This employee already holds the asset.":
+    "Цей актив уже закріплено за цим працівником.",
+  "{name} is scheduled to receive this asset on {date}. That plan stays unless you cancel it.":
+    "{name} має отримати цей актив {date}. Цей план залишиться, якщо його не скасувати.",
+  "The issue date cannot be in the future.":
     "Дата видачі не може бути в майбутньому.",
+  "A scheduled assignment already exists for this asset.":
+    "Для цього активу вже є заплановане призначення.",
+  "The scheduled assignment is missing.":
+    "Заплановане призначення не знайдено.",
   "This asset is available and not used by anyone.":
     "Цей актив доступний і ніким не використовується.",
   "This asset is being repaired.": "Цей актив зараз у ремонті.",

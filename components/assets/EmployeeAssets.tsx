@@ -52,7 +52,7 @@ export function EmployeeAssets({
       </p>
       <div className="employee-asset-grid">
         {assets.map((asset) => (
-          <section key={asset.id}>
+          <section key={`${asset.assetTag}-${asset.id}`}>
             <span className={`asset-icon ${asset.status}`}>
               <Box size={19} />
             </span>

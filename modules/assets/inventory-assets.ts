@@ -1,7 +1,10 @@
 import { getD1 } from "@/db";
 import type { AccessPolicy, CurrentUser } from "@/lib/auth";
 import { assetEmploymentCycle } from "@/modules/assets/filter-options";
-import type { AssetRegisterItem } from "@/modules/assets/register";
+import type {
+  AssetAssignmentRecord,
+  AssetRegisterItem,
+} from "@/modules/assets/register";
 import { canManageInventory } from "@/modules/inventory/domain";
 import { parseInventoryAttributes } from "@/modules/inventory/queries";
 import { getEmployeeLifecycleStage } from "@/modules/people/directory";
@@ -39,6 +42,19 @@ type InventoryAssetRow = {
   jobTitle: string | null;
   employeeStatus: string | null;
   probationEnd: string | null;
+};
+
+type AssignmentRow = {
+  id: number;
+  itemId: number;
+  status: AssetAssignmentRecord["status"];
+  startsOn: string;
+  endsOn: string | null;
+  employeeId: number;
+  firstName: string;
+  lastName: string;
+  jobTitle: string;
+  photoFileId: string | null;
 };
 
 function splitName(fullName: string) {
@@ -89,6 +105,30 @@ export async function getInventoryAssets(
     .bind(...groups, ...(heldByViewerOnly ? [user.employeeId] : []))
     .all<InventoryAssetRow>();
   const { today } = getDateContext();
+  const history = canManage
+    ? await getD1()
+        .prepare(
+          `SELECT assignment.id, assignment.item_id AS itemId, assignment.status,
+            assignment.starts_on AS startsOn, assignment.ends_on AS endsOn,
+            assignment.employee_id AS employeeId, employee.first_name AS firstName, employee.last_name AS lastName,
+            employee.job_title AS jobTitle,
+            (SELECT file.id FROM stored_files file
+              WHERE file.owner_employee_id = employee.id AND file.kind = 'profile_photo'
+              ORDER BY file.created_at DESC LIMIT 1) AS photoFileId
+          FROM inventory_item_assignments assignment
+          JOIN employees employee ON employee.id = assignment.employee_id
+          JOIN inventory_items item ON item.id = assignment.item_id
+          JOIN inventory_groups grp ON grp.id = item.group_id
+          WHERE item.active = 1 AND grp.name IN (${groups.map(() => "?").join(", ")})
+          ORDER BY assignment.starts_on DESC, assignment.id DESC`,
+        )
+        .bind(...groups)
+        .all<AssignmentRow>()
+    : { results: [] as AssignmentRow[] };
+  const assignmentsByItem = Map.groupBy(
+    history.results ?? [],
+    (row) => row.itemId,
+  );
 
   return (result.results ?? []).map((row) => {
     const category = INVENTORY_ASSET_GROUPS[row.groupName];
@@ -143,6 +183,21 @@ export async function getInventoryAssets(
       // Non-managers only learn who holds their own assets.
       assignmentTracked: canManage,
       assignee,
+      assignments: (assignmentsByItem.get(row.id) ?? []).map(
+        ({ id, status, startsOn, endsOn, employeeId, ...employee }) => ({
+          id,
+          status,
+          startsOn,
+          endsOn,
+          employeeId,
+          employee: {
+            firstName: employee.firstName,
+            lastName: employee.lastName,
+            jobTitle: employee.jobTitle,
+            photoFileId: employee.photoFileId,
+          },
+        }),
+      ),
     };
   });
 }

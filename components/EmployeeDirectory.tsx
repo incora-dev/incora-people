@@ -660,7 +660,6 @@ function ImportEmployeesDialog({ onClose }: { onClose: () => void }) {
         aria-labelledby="import-people-title"
       >
         <DialogHeader
-          eyebrow={t("Core HR")}
           title={t("Import people")}
           titleId="import-people-title"
           onClose={onClose}
@@ -884,7 +883,6 @@ function AddEmployeeDialog({
         aria-labelledby="add-person-title"
       >
         <DialogHeader
-          eyebrow={t("Core HR")}
           title={createdEmployee ? t("Employee created") : t("Add person")}
           titleId="add-person-title"
           onClose={closeDialog}

@@ -123,8 +123,7 @@ export function LeaveRequestDialog({
         aria-labelledby="leave-request-title"
       >
         <DialogHeader
-          eyebrow={t("Leave")}
-          title={t("Request leave")}
+          title={t("Request absence")}
           titleId="leave-request-title"
           onClose={onClose}
           description={

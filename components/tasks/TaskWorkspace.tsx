@@ -364,7 +364,6 @@ function TaskDialog({
         aria-labelledby="task-dialog-title"
       >
         <DialogHeader
-          eyebrow={t("People operations")}
           title={t("Add task")}
           titleId="task-dialog-title"
           onClose={onClose}

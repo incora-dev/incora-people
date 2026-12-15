@@ -73,6 +73,7 @@ const uk = {
     "Перевірте підрозділ і менеджера.",
   Add: "Додати",
   "Request leave": "Подати запит на відпустку",
+  "Request absence": "Подати запит на відсутність",
   "No leave types are available for you this year.":
     "На цей рік для вас немає доступних типів відпусток. Зверніться до HR.",
   "Could not load leave options.":
@@ -420,7 +421,7 @@ const uk = {
   "Leave request approved.": "Запит на відпустку погоджено.",
   "Leave request rejected.": "Запит на відпустку відхилено.",
   "Could not update leave request.": "Не вдалося оновити запит на відпустку.",
-  "Leave type": "Тип відпустки",
+  "Leave type": "Тип відсутності",
   From: "Від",
   To: "До",
   Comment: "Коментар",

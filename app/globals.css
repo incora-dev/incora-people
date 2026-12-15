@@ -13475,12 +13475,6 @@ button.setting-card-link {
 
 /* Typography: block heading 20/500, body and fields 14/400, helper text
    12/400, section headings and buttons 14/500. */
-.employee-delete-dialog h2 {
-  font-size: var(--text-xl);
-  font-weight: 500;
-  line-height: 1.3;
-}
-
 .employee-delete-dialog .dialog-body > p {
   font-size: var(--text-sm);
   font-weight: 400;

@@ -1056,7 +1056,6 @@ function TerminateEmployeeDialog({
         aria-labelledby="termination-dialog-title"
       >
         <DialogHeader
-          eyebrow={t("Core HR")}
           title={t("End employment")}
           titleId="termination-dialog-title"
           onClose={onClose}
@@ -1298,7 +1297,6 @@ function EditEmployeeDialog({
         aria-labelledby="edit-profile-title"
       >
         <DialogHeader
-          eyebrow={t("Core HR")}
           title={t(
             mode === "employment-change"
               ? "Add position"

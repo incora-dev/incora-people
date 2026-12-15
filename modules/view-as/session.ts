@@ -12,6 +12,7 @@ export type PreviewSessionContext = {
   actorEmail: string;
   actorEmployeeId: number | null;
   actorManageProjects: boolean;
+  actorViewSensitiveData: boolean;
   targetUserId: number;
   targetEmployeeId: number;
   targetEmail: string;
@@ -28,6 +29,7 @@ type PreviewRow = {
   actor_email: string;
   actor_employee_id: number | null;
   actor_manage_projects: number | null;
+  actor_view_sensitive_data: number | null;
   actor_role: string;
   actor_enabled: number;
   session_revoked_at: string | null;
@@ -62,6 +64,8 @@ export async function resolvePreviewSession(
               actor.employee_id AS actor_employee_id,
               actor.manage_projects AS actor_manage_projects,
               actor.role AS actor_role,
+              (SELECT view_sensitive_data FROM access_policies
+                WHERE role = actor.role) AS actor_view_sensitive_data,
               actor.enabled AS actor_enabled,
               ws.revoked_at AS session_revoked_at,
               ws.expires_at AS session_expires_at,
@@ -223,6 +227,7 @@ function contextFromRow(
     // Super Admins manage projects by role; everyone else needs the grant.
     actorManageProjects:
       row.actor_role === "super_admin" || row.actor_manage_projects === 1,
+    actorViewSensitiveData: row.actor_view_sensitive_data === 1,
     targetUserId: row.target_user_id,
     targetEmployeeId: row.target_employee_id ?? 0,
     targetEmail: normalizeIdentity(row.target_email ?? ""),

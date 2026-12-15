@@ -967,6 +967,31 @@ test("HR-only private employee details: the employee themself or an explicit gra
     canReadEmployeePrivateDetails(12, { employeeId: null }, false),
     false,
   );
+  // "Log in as": the administrator's own grant decides.
+  assert.equal(
+    canReadEmployeePrivateDetails(
+      12,
+      { employeeId: 12, isPreview: true },
+      false,
+    ),
+    false,
+  );
+  assert.equal(
+    canReadEmployeePrivateDetails(
+      12,
+      { employeeId: 12, isPreview: true, previewActorViewSensitiveData: true },
+      false,
+    ),
+    true,
+  );
+  assert.equal(
+    canReadEmployeePrivateDetails(
+      12,
+      { employeeId: 13, isPreview: true, previewActorViewSensitiveData: true },
+      false,
+    ),
+    false,
+  );
   // "Log in as" does not make the administrator the owner.
   assert.equal(
     canReadEmployeePrivateDetails(

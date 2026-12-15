@@ -36,6 +36,7 @@ The administrator gets the employee's access, with these exceptions so that sign
 
 - **No approving your own requests.** An administrator signed in as their manager or another HR Admin cannot approve or reject their own leave request, and it is left out of the pending approvals list (`isOwnRecord`).
 - **No extra project rights.** The **Manage projects** grant applies only if both the employee and the administrator hold it. Super Admins hold it by role.
+- **Private details follow the administrator's grant.** Tax code, contract end, passport and legal entity in the employee's own profile are shown only if the administrator's role has **View sensitive data** (`previewActorViewSensitiveData`, `canReadEmployeePrivateDetails`); otherwise they read **Обмежено**.
 - **Private one-on-one notes stay private.** The employee's private notes (`private_author`) and their unshared legacy meeting notes are hidden, and private notes cannot be created or edited.
 - **No nested logins.** Starting another employee login from inside one is rejected.
 - **Super Admin-only operations** (permanent employee deletion, the announcement preview policy) stay unavailable, because the target is never a Super Admin.

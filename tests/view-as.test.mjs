@@ -345,6 +345,10 @@ test("signing in as someone grants no project rights the administrator lacks", a
     session,
     /actorManageProjects:\s*row\.actor_role === "super_admin" \|\| row\.actor_manage_projects === 1/,
   );
+  assert.match(
+    session,
+    /actorViewSensitiveData:\s*row\.actor_view_sensitive_data === 1/,
+  );
 });
 
 test("private one-on-one notes stay hidden while signed in as someone", async () => {

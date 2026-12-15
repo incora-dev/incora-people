@@ -39,6 +39,8 @@ export type CurrentUser = {
   previewActorEmployeeId?: number | null;
   /** Whether the administrator may manage projects in their own right. */
   previewActorManageProjects?: boolean;
+  /** Whether the administrator may read sensitive data in their own right. */
+  previewActorViewSensitiveData?: boolean;
 };
 
 export type AccessPolicy = typeof accessPolicies.$inferSelect;
@@ -91,6 +93,7 @@ async function withPreview(
       previewActorEmail: preview.actorEmail,
       previewActorEmployeeId: preview.actorEmployeeId,
       previewActorManageProjects: preview.actorManageProjects,
+      previewActorViewSensitiveData: preview.actorViewSensitiveData,
     };
   }
   if (preview?.state === "expired") {

@@ -6,12 +6,12 @@ Trello: [card #49](https://trello.com/c/sl7gPah8). Released in PR #66 with migra
 
 ## Who sees what
 
-| Viewer                             | Profile                                                                                                                                                       |
-| ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Employee, someone else's profile   | Colleague profile (below)                                                                                                                                     |
-| Employee, own profile              | Full profile, including tax code, contract end, passport and legal entity; HR-only documents stay hidden. Not in “log in as” without the sensitive-data grant |
-| Manager, HR Admin, Super Admin     | Full profile, according to their permissions                                                                                                                  |
-| Administrator signed in as someone | The same as that person ([Login as Employee](login-as-employee.md))                                                                                           |
+| Viewer                             | Profile                                                                                                                                                                           |
+| ---------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Employee, someone else's profile   | Colleague profile (below)                                                                                                                                                         |
+| Employee, own profile              | Full profile, including tax code, contract end, passport and legal entity; HR-only documents stay hidden. In “log in as” only if the administrator holds the sensitive-data grant |
+| Manager, HR Admin, Super Admin     | Full profile, according to their permissions                                                                                                                                      |
+| Administrator signed in as someone | The same as that person ([Login as Employee](login-as-employee.md))                                                                                                               |
 
 The rule depends on the role only (`isColleagueView` in `modules/people/directory.ts`). Permissions granted to the Employee role in settings do not turn the full profile on.
 

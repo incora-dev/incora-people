@@ -894,7 +894,7 @@ export function EmployeeProfileEditButton({
   buttonLabel: string;
   buttonClassName?: string;
   icon?: ReactNode;
-  mode?: "profile" | "employment-change" | "employment-edit";
+  mode?: "profile" | "employment-change" | "employment-edit" | "contacts";
   ariaLabel?: string;
   iconOnly?: boolean;
   onActivate?: () => void;
@@ -1234,7 +1234,7 @@ function EditEmployeeDialog({
   orgUnits: OrgUnitDto[];
   referenceValues: ReferenceValueDto[];
   technologies: string[];
-  mode: "profile" | "employment-change" | "employment-edit";
+  mode: "profile" | "employment-change" | "employment-edit" | "contacts";
   onClose: () => void;
 }) {
   const { t } = useI18n();
@@ -1270,10 +1270,12 @@ function EditEmployeeDialog({
           }
         : mode === "employment-edit"
           ? { ...employmentFields, employmentEdit: true }
-          : {
-              ...values,
-              technologies: form.getAll("technologies").map(String),
-            };
+          : mode === "contacts"
+            ? { ...values, contactsEdit: true }
+            : {
+                ...values,
+                technologies: form.getAll("technologies").map(String),
+              };
     const response = await fetch(`/api/employees/${employee.id}`, {
       method: "PATCH",
       headers: { "content-type": "application/json" },
@@ -1302,7 +1304,9 @@ function EditEmployeeDialog({
               ? "Add position"
               : mode === "employment-edit"
                 ? "Edit position"
-                : "Edit employee profile",
+                : mode === "contacts"
+                  ? "Edit contacts"
+                  : "Edit employee profile",
           )}
           titleId="edit-profile-title"
           onClose={onClose}
@@ -1346,14 +1350,6 @@ function EditEmployeeDialog({
                     required
                   />
                 </Field>
-                <Field label={t("Work phone")} className="span-two">
-                  <input
-                    name="workPhone"
-                    type="tel"
-                    maxLength={50}
-                    defaultValue={employee.workPhone ?? ""}
-                  />
-                </Field>
                 {canEditSensitive && (
                   <>
                     <Field label={t("Personal email")}>
@@ -1361,13 +1357,6 @@ function EditEmployeeDialog({
                         name="personalEmail"
                         type="email"
                         defaultValue={employee.personalEmail ?? ""}
-                      />
-                    </Field>
-                    <Field label={t("Phone")}>
-                      <input
-                        name="phone"
-                        type="tel"
-                        defaultValue={employee.phone ?? ""}
                       />
                     </Field>
                     <DateField
@@ -1385,12 +1374,6 @@ function EditEmployeeDialog({
                         <option value="Male">{t("Male")}</option>
                         <option value="Non-binary">{t("Non-binary")}</option>
                       </select>
-                    </Field>
-                    <Field label={t("Address")} className="span-two">
-                      <input
-                        name="address"
-                        defaultValue={employee.address ?? ""}
-                      />
                     </Field>
                     <div className="form-section-title span-two">
                       {t("Sensitive HR information")}
@@ -1448,134 +1431,189 @@ function EditEmployeeDialog({
                 )}
               </>
             )}
-            <div className="form-section-title span-two">{t("Employment")}</div>
-            {mode === "profile" && (
-              <Field label={t("Employee ID")}>
-                <input
-                  name="employeeCode"
-                  defaultValue={employee.employeeCode ?? ""}
-                />
-              </Field>
-            )}
-            <Field label={t("Job title")}>
-              <select name="jobTitle" defaultValue={employee.jobTitle} required>
-                {optionsWithCurrent(
-                  referenceValues,
-                  "position",
-                  employee.jobTitle,
-                ).map((value) => (
-                  <option key={value}>{value}</option>
-                ))}
-              </select>
-            </Field>
-            <OrgPlacementFields
-              units={orgUnits}
-              initialDivisionId={employee.divisionUnitId}
-              initialDepartmentId={employee.departmentUnitId}
-              initialTeamId={employee.teamUnitId}
-              division={employee.division}
-              department={employee.department}
-              team={employee.team ?? ""}
-            />
-            <Field label={t("Level")}>
-              <select name="level" defaultValue={employee.level ?? ""}>
-                <option value="">{t("Not specified")}</option>
-                {optionsWithCurrent(referenceValues, "level", employee.level)
-                  .filter(Boolean)
-                  .map((value) => (
-                    <option key={value}>{value}</option>
-                  ))}
-              </select>
-            </Field>
-            <Field label={t("Location")}>
-              <input name="location" defaultValue={employee.location} />
-            </Field>
-            {mode === "profile" && (
-              <fieldset className="span-two managed-multi-select">
-                <legend>{t("Technologies")}</legend>
-                <p>
-                  {t("Select values maintained in admin profile dictionaries.")}
-                </p>
-                <div>
-                  {referenceValues
-                    .filter((item) => item.kind === "technology" && item.active)
-                    .map((item) => (
-                      <Checkbox
-                        key={item.id}
-                        name="technologies"
-                        value={item.label}
-                        defaultChecked={technologies.includes(item.label)}
-                      >
-                        <span>{item.label}</span>
-                      </Checkbox>
-                    ))}
-                </div>
-              </fieldset>
-            )}
-            <Field label={t("Employment")}>
-              <select
-                name="employmentType"
-                defaultValue={employee.employmentType}
-              >
-                {optionsWithCurrent(
-                  referenceValues,
-                  "employment_type",
-                  employee.employmentType,
-                ).map((value) => (
-                  <option key={value}>{value}</option>
-                ))}
-              </select>
-            </Field>
-            <Field label={t("Manager")} className="span-two">
-              <SearchableSelect
-                name="managerId"
-                defaultValue={employee.managerId ?? ""}
-                options={employeeSelectOptions(
-                  managerOptions.filter((person) => person.id !== employee.id),
-                )}
-                placeholder={t("Not assigned")}
-                searchPlaceholder={t("Search by name or position")}
-                emptyLabel={t("No employees found.")}
-              />
-            </Field>
-            {mode === "profile" ? (
+            {mode === "contacts" ? (
               <>
-                <Field label={t("Status")}>
-                  <select name="status" defaultValue={employee.status}>
-                    <option value="active">{t("Active")}</option>
-                    <option value="on_leave">{t("On leave")}</option>
-                    <option value="inactive">{t("Inactive")}</option>
+                <Field
+                  label={t("Work phone")}
+                  className={canEditSensitive ? undefined : "span-two"}
+                >
+                  <input
+                    name="workPhone"
+                    type="tel"
+                    maxLength={50}
+                    defaultValue={employee.workPhone ?? ""}
+                  />
+                </Field>
+                {canEditSensitive && (
+                  <>
+                    <Field label={t("Mobile phone")}>
+                      <input
+                        name="phone"
+                        type="tel"
+                        maxLength={50}
+                        defaultValue={employee.phone ?? ""}
+                      />
+                    </Field>
+                    <Field label={t("Address")} className="span-two">
+                      <input
+                        name="address"
+                        maxLength={500}
+                        defaultValue={employee.address ?? ""}
+                      />
+                    </Field>
+                  </>
+                )}
+              </>
+            ) : (
+              <>
+                <div className="form-section-title span-two">
+                  {t("Employment")}
+                </div>
+                {mode === "profile" && (
+                  <Field label={t("Employee ID")}>
+                    <input
+                      name="employeeCode"
+                      defaultValue={employee.employeeCode ?? ""}
+                    />
+                  </Field>
+                )}
+                <Field label={t("Job title")}>
+                  <select
+                    name="jobTitle"
+                    defaultValue={employee.jobTitle}
+                    required
+                  >
+                    {optionsWithCurrent(
+                      referenceValues,
+                      "position",
+                      employee.jobTitle,
+                    ).map((value) => (
+                      <option key={value}>{value}</option>
+                    ))}
                   </select>
                 </Field>
-                <DateField
-                  name="startDate"
-                  label={t("Start date")}
-                  value={employee.startDate}
-                  required
-                  readOnly
+                <OrgPlacementFields
+                  units={orgUnits}
+                  initialDivisionId={employee.divisionUnitId}
+                  initialDepartmentId={employee.departmentUnitId}
+                  initialTeamId={employee.teamUnitId}
+                  division={employee.division}
+                  department={employee.department}
+                  team={employee.team ?? ""}
                 />
-                <DateField
-                  name="probationEnd"
-                  label={t("Probation end")}
-                  value={employee.probationEnd ?? ""}
-                />
+                <Field label={t("Level")}>
+                  <select name="level" defaultValue={employee.level ?? ""}>
+                    <option value="">{t("Not specified")}</option>
+                    {optionsWithCurrent(
+                      referenceValues,
+                      "level",
+                      employee.level,
+                    )
+                      .filter(Boolean)
+                      .map((value) => (
+                        <option key={value}>{value}</option>
+                      ))}
+                  </select>
+                </Field>
+                <Field label={t("Location")}>
+                  <input name="location" defaultValue={employee.location} />
+                </Field>
+                {mode === "profile" && (
+                  <fieldset className="span-two managed-multi-select">
+                    <legend>{t("Technologies")}</legend>
+                    <p>
+                      {t(
+                        "Select values maintained in admin profile dictionaries.",
+                      )}
+                    </p>
+                    <div>
+                      {referenceValues
+                        .filter(
+                          (item) => item.kind === "technology" && item.active,
+                        )
+                        .map((item) => (
+                          <Checkbox
+                            key={item.id}
+                            name="technologies"
+                            value={item.label}
+                            defaultChecked={technologies.includes(item.label)}
+                          >
+                            <span>{item.label}</span>
+                          </Checkbox>
+                        ))}
+                    </div>
+                  </fieldset>
+                )}
+                <Field label={t("Employment")}>
+                  <select
+                    name="employmentType"
+                    defaultValue={employee.employmentType}
+                  >
+                    {optionsWithCurrent(
+                      referenceValues,
+                      "employment_type",
+                      employee.employmentType,
+                    ).map((value) => (
+                      <option key={value}>{value}</option>
+                    ))}
+                  </select>
+                </Field>
+                <Field label={t("Manager")}>
+                  <SearchableSelect
+                    name="managerId"
+                    defaultValue={employee.managerId ?? ""}
+                    options={employeeSelectOptions(
+                      managerOptions.filter(
+                        (person) => person.id !== employee.id,
+                      ),
+                    )}
+                    placeholder={t("Not assigned")}
+                    searchPlaceholder={t("Search by name or position")}
+                    emptyLabel={t("No employees found.")}
+                  />
+                </Field>
+                {mode === "profile" ? (
+                  <>
+                    <Field label={t("Status")}>
+                      <select name="status" defaultValue={employee.status}>
+                        <option value="active">{t("Active")}</option>
+                        <option value="on_leave">{t("On leave")}</option>
+                        <option value="inactive">{t("Inactive")}</option>
+                      </select>
+                    </Field>
+                    <DateField
+                      name="startDate"
+                      label={t("Start date")}
+                      value={employee.startDate}
+                      required
+                      readOnly
+                    />
+                    <DateField
+                      name="probationEnd"
+                      label={t("Probation end")}
+                      value={employee.probationEnd ?? ""}
+                    />
+                  </>
+                ) : mode === "employment-change" ? (
+                  <DateField
+                    name="effectiveDate"
+                    label={t("Effective date")}
+                    value={localDateKey()}
+                    required
+                  />
+                ) : null}
+                {mode === "employment-change" && (
+                  <Field label={t("Reason for change")} className="span-two">
+                    <input
+                      name="changeReason"
+                      placeholder={t(
+                        "Promotion, transfer, profile correction…",
+                      )}
+                      required
+                    />
+                  </Field>
+                )}
               </>
-            ) : mode === "employment-change" ? (
-              <DateField
-                name="effectiveDate"
-                label={t("Effective date")}
-                value={localDateKey()}
-                required
-              />
-            ) : null}
-            {mode === "employment-change" && (
-              <Field label={t("Reason for change")} className="span-two">
-                <input
-                  name="changeReason"
-                  placeholder={t("Promotion, transfer, profile correction…")}
-                  required
-                />
-              </Field>
             )}
             {error && <FormError className="span-two">{error}</FormError>}
           </DialogBody>

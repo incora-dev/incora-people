@@ -5336,7 +5336,8 @@ h2 {
 
 .profile-title h1 {
   margin: 4px 0 2px;
-  font-size: 24px;
+  font-size: 26px;
+  font-weight: 600;
 }
 
 .compact-profile-grid {
@@ -5458,27 +5459,27 @@ h2 {
   gap: 12px;
 }
 
-.profile-record-card {
-  padding: 16px;
-}
-
-.profile-record-card .panel-heading {
-  margin-bottom: 8px;
-}
-
 .profile-record-list > div {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
   gap: 8px;
   padding: 8px 0;
-  border-bottom: 1px solid var(--neutral-bg);
+}
+
+.profile-record-list > div + div {
+  border-top: 1px solid var(--neutral-bg);
 }
 
 .profile-record-list strong,
 .profile-record-list small,
 .profile-record-list em {
   display: block;
+}
+
+.profile-record-list strong {
+  font-size: var(--text-nav);
+  font-weight: 500;
 }
 
 .profile-record-list small,
@@ -5491,9 +5492,13 @@ h2 {
 
 .profile-record-list button {
   border: 0;
-  color: var(--error-text);
+  color: var(--black);
   background: transparent;
   cursor: pointer;
+}
+
+.profile-record-list .profile-record-delete {
+  color: var(--error-text);
 }
 
 .profile-record-actions {
@@ -12258,81 +12263,6 @@ button.setting-card-link {
   overflow-wrap: anywhere;
 }
 
-.profile-emergency-contact {
-  display: grid;
-  gap: 12px;
-  margin: 4px 0;
-}
-
-.profile-emergency-contact > div {
-  min-width: 0;
-}
-
-.profile-emergency-contact dt {
-  color: var(--muted);
-  font-size: var(--text-sm);
-}
-
-.profile-emergency-contact dd {
-  margin: 4px 0 0;
-  overflow-wrap: anywhere;
-  font-size: var(--text-sm);
-  font-weight: 600;
-}
-
-.profile-relationship-list {
-  display: grid;
-  gap: 4px;
-  min-width: 0;
-}
-
-.profile-relationship-person {
-  display: grid;
-  grid-template-columns: 42px minmax(0, 1fr);
-  align-items: center;
-  gap: 12px;
-  min-width: 0;
-  padding: 8px 4px;
-  border-radius: var(--radius-md);
-  color: inherit;
-  text-decoration: none;
-  transition: background-color 140ms ease;
-}
-
-.profile-relationship-person:hover,
-.profile-relationship-person:focus-visible {
-  background: var(--neutral-bg);
-}
-
-.profile-relationship-person:focus-visible {
-  outline: 2px solid var(--incora-yellow);
-  outline-offset: 2px;
-}
-
-.profile-relationship-person > span:last-child {
-  display: grid;
-  gap: 4px;
-  min-width: 0;
-}
-
-.profile-relationship-person strong,
-.profile-relationship-person small {
-  display: block;
-  min-width: 0;
-  overflow-wrap: anywhere;
-}
-
-.profile-relationship-person strong {
-  font-size: var(--text-sm);
-  line-height: 1.35;
-}
-
-.profile-relationship-person small {
-  color: var(--muted);
-  font-size: var(--text-xs);
-  line-height: 1.4;
-}
-
 .profile-work-facts dd {
   overflow-wrap: anywhere;
 }
@@ -12427,7 +12357,6 @@ button.setting-card-link {
 }
 
 .employee-profile-workspace .profile-primary-panel,
-.employee-profile-workspace .profile-record-card,
 .employee-profile-workspace .profile-compensation-card,
 .employee-profile-workspace .employee-documents,
 .employee-profile-workspace .employee-assets {
@@ -12722,7 +12651,6 @@ button.setting-card-link {
   }
 
   .employee-profile-workspace .profile-primary-panel,
-  .employee-profile-workspace .profile-record-card,
   .employee-profile-workspace .profile-compensation-card,
   .employee-profile-workspace .employee-documents,
   .employee-profile-workspace .employee-assets {

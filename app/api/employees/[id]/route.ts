@@ -9,6 +9,7 @@ import {
 } from "@/db/schema";
 import { getAccessPolicy, getCurrentUser } from "@/lib/auth";
 import {
+  contactsEditEmployeeSchema,
   employmentChangeEmployeeSchema,
   employmentCorrectionEmployeeSchema,
   updateEmployeeSchema,
@@ -67,7 +68,9 @@ export async function PATCH(
         ? "change"
         : "employmentEdit" in payload && payload.employmentEdit === true
           ? "correction"
-          : "profile"
+          : "contactsEdit" in payload && payload.contactsEdit === true
+            ? "contacts"
+            : "profile"
       : "profile";
   const sensitiveAccessDenied = sensitiveEmployeeMutationResponse(
     payload,
@@ -83,6 +86,19 @@ export async function PATCH(
     return updateEmploymentFields(
       Number(id),
       parsedChange.data,
+      user.email,
+      user.previewActorEmail ?? null,
+    );
+  }
+  if (employmentMode === "contacts") {
+    const parsedContacts = await parseJsonRequest(
+      request,
+      contactsEditEmployeeSchema,
+    );
+    if (!parsedContacts.ok) return parsedContacts.response;
+    return updateContacts(
+      employeeId,
+      parsedContacts.data,
       user.email,
       user.previewActorEmail ?? null,
     );
@@ -694,6 +710,56 @@ export async function DELETE(
 type EmploymentMutationInput =
   | ReturnType<typeof employmentChangeEmployeeSchema.parse>
   | ReturnType<typeof employmentCorrectionEmployeeSchema.parse>;
+
+// Only the Contacts card fields; the rest of the row stays as it is.
+async function updateContacts(
+  employeeId: number,
+  input: { workPhone?: string; phone?: string; address?: string },
+  actorEmail: string,
+  impersonatorEmail: string | null,
+) {
+  const db = getDb();
+  const [current] = await db
+    .select()
+    .from(employees)
+    .where(eq(employees.id, employeeId))
+    .limit(1);
+  if (!current)
+    return Response.json({ error: "Employee not found." }, { status: 404 });
+  const keep = (value: string | undefined, stored: string | null) =>
+    value === undefined ? stored : value || null;
+  const d1 = getD1();
+  try {
+    await d1.batch([
+      d1
+        .prepare(
+          "UPDATE employees SET work_phone=?,phone=?,address=? WHERE id=?",
+        )
+        .bind(
+          keep(input.workPhone, current.workPhone),
+          keep(input.phone, current.phone),
+          keep(input.address, current.address),
+          employeeId,
+        ),
+      d1
+        .prepare(
+          "INSERT INTO audit_events (actor_email, impersonator_email,action,entity_type,entity_id,details) VALUES (?, ?,'employee.updated','employee',?,?)",
+        )
+        .bind(
+          actorEmail,
+          impersonatorEmail,
+          String(employeeId),
+          `Updated contacts of ${current.firstName} ${current.lastName}`,
+        ),
+    ]);
+  } catch {
+    return Response.json(
+      { error: "Could not update the employee." },
+      { status: 500 },
+    );
+  }
+  return Response.json({ ok: true });
+}
 
 async function updateEmploymentFields(
   employeeId: number,

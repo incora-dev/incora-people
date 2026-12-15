@@ -77,6 +77,39 @@ test("work and private phone are saved separately and kept when omitted", async 
   assert.deepEqual(phones(), { ...saved, workPhone: null });
 });
 
+test("the contacts edit changes only work phone, phone and address", async () => {
+  const before = row();
+  const response = await PATCH(
+    new Request("http://localhost/api/employees/1", {
+      method: "PATCH",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({
+        contactsEdit: true,
+        workPhone: "+380000000003",
+        phone: "",
+        address: "Lviv",
+      }),
+    }),
+    { params: Promise.resolve({ id: String(employee.employeeId) }) },
+  );
+  assert.equal(response.status, 200, await response.clone().text());
+  const after = row();
+  assert.deepEqual(
+    [after.work_phone, after.phone, after.address],
+    ["+380000000003", null, "Lviv"],
+  );
+  for (const key of Object.keys(before))
+    if (!["work_phone", "phone", "address"].includes(key))
+      assert.deepEqual(after[key], before[key], key);
+  assert.ok(
+    db
+      .prepare(
+        "SELECT 1 FROM audit_events WHERE entity_id=? AND details LIKE 'Updated contacts%'",
+      )
+      .get(String(employee.employeeId)),
+  );
+});
+
 test("the Employee role downloads only their own certificates", async () => {
   const addCertificate = (id, ownerId) =>
     db

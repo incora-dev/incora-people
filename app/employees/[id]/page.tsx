@@ -8,18 +8,20 @@ import {
   ArrowLeft,
   BriefcaseBusiness,
   CalendarDays,
-  Cake,
+  Globe,
   History,
-  IdCard,
+  House,
+  Layers,
   Mail,
-  Building2,
   MapPin,
   Network,
   Phone,
   Pencil,
   Plus,
+  RefreshCw,
   ShieldCheck,
-  Users,
+  TrendingUp,
+  UserRound,
 } from "lucide-react";
 import {
   getEmployee,
@@ -47,9 +49,12 @@ import {
 import { ProfileCardHeading } from "@/components/ProfileCardHeading";
 import {
   Detail,
+  emailLink,
+  phoneLink,
   RelationshipCard,
-  RelationshipList,
 } from "@/components/profile/ProfileDetails";
+import { FieldList, FieldRow } from "@/components/ui/FieldList";
+import { Card } from "@/components/ui/Card";
 import {
   ColleaguePersonalTab,
   ColleagueWorkTab,
@@ -336,6 +341,11 @@ export default async function EmployeeProfile({
     }
   }
 
+  const technologies = profileRecords
+    .filter((record) => record.kind === "skill")
+    .map((record) => record.title);
+  const restricted = t("Restricted");
+
   return (
     <>
       <Link className="back-link" href="/employees">
@@ -381,9 +391,7 @@ export default async function EmployeeProfile({
             managerOptions={managerOptions}
             orgUnits={orgUnits}
             referenceValues={referenceValues}
-            technologies={profileRecords
-              .filter((record) => record.kind === "skill")
-              .map((record) => record.title)}
+            technologies={technologies}
             canTerminate={
               user.role === "super_admin" && employee.status !== "inactive"
             }
@@ -425,157 +433,137 @@ export default async function EmployeeProfile({
             ) : (
               <div className="profile-personal-layout">
                 <div className="profile-personal-left">
-                  <article className="panel profile-primary-panel">
-                    <ProfileCardHeading
-                      title={t("Personal information")}
-                      actions={
-                        canEditEmployee ? (
-                          <EmployeeProfileEditButton
-                            employee={employeeEditDto}
-                            privateDetails={
-                              access.viewSensitiveData
-                                ? privateDetails
-                                : undefined
-                            }
-                            canEditSensitive={access.viewSensitiveData}
-                            managerOptions={managerOptions}
-                            orgUnits={orgUnits}
-                            referenceValues={referenceValues}
-                            technologies={profileRecords
-                              .filter((record) => record.kind === "skill")
-                              .map((record) => record.title)}
-                            buttonLabel="Edit profile"
-                            buttonClassName={buttonClassName({
-                              variant: "icon",
-                            })}
-                            ariaLabel="Edit profile"
-                            icon={<Pencil size={16} />}
-                            iconOnly
-                          />
-                        ) : undefined
-                      }
-                    />
-                    <dl className="detail-list">
-                      <Detail
-                        icon={<Users />}
-                        label={t("First name")}
-                        value={employee.firstName}
-                      />
-                      <Detail
-                        icon={<IdCard />}
+                  <Card
+                    icon={<UserRound />}
+                    title={t("Personal")}
+                    actions={
+                      canEditEmployee ? (
+                        <EmployeeProfileEditButton
+                          employee={employeeEditDto}
+                          privateDetails={
+                            access.viewSensitiveData
+                              ? privateDetails
+                              : undefined
+                          }
+                          canEditSensitive={access.viewSensitiveData}
+                          managerOptions={managerOptions}
+                          orgUnits={orgUnits}
+                          referenceValues={referenceValues}
+                          technologies={technologies}
+                          buttonLabel="Edit profile"
+                          buttonClassName={buttonClassName({
+                            variant: "icon",
+                          })}
+                          ariaLabel="Edit profile"
+                          icon={<Pencil size={16} />}
+                          iconOnly
+                        />
+                      ) : undefined
+                    }
+                  >
+                    <FieldList>
+                      <FieldRow
                         label={t("Employee ID")}
                         value={
                           employee.employeeCode ??
                           `INC-${String(employee.id).padStart(3, "0")}`
                         }
                       />
-                      <Detail
-                        icon={<Users />}
+                      <FieldRow
+                        label={t("First name")}
+                        value={employee.firstName}
+                      />
+                      <FieldRow
                         label={t("Last name")}
                         value={employee.lastName}
                       />
-                      <Detail
-                        icon={<Users />}
+                      <FieldRow
                         label={t("Full name in Ukrainian")}
-                        value={employee.ukrainianName ?? t("Not provided")}
+                        value={employee.ukrainianName}
                       />
-                      <Detail
-                        icon={<Mail />}
+                      <FieldRow
                         label={t("Work email")}
-                        value={employee.email}
+                        value={emailLink(employee.email)}
                       />
-                      <Detail
-                        icon={<Mail />}
+                      <FieldRow
                         label={t("Personal email")}
                         value={
                           canViewSensitive
-                            ? (employee.personalEmail ?? t("Not provided"))
-                            : t("Restricted")
+                            ? emailLink(employee.personalEmail)
+                            : restricted
                         }
                       />
-                      <Detail
-                        icon={<Cake />}
+                      <FieldRow
                         label={t("Birth date")}
                         value={
-                          canViewSensitive && employee.birthDate
-                            ? formatDate(employee.birthDate, locale)
-                            : canViewSensitive
-                              ? t("Not provided")
-                              : t("Restricted")
+                          canViewSensitive
+                            ? employee.birthDate &&
+                              formatDate(employee.birthDate, locale)
+                            : restricted
                         }
                       />
-                      <Detail
-                        icon={<Users />}
+                      <FieldRow
                         label={t("Gender")}
                         value={
                           canViewSensitive
-                            ? (employee.gender ?? t("Not provided"))
-                            : t("Restricted")
+                            ? employee.gender && t(employee.gender)
+                            : restricted
                         }
                       />
-                      <Detail
-                        icon={<ShieldCheck />}
+                      <FieldRow
                         label={t("Tax Code")}
                         value={
                           canViewPrivateDetails
-                            ? (privateDetails?.taxCode ?? t("Not provided"))
-                            : t("Restricted")
+                            ? privateDetails?.taxCode
+                            : restricted
                         }
                       />
-                      <Detail
-                        icon={<CalendarDays />}
+                      <FieldRow
                         label={t("Contract End Date")}
                         value={
-                          canViewPrivateDetails &&
-                          privateDetails?.contractEndDate
-                            ? formatDate(privateDetails.contractEndDate, locale)
-                            : canViewPrivateDetails
-                              ? t("Not provided")
-                              : t("Restricted")
+                          canViewPrivateDetails
+                            ? privateDetails?.contractEndDate &&
+                              formatDate(privateDetails.contractEndDate, locale)
+                            : restricted
                         }
                       />
-                      <Detail
-                        icon={<IdCard />}
+                      <FieldRow
                         label={t("Passport Number")}
                         value={
                           canViewPrivateDetails
-                            ? (privateDetails?.passportNumber ??
-                              t("Not provided"))
-                            : t("Restricted")
+                            ? privateDetails?.passportNumber
+                            : restricted
                         }
                       />
-                      <Detail
-                        icon={<CalendarDays />}
+                      <FieldRow
                         label={t("Passport Date")}
                         value={
-                          canViewPrivateDetails && privateDetails?.passportDate
-                            ? formatDate(privateDetails.passportDate, locale)
-                            : canViewPrivateDetails
-                              ? t("Not provided")
-                              : t("Restricted")
+                          canViewPrivateDetails
+                            ? privateDetails?.passportDate &&
+                              formatDate(privateDetails.passportDate, locale)
+                            : restricted
                         }
                       />
-                      <Detail
-                        icon={<IdCard />}
+                      <FieldRow
                         label={t("Passport Authority")}
                         value={
                           canViewPrivateDetails
-                            ? (privateDetails?.passportAuthority ??
-                              t("Not provided"))
-                            : t("Restricted")
+                            ? privateDetails?.passportAuthority
+                            : restricted
                         }
                       />
-                      <Detail
-                        icon={<Building2 />}
+                      <FieldRow
                         label={t("Legal Entity")}
                         value={
                           canViewPrivateDetails
-                            ? (privateDetails?.legalEntity ?? t("Not provided"))
-                            : t("Restricted")
+                            ? privateDetails?.legalEntity && (
+                                <Chip>{privateDetails.legalEntity}</Chip>
+                              )
+                            : restricted
                         }
                       />
-                    </dl>
-                  </article>
+                    </FieldList>
+                  </Card>
                   <EmployeeProfileRecords
                     employeeId={employee.id}
                     initialRecords={clientProfileRecords}
@@ -584,32 +572,47 @@ export default async function EmployeeProfile({
                     personalLayout
                     visibleKinds={["emergency_contact"]}
                     cardTitle="Contacts"
-                    intro={
-                      <dl className="detail-list profile-contact-intro">
-                        <Detail
-                          icon={<Phone />}
-                          label={t("Work phone")}
-                          value={employee.workPhone ?? t("Not provided")}
+                    actions={
+                      canEditEmployee ? (
+                        <EmployeeProfileEditButton
+                          employee={employeeEditDto}
+                          canEditSensitive={access.viewSensitiveData}
+                          managerOptions={managerOptions}
+                          orgUnits={orgUnits}
+                          referenceValues={referenceValues}
+                          technologies={technologies}
+                          buttonLabel="Edit contacts"
+                          buttonClassName={buttonClassName({
+                            variant: "icon",
+                          })}
+                          ariaLabel="Edit contacts"
+                          icon={<Pencil size={16} />}
+                          iconOnly
+                          mode="contacts"
                         />
-                        <Detail
-                          icon={<Phone />}
+                      ) : undefined
+                    }
+                    intro={
+                      <FieldList>
+                        <FieldRow
                           label={t("Mobile phone")}
                           value={
                             canViewSensitive
-                              ? (employee.phone ?? t("Not provided"))
-                              : t("Restricted")
+                              ? phoneLink(employee.phone)
+                              : restricted
                           }
                         />
-                        <Detail
-                          icon={<MapPin />}
+                        <FieldRow
+                          label={t("Work phone")}
+                          value={phoneLink(employee.workPhone)}
+                        />
+                        <FieldRow
                           label={t("Address")}
                           value={
-                            canViewSensitive
-                              ? (employee.address ?? t("Not provided"))
-                              : t("Restricted")
+                            canViewSensitive ? employee.address : restricted
                           }
                         />
-                      </dl>
+                      </FieldList>
                     }
                   />
                   <EmployeeProfileRecords
@@ -638,55 +641,64 @@ export default async function EmployeeProfile({
                   />
                 </div>
                 <div className="profile-personal-right">
-                  <article className="panel profile-primary-panel">
-                    <ProfileCardHeading title={t("Main")} />
-                    <dl className="detail-list">
-                      <Detail
+                  <Card icon={<House />} title={t("Main")}>
+                    <FieldList>
+                      <FieldRow
+                        icon={<Mail />}
+                        label={t("Work email")}
+                        value={emailLink(employee.email)}
+                      />
+                      <FieldRow
                         icon={<Phone />}
                         label={t("Mobile phone")}
                         value={
                           canViewSensitive
-                            ? (employee.phone ?? t("Not provided"))
-                            : t("Restricted")
+                            ? phoneLink(employee.phone)
+                            : restricted
                         }
                       />
-                      <Detail
+                      <FieldRow
                         icon={<CalendarDays />}
                         label={t("Start date")}
                         value={formatDate(employee.startDate, locale)}
                       />
-                      <Detail
+                      <FieldRow
                         icon={<BriefcaseBusiness />}
                         label={t("Employment type")}
                         value={employee.employmentType}
                       />
-                      <Detail
-                        icon={<BriefcaseBusiness />}
+                      <FieldRow
+                        icon={<Layers />}
                         label={t("Position")}
                         value={employee.jobTitle}
                       />
-                      <Detail
-                        icon={<BriefcaseBusiness />}
+                      <FieldRow
+                        icon={<TrendingUp />}
                         label={t("Level")}
-                        value={employee.level ?? t("Not specified")}
+                        value={employee.level}
                       />
-                      <Detail
+                      <FieldRow
                         icon={<Network />}
                         label={t("Department")}
                         value={employee.department}
+                        extra={
+                          access.managePeople ? (
+                            <Link href="/org">{t("View full structure")}</Link>
+                          ) : undefined
+                        }
                       />
-                      <Detail
-                        icon={<Network />}
+                      <FieldRow
+                        icon={<Globe />}
                         label={t("Division")}
                         value={employee.division}
                       />
-                      <Detail
+                      <FieldRow
                         icon={<MapPin />}
                         label={t("Location")}
                         value={employee.location}
                       />
-                      <Detail
-                        icon={<CalendarDays />}
+                      <FieldRow
+                        icon={<RefreshCw />}
                         label={t("Time at company")}
                         value={formatEmployeeTenure(
                           tenureEmployee,
@@ -694,27 +706,20 @@ export default async function EmployeeProfile({
                           today,
                         )}
                       />
-                    </dl>
-                  </article>
+                    </FieldList>
+                  </Card>
                   <RelationshipCard
                     title={t("Manager")}
-                    emoji="👤"
+                    icon={<UserRound />}
                     items={relationships.manager ? [relationships.manager] : []}
                     empty={t("No manager assigned.")}
                   />
                   <RelationshipCard
                     title={t("Direct reports")}
-                    emoji="👥"
+                    icon={<Network />}
                     items={relationships.directReports}
                     empty={t("No direct reports.")}
                   />
-                  <article className="panel profile-primary-panel">
-                    <ProfileCardHeading title={t("Teams")} emoji="👥" />
-                    <RelationshipList
-                      items={relationships.teammates}
-                      empty={t("No active teammates.")}
-                    />
-                  </article>
                 </div>
               </div>
             ),
@@ -761,9 +766,7 @@ export default async function EmployeeProfile({
                               managerOptions={managerOptions}
                               orgUnits={orgUnits}
                               referenceValues={referenceValues}
-                              technologies={profileRecords
-                                .filter((record) => record.kind === "skill")
-                                .map((record) => record.title)}
+                              technologies={technologies}
                               buttonLabel="Add position"
                               buttonClassName={buttonClassName()}
                               icon={<Plus size={15} />}
@@ -780,9 +783,7 @@ export default async function EmployeeProfile({
                               managerOptions={managerOptions}
                               orgUnits={orgUnits}
                               referenceValues={referenceValues}
-                              technologies={profileRecords
-                                .filter((record) => record.kind === "skill")
-                                .map((record) => record.title)}
+                              technologies={technologies}
                               buttonLabel="Edit"
                               buttonClassName={buttonClassName({
                                 variant: "icon",

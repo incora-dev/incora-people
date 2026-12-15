@@ -88,6 +88,13 @@ export const employmentCorrectionEmployeeSchema = employmentFieldsSchema.extend(
   },
 );
 
+export const contactsEditEmployeeSchema = z.object({
+  contactsEdit: z.literal(true),
+  workPhone: optionalProvidedText(50),
+  phone: optionalProvidedText(50),
+  address: optionalProvidedText(500),
+});
+
 export const profileRecordKinds = [
   "skill",
   "education",

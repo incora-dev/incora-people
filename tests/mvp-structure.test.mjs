@@ -447,7 +447,7 @@ test("supports announcement images, inline knowledge media and file previews", a
   assert.match(announcementCreate, /active: image \? false : true/);
   assert.match(announcementCreate, /attachStoredFile/);
   assert.match(announcementCreate, /ApplicationError/);
-  assert.match(homeSettings, /Choose announcement image/);
+  assert.match(homeSettings, /<FileField\s+name="image"/);
   assert.match(homeSettings, /Selected announcement image/);
   assert.match(fileRoute, /createFileDownloadHandler/);
   assert.match(fileDownloadHandler, /preview.*=== "1"/s);
@@ -1061,9 +1061,9 @@ test("publishes announcements immediately unless scheduling is selected", async 
     source("worker/index.ts"),
   ]);
 
-  assert.match(editor, /announcementScheduleMode/);
+  assert.match(editor, /publishModeRef/);
   assert.match(editor, /Publish now/);
-  assert.match(editor, /Scheduled publication/);
+  assert.match(editor, /Schedule publication/);
   assert.match(editor, /router\.refresh\(\)/);
   assert.match(createRoute, /normalizeDateTime/);
   assert.match(updateRoute, /publicationChanged/);

@@ -28,6 +28,8 @@ type ScrollLockSnapshot = {
 let scrollLockCount = 0;
 let scrollLockSnapshot: ScrollLockSnapshot | null = null;
 let dialogSequence = 0;
+/** Open dialogs, innermost last: Escape closes only the innermost one. */
+const openDialogs: object[] = [];
 
 const focusableSelector = [
   "a[href]",
@@ -58,7 +60,7 @@ function ensureDialogSemantics(root: HTMLElement, closeLabel: string) {
   );
   const dialog =
     root.querySelector<HTMLElement>(
-      '[role="dialog"], [role="alertdialog"], .dialog, .home-manager-dialog, .absence-dialog, .announcement-popup',
+      '[role="dialog"], [role="alertdialog"], .dialog',
     ) ??
     firstChild ??
     root;
@@ -150,6 +152,7 @@ export function DialogBackdrop({
   const { t } = useI18n();
   const rootRef = useRef<HTMLDivElement>(null);
   const previousFocusRef = useRef<HTMLElement | null>(null);
+  const stackTokenRef = useRef({});
   const mounted = useSyncExternalStore(
     () => () => undefined,
     () => true,
@@ -157,6 +160,17 @@ export function DialogBackdrop({
   );
   const [dirty, setDirty] = useState(false);
   const [confirming, setConfirming] = useState(false);
+
+  // Own effect: the one below re-runs (e.g. on a locale switch), which would
+  // move this dialog to the top of the stack over a dialog opened above it.
+  useEffect(() => {
+    if (!mounted) return;
+    const token = stackTokenRef.current;
+    openDialogs.push(token);
+    return () => {
+      openDialogs.splice(openDialogs.indexOf(token), 1);
+    };
+  }, [mounted]);
 
   useEffect(() => {
     if (!mounted) return;
@@ -217,6 +231,7 @@ export function DialogBackdrop({
     if (!mounted) return;
     function closeOnEscape(event: KeyboardEvent) {
       if (event.key !== "Escape") return;
+      if (openDialogs.at(-1) !== stackTokenRef.current) return;
       if (confirming) setConfirming(false);
       else if (dirty && confirmWhenDirty) setConfirming(true);
       else onClose();
@@ -243,7 +258,7 @@ export function DialogBackdrop({
         const scope = confirming
           ? rootRef.current?.querySelector<HTMLElement>(".dialog-confirm")
           : (rootRef.current?.querySelector<HTMLElement>(
-              '[role="dialog"], [role="alertdialog"], .dialog, .home-manager-dialog, .absence-dialog, .announcement-popup',
+              '[role="dialog"], [role="alertdialog"], .dialog',
             ) ??
             (rootRef.current?.firstElementChild instanceof HTMLElement
               ? rootRef.current.firstElementChild

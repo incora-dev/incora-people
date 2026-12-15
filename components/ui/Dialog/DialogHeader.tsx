@@ -13,6 +13,8 @@ export type DialogHeaderProps = {
   icon?: ReactNode;
   /** Close button handler; without it the header has no close button. */
   onClose?: () => void;
+  /** Accessible name of the close button; "Close" by default. */
+  closeLabel?: string;
   /** Muted line under the title. */
   description?: ReactNode;
 };
@@ -28,6 +30,7 @@ export function DialogHeader({
   titleId,
   icon,
   onClose,
+  closeLabel,
   description,
 }: DialogHeaderProps) {
   const { t } = useI18n();
@@ -47,7 +50,7 @@ export function DialogHeader({
           type="button"
           variant="icon"
           onClick={onClose}
-          aria-label={t("Close")}
+          aria-label={closeLabel ?? t("Close")}
         >
           <X size={18} />
         </Button>

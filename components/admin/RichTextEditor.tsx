@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import {
   Bold,
   Italic,
@@ -13,16 +13,23 @@ import {
 } from "lucide-react";
 import { useI18n } from "@/components/LocaleProvider";
 import { FormError } from "@/components/ui/FormError";
+import { isFirstInvalid } from "@/components/ui/Field";
 
 export function RichTextEditor({
   name,
   initialValue = "",
+  label,
   placeholder,
+  required = false,
   onUploadImage,
 }: {
   name: string;
   initialValue?: string;
+  /** Field name above the editor, like Field; a required editor adds a red asterisk. */
+  label?: string;
   placeholder?: string;
+  /** Blocks submitting until the text has at least 2 characters or an image. */
+  required?: boolean;
   onUploadImage?: (file: File) => Promise<string>;
 }) {
   const { t } = useI18n();
@@ -31,19 +38,30 @@ export function RichTextEditor({
   const imageInput = useRef<HTMLInputElement>(null);
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState("");
+  const labelId = useId();
   useEffect(() => {
     if (editor.current) editor.current.innerHTML = initialValue;
-    if (hidden.current) hidden.current.value = initialValue;
-  }, [initialValue]);
+    sync();
+  }, [initialValue]); // eslint-disable-line react-hooks/exhaustive-deps
   function run(command: string, value?: string) {
     editor.current?.focus();
     document.execCommand(command, false, value);
     sync();
   }
   function sync() {
-    if (editor.current && hidden.current)
-      hidden.current.value = editor.current.innerHTML;
+    const field = editor.current;
+    const input = hidden.current;
+    if (!field || !input) return;
+    // Same rule as the server: at least 2 characters of text, or an image.
+    // A required editor below it submits nothing, so `required` blocks it.
+    const filled =
+      (field.textContent ?? "").trim().length >= 2 ||
+      Boolean(field.querySelector("img"));
+    input.value = required && !filled ? "" : field.innerHTML;
+    if (filled || !required) setError("");
   }
+  // The value depends on `required`, so a change of it re-syncs.
+  useEffect(sync, [required]);
   async function uploadImage(file: File) {
     if (!onUploadImage) return;
     setUploading(true);
@@ -62,7 +80,7 @@ export function RichTextEditor({
       if (imageInput.current) imageInput.current.value = "";
     }
   }
-  return (
+  const editorBox = (
     <div className="rich-editor">
       <div className="rich-editor-toolbar" aria-label={t("Text formatting")}>
         <button
@@ -135,7 +153,7 @@ export function RichTextEditor({
             </button>
             <input
               ref={imageInput}
-              className="visually-hidden"
+              className="sr-only!"
               type="file"
               accept=".jpg,.jpeg,.png,.webp"
               onChange={(event) => {
@@ -152,11 +170,37 @@ export function RichTextEditor({
         contentEditable
         role="textbox"
         aria-multiline="true"
+        aria-labelledby={label ? labelId : undefined}
+        aria-required={required || undefined}
         data-placeholder={placeholder ?? t("Announcement text")}
         onInput={sync}
       />
-      <input ref={hidden} name={name} type="hidden" required />
+      {/* A hidden-type input is never validated, so a visually hidden text
+          input carries the value and the required check. */}
+      <input
+        ref={hidden}
+        name={name}
+        type="text"
+        className="sr-only!"
+        tabIndex={-1}
+        aria-hidden="true"
+        required={required}
+        onInvalid={(event) => {
+          event.preventDefault();
+          setError(t("Required field."));
+          if (isFirstInvalid(event.currentTarget)) editor.current?.focus();
+        }}
+      />
       {error && <FormError className="rich-editor-error">{error}</FormError>}
+    </div>
+  );
+  if (!label) return editorBox;
+  return (
+    <div className="field">
+      <span id={labelId} className="field-label">
+        {label}
+      </span>
+      {editorBox}
     </div>
   );
 }

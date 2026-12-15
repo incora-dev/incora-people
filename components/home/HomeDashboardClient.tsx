@@ -14,12 +14,16 @@ import {
   Trash2,
   Umbrella,
   Users,
-  X,
 } from "lucide-react";
 import { GlobalLeaveRequestDialog } from "@/components/LeaveRequestDialog";
 import { HomeContentSettings } from "@/components/admin/HomeContentSettings";
 import { useI18n } from "@/components/LocaleProvider";
-import { DialogBackdrop, DialogHeader } from "@/components/ui/Dialog";
+import {
+  DialogActions,
+  DialogBackdrop,
+  DialogBody,
+  DialogHeader,
+} from "@/components/ui/Dialog";
 import { Button, buttonClassName } from "@/components/ui/Button";
 import { FormError } from "@/components/ui/FormError";
 import { LinkButton } from "@/components/ui/LinkButton";
@@ -131,64 +135,39 @@ function HomeContentDialog({
       onCancel={onClose}
     />
   );
-  const toast = message && (
-    <p className="settings-toast inline-toast">{message}</p>
-  );
-  if (withPoll) {
-    return (
-      <DialogBackdrop onClose={onClose}>
-        <div
-          // Wider than .dialog: an option row holds four fields.
-          className="dialog w-[min(960px,calc(100vw_-_32px))]!"
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="quick-poll-title"
-        >
-          <DialogHeader
-            title={t("Quick poll")}
-            titleId="quick-poll-title"
-            onClose={onClose}
-          />
-          {message && (
-            // .dialog has no padding: keep the message off its edges.
-            <p className="settings-toast mx-5! mt-3! mb-0!">{message}</p>
-          )}
-          {settings}
-        </div>
-      </DialogBackdrop>
-    );
-  }
+  const title = withPoll
+    ? t("Quick poll")
+    : section === "announcements"
+      ? t("Announcements")
+      : section === "events"
+        ? t("Planned events")
+        : t("Company links");
   return (
-    <DialogBackdrop className="home-manager-backdrop" onClose={onClose}>
-      <section
-        className="home-manager-dialog"
+    <DialogBackdrop onClose={onClose}>
+      <div
+        // Wider than .dialog: a poll option row holds four fields, the
+        // admin panel holds a form and a list.
+        className={
+          withPoll
+            ? "dialog w-[min(960px,calc(100vw_-_32px))]!"
+            : "dialog w-[min(1180px,calc(100vw_-_32px))]!"
+        }
         role="dialog"
         aria-modal="true"
-        aria-labelledby="home-manager-title"
+        aria-labelledby="home-content-title"
       >
-        <header>
-          <div>
-            <span className="eyebrow">{t("Home administration")}</span>
-            <h2 id="home-manager-title">
-              {section === "announcements"
-                ? t("Announcements")
-                : section === "events"
-                  ? t("Planned events")
-                  : t("Company links")}
-            </h2>
-          </div>
-          <Button
-            variant="icon"
-            type="button"
-            onClick={onClose}
-            aria-label={t("Close")}
-          >
-            <X size={18} />
-          </Button>
-        </header>
-        {toast}
+        <DialogHeader
+          title={title}
+          titleId="home-content-title"
+          onClose={onClose}
+        />
+        {message && (
+          // .dialog has no padding: keep the message off its edges.
+          <p className="settings-toast mx-5! mt-3! mb-0!">{message}</p>
+        )}
+        {/* Each form brings its own dialog body and footer. */}
         {settings}
-      </section>
+      </div>
     </DialogBackdrop>
   );
 }
@@ -389,46 +368,44 @@ export function AnnouncementPopup({
   }
 
   return (
-    <DialogBackdrop
-      className="announcement-popup-backdrop"
-      onClose={() => void dismiss()}
-      confirmWhenDirty={false}
-    >
+    <DialogBackdrop onClose={() => void dismiss()} confirmWhenDirty={false}>
       <article
-        className="announcement-popup"
+        className="dialog announcement-popup"
         role="dialog"
         aria-modal="true"
         aria-labelledby="announcement-popup-title"
       >
-        <Button
-          variant="icon"
-          className="announcement-popup-close"
-          type="button"
-          onClick={dismiss}
-          aria-label={t("Dismiss announcement")}
-        >
-          <X size={18} />
-        </Button>
-        <span className="announcement-popup-icon">
-          <Megaphone size={24} />
-        </span>
-        <span className="eyebrow">{t("Latest announcement")}</span>
-        <h2 id="announcement-popup-title">{announcement.title}</h2>
-        {announcement.imageFileId && (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
-            className="announcement-popup-image"
-            src={`/api/files/${announcement.imageFileId}?preview=1`}
-            alt=""
-          />
-        )}
-        {announcement.body && (
-          <div
-            className="announcement-popup-body"
-            dangerouslySetInnerHTML={{ __html: announcement.body }}
-          />
-        )}
-        <div className="announcement-popup-actions">
+        <DialogHeader
+          icon={
+            <span className="dialog-icon">
+              <Megaphone size={18} aria-hidden="true" />
+            </span>
+          }
+          title={t("Latest announcement")}
+          onClose={() => void dismiss()}
+          closeLabel={t("Dismiss announcement")}
+        />
+        <DialogBody className="announcement-popup-content">
+          <h3 id="announcement-popup-title">{announcement.title}</h3>
+          {announcement.imageFileId && (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              className="announcement-popup-image"
+              src={`/api/files/${announcement.imageFileId}?preview=1`}
+              alt=""
+            />
+          )}
+          {announcement.body && (
+            <div
+              className="announcement-popup-body"
+              dangerouslySetInnerHTML={{ __html: announcement.body }}
+            />
+          )}
+        </DialogBody>
+        <DialogActions>
+          <Button variant="ghost" type="button" onClick={dismiss}>
+            {t("Close")}
+          </Button>
           <LinkButton
             variant="primary"
             href={`/announcements/${announcement.id}`}
@@ -436,10 +413,7 @@ export function AnnouncementPopup({
           >
             {t("Read announcement")}
           </LinkButton>
-          <Button variant="ghost" type="button" onClick={dismiss}>
-            {t("Close")}
-          </Button>
-        </div>
+        </DialogActions>
       </article>
     </DialogBackdrop>
   );
@@ -485,33 +459,23 @@ export function AbsenceWidget({ people }: { people: AbsentPerson[] }) {
         </Button>
       )}
       {open && (
-        <DialogBackdrop
-          className="home-manager-backdrop"
-          onClose={() => setOpen(false)}
-          confirmWhenDirty={false}
-        >
+        <DialogBackdrop onClose={() => setOpen(false)} confirmWhenDirty={false}>
           <section
-            className="absence-dialog"
+            className="dialog w-[min(520px,calc(100vw_-_32px))]!"
             role="dialog"
             aria-modal="true"
             aria-labelledby="absence-dialog-title"
           >
-            <header>
-              <h2 id="absence-dialog-title">{t("Absent today")}</h2>
-              <Button
-                variant="icon"
-                type="button"
-                onClick={() => setOpen(false)}
-                aria-label={t("Close")}
-              >
-                <X size={18} />
-              </Button>
-            </header>
-            <div className="people-stack">
+            <DialogHeader
+              title={t("Absent today")}
+              titleId="absence-dialog-title"
+              onClose={() => setOpen(false)}
+            />
+            <DialogBody className="people-stack">
               {people.map((person) => (
                 <AbsentPersonRow person={person} key={person.id} />
               ))}
-            </div>
+            </DialogBody>
           </section>
         </DialogBackdrop>
       )}

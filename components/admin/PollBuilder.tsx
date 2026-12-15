@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Plus, Trash2 } from "lucide-react";
 import { useI18n } from "@/components/LocaleProvider";
 import type { PollQuestion } from "@/modules/announcements/polls";
@@ -28,10 +28,13 @@ const emptyQuestion = (): PollQuestion => ({
 export function PollBuilder({
   initialQuestions = [],
   startWithQuestion = false,
+  onQuestionCountChange,
 }: {
   initialQuestions?: PollQuestion[];
   /** Quick poll: open with one empty question, no header, "Add question" below. */
   startWithQuestion?: boolean;
+  /** Called with the number of questions on mount and on every change. */
+  onQuestionCountChange?: (count: number) => void;
 }) {
   const { t } = useI18n();
   const [questions, setQuestions] = useState<PollQuestion[]>(() =>
@@ -39,6 +42,9 @@ export function PollBuilder({
       ? initialQuestions
       : [emptyQuestion()],
   );
+  useEffect(() => {
+    onQuestionCountChange?.(questions.length);
+  }, [questions.length, onQuestionCountChange]);
   const addQuestion = (
     <Button
       variant="ghost"
@@ -71,7 +77,6 @@ export function PollBuilder({
         <header>
           <div>
             <strong>{t("Questionnaire")}</strong>
-            <small>{t("Build a form with one or more questions.")}</small>
           </div>
           {addQuestion}
         </header>

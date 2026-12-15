@@ -1690,8 +1690,6 @@ const uk = {
   "Attach file": "Прикріпити файл",
   "Select an article to read.": "Оберіть статтю для перегляду.",
   "Publish now": "Опублікувати зараз",
-  Publication: "Публікація",
-  "Scheduled publication": "Відкладена публікація",
   "Schedule publication": "Запланувати публікацію",
   "Publication date and time": "Дата й час публікації",
   "Publish article": "Опублікувати статтю",
@@ -2067,12 +2065,8 @@ const uk = {
   "Company links": "Корпоративні посилання",
   "No company links yet.": "Корпоративних посилань ще немає.",
   "Home content": "Наповнення головної",
-  "Events visible to everyone on the home page.":
-    "Події, які бачать усі працівники на головній сторінці.",
   "Event title": "Назва події",
   "Add event": "Додати подію",
-  "Short company updates for the home page.":
-    "Короткі новини компанії для головної сторінки.",
   "Announcement title": "Заголовок оголошення",
   "Announcement text": "Текст оголошення",
   "Pin announcement": "Закріпити оголошення",
@@ -2085,10 +2079,7 @@ const uk = {
   "Could not update the announcement.": "Не вдалося змінити оголошення.",
   "Image proportions": "Пропорції зображення",
   Original: "Оригінал",
-  "Image height": "Висота зображення",
   Publish: "Опублікувати",
-  "Useful resources available to every employee.":
-    "Корисні ресурси, доступні всім працівникам.",
   "Link label": "Назва посилання",
   "Short description": "Короткий опис",
   "Add link": "Додати посилання",
@@ -2097,7 +2088,6 @@ const uk = {
   "Could not save home content.": "Не вдалося зберегти матеріал.",
   "Could not remove home content.": "Не вдалося видалити матеріал.",
   "Manage home content": "Керувати головною",
-  "Home administration": "Керування головною",
   "Announcements and widgets": "Оголошення та віджети",
   "Latest announcement": "Останнє оголошення",
   "Dismiss announcement": "Закрити оголошення",
@@ -2149,8 +2139,6 @@ const uk = {
   Link: "Посилання",
   "Link URL": "Адреса посилання",
   Questionnaire: "Опитувальник",
-  "Build a form with one or more questions.":
-    "Створіть форму з одним або кількома запитаннями.",
   "Add question": "Додати запитання",
   Question: "Запитання",
   "Question title": "Текст запитання",
@@ -2222,7 +2210,6 @@ const uk = {
   "Announcement image": "Зображення оголошення",
   "Current announcement image": "Поточне зображення оголошення",
   "Selected announcement image": "Вибране зображення оголошення",
-  "Choose announcement image": "Обрати зображення оголошення",
   "Remove current image": "Видалити поточне зображення",
   "Could not upload announcement image.":
     "Не вдалося завантажити зображення оголошення.",

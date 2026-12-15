@@ -10,6 +10,7 @@ import {
   hasOrganizationScope,
 } from "@/lib/auth";
 import { getOfficeInventory } from "@/modules/inventory/queries";
+import { canManageInventory } from "@/modules/inventory/domain";
 import { getOrgUnits } from "@/lib/data";
 
 export const metadata: Metadata = { title: "Office inventory" };
@@ -17,11 +18,9 @@ export const dynamic = "force-dynamic";
 
 export default async function InventoryPage() {
   const user = await getCurrentUser();
-  if (!hasOrganizationScope(user)) redirect("/");
   const access = await getAccessPolicy(user);
-  const canManage =
-    user.role === "super_admin" ||
-    (user.role === "hr_admin" && access.manageInventory);
+  const canManage = canManageInventory(user.role, access.manageInventory);
+  if (!hasOrganizationScope(user) && !canManage) redirect("/");
   const showAssetForm = canManage;
   const [initialData, people, units] = await Promise.all([
     getOfficeInventory(canManage, undefined, canManage),

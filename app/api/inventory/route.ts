@@ -100,13 +100,13 @@ function errorResponse(error: unknown) {
 
 export async function GET(request: Request) {
   const user = await getCurrentUser();
-  if (!hasOrganizationScope(user))
-    return Response.json({ error: "Forbidden." }, { status: 403 });
   const access = await getAccessPolicy(user);
   const includeAssetDetails = canManageInventory(
     user.role,
     access.manageInventory,
   );
+  if (!hasOrganizationScope(user) && !includeAssetDetails)
+    return Response.json({ error: "Forbidden." }, { status: 403 });
   const url = new URL(request.url);
   const type = url.searchParams.get("historyType");
   const rawId = url.searchParams.get("historyId");
@@ -161,7 +161,8 @@ export async function POST(request: Request) {
   if (holderError)
     return Response.json({ error: holderError }, { status: 400 });
   try {
-    await executeCommand(command, user.email);
+    // History credits the administrator who acted as someone.
+    await executeCommand(command, user.previewActorEmail ?? user.email);
     return Response.json(
       { ok: true },
       { status: command.action.endsWith(".save") ? 200 : 201 },

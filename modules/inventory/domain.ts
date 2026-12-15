@@ -50,7 +50,7 @@ export function buildInventoryCorrectionHistoryQuery(
 }
 
 export function canManageInventory(role: string, hasExplicitGrant: boolean) {
-  return role === "super_admin" || (role === "hr_admin" && hasExplicitGrant);
+  return role === "super_admin" || hasExplicitGrant;
 }
 
 export function calculateStockDelta(

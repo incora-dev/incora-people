@@ -26,7 +26,7 @@ const emailOf = (role) =>
     )
     .get(role).email;
 
-const { GET } = await import("../app/api/inventory/route.ts");
+const { GET, POST } = await import("../app/api/inventory/route.ts");
 async function get(role) {
   env.DEMO_USER_EMAIL = emailOf(role);
   return GET(
@@ -36,7 +36,7 @@ async function get(role) {
   );
 }
 
-test("only Super Admin and HR Admin can read office inventory", async () => {
+test("without the grant only Super Admin and HR Admin can read office inventory", async () => {
   for (const role of ["manager", "employee"])
     assert.equal((await get(role)).status, 403, role);
   assert.equal((await get("super_admin")).status, 200);
@@ -45,4 +45,31 @@ test("only Super Admin and HR Admin can read office inventory", async () => {
     emailOf("employee"),
   );
   assert.equal((await get("hr_admin")).status, 200);
+});
+
+test("any role with the inventory grant can read and change inventory", async () => {
+  db.prepare(
+    "UPDATE access_policies SET manage_inventory=1 WHERE role='manager'",
+  ).run();
+  try {
+    assert.equal((await get("manager")).status, 200);
+    env.DEMO_USER_EMAIL = emailOf("manager");
+    const response = await POST(
+      new Request("http://localhost/api/inventory", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          action: "category.save",
+          name: "Synthetic grant category",
+          description: "",
+        }),
+      }),
+    );
+    assert.equal(response.status, 200, await response.clone().text());
+    assert.equal((await get("employee")).status, 403);
+  } finally {
+    db.prepare(
+      "UPDATE access_policies SET manage_inventory=0 WHERE role='manager'",
+    ).run();
+  }
 });

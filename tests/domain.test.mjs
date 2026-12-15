@@ -1504,12 +1504,13 @@ test("compensation attachment grouping preserves every file per record", () => {
   assert.deepEqual(grouped.get("23"), [{ id: "file-c", name: "bonus.pdf" }]);
 });
 
-test("inventory permissions are least-privilege and quantity/date rules are strict", () => {
+test("inventory needs Super Admin or the grant, and quantity/date rules are strict", () => {
   assert.equal(canManageInventory("super_admin", false), true);
   assert.equal(canManageInventory("hr_admin", true), true);
   assert.equal(canManageInventory("hr_admin", false), false);
-  assert.equal(canManageInventory("manager", true), false);
-  assert.equal(canManageInventory("employee", true), false);
+  assert.equal(canManageInventory("manager", true), true);
+  assert.equal(canManageInventory("employee", true), true);
+  assert.equal(canManageInventory("employee", false), false);
 
   assert.equal(calculateStockDelta("receipt", 4), 4);
   assert.equal(calculateStockDelta("decrease", 4), -4);

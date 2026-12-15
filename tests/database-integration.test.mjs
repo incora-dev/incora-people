@@ -1728,6 +1728,7 @@ test("employee preview migration is session-bound, expires invalid identity link
     assert.equal(active?.targetUserId, targetUserId);
     // Super Admin holds the sensitive-data grant by policy.
     assert.equal(active?.actorViewSensitiveData, true);
+    assert.equal(active?.actorManageInventory, true);
     assert.equal(
       await resolvePreviewSession(d1, actorUserId, "another-session"),
       null,

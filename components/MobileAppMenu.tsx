@@ -50,6 +50,7 @@ type MobileSession = {
     approveExpenses: boolean;
     manageSettings: boolean;
     manageProjects: boolean;
+    manageInventory: boolean;
     viewAssets: boolean;
   };
   preview?: { state: "active" | "expired" } | null;
@@ -347,7 +348,8 @@ export function MobileAppMenu({
               {t("Personal settings")}
             </Link>
             {(session?.user.role === "super_admin" ||
-              session?.user.role === "hr_admin") && (
+              session?.user.role === "hr_admin" ||
+              session?.access.manageInventory) && (
               <Link href="/inventory" onClick={onClose}>
                 <PackageSearch size={17} />
                 {t("Office inventory")}

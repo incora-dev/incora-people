@@ -349,6 +349,14 @@ test("signing in as someone grants no project rights the administrator lacks", a
     session,
     /actorViewSensitiveData:\s*row\.actor_view_sensitive_data === 1/,
   );
+  assert.match(
+    session,
+    /actorManageInventory:\s*row\.actor_role === "super_admin" \|\| row\.actor_manage_inventory === 1/,
+  );
+  assert.match(
+    auth,
+    /user\.isPreview && !user\.previewActorManageInventory\)\s*return \{ \.\.\.policy, manageInventory: false \};/,
+  );
 });
 
 test("private one-on-one notes stay hidden while signed in as someone", async () => {

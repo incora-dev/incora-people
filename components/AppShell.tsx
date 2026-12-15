@@ -88,6 +88,7 @@ type SessionInfo = {
     viewAudit: boolean;
     manageSettings: boolean;
     manageProjects: boolean;
+    manageInventory: boolean;
     viewAssets: boolean;
   };
   preview: {
@@ -468,7 +469,8 @@ export function AppShell({
             </Link>
           )}
           {(session?.user.role === "super_admin" ||
-            session?.user.role === "hr_admin") && (
+            session?.user.role === "hr_admin" ||
+            session?.access.manageInventory) && (
             <Link className="nav-item" href="/inventory">
               <PackageSearch size={18} strokeWidth={1.8} />
               <span>{t("Office inventory")}</span>

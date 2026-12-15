@@ -41,6 +41,8 @@ export type CurrentUser = {
   previewActorManageProjects?: boolean;
   /** Whether the administrator may read sensitive data in their own right. */
   previewActorViewSensitiveData?: boolean;
+  /** Whether the administrator may manage inventory in their own right. */
+  previewActorManageInventory?: boolean;
 };
 
 export type AccessPolicy = typeof accessPolicies.$inferSelect;
@@ -94,6 +96,7 @@ async function withPreview(
       previewActorEmployeeId: preview.actorEmployeeId,
       previewActorManageProjects: preview.actorManageProjects,
       previewActorViewSensitiveData: preview.actorViewSensitiveData,
+      previewActorManageInventory: preview.actorManageInventory,
     };
   }
   if (preview?.state === "expired") {
@@ -332,6 +335,9 @@ export async function getAccessPolicy(
     .from(accessPolicies)
     .where(eq(accessPolicies.role, user.role))
     .limit(1);
+  // Signing in as someone does not grant inventory rights the administrator lacks.
+  if (policy && user.isPreview && !user.previewActorManageInventory)
+    return { ...policy, manageInventory: false };
   if (policy) return policy;
   return {
     id: 0,

@@ -299,8 +299,7 @@ export function AdminSettings({
             aria-label={`${t(label)} · ${policy.label}`}
             disabled={
               policy.role === "super_admin" ||
-              (policy.role === "hr_admin" && key === "manageSettings") ||
-              (key === "manageInventory" && policy.role !== "hr_admin")
+              (policy.role === "hr_admin" && key === "manageSettings")
             }
             onChange={(event) =>
               setPolicies((items) =>

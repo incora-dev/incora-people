@@ -43,10 +43,8 @@ export async function PATCH(
     // manager/employee must never gain this capability through the editable
     // matrix, even when a stale client submits manageSettings=true.
     manageSettings: current.role === "hr_admin",
-    // Inventory write access is an explicit least-privilege grant. Only the
-    // HR Admin role can receive it from this settings matrix.
-    manageInventory:
-      current.role === "hr_admin" && Boolean(body.manageInventory),
+    // Inventory write access is an explicit grant any role can receive.
+    manageInventory: Boolean(body.manageInventory),
     updatedAt: new Date().toISOString(),
   };
   const [policy] = await getDb()

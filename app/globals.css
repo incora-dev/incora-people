@@ -14571,12 +14571,13 @@ button.setting-card-link {
 .employee-leave-drawer-projection h3 {
   margin: 0;
   font-size: var(--text-md);
-  font-weight: 700;
+  font-weight: 400;
 }
 
 .employee-leave-drawer-projection strong {
   flex: none;
   font-size: var(--text-md);
+  font-weight: 400;
 }
 
 .employee-leave-drawer-stats {

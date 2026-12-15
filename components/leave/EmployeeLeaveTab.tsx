@@ -1006,7 +1006,7 @@ export function LeaveForecastDrawer({
   ];
   return (
     <DialogBackdrop
-      className="dialog-backdrop employee-leave-drawer-layer"
+      className="dialog-backdrop employee-leave-drawer-layer bg-transparent! backdrop-filter-none!"
       onClose={onClose}
       confirmWhenDirty={false}
     >

@@ -26,13 +26,15 @@
 }
 
 /* Rich content, announcement media and authenticated file previews */
+/* Centred at its own size: no grey bars beside a narrow picture. A fixed
+   proportion gets its width from announcementImageStyle. */
 .home-announcement-image {
   display: block;
-  width: 100%;
+  justify-self: center;
+  width: auto;
+  max-width: 100%;
   max-height: 280px;
-  object-fit: contain;
   border-radius: var(--radius-lg);
-  background: var(--neutral-bg);
 }
 
 .announcement-popup-image,

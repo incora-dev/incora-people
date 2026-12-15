@@ -1,15 +1,27 @@
 import {
   BriefcaseBusiness,
   CalendarDays,
+  Globe,
   History,
+  House,
+  Layers,
   Mail,
   MapPin,
   Network,
   Phone,
-  Users,
+  RefreshCw,
+  TrendingUp,
+  UserRound,
 } from "lucide-react";
 import { ProfileCardHeading } from "@/components/ProfileCardHeading";
-import { Detail, RelationshipCard } from "@/components/profile/ProfileDetails";
+import {
+  Detail,
+  emailLink,
+  phoneLink,
+  RelationshipCard,
+} from "@/components/profile/ProfileDetails";
+import { FieldList, FieldRow } from "@/components/ui/FieldList";
+import { Card } from "@/components/ui/Card";
 import type { EmployeeRecord } from "@/modules/people/types";
 
 type Manager = {
@@ -52,92 +64,79 @@ export function ColleaguePersonalTab({
   return (
     <div className="profile-personal-layout">
       <div className="profile-personal-left">
-        <article className="panel profile-primary-panel">
-          <ProfileCardHeading title={t("Personal information")} />
-          <dl className="detail-list">
-            <Detail
-              icon={<Users />}
-              label={t("First name")}
-              value={employee.firstName}
-            />
-            <Detail
-              icon={<Users />}
-              label={t("Last name")}
-              value={employee.lastName}
-            />
-            <Detail
-              icon={<Mail />}
+        <Card icon={<UserRound />} title={t("Personal")}>
+          <FieldList>
+            <FieldRow label={t("First name")} value={employee.firstName} />
+            <FieldRow label={t("Last name")} value={employee.lastName} />
+            <FieldRow
               label={t("Work email")}
-              value={employee.email}
+              value={emailLink(employee.email)}
             />
-          </dl>
-        </article>
-        <article className="panel profile-primary-panel">
-          <ProfileCardHeading title={t("Contacts")} emoji="📞" />
-          <dl className="detail-list">
-            <Detail
-              icon={<Phone />}
+          </FieldList>
+        </Card>
+        <Card icon={<Phone />} title={t("Contacts")}>
+          <FieldList>
+            <FieldRow
               label={t("Work phone")}
-              value={employee.workPhone ?? t("Not provided")}
+              value={phoneLink(employee.workPhone)}
             />
-          </dl>
-        </article>
+          </FieldList>
+        </Card>
       </div>
       <div className="profile-personal-right">
-        <article className="panel profile-primary-panel">
-          <ProfileCardHeading title={t("Main")} />
-          <dl className="detail-list">
-            <Detail
+        <Card icon={<House />} title={t("Main")}>
+          <FieldList>
+            <FieldRow
               icon={<Mail />}
               label={t("Work email")}
-              value={employee.email}
+              value={emailLink(employee.email)}
             />
-            <Detail
+            <FieldRow
               icon={<CalendarDays />}
               label={t("Start date")}
               value={startDate}
             />
-            <Detail
+            <FieldRow
               icon={<BriefcaseBusiness />}
               label={t("Employment type")}
               value={employee.employmentType}
             />
-            <Detail
-              icon={<BriefcaseBusiness />}
+            <FieldRow
+              icon={<Layers />}
               label={t("Position")}
               value={employee.jobTitle}
             />
-            <Detail
-              icon={<BriefcaseBusiness />}
+            <FieldRow
+              icon={<TrendingUp />}
               label={t("Level")}
-              value={employee.level ?? t("Not specified")}
+              value={employee.level}
             />
-            <Detail
+            <FieldRow
               icon={<Network />}
               label={t("Department")}
               value={employee.department}
             />
-            <Detail
-              icon={<Network />}
+            <FieldRow
+              icon={<Globe />}
               label={t("Division")}
               value={employee.division}
             />
-            <Detail
+            <FieldRow
               icon={<MapPin />}
               label={t("Location")}
               value={employee.location}
             />
-            <Detail
-              icon={<CalendarDays />}
+            <FieldRow
+              icon={<RefreshCw />}
               label={t("Time at company")}
               value={tenure}
             />
-          </dl>
-        </article>
+          </FieldList>
+        </Card>
         <RelationshipCard
           title={t("Manager")}
-          emoji="👤"
-          items={manager ? [{ ...manager, department: undefined }] : []}
+          icon={<UserRound />}
+          items={manager ? [manager] : []}
           empty={t("No manager assigned.")}
         />
       </div>

@@ -1,7 +1,15 @@
 "use client";
 
 import { FormEvent, useState, type ReactNode } from "react";
-import { Pencil, Plus, Trash2 } from "lucide-react";
+import {
+  Award,
+  GraduationCap,
+  Pencil,
+  Phone,
+  Plus,
+  Puzzle,
+  Trash2,
+} from "lucide-react";
 import { useI18n } from "@/components/LocaleProvider";
 import { DateField } from "@/components/ui/DateField";
 import {
@@ -14,7 +22,9 @@ import { Button } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Field } from "@/components/ui/Field";
 import { FormError } from "@/components/ui/FormError";
-import { ProfileCardHeading } from "@/components/ProfileCardHeading";
+import { Card } from "@/components/ui/Card";
+import { FieldList, FieldRow } from "@/components/ui/FieldList";
+import { phoneLink } from "@/components/profile/ProfileDetails";
 import type { ReferenceValueDto } from "@/modules/admin/types";
 
 export type ProfileRecord = {
@@ -38,11 +48,11 @@ const sections = [
   ["dependent", "Dependants"],
 ] as const;
 
-const sectionEmoji: Record<string, string> = {
-  emergency_contact: "📞",
-  skill: "🧩",
-  education: "🎓",
-  certification: "🏅",
+const sectionIcon: Record<string, ReactNode> = {
+  emergency_contact: <Phone />,
+  skill: <Puzzle />,
+  education: <GraduationCap />,
+  certification: <Award />,
 };
 
 export function EmployeeProfileRecords({
@@ -53,6 +63,7 @@ export function EmployeeProfileRecords({
   visibleKinds,
   cardTitle,
   intro,
+  actions,
   personalLayout = false,
 }: {
   employeeId: number;
@@ -62,6 +73,8 @@ export function EmployeeProfileRecords({
   visibleKinds?: readonly string[];
   cardTitle?: string;
   intro?: ReactNode;
+  /** More heading buttons, before the add button. */
+  actions?: ReactNode;
   personalLayout?: boolean;
 }) {
   const { t } = useI18n();
@@ -91,43 +104,55 @@ export function EmployeeProfileRecords({
         .map(([sectionKind, label]) => {
           const items = records.filter((record) => record.kind === sectionKind);
           return (
-            <article className="panel profile-record-card" key={sectionKind}>
-              <ProfileCardHeading
-                title={t(cardTitle ?? label)}
-                emoji={sectionEmoji[sectionKind]}
-                actions={
-                  canEdit ? (
-                    <Button
-                      type="button"
-                      variant="icon"
-                      onClick={() => setKind(sectionKind)}
-                      aria-label={`${t("Add")} ${t(label)}`}
-                    >
-                      <Plus size={16} />
-                    </Button>
-                  ) : undefined
-                }
-              />
+            <Card
+              className="profile-record-card"
+              key={sectionKind}
+              title={t(cardTitle ?? label)}
+              icon={sectionIcon[sectionKind]}
+              actions={
+                actions || canEdit ? (
+                  <>
+                    {actions}
+                    {canEdit && (
+                      <Button
+                        type="button"
+                        variant="icon"
+                        onClick={() => setKind(sectionKind)}
+                        aria-label={`${t("Add")} ${t(label)}`}
+                        title={`${t("Add")} ${t(label)}`}
+                      >
+                        <Plus size={16} />
+                      </Button>
+                    )}
+                  </>
+                ) : undefined
+              }
+            >
               {intro}
+              {sectionKind === "emergency_contact" && (
+                <h3 className="m-0 mt-2 text-[length:var(--text-sm)] font-medium">
+                  {t("Contact people")}
+                </h3>
+              )}
               <div className="profile-record-list">
                 {items.map((record) => (
                   <div key={record.id}>
                     <div className="profile-record-content">
                       {sectionKind === "emergency_contact" ? (
-                        <dl className="profile-emergency-contact">
-                          <div>
-                            <dt>{t("Contact name")}</dt>
-                            <dd>{record.title || t("Not provided")}</dd>
-                          </div>
-                          <div>
-                            <dt>{t("Relationship")}</dt>
-                            <dd>{record.subtitle || t("Not provided")}</dd>
-                          </div>
-                          <div>
-                            <dt>{t("Phone number")}</dt>
-                            <dd>{record.notes || t("Not provided")}</dd>
-                          </div>
-                        </dl>
+                        <FieldList>
+                          <FieldRow
+                            label={t("First name")}
+                            value={record.title}
+                          />
+                          <FieldRow
+                            label={t("Relationship")}
+                            value={record.subtitle}
+                          />
+                          <FieldRow
+                            label={t("Phone number")}
+                            value={phoneLink(record.notes)}
+                          />
+                        </FieldList>
                       ) : (
                         <>
                           <strong>{record.title}</strong>
@@ -157,6 +182,7 @@ export function EmployeeProfileRecords({
                           <Pencil size={14} />
                         </button>
                         <button
+                          className="profile-record-delete"
                           onClick={() => void remove(record.id)}
                           aria-label={t("Delete")}
                         >
@@ -170,7 +196,7 @@ export function EmployeeProfileRecords({
                   <EmptyState>{t("No records yet.")}</EmptyState>
                 )}
               </div>
-            </article>
+            </Card>
           );
         })}
       {kind && (
@@ -252,6 +278,8 @@ function RecordDialog({
     else setError(t(result.error ?? "Could not save this record."));
   }
 
+  // Emergency contact fields sit two per row.
+  const contact = kind === "emergency_contact";
   return (
     <DialogBackdrop onClose={onClose}>
       <div className="dialog compact-dialog" role="dialog" aria-modal="true">
@@ -269,7 +297,7 @@ function RecordDialog({
                     ? "Contact name"
                     : "Name",
               )}
-              className="span-two"
+              className={contact ? undefined : "span-two"}
             >
               {kind === "skill" ? (
                 <select
@@ -302,7 +330,7 @@ function RecordDialog({
               label={t(
                 kind === "emergency_contact" ? "Relationship" : "Details",
               )}
-              className="span-two"
+              className={contact ? undefined : "span-two"}
             >
               <input name="subtitle" defaultValue={record?.subtitle ?? ""} />
             </Field>
@@ -322,7 +350,7 @@ function RecordDialog({
               </>
             )}
             {kind === "emergency_contact" && (
-              <Field label={t("Phone number")} className="span-two">
+              <Field label={t("Phone number")}>
                 <input
                   name="notes"
                   type="tel"

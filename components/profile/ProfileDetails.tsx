@@ -1,7 +1,5 @@
-import Link from "next/link";
-import { ProfileCardHeading } from "@/components/ProfileCardHeading";
-import { Avatar } from "@/components/ui/Avatar";
-import { EmptyState } from "@/components/ui/EmptyState";
+import { PersonList, type PersonListItem } from "@/components/ui/PersonList";
+import { Card } from "@/components/ui/Card";
 
 export function Detail({
   icon,
@@ -25,63 +23,34 @@ export function Detail({
 
 export function RelationshipCard({
   title,
-  emoji,
+  icon,
   items,
   empty,
 }: {
   title: string;
-  emoji: string;
-  items: Parameters<typeof RelationshipList>[0]["items"];
+  icon: React.ReactNode;
+  items: PersonListItem[];
   empty: string;
 }) {
   return (
-    <article className="panel profile-primary-panel profile-relationship-card">
-      <ProfileCardHeading title={title} emoji={emoji} />
-      <RelationshipList items={items} empty={empty} />
-    </article>
+    <Card title={title} icon={icon}>
+      <PersonList items={items} empty={empty} />
+    </Card>
   );
 }
 
-export function RelationshipList({
-  items,
-  empty,
-}: {
-  items: Array<{
-    id: number;
-    firstName: string;
-    lastName: string;
-    jobTitle: string;
-    department?: string;
-    photoFileId: string | null;
-  }>;
-  empty: string;
-}) {
-  if (!items.length) return <EmptyState>{empty}</EmptyState>;
-  return (
-    <div className="profile-relationship-list">
-      {items.map((person) => (
-        <Link
-          href={`/employees/${person.id}`}
-          key={person.id}
-          className="profile-relationship-person"
-        >
-          <Avatar
-            shape="circle"
-            firstName={person.firstName}
-            lastName={person.lastName}
-            src={person.photoFileId ? `/api/files/${person.photoFileId}` : null}
-            aria-hidden="true"
-          />
-          <span>
-            <strong>
-              {person.firstName} {person.lastName}
-            </strong>
-            <small>
-              {[person.jobTitle, person.department].filter(Boolean).join(" · ")}
-            </small>
-          </span>
-        </Link>
-      ))}
-    </div>
-  );
+/** Clickable e-mail, or null so the row shows a dash. */
+export function emailLink(email?: string | null) {
+  return email ? <a href={`mailto:${email}`}>{email}</a> : null;
+}
+
+/** tel: target: the number without an extension ("ext. 12", "доб. 3"). */
+export function telHref(phone: string) {
+  const number = phone.split(/\s*(?:ext|доб|x|#|,|;)/i)[0];
+  return `tel:${number.replace(/[^\d+]/g, "")}`;
+}
+
+/** Clickable phone number, or null so the row shows a dash. */
+export function phoneLink(phone?: string | null) {
+  return phone ? <a href={telHref(phone)}>{phone}</a> : null;
 }

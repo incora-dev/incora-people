@@ -63,7 +63,7 @@ test("profile cards share headings, Personal cards use one column, and Work keep
   assert.match(profile, /latestEmploymentStateChangeDate/);
   assert.match(profile, /Effective since/);
   assert.doesNotMatch(profile, /Employment dates|Experience and exit/);
-  assert.match(profile, /items={relationships\.teammates}/);
+  assert.doesNotMatch(profile, /relationships\.teammates/);
   assert.doesNotMatch(profile, /profile-team-name/);
   assert.match(records, /profile-record-grid-personal/);
   assert.match(heading, /aria-hidden="true"/);
@@ -71,10 +71,10 @@ test("profile cards share headings, Personal cards use one column, and Work keep
     css,
     /\.profile-record-grid-personal\s*\{[^}]*grid-template-columns:\s*minmax\(0,\s*1fr\)/s,
   );
-  assert.match(
-    css,
-    /\.profile-relationship-person\s*\{[\s\S]*?grid-template-columns:\s*42px minmax\(0, 1fr\)/,
-  );
+  // The Personal tab is built from the shared profile card and field rows.
+  assert.match(profile, /<Card icon=\{<House \/>\} title=\{t\("Main"\)\}>/);
+  assert.match(records, /<Card/);
+  assert.doesNotMatch(records, /emoji/);
 });
 
 test("position add goes through canonical employee update with effective date and reason", async () => {

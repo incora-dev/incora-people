@@ -255,7 +255,7 @@ test("web profile shows the Employee role only the colleague tabs", async () => 
   // Every other view shows the work phone too.
   assert.match(
     profile,
-    /label=\{t\("Work phone"\)\}\s*value=\{employee\.workPhone \?\? t\("Not provided"\)\}/,
+    /label=\{t\("Work phone"\)\}\s*value=\{phoneLink\(employee\.workPhone\)\}/,
   );
   assert.match(
     profile,

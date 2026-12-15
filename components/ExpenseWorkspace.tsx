@@ -371,7 +371,6 @@ export function ExpenseWorkspace({
             aria-labelledby="quarterly-reimbursement-title"
           >
             <DialogHeader
-              eyebrow={t("Reimbursements")}
               title={t("Quarterly reimbursement overview")}
               titleId="quarterly-reimbursement-title"
               onClose={() => setQuarterlyOpen(false)}
@@ -556,11 +555,7 @@ function ExpenseDialog({
   return (
     <DialogBackdrop onClose={onClose}>
       <div className="dialog small-dialog">
-        <DialogHeader
-          eyebrow={t("Reimbursement")}
-          title={t("New expense")}
-          onClose={onClose}
-        />
+        <DialogHeader title={t("New expense")} onClose={onClose} />
         <form className="dialog-form" onSubmit={submit}>
           <DialogBody className="form-grid">
             <Field label={t("Category")}>
@@ -648,7 +643,6 @@ function RejectReimbursementDialog({
         aria-labelledby="reject-reimbursement-title"
       >
         <DialogHeader
-          eyebrow={t("Reimbursements")}
           title={t("Reject reimbursement")}
           titleId="reject-reimbursement-title"
           onClose={onClose}

@@ -371,7 +371,6 @@ export function EmployeeCompensation({
             aria-labelledby="compensation-dialog-title"
           >
             <DialogHeader
-              eyebrow={t("Compensation")}
               title={t(
                 editingItem
                   ? "Edit compensation"

@@ -82,11 +82,7 @@ export function ManualEntryDialog({
   return (
     <DialogBackdrop onClose={onClose}>
       <div className="dialog small-dialog" role="dialog" aria-modal="true">
-        <DialogHeader
-          eyebrow={t("Timesheet")}
-          title={t("Add time manually")}
-          onClose={onClose}
-        />
+        <DialogHeader title={t("Add time manually")} onClose={onClose} />
         <form className="dialog-form" onSubmit={submit}>
           <DialogBody className="form-grid">
             <Field label={t("Work mode")} className="span-two">
@@ -274,7 +270,6 @@ export function DayEntriesDialog({
         aria-modal="true"
       >
         <DialogHeader
-          eyebrow={t("Work sessions")}
           title={
             <>
               {new Intl.DateTimeFormat(locale === "uk" ? "uk-UA" : "en-GB", {
@@ -563,11 +558,7 @@ export function CorrectionDialog({
   return (
     <DialogBackdrop onClose={onClose}>
       <div className="dialog small-dialog" role="dialog" aria-modal="true">
-        <DialogHeader
-          eyebrow={t("Timesheet")}
-          title={t("Request a correction")}
-          onClose={onClose}
-        />
+        <DialogHeader title={t("Request a correction")} onClose={onClose} />
         <form className="dialog-form" onSubmit={submit}>
           <DialogBody className="form-grid">
             <Field label={t("Clock in")}>

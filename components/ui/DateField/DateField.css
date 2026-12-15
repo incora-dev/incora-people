@@ -13,11 +13,13 @@
 
 .date-field-picker {
   position: absolute;
-  top: 3px;
+  top: 0;
   right: 3px;
+  bottom: 0;
   display: grid;
-  width: 38px;
-  height: 38px;
+  width: 32px;
+  height: 32px;
+  margin: auto 0;
   place-items: center;
   padding: 0;
   border: 0;
@@ -27,7 +29,6 @@
   cursor: pointer;
 }
 
-.date-field-picker:hover,
 .date-field-picker:focus-visible {
   background: var(--neutral-bg);
   color: var(--black);

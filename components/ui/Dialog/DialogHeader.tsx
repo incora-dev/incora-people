@@ -9,8 +9,6 @@ export type DialogHeaderProps = {
   title: ReactNode;
   /** Id of the title, for `aria-labelledby` on the dialog. */
   titleId?: string;
-  /** Small label above the title. */
-  eyebrow?: ReactNode;
   /** Shown before the title, for example a `.dialog-icon` badge. */
   icon?: ReactNode;
   /** Close button handler; without it the header has no close button. */
@@ -24,11 +22,10 @@ function hasContent(node: ReactNode) {
   return node != null && node !== false && node !== "";
 }
 
-/** Dialog title row with an optional eyebrow and the close button. */
+/** Dialog title row with the close button. */
 export function DialogHeader({
   title,
   titleId,
-  eyebrow,
   icon,
   onClose,
   description,
@@ -38,8 +35,9 @@ export function DialogHeader({
     <div className="dialog-header">
       <div>
         {icon}
-        {hasContent(eyebrow) && <p className="eyebrow">{eyebrow}</p>}
-        <h2 id={titleId}>{title}</h2>
+        <h2 id={titleId} className="eyebrow">
+          {title}
+        </h2>
         {hasContent(description) && (
           <p className="dialog-header-description">{description}</p>
         )}

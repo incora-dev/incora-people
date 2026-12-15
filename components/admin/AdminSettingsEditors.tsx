@@ -63,7 +63,6 @@ export function LeavePolicyDialog({
     <DialogBackdrop onClose={onClose}>
       <div className="dialog small-dialog">
         <DialogHeader
-          eyebrow={t("Leave policy")}
           title={
             <>
               {t("Edit")} {policy.name}
@@ -150,7 +149,6 @@ export function BalanceDialog({
     <DialogBackdrop onClose={onClose}>
       <div className="dialog small-dialog">
         <DialogHeader
-          eyebrow={t("Individual balance")}
           title={
             <>
               {balance.firstName} {balance.lastName} · {balance.typeName}
@@ -414,11 +412,7 @@ function AddUnitDialog({
   return (
     <DialogBackdrop onClose={onClose}>
       <div className="dialog small-dialog">
-        <DialogHeader
-          eyebrow={t("Organization")}
-          title={t("Add organization unit")}
-          onClose={onClose}
-        />
+        <DialogHeader title={t("Add organization unit")} onClose={onClose} />
         <form className="dialog-form" onSubmit={submit}>
           <DialogBody className="form-grid">
             <Field label={t("Type")}>

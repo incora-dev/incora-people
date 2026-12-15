@@ -75,7 +75,6 @@ export function ScheduleCard({
         <DialogBackdrop onClose={() => setEditing(false)}>
           <div className="dialog small-dialog" role="dialog" aria-modal="true">
             <DialogHeader
-              eyebrow={t("Time")}
               title={t("Work schedule")}
               onClose={() => setEditing(false)}
             />

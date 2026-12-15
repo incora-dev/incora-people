@@ -1,17 +1,8 @@
 "use client";
 
-import { FormEvent, useEffect, useState } from "react";
+import { FormEvent, MouseEvent, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import {
-  CalendarRange,
-  Link2,
-  ImagePlus,
-  Megaphone,
-  Pencil,
-  Plus,
-  Trash2,
-  RotateCcw,
-} from "lucide-react";
+import { Pencil, Trash2, RotateCcw } from "lucide-react";
 import { useI18n } from "@/components/LocaleProvider";
 import { RichTextEditor } from "@/components/admin/RichTextEditor";
 import { PollBuilder } from "@/components/admin/PollBuilder";
@@ -21,12 +12,17 @@ import type {
   CompanyLinkDto,
 } from "@/modules/admin/types";
 import type { PollQuestion } from "@/modules/announcements/polls";
-import { Button, buttonClassName } from "@/components/ui/Button";
-import { DialogActions } from "@/components/ui/Dialog";
+import { Button } from "@/components/ui/Button";
+import {
+  DialogActions,
+  DialogBackdrop,
+  DialogBody,
+  DialogHeader,
+} from "@/components/ui/Dialog";
 import { Checkbox } from "@/components/ui/Checkbox";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import { Field } from "@/components/ui/Field";
-import { PanelHeading } from "@/components/ui/PanelHeading";
+import { FileField } from "@/components/ui/FileField";
 import { announcementImageStyle } from "@/components/home/announcement-image";
 
 export function HomeContentSettings({
@@ -66,14 +62,14 @@ export function HomeContentSettings({
     useState<AnnouncementDto | null>(
       () => initialAnnouncements.find((item) => item.id === editId) ?? null,
     );
-  const [announcementScheduleMode, setAnnouncementScheduleMode] = useState<
-    "now" | "scheduled"
-  >(() =>
-    editingAnnouncement &&
-    new Date(editingAnnouncement.publishedAt).getTime() > Date.now()
-      ? "scheduled"
-      : "now",
+  // Only a scheduled announcement can still be published now.
+  const [editingScheduled, setEditingScheduled] = useState(() =>
+    isFuture(editingAnnouncement?.publishedAt),
   );
+  // A poll with questions makes the announcement text optional, as on the server.
+  const [pollQuestionCount, setPollQuestionCount] = useState(0);
+  // Set by the footer button that submits an announcement form.
+  const publishModeRef = useRef<PublishMode>("now");
   const [editingEvent, setEditingEvent] = useState<CompanyEventDto | null>(
     null,
   );
@@ -171,9 +167,9 @@ export function HomeContentSettings({
         ? {
             ...values,
             publishedAt:
-              announcementScheduleMode === "now"
-                ? new Date().toISOString()
-                : values.publishedAt,
+              publishModeRef.current === "date"
+                ? values.publishedAt
+                : new Date().toISOString(),
             pinned: values.pinned === "on",
           }
         : values;
@@ -238,7 +234,6 @@ export function HomeContentSettings({
       if (result.event) setEvents((items) => [...items, result.event!]);
       if (announcement) setAnnouncements((items) => [announcement!, ...items]);
       if (announcement) setAnnouncementDraftKey((value) => value + 1);
-      if (announcement) setAnnouncementScheduleMode("now");
       if (result.link) setLinks((items) => [...items, result.link!]);
       form.reset();
       onMessage(imageError ?? t("Home content added."));
@@ -287,12 +282,14 @@ export function HomeContentSettings({
         headers: { "content-type": "application/json" },
         body: JSON.stringify({
           ...values,
+          // Save keeps the stored date as is: a changed date sends the
+          // announcement again.
           publishedAt:
-            announcementScheduleMode === "now"
-              ? new Date(editingAnnouncement.publishedAt).getTime() > Date.now()
-                ? new Date().toISOString()
-                : editingAnnouncement.publishedAt
-              : values.publishedAt,
+            publishModeRef.current === "now"
+              ? new Date().toISOString()
+              : publishModeRef.current === "date"
+                ? values.publishedAt
+                : editingAnnouncement.publishedAt,
           pinned: values.pinned === "on",
         }),
       },
@@ -413,58 +410,71 @@ export function HomeContentSettings({
   }
 
   return (
-    // Quick poll has its own dialog, outside the 3-column home-admin grid.
-    <div className={withPoll ? "contents" : "home-admin-grid single-section"}>
+    // display: contents keeps the dialog's flex column down to the form.
+    <div className={withPoll ? "contents" : "contents home-admin-panel"}>
       {section === "events" && (
-        <ContentPanel
-          icon={<CalendarRange size={18} />}
-          title={t("Planned events")}
-          subtitle={t("Events visible to everyone on the home page.")}
-        >
+        <>
           {(initialView === "create" || editingEvent) && (
             <form
+              className="dialog-form"
               onSubmit={(event) =>
                 editingEvent
                   ? updateItem(event, "events", editingEvent.id)
                   : create(event, "events")
               }
             >
-              <input
-                name="title"
-                defaultValue={editingEvent?.title ?? ""}
-                placeholder={t("Event title")}
-                required
-              />
-              <input
-                name="startsAt"
-                type="datetime-local"
-                defaultValue={inputDateTime(editingEvent?.startsAt ?? null)}
-                required
-              />
-              <input
-                name="endsAt"
-                type="datetime-local"
-                defaultValue={inputDateTime(editingEvent?.endsAt ?? null)}
-              />
-              <input
-                name="location"
-                defaultValue={editingEvent?.location ?? ""}
-                placeholder={t("Location")}
-              />
-              <input
-                name="url"
-                defaultValue={editingEvent?.url ?? ""}
-                placeholder="https://"
-                type="url"
-              />
-              <textarea
-                name="description"
-                defaultValue={editingEvent?.description ?? ""}
-                placeholder={t("Description")}
-              />
-              <AddButton
+              <DialogBody className="grid auto-rows-max gap-4">
+                <Field label={t("Event title")}>
+                  <input
+                    name="title"
+                    defaultValue={editingEvent?.title ?? ""}
+                    required
+                  />
+                </Field>
+                <Field label={t("Start time")}>
+                  <input
+                    name="startsAt"
+                    type="datetime-local"
+                    onClick={openPicker}
+                    defaultValue={inputDateTime(editingEvent?.startsAt ?? null)}
+                    required
+                  />
+                </Field>
+                <Field label={t("End time")}>
+                  <input
+                    name="endsAt"
+                    type="datetime-local"
+                    onClick={openPicker}
+                    defaultValue={inputDateTime(editingEvent?.endsAt ?? null)}
+                  />
+                </Field>
+                <Field label={t("Location")}>
+                  <input
+                    name="location"
+                    defaultValue={editingEvent?.location ?? ""}
+                  />
+                </Field>
+                <Field label={t("Link")}>
+                  <input
+                    name="url"
+                    defaultValue={editingEvent?.url ?? ""}
+                    placeholder="https://"
+                    type="url"
+                  />
+                </Field>
+                <Field label={t("Description")}>
+                  <textarea
+                    name="description"
+                    defaultValue={editingEvent?.description ?? ""}
+                  />
+                </Field>
+              </DialogBody>
+              <FormActions
                 busy={busy}
                 label={editingEvent ? t("Save changes") : t("Add event")}
+                onCancel={() =>
+                  editingEvent ? setEditingEvent(null) : onCancel?.()
+                }
               />
             </form>
           )}
@@ -481,160 +491,113 @@ export function HomeContentSettings({
               onRemove={(id) => remove("events", id)}
             />
           )}
-        </ContentPanel>
+        </>
       )}
 
       {section === "announcements" && (
-        <ContentPanel
-          icon={<Megaphone size={18} />}
-          title={withPoll ? "" : t("Announcements")}
-          subtitle={t("Short company updates for the home page.")}
-        >
+        <>
           {editingAnnouncement ? (
-            <form onSubmit={updateAnnouncement}>
-              <input
-                name="title"
-                defaultValue={editingAnnouncement.title}
-                placeholder={t("Announcement title")}
-                required
-              />
-              <RichTextEditor
-                name="body"
-                initialValue={editingAnnouncement.body}
-              />
-              <AnnouncementImageField
-                imageFileId={editingAnnouncement.imageFileId}
-                imageAspect={editingAnnouncement.imageAspect}
-                imageHeight={editingAnnouncement.imageHeight}
-                t={t}
-              />
-              <div className="field">
-                <span className="field-label">{t("Publication")}</span>
-                <PublicationMode
-                  mode={announcementScheduleMode}
-                  onChange={setAnnouncementScheduleMode}
-                  t={t}
-                />
-              </div>
-              {announcementScheduleMode === "scheduled" && (
-                <Field label={t("Publication date and time")}>
+            <form className="dialog-form" onSubmit={updateAnnouncement}>
+              <DialogBody className="grid auto-rows-max gap-4">
+                <Field label={t("Announcement title")}>
                   <input
-                    name="publishedAt"
-                    type="datetime-local"
-                    defaultValue={inputDateTime(
-                      editingAnnouncement.publishedAt,
-                    )}
+                    name="title"
+                    defaultValue={editingAnnouncement.title}
                     required
                   />
                 </Field>
-              )}
-              <Field label={t("Expire at")}>
-                <input
-                  name="expiresAt"
-                  type="datetime-local"
-                  defaultValue={inputDateTime(editingAnnouncement.expiresAt)}
+                <RichTextEditor
+                  required={pollQuestionCount === 0}
+                  label={t("Announcement text")}
+                  placeholder=""
+                  name="body"
+                  initialValue={editingAnnouncement.body}
                 />
-              </Field>
-              <Checkbox
-                defaultChecked={editingAnnouncement.pinned}
-                name="pinned"
-              >
-                {t("Pin announcement")}
-              </Checkbox>
-              <PollBuilder
-                initialQuestions={editingAnnouncement.poll?.questions ?? []}
-              />
-              <div className="inline-form-actions">
-                <AddButton busy={busy} label={t("Save announcement")} />
-                <Button
-                  variant="ghost"
-                  type="button"
-                  onClick={() =>
-                    editId && onCancel
-                      ? onCancel()
-                      : setEditingAnnouncement(null)
-                  }
+                <AnnouncementImageField
+                  imageFileId={editingAnnouncement.imageFileId}
+                  imageAspect={editingAnnouncement.imageAspect}
+                  imageHeight={editingAnnouncement.imageHeight}
+                  t={t}
+                />
+                <Field className="md:w-1/4" label={t("Expire at")}>
+                  <input
+                    name="expiresAt"
+                    type="datetime-local"
+                    onClick={openPicker}
+                    defaultValue={inputDateTime(editingAnnouncement.expiresAt)}
+                  />
+                </Field>
+                <Checkbox
+                  defaultChecked={editingAnnouncement.pinned}
+                  name="pinned"
                 >
-                  {t("Cancel")}
-                </Button>
-              </div>
+                  {t("Pin announcement")}
+                </Checkbox>
+                <PollBuilder
+                  initialQuestions={editingAnnouncement.poll?.questions ?? []}
+                  onQuestionCountChange={setPollQuestionCount}
+                />
+              </DialogBody>
+              <PublicationActions
+                busy={busy}
+                main="keep"
+                mainLabel={t("Save announcement")}
+                // Only a scheduled announcement can still be published now.
+                publishNow={editingScheduled}
+                scheduledAt={
+                  editingScheduled
+                    ? inputDateTime(editingAnnouncement.publishedAt)
+                    : ""
+                }
+                onMode={(mode) => (publishModeRef.current = mode)}
+                onCancel={() =>
+                  editId && onCancel ? onCancel() : setEditingAnnouncement(null)
+                }
+              />
             </form>
           ) : initialView === "create" ? (
             <form
               key={announcementDraftKey}
-              className={withPoll ? "dialog-form" : undefined}
+              className="dialog-form"
               onSubmit={(event) => create(event, "announcements")}
             >
-              {/* Quick poll: only the fields scroll, header and buttons stay. */}
-              <div className={withPoll ? "dialog-body grid gap-4" : "contents"}>
+              {/* Only the fields scroll; header and buttons stay. */}
+              <DialogBody className="grid auto-rows-max gap-4">
                 {withPoll ? (
                   <PollBuilder startWithQuestion />
                 ) : (
                   <>
-                    <input
-                      name="title"
-                      placeholder={t("Announcement title")}
-                      required
+                    <Field label={t("Announcement title")}>
+                      <input name="title" required />
+                    </Field>
+                    <RichTextEditor
+                      name="body"
+                      label={t("Announcement text")}
+                      placeholder=""
+                      required={pollQuestionCount === 0}
                     />
-                    <RichTextEditor name="body" />
                     <AnnouncementImageField t={t} />
                   </>
                 )}
-                {/* Quick poll: publication fields share one row. */}
-                <div
-                  className={
-                    withPoll
-                      ? "grid grid-cols-[repeat(auto-fit,minmax(220px,1fr))] items-end gap-3"
-                      : "contents"
-                  }
-                >
-                  <div className="field">
-                    <span className="field-label">{t("Publication")}</span>
-                    <PublicationMode
-                      mode={announcementScheduleMode}
-                      onChange={setAnnouncementScheduleMode}
-                      t={t}
-                    />
-                  </div>
-                  {announcementScheduleMode === "scheduled" && (
-                    <Field label={t("Publication date and time")}>
-                      <input
-                        name="publishedAt"
-                        type="datetime-local"
-                        defaultValue={localDateTime()}
-                        min={localDateTime()}
-                        required
-                      />
-                    </Field>
-                  )}
-                  <Field label={t("Expire at")}>
-                    <input name="expiresAt" type="datetime-local" />
-                  </Field>
-                </div>
+                <Field className="md:w-1/4" label={t("Expire at")}>
+                  <input
+                    name="expiresAt"
+                    type="datetime-local"
+                    onClick={openPicker}
+                  />
+                </Field>
                 <Checkbox name="pinned"> {t("Pin announcement")}</Checkbox>
-                {!withPoll && <PollBuilder />}
-              </div>
-              {withPoll ? (
-                <DialogActions>
-                  <Button type="button" variant="ghost" onClick={onCancel}>
-                    {t("Cancel")}
-                  </Button>
-                  <Button variant="primary" disabled={busy} type="submit">
-                    {announcementScheduleMode === "now"
-                      ? t("Publish now")
-                      : t("Schedule publication")}
-                  </Button>
-                </DialogActions>
-              ) : (
-                <AddButton
-                  busy={busy}
-                  label={
-                    announcementScheduleMode === "now"
-                      ? t("Publish now")
-                      : t("Schedule publication")
-                  }
-                />
-              )}
+                {!withPoll && (
+                  <PollBuilder onQuestionCountChange={setPollQuestionCount} />
+                )}
+              </DialogBody>
+              <PublicationActions
+                busy={busy}
+                main="now"
+                mainLabel={t("Publish now")}
+                onMode={(mode) => (publishModeRef.current = mode)}
+                onCancel={() => onCancel?.()}
+              />
             </form>
           ) : null}
           {initialView === "edit" && !editingAnnouncement && (
@@ -657,61 +620,65 @@ export function HomeContentSettings({
                     (announcement) => announcement.id === id,
                   ) ?? null;
                 setEditingAnnouncement(item);
-                setAnnouncementScheduleMode(
-                  item && new Date(item.publishedAt).getTime() > Date.now()
-                    ? "scheduled"
-                    : "now",
-                );
+                setEditingScheduled(isFuture(item?.publishedAt));
               }}
               onRetry={retryAnnouncementDelivery}
               retryLabel={t("Retry delivery")}
               onRemove={(id) => remove("announcements", id)}
             />
           )}
-        </ContentPanel>
+        </>
       )}
 
       {section === "links" && (
-        <ContentPanel
-          icon={<Link2 size={18} />}
-          title={t("Company links")}
-          subtitle={t("Useful resources available to every employee.")}
-        >
+        <>
           {(initialView === "create" || editingLink) && (
             <form
+              className="dialog-form"
               onSubmit={(event) =>
                 editingLink
                   ? updateItem(event, "links", editingLink.id)
                   : create(event, "links")
               }
             >
-              <input
-                name="label"
-                defaultValue={editingLink?.label ?? ""}
-                placeholder={t("Link label")}
-                required
-              />
-              <input
-                name="url"
-                defaultValue={editingLink?.url ?? ""}
-                placeholder="https://"
-                type="url"
-                required
-              />
-              <input
-                name="description"
-                defaultValue={editingLink?.description ?? ""}
-                placeholder={t("Short description")}
-              />
-              <input
-                name="sortOrder"
-                type="number"
-                min="0"
-                defaultValue={editingLink?.sortOrder ?? 0}
-              />
-              <AddButton
+              <DialogBody className="grid auto-rows-max gap-4">
+                <Field label={t("Link label")}>
+                  <input
+                    name="label"
+                    defaultValue={editingLink?.label ?? ""}
+                    required
+                  />
+                </Field>
+                <Field label={t("Link URL")}>
+                  <input
+                    name="url"
+                    defaultValue={editingLink?.url ?? ""}
+                    placeholder="https://"
+                    type="url"
+                    required
+                  />
+                </Field>
+                <Field label={t("Short description")}>
+                  <input
+                    name="description"
+                    defaultValue={editingLink?.description ?? ""}
+                  />
+                </Field>
+                <Field label={t("Order")}>
+                  <input
+                    name="sortOrder"
+                    type="number"
+                    min="0"
+                    defaultValue={editingLink?.sortOrder ?? 0}
+                  />
+                </Field>
+              </DialogBody>
+              <FormActions
                 busy={busy}
                 label={editingLink ? t("Save changes") : t("Add link")}
+                onCancel={() =>
+                  editingLink ? setEditingLink(null) : onCancel?.()
+                }
               />
             </form>
           )}
@@ -728,7 +695,7 @@ export function HomeContentSettings({
               onRemove={(id) => remove("links", id)}
             />
           )}
-        </ContentPanel>
+        </>
       )}
     </div>
   );
@@ -771,70 +738,184 @@ function parsePollQuestionsValue(
   }
 }
 
-function ContentPanel({
-  icon,
-  title,
-  subtitle,
-  children,
+/** Dialog footer of a form: Cancel and the submit button. */
+function FormActions({
+  busy,
+  label,
+  onCancel,
 }: {
-  icon: React.ReactNode;
-  title: string;
-  subtitle: string;
-  children: React.ReactNode;
+  busy: boolean;
+  label: string;
+  onCancel: () => void;
 }) {
-  // No title: the form sits straight in its own dialog (quick poll).
-  if (!title) return <>{children}</>;
+  const { t } = useI18n();
   return (
-    <section className="panel data-panel home-admin-panel">
-      <PanelHeading
-        title={
-          <>
-            {icon} {title}
-          </>
-        }
-        description={subtitle}
-      />
-      {children}
-    </section>
+    <DialogActions>
+      <Button type="button" variant="ghost" onClick={onCancel}>
+        {t("Cancel")}
+      </Button>
+      <Button variant="primary" disabled={busy} type="submit">
+        {label}
+      </Button>
+    </DialogActions>
   );
 }
 
-function AddButton({ busy, label }: { busy: boolean; label: string }) {
+/** now: publish at once; date: at the date picked in ScheduleDialog; keep: leave the stored date. */
+type PublishMode = "now" | "date" | "keep";
+
+/**
+ * Footer of an announcement form. "Schedule publication" checks the form,
+ * then asks for the date in a small dialog. The main button is the only
+ * submit button, so Enter in a field always triggers it.
+ */
+function PublicationActions({
+  busy,
+  main,
+  mainLabel,
+  publishNow = false,
+  scheduledAt = "",
+  onMode,
+  onCancel,
+}: {
+  busy: boolean;
+  main: "now" | "keep";
+  mainLabel: string;
+  /** Adds a "Publish now" button next to the main one. */
+  publishNow?: boolean;
+  /** Date the schedule dialog starts with; the current time without it. */
+  scheduledAt?: string;
+  onMode: (mode: PublishMode) => void;
+  onCancel: () => void;
+}) {
+  const { t } = useI18n();
+  const dateRef = useRef<HTMLInputElement>(null);
+  // Start value of the open schedule dialog; null while it is closed.
+  const [scheduling, setScheduling] = useState<string | null>(null);
+
   return (
-    <Button variant="primary" disabled={busy} type="submit">
-      <Plus size={15} /> {label}
-    </Button>
+    <DialogActions>
+      {/* The dialog is portaled out of the form, so its date lands here. */}
+      <input ref={dateRef} type="hidden" name="publishedAt" />
+      <Button type="button" variant="ghost" onClick={onCancel}>
+        {t("Cancel")}
+      </Button>
+      <Button
+        type="button"
+        variant="secondary"
+        disabled={busy}
+        onClick={(event) => {
+          if (event.currentTarget.form?.reportValidity())
+            setScheduling(scheduledAt || localDateTime());
+        }}
+      >
+        {t("Schedule publication")}
+      </Button>
+      {publishNow && (
+        <Button
+          type="button"
+          variant="secondary"
+          disabled={busy}
+          onClick={(event) => {
+            onMode("now");
+            event.currentTarget.form?.requestSubmit();
+          }}
+        >
+          {t("Publish now")}
+        </Button>
+      )}
+      <Button
+        variant="primary"
+        type="submit"
+        disabled={busy}
+        onClick={() => onMode(main)}
+      >
+        {mainLabel}
+      </Button>
+      {scheduling !== null && (
+        <ScheduleDialog
+          initialValue={scheduling}
+          onClose={() => setScheduling(null)}
+          onSchedule={(value) => {
+            const input = dateRef.current;
+            if (!input) return;
+            input.value = value;
+            onMode("date");
+            setScheduling(null);
+            input.form?.requestSubmit();
+          }}
+        />
+      )}
+    </DialogActions>
   );
 }
 
-function PublicationMode({
-  mode,
-  onChange,
-  t,
+/** Small dialog over the form: the date and time to publish at. */
+function ScheduleDialog({
+  initialValue,
+  onSchedule,
+  onClose,
 }: {
-  mode: "now" | "scheduled";
-  onChange: (mode: "now" | "scheduled") => void;
-  t: (value: string) => string;
+  initialValue: string;
+  onSchedule: (value: string) => void;
+  onClose: () => void;
 }) {
+  const { t } = useI18n();
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  function confirm() {
+    const input = inputRef.current;
+    if (input?.reportValidity()) onSchedule(input.value);
+  }
+
   return (
-    <SegmentedControl
-      block
-      className="publication-mode-switch"
-      ariaLabel={t("Publication")}
-      value={mode}
-      onChange={onChange}
-      options={[
-        { value: "now", label: t("Publish now") },
-        { value: "scheduled", label: t("Scheduled publication") },
-      ]}
-    />
+    <DialogBackdrop onClose={onClose} confirmWhenDirty={false}>
+      <div
+        className="dialog w-[min(420px,calc(100vw_-_32px))]!"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="schedule-publication-title"
+      >
+        <DialogHeader
+          title={t("Schedule publication")}
+          titleId="schedule-publication-title"
+          onClose={onClose}
+        />
+        <DialogBody>
+          <Field label={t("Publication date and time")}>
+            <input
+              ref={inputRef}
+              type="datetime-local"
+              onClick={openPicker}
+              defaultValue={initialValue}
+              min={localDateTime()}
+              required
+              data-dialog-initial-focus
+              onKeyDown={(event) => {
+                if (event.key !== "Enter") return;
+                event.preventDefault();
+                confirm();
+              }}
+            />
+          </Field>
+        </DialogBody>
+        <DialogActions>
+          <Button type="button" variant="ghost" onClick={onClose}>
+            {t("Cancel")}
+          </Button>
+          <Button type="button" variant="primary" onClick={confirm}>
+            {t("Schedule publication")}
+          </Button>
+        </DialogActions>
+      </div>
+    </DialogBackdrop>
   );
 }
 
 function AnnouncementImageField({
   imageFileId,
   imageAspect: initialAspect = "original",
-  imageHeight: initialHeight = 280,
+  imageHeight = 280,
   t,
 }: {
   imageFileId?: string | null;
@@ -843,9 +924,7 @@ function AnnouncementImageField({
   t: (value: string) => string;
 }) {
   const [imageAspect, setImageAspect] = useState(initialAspect);
-  const [imageHeight, setImageHeight] = useState(initialHeight);
   const imageStyle = announcementImageStyle({ imageAspect, imageHeight });
-  const [selectedFileName, setSelectedFileName] = useState("");
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
 
   useEffect(() => {
@@ -856,9 +935,6 @@ function AnnouncementImageField({
 
   return (
     <div className="announcement-image-field">
-      <span>
-        <ImagePlus size={17} /> {t("Announcement image")}
-      </span>
       {imageFileId && (
         <div className="announcement-image-current">
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -878,58 +954,41 @@ function AnnouncementImageField({
             alt={t("Selected announcement image")}
             style={imageStyle}
           />
-          <small>{selectedFileName}</small>
         </div>
       )}
-      <label className="announcement-image-picker">
-        <input
-          name="image"
-          type="file"
-          accept=".jpg,.jpeg,.png,.webp"
-          aria-label={t("Choose announcement image")}
-          onChange={(event) => {
-            const file = event.target.files?.[0];
-            setSelectedFileName(file?.name ?? "");
-            setPreviewUrl((current) => {
-              if (current) URL.revokeObjectURL(current);
-              return file ? URL.createObjectURL(file) : null;
-            });
-          }}
-        />
-        <span
-          className={buttonClassName({
-            className: "announcement-image-choose",
-          })}
-        >
-          <ImagePlus size={15} /> {t("Choose announcement image")}
-        </span>
-        <small>{t("JPEG, PNG or WebP · maximum 10 MB.")}</small>
-      </label>
+      {/* File and proportions share one row; it wraps on narrow screens. */}
+      <div className="flex flex-wrap items-start gap-3">
+        <div className="min-w-60 flex-1">
+          <FileField
+            name="image"
+            label={t("Announcement image")}
+            accept=".jpg,.jpeg,.png,.webp"
+            hint={t("JPEG, PNG or WebP · maximum 10 MB.")}
+            onFilesChange={([file]) =>
+              setPreviewUrl((current) => {
+                if (current) URL.revokeObjectURL(current);
+                return file ? URL.createObjectURL(file) : null;
+              })
+            }
+          />
+        </div>
+        <div className="field">
+          <span className="field-label">{t("Image proportions")}</span>
+          <SegmentedControl
+            ariaLabel={t("Image proportions")}
+            value={imageAspect}
+            onChange={setImageAspect}
+            options={[
+              { value: "original", label: t("Original") },
+              { value: "16:9", label: "16:9" },
+              { value: "4:3", label: "4:3" },
+            ]}
+          />
+        </div>
+      </div>
       <input type="hidden" name="imageAspect" value={imageAspect} />
-      <SegmentedControl
-        ariaLabel={t("Image proportions")}
-        value={imageAspect}
-        onChange={setImageAspect}
-        options={[
-          { value: "original", label: t("Original") },
-          { value: "16:9", label: "16:9" },
-          { value: "4:3", label: "4:3" },
-        ]}
-      />
-      <label className="flex items-center gap-3">
-        <span>{t("Image height")}</span>
-        <input
-          className="flex-1"
-          name="imageHeight"
-          type="range"
-          min="160"
-          max="560"
-          step="20"
-          value={imageHeight}
-          onChange={(event) => setImageHeight(Number(event.target.value))}
-        />
-        <output>{imageHeight} px</output>
-      </label>
+      {/* Not editable; sent back so an edit keeps the stored height. */}
+      <input type="hidden" name="imageHeight" value={imageHeight} />
     </div>
   );
 }
@@ -954,7 +1013,7 @@ function ContentList({
   onRemove: (id: number) => void;
 }) {
   return (
-    <div className="home-admin-list">
+    <DialogBody className="home-admin-list">
       {items.map((item) => (
         <div key={item.id}>
           <span>
@@ -997,13 +1056,26 @@ function ContentList({
           </span>
         </div>
       ))}
-    </div>
+    </DialogBody>
   );
 }
 
 function localDateTime() {
   const date = new Date(Date.now() - new Date().getTimezoneOffset() * 60_000);
   return date.toISOString().slice(0, 16);
+}
+
+/** Opens the date picker on a click anywhere in the field, not only on its icon. */
+function openPicker(event: MouseEvent<HTMLInputElement>) {
+  try {
+    event.currentTarget.showPicker();
+  } catch {
+    // Not allowed here (e.g. a cross-origin frame): the icon still opens it.
+  }
+}
+
+function isFuture(value: string | undefined) {
+  return Boolean(value) && new Date(value!).getTime() > Date.now();
 }
 
 function inputDateTime(value: string | null) {

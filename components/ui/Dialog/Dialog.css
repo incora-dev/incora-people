@@ -131,3 +131,9 @@
     justify-content: center;
   }
 }
+
+/* Dialog focuses its title on open (tabindex -1) so screen readers announce
+   it; that element is not a control, so it shows no focus ring. */
+[role="presentation"] [tabindex="-1"]:focus {
+  outline: none;
+}

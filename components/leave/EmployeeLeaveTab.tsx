@@ -1,7 +1,13 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useMemo, useState, type ComponentType, type FormEvent } from "react";
+import {
+  useMemo,
+  useState,
+  type ComponentType,
+  type FormEvent,
+  type ReactNode,
+} from "react";
 import {
   BriefcaseMedical,
   CalendarClock,
@@ -45,6 +51,7 @@ import type {
   LeaveForecastRow,
 } from "@/modules/leave/forecast";
 import type { LeaveHistoryRow } from "@/modules/leave/history";
+import { leaveCards, type LeaveCard } from "@/modules/leave/cards";
 import type {
   EmployeeLeaveProfile,
   ProfileLeaveRequest,
@@ -53,7 +60,6 @@ import type {
 
 type IconType = ComponentType<{ size?: number }>;
 
-const CARD_TYPES = ["vacation", "sick", "unpaid"] as const;
 const REQUESTS_PAGE_SIZE = 5;
 const HISTORY_PAGE_SIZE = 10;
 
@@ -116,10 +122,7 @@ export function EmployeeLeaveTab({
   const forecastType = profile.types.find((type) => type.id === forecastTypeId);
   const forecast =
     forecastTypeId === null ? undefined : profile.forecasts[forecastTypeId];
-  const cardTypes = CARD_TYPES.flatMap((code) => {
-    const type = profile.types.find((item) => item.code === code);
-    return type ? [type] : [];
-  });
+  const cards = leaveCards(profile);
 
   return (
     <div className="employee-leave-tab">
@@ -127,19 +130,18 @@ export function EmployeeLeaveTab({
         className="employee-leave-cards"
         aria-label={t("Leave balances")}
       >
-        {cardTypes.map((type) => (
+        {cards.map((card) => (
           <LeaveBalanceCard
-            key={type.id}
-            type={type}
-            profile={profile}
+            key={card.type.id}
+            card={card}
             canRequest={canRequest}
-            onRequest={() => setDialogTypeId(type.id)}
+            onRequest={() => setDialogTypeId(card.type.id)}
             onForecast={
-              profile.forecasts[type.id]
-                ? () => setForecastTypeId(type.id)
-                : undefined
+              card.forecast ? () => setForecastTypeId(card.type.id) : undefined
             }
-            onAdjust={canAdjust ? () => setAdjustTypeId(type.id) : undefined}
+            onAdjust={
+              canAdjust ? () => setAdjustTypeId(card.type.id) : undefined
+            }
           />
         ))}
       </section>
@@ -155,7 +157,7 @@ export function EmployeeLeaveTab({
       <LeaveHistoryCard
         profile={profile}
         defaultTypeId={
-          cardTypes.find((type) => type.code === "vacation")?.id ??
+          cards.find((card) => card.type.code === "vacation")?.type.id ??
           profile.types[0]?.id ??
           0
         }
@@ -199,38 +201,32 @@ export function EmployeeLeaveTab({
   );
 }
 
-function LeaveBalanceCard({
-  type,
-  profile,
+export function LeaveBalanceCard({
+  card: { type, value },
   canRequest,
   onRequest,
   onForecast,
   onAdjust,
+  headerEnd,
 }: {
-  type: ProfileLeaveType;
-  profile: EmployeeLeaveProfile;
+  card: LeaveCard;
   canRequest: boolean;
   onRequest: () => void;
   /** Opens the projected balance; absent for types without a balance. */
   onForecast?: () => void;
   /** Opens the manual adjustment form; absent without the permission. */
   onAdjust?: () => void;
+  /** Extra controls at the end of the header, such as card switching. */
+  headerEnd?: ReactNode;
 }) {
   const { t } = useI18n();
   const isUnpaid = type.code === "unpaid";
-  const balance = profile.balances.find(
-    (item) => item.leaveTypeId === type.id && item.year === profile.currentYear,
-  );
-  const value = isUnpaid
-    ? (profile.history[`${profile.currentYear}:${type.id}`]?.totalUsed ?? 0)
-    : balance
-      ? balance.allowance + balance.adjustment - balance.used
-      : 0;
   return (
     <article className="panel employee-leave-card">
       <header>
         <LeaveTypeIcon code={type.code} color={type.color} />
         <h3>{t(type.name)}</h3>
+        {headerEnd}
       </header>
       <span className="employee-leave-card-label">
         {isUnpaid ? t("Used") : t("Available")}
@@ -965,7 +961,7 @@ const FORECAST_KIND_LABELS: Record<LeaveForecastRow["kind"], string> = {
   planned_usage: "Planned usage",
 };
 
-function LeaveForecastDrawer({
+export function LeaveForecastDrawer({
   typeName,
   current,
   next,

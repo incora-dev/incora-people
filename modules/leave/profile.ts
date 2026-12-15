@@ -20,10 +20,6 @@ import {
   type LeaveHistory,
 } from "@/modules/leave/history";
 
-/** Leave types shown as balance cards in the profile, in display order. */
-export const PROFILE_LEAVE_TYPE_CODES = ["vacation", "sick", "unpaid"] as const;
-export type ProfileLeaveTypeCode = (typeof PROFILE_LEAVE_TYPE_CODES)[number];
-
 export type ProfileLeaveType = {
   id: number;
   code: string;

@@ -1167,39 +1167,6 @@
   margin: 0;
 }
 
-.home-personal-card,
-.home-personal-card > div {
-  align-items: center;
-  display: flex;
-}
-
-.home-personal-card {
-  justify-content: space-between;
-}
-
-.home-personal-card > div {
-  gap: 12px;
-}
-
-.home-personal-card > div > span:last-child {
-  display: grid;
-  gap: 4px;
-}
-
-.home-personal-card small {
-  color: var(--muted);
-}
-
-.home-card-icon {
-  align-items: center;
-  background: var(--incora-yellow-light);
-  border-radius: var(--radius-md);
-  display: inline-flex;
-  height: var(--space-8);
-  justify-content: center;
-  width: var(--space-8);
-}
-
 .dark-card {
   background: var(--black);
   color: #fff;

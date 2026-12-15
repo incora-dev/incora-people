@@ -184,7 +184,6 @@ const uk = {
   Departments: "Департаменти",
   "Working remotely": "Працюють віддалено",
   "On leave today": "Сьогодні у відпустці",
-  "My leave": "Мої відпустки",
   "vacation days available": "днів відпустки",
   "Plan an absence or review your previous requests.":
     "Заплануйте відсутність або перегляньте попередні запити.",
@@ -2253,6 +2252,8 @@ const uk = {
   "Total used": "Всього використано",
   "Total adjustments": "Загалом коригувань",
   "Previous year": "Попередній рік",
+  "Previous leave type": "Попередній тип відсутності",
+  "Next leave type": "Наступний тип відсутності",
   "Next year": "Наступний рік",
   Accrued: "Нараховано",
   Balance: "Баланс",

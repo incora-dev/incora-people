@@ -1118,19 +1118,6 @@
   min-width: 0;
 }
 
-.home-side-card {
-  padding: 16px;
-}
-
-.home-side-card .panel-heading {
-  align-items: center;
-  margin-bottom: 12px;
-}
-
-.home-side-card .panel-heading .eyebrow {
-  margin: 0;
-}
-
 .dark-card {
   background: var(--black);
   color: #fff;
@@ -1142,30 +1129,6 @@
 
 .dark-card .text-link {
   color: var(--incora-yellow);
-}
-
-.compact-links {
-  grid-template-columns: 1fr;
-}
-
-.home-heading-actions {
-  align-items: center;
-  display: inline-flex;
-  gap: 8px;
-}
-
-.home-content-admin-card .panel-heading {
-  align-items: center;
-  display: grid;
-  gap: var(--space-3);
-  grid-template-columns: minmax(0, 1fr) auto;
-}
-
-.home-content-admin-card .home-heading-actions {
-  display: flex;
-  flex-wrap: wrap;
-  grid-column: 1 / -1;
-  width: 100%;
 }
 
 .reference-data-grid {
@@ -7812,8 +7775,7 @@ body {
 
 .home-content-list > a,
 .home-content-list > div,
-.home-admin-list > div,
-.company-link-grid > a {
+.home-admin-list > div {
   align-items: center;
   border-top: 1px solid var(--neutral-bg);
   color: inherit;
@@ -7829,24 +7791,26 @@ body {
   padding: var(--space-2) 0;
 }
 
+/* The Card header already draws the line above the first row. */
+.home-content-list > :first-child {
+  border-top: 0;
+}
+
 .home-content-list span,
-.home-admin-list span,
-.company-link-grid span {
+.home-admin-list span {
   display: grid;
   gap: 4px;
   min-width: 0;
 }
 
 .home-content-list small,
-.home-admin-list small,
-.company-link-grid small {
+.home-admin-list small {
   color: var(--muted);
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
-.announcement-grid,
-.company-link-grid {
+.announcement-grid {
   display: grid;
   gap: 12px;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -7870,12 +7834,6 @@ body {
 
 .announcement-grid p {
   margin: 0;
-}
-
-.company-link-grid > a {
-  border: 1px solid var(--neutral-bg);
-  border-radius: var(--radius-md);
-  padding: 12px;
 }
 
 .announcement-page-list {
@@ -10045,8 +10003,7 @@ button.setting-card-link {
     width: 100%;
   }
 
-  .announcement-grid,
-  .company-link-grid {
+  .announcement-grid {
     grid-template-columns: 1fr;
   }
 
@@ -10151,7 +10108,6 @@ button.setting-card-link {
   min-width: 0;
 }
 
-.home-side-card,
 .one-on-one-card,
 .profile-hero.panel,
 .compact-profile-grid > .panel {
@@ -10359,30 +10315,8 @@ button.setting-card-link {
 }
 
 @media (max-width: 760px) {
-  .home-heading-actions {
-    display: flex;
-    flex-wrap: wrap;
-    width: 100%;
-  }
-
-  .home-heading-actions .button {
-    flex: 1 1 112px;
-    justify-content: center;
-  }
-
-  .home-heading-actions > svg {
-    flex: 0 0 auto;
-    margin: auto 0 auto auto;
-  }
-
   .home-announcement-card {
     padding: 20px 16px;
-  }
-
-  .home-side-card,
-  .home-side-card .panel-heading {
-    width: 100%;
-    max-width: 100%;
   }
 
   .page-actions {
@@ -11403,11 +11337,6 @@ button.setting-card-link {
 }
 
 @media (max-width: 430px) {
-  .home-heading-actions > svg,
-  .home-content-admin-card .panel-heading > svg {
-    display: none;
-  }
-
   .profile-title {
     min-width: 0;
     width: calc(100% - 88px);

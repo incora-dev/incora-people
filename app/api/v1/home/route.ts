@@ -16,5 +16,10 @@ export async function GET(request: Request) {
     getDashboardData(clientUser.user),
     getClientHomeWork(clientUser.user),
   ]);
-  return Response.json({ ...home, ...work });
+  const { upcomingAnniversaries, ...dashboard } = home;
+  return Response.json({
+    ...dashboard,
+    anniversaries: upcomingAnniversaries,
+    ...work,
+  });
 }

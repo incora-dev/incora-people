@@ -10,10 +10,10 @@ import {
   Link2,
   ListTodo,
   Megaphone,
-  PartyPopper,
 } from "lucide-react";
 import {
   AbsenceWidget,
+  AnniversariesWidget,
   AnnouncementCardMenu,
   AnnouncementPopup,
   HomeBanner,
@@ -32,22 +32,20 @@ import { plainAnnouncementText } from "@/modules/announcements/content";
 import { getServerI18n } from "@/lib/i18n-server";
 import { getHomeContentAdminData } from "@/modules/admin/queries";
 import { getDashboardData } from "@/modules/dashboard/queries";
+import { nearestAnniversaries } from "@/modules/dashboard/anniversaries";
 import { leaveCards } from "@/modules/leave/cards";
 import { getEmployeeLeaveProfile } from "@/modules/leave/profile";
 import { getActionItems } from "@/modules/dashboard/actions";
-import {
-  ActionItemList,
-  formatShortDate,
-} from "@/components/home/ActionItemList";
+import { ActionItemList } from "@/components/home/ActionItemList";
 import {
   canManageHomeBanner,
   getHomeBannerFiles,
   shownHomeBanner,
 } from "@/modules/dashboard/banner";
 import { getDateContext } from "@/modules/shared/date";
-import { formatCount } from "@/lib/i18n";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Avatar } from "@/components/ui/Avatar";
+import { Card } from "@/components/ui/Card";
 
 export const metadata: Metadata = { title: "Dashboard" };
 export const dynamic = "force-dynamic";
@@ -184,13 +182,7 @@ export default async function Home() {
 
       <section className="home-layout-v2">
         <div className="grid gap-3">
-          <article className="panel home-side-card">
-            <div className="panel-heading">
-              <div>
-                <h2 className="eyebrow">{t("Needs your action")}</h2>
-              </div>
-              <ListTodo size={18} />
-            </div>
+          <Card title={t("Needs your action")} icon={<ListTodo />}>
             {actionItems.length > 0 ? (
               <ActionItemList
                 items={actionItems.slice(0, 3)}
@@ -206,7 +198,7 @@ export default async function Home() {
             >
               {t("View inbox")} <ChevronRight size={15} />
             </Link>
-          </article>
+          </Card>
           {announcementData && (
             <div className="flex justify-end">
               <HomeContentManager
@@ -305,128 +297,104 @@ export default async function Home() {
           {myLeave && <HomeLeaveCard cards={myLeave} />}
           <AbsenceWidget people={stats.whoIsOut} />
 
-          <article className="panel home-side-card">
-            <div className="panel-heading">
-              <div>
-                <h2 className="eyebrow">{t("Work anniversaries")}</h2>
-              </div>
-              <PartyPopper size={18} />
-            </div>
-            <div className="people-stack compact-stack">
-              {stats.anniversaries.map((person) => (
-                <Link
-                  className="person-row"
-                  href={`/employees/${person.id}`}
-                  key={person.id}
-                >
-                  <Avatar
-                    size="sm"
-                    firstName={person.firstName}
-                    lastName={person.lastName}
-                  />
-                  <span className="person-copy">
-                    <strong>
-                      {person.firstName} {person.lastName}
-                    </strong>
-                    <small>
-                      {formatShortDate(person.nextDate, locale)} ·{" "}
-                      {formatCount(
-                        locale,
-                        person.years,
-                        {
-                          one: "рік в INCORA",
-                          few: "роки в INCORA",
-                          many: "років в INCORA",
-                        },
-                        { one: "year with INCORA", many: "years with INCORA" },
-                      )}
-                    </small>
-                  </span>
-                </Link>
-              ))}
-              {stats.anniversaries.length === 0 && (
-                <EmptyState>{t("No upcoming anniversaries.")}</EmptyState>
-              )}
-            </div>
-          </article>
-
-          <article className="panel home-side-card home-content-admin-card">
-            <div className="panel-heading">
-              <div>
-                <h2 className="eyebrow">{t("Planned events")}</h2>
-              </div>
-              <CalendarRange size={18} />
-              {adminData && (
-                <span className="home-heading-actions">
+          <Card
+            title={t("Planned events")}
+            icon={<CalendarRange />}
+            actions={
+              adminData && (
+                <>
                   <HomeContentManager
                     {...adminData}
                     section="events"
                     action="create"
+                    variant="icon"
+                    label={t("Add event")}
                   />
-                  <HomeContentManager
-                    {...adminData}
-                    section="events"
-                    action="edit"
-                  />
-                </span>
-              )}
-            </div>
-            <div className="home-content-list">
-              {stats.plannedEvents.map((event) => (
-                <div key={event.id}>
-                  <span>
-                    <strong>{event.title}</strong>
-                    <small>
-                      {formatEventDate(event.startsAt, locale)}
-                      {event.location ? ` · ${event.location}` : ""}
-                    </small>
-                  </span>
-                </div>
-              ))}
-              {stats.plannedEvents.length === 0 && (
-                <EmptyState>{t("No planned events.")}</EmptyState>
-              )}
-            </div>
-          </article>
+                  {adminData.events.length > 0 && (
+                    <HomeContentManager
+                      {...adminData}
+                      section="events"
+                      action="edit"
+                      variant="icon"
+                      label={t("Edit events")}
+                    />
+                  )}
+                </>
+              )
+            }
+          >
+            {stats.plannedEvents.length > 0 ? (
+              <div className="home-content-list">
+                {stats.plannedEvents.map((event) => (
+                  <div key={event.id}>
+                    <span>
+                      <strong>{event.title}</strong>
+                      <small>
+                        {formatEventDate(event.startsAt, locale)}
+                        {event.location ? ` · ${event.location}` : ""}
+                      </small>
+                    </span>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <EmptyState>{t("No planned events")}</EmptyState>
+            )}
+          </Card>
+
+          <AnniversariesWidget
+            people={stats.anniversaries}
+            visible={nearestAnniversaries(stats.anniversaries, date.today, 3)}
+          />
 
           {(stats.companyLinks.length > 0 || Boolean(adminData)) && (
-            <article className="panel home-side-card home-content-admin-card">
-              <div className="panel-heading">
-                <div>
-                  <h2 className="eyebrow">{t("Useful resources")}</h2>
-                </div>
-                <Link2 size={18} />
-                {adminData && (
-                  <span className="home-heading-actions">
+            <Card
+              title={t("Useful resources")}
+              icon={<Link2 />}
+              actions={
+                adminData && (
+                  <>
                     <HomeContentManager
                       {...adminData}
                       section="links"
                       action="create"
+                      variant="icon"
+                      label={t("Add link")}
                     />
-                    <HomeContentManager
-                      {...adminData}
-                      section="links"
-                      action="edit"
-                    />
-                  </span>
-                )}
-              </div>
-              <div className="company-link-grid compact-links">
-                {stats.companyLinks.map((link) => (
-                  <a
-                    href={link.url}
-                    key={link.id}
-                    rel="noreferrer"
-                    target="_blank"
-                  >
-                    <span>
-                      <strong>{link.label}</strong>
-                    </span>
-                    <ExternalLink size={15} />
-                  </a>
-                ))}
-              </div>
-            </article>
+                    {adminData.companyLinks.length > 0 && (
+                      <HomeContentManager
+                        {...adminData}
+                        section="links"
+                        action="edit"
+                        variant="icon"
+                        label={t("Edit links")}
+                      />
+                    )}
+                  </>
+                )
+              }
+            >
+              {stats.companyLinks.length > 0 ? (
+                <div className="grid">
+                  {stats.companyLinks.map((link) => (
+                    <a
+                      className="flex min-w-0 items-center justify-between gap-3 py-2 text-inherit no-underline"
+                      href={link.url}
+                      key={link.id}
+                      rel="noreferrer"
+                      target="_blank"
+                    >
+                      <strong className="min-w-0 wrap-anywhere">
+                        {link.label}
+                      </strong>
+                      <ExternalLink className="shrink-0" size={15} />
+                    </a>
+                  ))}
+                </div>
+              ) : (
+                <EmptyState>{t("No useful resources")}</EmptyState>
+              )}
+            </Card>
           )}
         </aside>
       </section>

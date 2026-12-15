@@ -11,16 +11,23 @@ export function canReadEmployeeSensitiveData(
 
 /**
  * Tax code, contract end, passport and legal entity: the employee themself or
- * the explicit grant. Not in "log in as": the administrator is not the owner.
+ * the explicit grant. In "log in as" the administrator is not the owner, so
+ * their own grant decides.
  */
 export function canReadEmployeePrivateDetails(
   employeeId: number,
-  viewer: { employeeId: number | null; isPreview?: boolean },
+  viewer: {
+    employeeId: number | null;
+    isPreview?: boolean;
+    previewActorViewSensitiveData?: boolean;
+  },
   viewSensitiveData: boolean,
 ) {
   return (
     viewSensitiveData ||
-    (viewer.isPreview !== true && viewer.employeeId === employeeId)
+    (viewer.employeeId === employeeId &&
+      (viewer.isPreview !== true ||
+        viewer.previewActorViewSensitiveData === true))
   );
 }
 

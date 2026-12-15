@@ -11,7 +11,6 @@ import {
   ListTodo,
   Megaphone,
   PartyPopper,
-  Umbrella,
 } from "lucide-react";
 import {
   AbsenceWidget,
@@ -21,6 +20,7 @@ import {
   HomeContentManager,
   LeaveRequestButton,
 } from "@/components/home/HomeDashboardClient";
+import { HomeLeaveCard } from "@/components/home/HomeLeaveCard";
 import { LinkButton } from "@/components/ui/LinkButton";
 import { announcementImageStyle } from "@/components/home/announcement-image";
 import { getCurrentUser, getAccessPolicy } from "@/lib/auth";
@@ -32,6 +32,8 @@ import { plainAnnouncementText } from "@/modules/announcements/content";
 import { getServerI18n } from "@/lib/i18n-server";
 import { getHomeContentAdminData } from "@/modules/admin/queries";
 import { getDashboardData } from "@/modules/dashboard/queries";
+import { leaveCards } from "@/modules/leave/cards";
+import { getEmployeeLeaveProfile } from "@/modules/leave/profile";
 import { getActionItems } from "@/modules/dashboard/actions";
 import {
   ActionItemList,
@@ -55,14 +57,33 @@ export default async function Home() {
   const user = await getCurrentUser();
   const access = await getAccessPolicy(user);
   const date = getDateContext();
-  const [stats, actionItems, homeContent, bannerFiles] = await Promise.all([
-    getDashboardData(user, date),
-    getActionItems(user, access),
-    canManageAnnouncements(user, access).then((allowed) =>
-      allowed ? getHomeContentAdminData(access.manageSettings) : null,
-    ),
-    getHomeBannerFiles(),
-  ]);
+  const [stats, actionItems, homeContent, bannerFiles, myLeave] =
+    await Promise.all([
+      getDashboardData(user, date),
+      getActionItems(user, access),
+      canManageAnnouncements(user, access).then((allowed) =>
+        allowed ? getHomeContentAdminData(access.manageSettings) : null,
+      ),
+      getHomeBannerFiles(),
+      // Only the viewer's own balances, so no extra scope check is needed.
+      user.employeeId
+        ? getEmployeeLeaveProfile(user.employeeId, date.today)
+            .then((profile) =>
+              // The request dialog offers only types with a balance this year.
+              leaveCards(profile).filter((card) =>
+                profile.balances.some(
+                  (balance) =>
+                    balance.leaveTypeId === card.type.id &&
+                    balance.year === profile.currentYear,
+                ),
+              ),
+            )
+            .catch((error) => {
+              console.error("Home leave card failed", error);
+              return null;
+            })
+        : null,
+    ]);
   // Events and links stay with admin settings; an announcement grant alone
   // receives neither, and only the announcements its holder created.
   const adminData = access.manageSettings ? homeContent : null;
@@ -281,6 +302,7 @@ export default async function Home() {
         </div>
 
         <aside className="home-sidebar-v2">
+          {myLeave && <HomeLeaveCard cards={myLeave} />}
           <AbsenceWidget people={stats.whoIsOut} />
 
           <article className="panel home-side-card">
@@ -326,23 +348,6 @@ export default async function Home() {
                 <EmptyState>{t("No upcoming anniversaries.")}</EmptyState>
               )}
             </div>
-          </article>
-
-          <article className="panel home-side-card home-personal-card">
-            <div>
-              <span className="home-card-icon">
-                <Umbrella size={18} />
-              </span>
-              <span>
-                <small>{t("My leave")}</small>
-                <strong>
-                  {stats.vacationAvailable} {t("days available")}
-                </strong>
-              </span>
-            </div>
-            <Link className="text-link" href="/leave">
-              {t("Open")}
-            </Link>
           </article>
 
           <article className="panel home-side-card home-content-admin-card">

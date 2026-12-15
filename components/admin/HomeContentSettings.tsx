@@ -371,7 +371,7 @@ export function HomeContentSettings({
         items.map((item) => (item.id === id ? result.event! : item)),
       );
       setEditingEvent(null);
-      onMessage(t("Event updated."));
+      onMessage(t("Event updated"));
       router.refresh();
       onSaved?.();
     } else if (response.ok && result.link) {
@@ -379,7 +379,7 @@ export function HomeContentSettings({
         items.map((item) => (item.id === id ? result.link! : item)),
       );
       setEditingLink(null);
-      onMessage(t("Company link updated."));
+      onMessage(t("Company link updated"));
       router.refresh();
       onSaved?.();
     } else onMessage(result.error ?? t("Could not save home content."));
@@ -423,8 +423,8 @@ export function HomeContentSettings({
                   : create(event, "events")
               }
             >
-              <DialogBody className="grid auto-rows-max gap-4">
-                <Field label={t("Event title")}>
+              <DialogBody className="form-grid auto-rows-max">
+                <Field className="span-two" label={t("Event title")}>
                   <input
                     name="title"
                     defaultValue={editingEvent?.title ?? ""}
@@ -462,7 +462,7 @@ export function HomeContentSettings({
                     type="url"
                   />
                 </Field>
-                <Field label={t("Description")}>
+                <Field className="span-two" label={t("Description")}>
                   <textarea
                     name="description"
                     defaultValue={editingEvent?.description ?? ""}
@@ -641,7 +641,7 @@ export function HomeContentSettings({
                   : create(event, "links")
               }
             >
-              <DialogBody className="grid auto-rows-max gap-4">
+              <DialogBody className="form-grid auto-rows-max">
                 <Field label={t("Link label")}>
                   <input
                     name="label"

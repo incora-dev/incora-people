@@ -40,6 +40,10 @@ import {
   sanitizeAnnouncementHtml,
 } from "@/modules/announcements/content";
 import { activeEmployeeCondition } from "@/modules/people/active";
+import {
+  monthAnniversaries,
+  upcomingAnniversaries,
+} from "@/modules/dashboard/anniversaries";
 
 export async function getDashboardData(
   user: CurrentUser,
@@ -88,6 +92,14 @@ export async function getDashboardData(
       firstName: employees.firstName,
       lastName: employees.lastName,
       startDate: employees.startDate,
+      photoFileId: sql<string | null>`(
+        SELECT ${storedFiles.id}
+        FROM ${storedFiles}
+        WHERE ${storedFiles.ownerEmployeeId} = ${employees.id}
+          AND ${storedFiles.kind} = 'profile_photo'
+        ORDER BY ${storedFiles.createdAt} DESC
+        LIMIT 1
+      )`.as("photo_file_id"),
     })
     .from(employees)
     .where(activeEmployeeCondition());
@@ -193,7 +205,8 @@ export async function getDashboardData(
       (vacationBalance?.allowance ?? 0) +
       (vacationBalance?.adjustment ?? 0) -
       (vacationBalance?.used ?? 0),
-    anniversaries: upcomingAnniversaries(anniversaryPeople, date.today),
+    anniversaries: monthAnniversaries(anniversaryPeople, date.today),
+    upcomingAnniversaries: upcomingAnniversaries(anniversaryPeople, date.today),
     whoIsOut,
     plannedEvents,
     announcements: safeAnnouncements,
@@ -267,48 +280,6 @@ export async function getClientHomeWork(user: CurrentUser) {
       Number(pendingExpenses[0]?.value ?? 0),
     personalTasks,
   };
-}
-
-function upcomingAnniversaries(
-  people: {
-    id: number;
-    firstName: string;
-    lastName: string;
-    startDate: string;
-  }[],
-  today: string,
-) {
-  const todayDate = new Date(`${today}T12:00:00Z`);
-  const year = todayDate.getUTCFullYear();
-  return people
-    .filter(
-      (person) =>
-        new Date(`${person.startDate}T12:00:00Z`).getTime() <=
-        todayDate.getTime(),
-    )
-    .map((person) => {
-      const started = new Date(`${person.startDate}T12:00:00Z`);
-      let next = new Date(
-        Date.UTC(year, started.getUTCMonth(), started.getUTCDate(), 12),
-      );
-      if (next < todayDate) {
-        next = new Date(
-          Date.UTC(year + 1, started.getUTCMonth(), started.getUTCDate(), 12),
-        );
-      }
-      const daysUntil = Math.round(
-        (next.getTime() - todayDate.getTime()) / 86_400_000,
-      );
-      return {
-        ...person,
-        years: next.getUTCFullYear() - started.getUTCFullYear(),
-        nextDate: next.toISOString().slice(0, 10),
-        daysUntil,
-      };
-    })
-    .filter((person) => person.years > 0 && person.daysUntil <= 45)
-    .sort((a, b) => a.daysUntil - b.daysUntil)
-    .slice(0, 5);
 }
 
 export async function getAnnouncements() {

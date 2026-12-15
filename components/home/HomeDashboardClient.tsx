@@ -4,9 +4,11 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type ReactNode } from "react";
 import {
+  ChevronRight,
   ImageUp,
   Link2,
   Megaphone,
+  PartyPopper,
   Pencil,
   Pin,
   PinOff,
@@ -29,7 +31,10 @@ import { FormError } from "@/components/ui/FormError";
 import { LinkButton } from "@/components/ui/LinkButton";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Avatar } from "@/components/ui/Avatar";
+import { Card } from "@/components/ui/Card";
 import { ActionMenu } from "@/components/ui/ActionMenu";
+import { formatShortDate } from "@/components/home/ActionItemList";
+import { formatCount } from "@/lib/i18n";
 import type {
   AnnouncementDto,
   CompanyEventDto,
@@ -56,8 +61,8 @@ export function HomeContentManager({
   label?: string;
   /** Button icon in place of Plus/Pencil. */
   icon?: ReactNode;
-  /** "link" renders a yellow text link instead of a button. */
-  variant?: "primary" | "secondary" | "ghost" | "link";
+  /** "link" renders a yellow text link, "icon" an icon-only button. */
+  variant?: "primary" | "secondary" | "ghost" | "link" | "icon";
   /** The announcement create form is a quick poll (questions only). */
   withPoll?: boolean;
 }) {
@@ -74,6 +79,17 @@ export function HomeContentManager({
         >
           {label} {icon}
         </button>
+      ) : variant === "icon" ? (
+        <Button
+          variant="icon"
+          type="button"
+          aria-label={label ?? (action === "create" ? t("Create") : t("Edit"))}
+          title={label ?? (action === "create" ? t("Create") : t("Edit"))}
+          onClick={() => setOpen(true)}
+        >
+          {icon ??
+            (action === "create" ? <Plus size={18} /> : <Pencil size={18} />)}
+        </Button>
       ) : (
         <Button
           variant={variant ?? (action === "create" ? "primary" : "ghost")}
@@ -140,8 +156,12 @@ function HomeContentDialog({
     : section === "announcements"
       ? t("Announcements")
       : section === "events"
-        ? t("Planned events")
-        : t("Company links");
+        ? action === "create"
+          ? t("Schedule event")
+          : t("Planned events")
+        : action === "create"
+          ? t("Useful resource")
+          : t("Useful resources");
   return (
     <DialogBackdrop onClose={onClose}>
       <div
@@ -433,19 +453,13 @@ export function AbsenceWidget({ people }: { people: AbsentPerson[] }) {
   const visible = people.slice(0, 5);
 
   return (
-    <article className="panel home-side-card">
-      <div className="panel-heading">
-        <div>
-          <h2 className="eyebrow">{t("Who’s out")}</h2>
-        </div>
-        <Users size={18} />
-      </div>
+    <Card title={t("Who’s out")} icon={<Users />}>
       <div className="people-stack compact-stack">
         {visible.map((person) => (
           <AbsentPersonRow person={person} key={person.id} />
         ))}
         {people.length === 0 && (
-          <EmptyState>{t("Everyone is available today.")}</EmptyState>
+          <EmptyState>{t("Everyone is available today")}</EmptyState>
         )}
       </div>
       {people.length > 5 && (
@@ -479,7 +493,7 @@ export function AbsenceWidget({ people }: { people: AbsentPerson[] }) {
           </section>
         </DialogBackdrop>
       )}
-    </article>
+    </Card>
   );
 }
 
@@ -498,6 +512,103 @@ function AbsentPersonRow({ person }: { person: AbsentPerson }) {
         </strong>
         <small>
           {t(person.leaveName)} · {t("through")} {person.endDate}
+        </small>
+      </span>
+    </Link>
+  );
+}
+
+type AnniversaryPerson = {
+  id: number;
+  firstName: string;
+  lastName: string;
+  photoFileId: string | null;
+  date: string;
+  years: number;
+};
+
+export function AnniversariesWidget({
+  people,
+  visible,
+}: {
+  /** The whole month, shown in the dialog. */
+  people: AnniversaryPerson[];
+  /** The rows shown in the card. */
+  visible: AnniversaryPerson[];
+}) {
+  const { t } = useI18n();
+  const [open, setOpen] = useState(false);
+
+  return (
+    <Card title={t("Work anniversaries")} icon={<PartyPopper />}>
+      <div className="people-stack compact-stack">
+        {visible.map((person) => (
+          <AnniversaryRow person={person} key={person.id} />
+        ))}
+        {people.length === 0 && (
+          <EmptyState>{t("No anniversaries this month")}</EmptyState>
+        )}
+      </div>
+      {people.length > visible.length && (
+        <button
+          className="text-link mt-2 inline-flex cursor-pointer items-center gap-1 justify-self-start border-0 bg-transparent p-0"
+          type="button"
+          onClick={() => setOpen(true)}
+        >
+          {t("View all anniversaries")} <ChevronRight size={15} />
+        </button>
+      )}
+      {open && (
+        <DialogBackdrop onClose={() => setOpen(false)} confirmWhenDirty={false}>
+          <section
+            className="dialog w-[min(520px,calc(100vw_-_32px))]!"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="anniversaries-dialog-title"
+          >
+            <DialogHeader
+              title={t("Work anniversaries")}
+              titleId="anniversaries-dialog-title"
+              onClose={() => setOpen(false)}
+            />
+            <DialogBody className="people-stack">
+              {people.map((person) => (
+                <AnniversaryRow person={person} key={person.id} />
+              ))}
+            </DialogBody>
+          </section>
+        </DialogBackdrop>
+      )}
+    </Card>
+  );
+}
+
+function AnniversaryRow({ person }: { person: AnniversaryPerson }) {
+  const { locale } = useI18n();
+  return (
+    <Link className="person-row border-t-0!" href={`/employees/${person.id}`}>
+      <Avatar
+        size="sm"
+        firstName={person.firstName}
+        lastName={person.lastName}
+        src={person.photoFileId ? `/api/files/${person.photoFileId}` : null}
+      />
+      <span className="person-copy">
+        <strong>
+          {person.firstName} {person.lastName}
+        </strong>
+        <small>
+          {formatShortDate(person.date, locale)} ·{" "}
+          {formatCount(
+            locale,
+            person.years,
+            {
+              one: "рік в INCORA",
+              few: "роки в INCORA",
+              many: "років в INCORA",
+            },
+            { one: "year with INCORA", many: "years with INCORA" },
+          )}
         </small>
       </span>
     </Link>

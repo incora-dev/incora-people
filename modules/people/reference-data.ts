@@ -136,6 +136,7 @@ export async function assertTechnologyReferences(labels: string[]) {
   return matches;
 }
 
-function normalize(value: string) {
-  return value.trim().toLocaleLowerCase("uk-UA");
+// Browsers and spreadsheets collapse or add spaces, so compare labels with single spaces.
+export function normalize(value: string) {
+  return value.trim().replace(/\s+/g, " ").toLocaleLowerCase("uk-UA");
 }

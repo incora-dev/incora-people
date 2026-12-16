@@ -49,3 +49,4 @@ apps/mobile/dist-export*/
 
 # locally downloaded infrastructure binaries
 /tools/cloudflared
+/backups/

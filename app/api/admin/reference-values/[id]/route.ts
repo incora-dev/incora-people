@@ -12,7 +12,12 @@ import { parseJsonRequest } from "@/modules/shared/http";
 import { z } from "zod";
 
 const schema = z.object({
-  label: z.string().trim().min(1).max(100),
+  label: z
+    .string()
+    .trim()
+    .min(1)
+    .max(100)
+    .transform((label) => label.replace(/\s+/g, " ")),
   active: z.boolean(),
   sortOrder: z.coerce.number().int().min(0).max(10000),
 });

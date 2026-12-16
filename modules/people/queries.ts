@@ -235,7 +235,14 @@ export async function getEmployeeWorkPhone(id: number) {
 
 export function getEmployeeHistory(id: number) {
   return getDb()
-    .select()
+    .select({
+      ...getTableColumns(employmentHistory),
+      // For the position history table; the snapshot keeps only the id.
+      managerName: sql<string | null>`(
+        SELECT ${employees.firstName} || ' ' || ${employees.lastName}
+        FROM ${employees} WHERE ${employees.id} = ${employmentHistory.managerId}
+      )`.as("manager_name"),
+    })
     .from(employmentHistory)
     .where(eq(employmentHistory.employeeId, id))
     .orderBy(desc(employmentHistory.effectiveDate), desc(employmentHistory.id));

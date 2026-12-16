@@ -281,14 +281,14 @@ test("web profile shows the Employee role only the colleague tabs", async () => 
   ]);
   assert.deepEqual(labels(work), [
     "Position",
+    "Location",
     "Level",
     "Department",
-    "Location",
     "Manager",
     "Employment type",
     "Start date",
-    "Time at company",
     "Experience before employment",
+    "Time at company",
     "Total work experience",
   ]);
   assert.match(

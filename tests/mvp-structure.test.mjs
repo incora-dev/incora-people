@@ -55,12 +55,17 @@ test("profile cards share headings, Personal cards use one column, and Work keep
   ]);
   assert.match(profile, /EmployeeProfileEditButton/);
   assert.match(profile, /personalLayout/);
-  assert.match(profile, /emoji="💼"/);
-  assert.match(profile, /emoji="🔄"/);
-  assert.match(profile, /label=\{t\("Lifecycle stage"\)\}/);
-  assert.doesNotMatch(profile, /title=\{t\("Employment status"\)\}/);
-  assert.match(profile, /emoji="🕘"/);
-  assert.match(profile, /latestEmploymentStateChangeDate/);
+  // Work tab (card #25): four line-icon cards, no emoji.
+  for (const title of [
+    "Positions",
+    "Employment status",
+    "Employment cycle",
+    "Timeline",
+  ])
+    assert.ok(profile.includes(`title={t("${title}")}`), title);
+  assert.doesNotMatch(profile, /emoji=/);
+  // "Effective since" of a card is the date of its own newest change.
+  assert.match(profile, /positionRows\.at\(0\)\?\.effectiveDate/);
   assert.match(profile, /Effective since/);
   assert.doesNotMatch(profile, /Employment dates|Experience and exit/);
   assert.doesNotMatch(profile, /relationships\.teammates/);
@@ -644,8 +649,9 @@ test("includes durable extended employee profile records", async () => {
   assert.match(profile, /canReadEmployeeSensitiveData/);
   assert.match(profile, /EmployeeCompensation/);
   assert.match(profile, /Positions/);
+  // Two columns filled row by row: Position, Level, Manager on the left.
   const positionsGrid = profile.match(
-    /<dl className="detail-list profile-work-facts">([\s\S]*?)<\/dl>/,
+    /title=\{t\("Positions"\)\}[\s\S]*?<FieldGrid>([\s\S]*?)<\/FieldGrid>/,
   )?.[1];
   assert.ok(positionsGrid);
   const positionLabels = [
@@ -653,10 +659,10 @@ test("includes durable extended employee profile records", async () => {
   ].map(([, label]) => label);
   assert.deepEqual(positionLabels, [
     "Position",
-    "Level",
-    "Manager",
     "Location",
+    "Level",
     "Division",
+    "Manager",
     "Department",
   ]);
   assert.match(records, /Emergency contacts/);
@@ -717,14 +723,14 @@ test("includes durable extended employee profile records", async () => {
   assert.match(route, /employee\.profile_record_updated/);
   assert.match(route, /employee\.profile_record_deleted/);
   assert.match(route, /changes\(\) > 0/);
+  assert.match(css, /\.profile-personal-layout\s*\{[\s\S]*?display:\s*grid/);
   assert.match(
     css,
-    /\.profile-personal-layout,\s*\.profile-work-layout\s*\{[\s\S]*?display:\s*grid/,
+    /@media\s*\(max-width:\s*1100px\)\s*\{\s*\.profile-personal-layout\s*\{\s*grid-template-columns:/,
   );
-  assert.match(css, /\.profile-personal-right[\s\S]*?\.profile-work-right/);
-  assert.match(
+  assert.doesNotMatch(
     css,
-    /@media\s*\(max-width:\s*1100px\)\s*\{\s*\.profile-personal-layout,\s*\.profile-work-layout\s*\{\s*grid-template-columns:/,
+    /profile-work-|employment-cycle|detail-list|history-timeline/,
   );
   assert.match(translations, /"Personal information":\s*"Особиста інформація"/);
   assert.match(translations, /"No direct reports\.":\s*"Підлеглих немає\."/);
@@ -736,17 +742,15 @@ test("includes durable extended employee profile records", async () => {
 
 test("profile history renders only the normalized employment timeline", async () => {
   const page = await source("app/employees/[id]/page.tsx");
-  const start = page.indexOf('<div className="history-timeline">');
+  const start = page.indexOf("<Timeline");
   assert.notEqual(start, -1);
-  const end = page.indexOf("</div>", start);
+  const end = page.indexOf("</Card>", start);
   assert.ok(end > start);
   const timelineMarkup = page.slice(start, end);
   assert.match(timelineMarkup, /employmentTimeline\.map\(/);
-  assert.equal([...timelineMarkup.matchAll(/t\("Hired"\)/g)].length, 1);
-  assert.doesNotMatch(
-    timelineMarkup,
-    /<TimelineItem\s+date=\{employee\.startDate\}/,
-  );
+  assert.match(timelineMarkup, /timelineEntry\(item,/);
+  // One "Hired" title, in the per-event helper.
+  assert.equal([...page.matchAll(/t\("Hired"\)/g)].length, 1);
   assert.doesNotMatch(timelineMarkup, /employee\.probationEnd/);
   assert.match(page, /probationEnd:\s*employee\.probationEnd/);
 });
@@ -1923,7 +1927,7 @@ test("keeps employee profile surfaces on a shared localized UI scale", async () 
   assert.match(documents, /className="document-row-actions"/);
   assert.match(documents, /<ProfileCardHeading/);
   assert.match(assets, /<ProfileCardHeading/);
-  assert.match(profile, /ProfileCardHeading title=\{t\("Timeline"\)\}/);
+  assert.match(profile, /title=\{t\("Timeline"\)\}/);
   assert.match(compensation, /<EmptyState>/);
   for (const file of [documents, assets, compensation, profile, expenses]) {
     assert.doesNotMatch(
@@ -1942,7 +1946,6 @@ test("keeps employee profile surfaces on a shared localized UI scale", async () 
   }
   assert.match(expenses, /className="expense-workspace"/);
   assert.match(styles, /--profile-card-title-size:\s*18px/);
-  assert.match(styles, /\.employee-profile-workspace \.profile-work-facts/);
   assert.match(styles, /\.employee-profile-workspace \.document-row-actions/);
   assert.match(styles, /\.expense-workspace \.expense-section/);
 });
@@ -2017,14 +2020,13 @@ test("People directory provides lifecycle and sorting controls without exposing 
   );
   assert.doesNotMatch(directoryLogic, /employmentCycle/);
   assert.doesNotMatch(directory, /rehireEligible/);
+  assert.match(profile, /title=\{t\("Employment cycle"\)\}/);
+  assert.doesNotMatch(profile, /Employment periods|employment-period-list/);
+  // Termination fields only in their own card, for ended employment.
   assert.match(
     profile,
-    /ProfileCardHeading\s+title=\{t\("Employment cycle"\)\}/,
+    /\{termination && \(\s*<Card\s+icon=\{<LogOut \/>\}\s+title=\{t\("End of employment"\)\}[\s\S]*?label=\{t\("Eligible for rehire"\)\}/,
   );
-  assert.match(profile, /getEmployeeLifecycleStage/);
-  assert.match(profile, /label=\{t\("Lifecycle stage"\)\}/);
-  assert.doesNotMatch(profile, /Employment periods|employment-period-list/);
-  assert.match(profile, /label=\{t\("Eligible for rehire"\)\}/);
 
   assert.match(styles, /.directory-discovery-controls/);
   assert.match(styles, /.directory-toolbar-actions/);
@@ -2085,7 +2087,6 @@ test("employment cycle is a canonical lifecycle stage, not numbered periods", as
   assert.match(schema, /export const employmentHistory = sqliteTable/);
   assert.match(schema, /export const employeeTerminations = sqliteTable/);
   assert.match(directory, /getEmployeeLifecycleStage/);
-  assert.match(profile, /label=\{t\("Lifecycle stage"\)\}/);
   assert.doesNotMatch(
     profile,
     /employmentPeriods|Employment periods|employment-period-list/,

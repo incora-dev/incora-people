@@ -35,7 +35,14 @@ type MeaningfulEmploymentState = Pick<
 export type EmploymentTimelineItem =
   | { kind: "hired"; date: string; state: EmploymentState }
   | { kind: "probation"; date: string }
-  | { kind: "change"; date: string; state: EmploymentSnapshot }
+  | { kind: "probation_start"; date: string }
+  | {
+      kind: "change";
+      date: string;
+      state: EmploymentSnapshot;
+      /** Fields that differ from the state before; empty if none is known. */
+      changed: Array<keyof MeaningfulEmploymentState>;
+    }
   | {
       kind: "termination";
       date: string;
@@ -100,6 +107,18 @@ export function formatExperienceDays(days: number, locale: "uk" | "en") {
     : `${years} ${years === 1 ? "year" : "years"}`;
 }
 
+const meaningfulFields: Array<keyof MeaningfulEmploymentState> = [
+  "jobTitle",
+  "level",
+  "managerId",
+  "location",
+  "division",
+  "department",
+  "team",
+  "employmentType",
+  "status",
+];
+
 export function employmentStateKey(snapshot: EmploymentSnapshot) {
   return JSON.stringify([
     snapshot.jobTitle,
@@ -152,6 +171,34 @@ export function collapseEmploymentSnapshots<T extends EmploymentSnapshot>(
     previous = current;
   }
   return result;
+}
+
+/**
+ * History rows in which one of the given fields changed, newest first.
+ * Terminations are left out: they have their own block and timeline entry.
+ */
+export function employmentFieldHistory<T extends EmploymentSnapshot>(
+  snapshots: T[],
+  fields: ReadonlyArray<keyof MeaningfulEmploymentState>,
+) {
+  const rows: T[] = [];
+  let ended = false;
+  for (const snapshot of collapseEmploymentSnapshots(snapshots)) {
+    if (isTerminationSnapshot(snapshot)) {
+      ended = true;
+      continue;
+    }
+    const previous = rows.at(-1);
+    // A rehire starts a new row even into the same job.
+    if (
+      !previous ||
+      ended ||
+      fields.some((field) => snapshot[field] !== previous[field])
+    )
+      rows.push(snapshot);
+    ended = false;
+  }
+  return rows.reverse();
 }
 
 export function latestEmploymentStateChangeDate<T extends EmploymentSnapshot>(
@@ -235,17 +282,24 @@ export function buildEmploymentTimeline<T extends EmploymentSnapshot>(input: {
     };
   });
   if (input.probationEnd) {
+    items.push({ kind: "probation_start", date: input.startDate });
     items.push({ kind: "probation", date: input.probationEnd });
   }
 
   const terminationSnapshots = collapsed.filter(isTerminationSnapshot);
+  let previous: EmploymentSnapshot | null = null;
   for (const snapshot of collapsed) {
-    if (hiredSnapshotIds.has(snapshot.id)) continue;
     if (isTerminationSnapshot(snapshot)) continue;
+    const before = previous;
+    previous = snapshot;
+    if (hiredSnapshotIds.has(snapshot.id)) continue;
     items.push({
       kind: "change",
       date: snapshot.effectiveDate,
       state: snapshot,
+      changed: before
+        ? meaningfulFields.filter((field) => snapshot[field] !== before[field])
+        : [],
     });
   }
 
@@ -272,12 +326,55 @@ export function buildEmploymentTimeline<T extends EmploymentSnapshot>(input: {
     }
   }
 
-  const order = { termination: 0, change: 1, probation: 2, hired: 3 };
+  const order = {
+    termination: 0,
+    change: 1,
+    probation: 2,
+    probation_start: 3,
+    hired: 4,
+  };
+  // Same day and kind: the later record first, like the rest of the list.
+  const added = new Map(items.map((item, index) => [item, index]));
   return items.sort(
     (left, right) =>
       right.date.localeCompare(left.date) ||
-      order[left.kind] - order[right.kind],
+      order[left.kind] - order[right.kind] ||
+      added.get(right)! - added.get(left)!,
   );
+}
+
+/**
+ * Each stretch of work, from a hire to the termination that follows it (or
+ * today), newest first. Rehires give several rows. An open stretch of someone
+ * no longer employed has no known end, so no day count.
+ */
+export function tenurePeriods(
+  items: EmploymentTimelineItem[],
+  today: string,
+  employed = true,
+) {
+  const hires = items
+    .filter((item) => item.kind === "hired")
+    .map((item) => item.date)
+    .sort();
+  const ends = items
+    .filter((item) => item.kind === "termination")
+    .map((item) => item.date)
+    .sort();
+  return hires
+    .map((start, index) => {
+      const next = hires[index + 1];
+      const end =
+        ends.find((date) => date >= start && (!next || date < next)) ?? null;
+      const from = toUtcDay(start);
+      const to = toUtcDay(end ?? today);
+      const days =
+        from === null || to === null || (!end && !employed)
+          ? null
+          : Math.max(0, Math.floor((to - from) / DAY_MS));
+      return { start, end, days };
+    })
+    .reverse();
 }
 
 function isHireSnapshot(snapshot: EmploymentSnapshot) {

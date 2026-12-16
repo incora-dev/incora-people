@@ -1,26 +1,38 @@
 import type { Metadata } from "next";
+import type { ReactNode } from "react";
 import { buttonClassName } from "@/components/ui/Button";
 import { Chip } from "@/components/ui/Chip";
 import { EmptyState } from "@/components/ui/EmptyState";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import {
+  AlignLeft,
   ArrowLeft,
+  Award,
   BriefcaseBusiness,
+  CalendarCheck,
   CalendarDays,
+  CalendarX,
+  ClipboardList,
+  Clock,
+  FileText,
   Globe,
   History,
+  Hourglass,
   House,
   Layers,
+  LogOut,
   Mail,
   MapPin,
+  MessageSquare,
   Network,
   Phone,
   Pencil,
   Plus,
   RefreshCw,
-  ShieldCheck,
+  RotateCcw,
   TrendingUp,
+  UserPlus,
   UserRound,
 } from "lucide-react";
 import {
@@ -46,15 +58,17 @@ import {
   EmployeeProfileActions,
   EmployeeProfileEditButton,
 } from "@/components/EmployeeProfileActions";
-import { ProfileCardHeading } from "@/components/ProfileCardHeading";
 import {
-  Detail,
   emailLink,
+  ManagerLink,
   phoneLink,
   RelationshipCard,
 } from "@/components/profile/ProfileDetails";
 import { FieldList, FieldRow } from "@/components/ui/FieldList";
 import { Card } from "@/components/ui/Card";
+import { FieldCell, FieldGrid } from "@/components/ui/FieldGrid";
+import { Timeline } from "@/components/ui/Timeline";
+import { HistoryCard } from "@/components/profile/HistoryCard";
 import {
   ColleaguePersonalTab,
   ColleagueWorkTab,
@@ -86,20 +100,25 @@ import {
 import { EmployeeLeaveTab } from "@/components/leave/EmployeeLeaveTab";
 import { getServerI18n } from "@/lib/i18n-server";
 import {
+  calculateEmploymentTenureDays,
   calculateTotalExperienceDays,
+  formatDayCount,
+  formatPeriod,
   formatEmployeeTenure,
+  formatEmployeeTenureDetailed,
 } from "@/modules/people/tenure";
 import {
   canViewNotInvitedEmployees,
-  getEmployeeLifecycleStage,
   isColleagueView,
 } from "@/modules/people/directory";
 import { getTerminationReasonCatalog } from "@/modules/people/lifecycle";
 import {
   calculatePreviousExperienceDays,
   buildEmploymentTimeline,
+  type EmploymentTimelineItem,
+  employmentFieldHistory,
   formatExperienceDays,
-  latestEmploymentStateChangeDate,
+  tenurePeriods,
 } from "@/modules/people/employment-profile";
 import { EmployeeProfileTabs } from "@/components/EmployeeProfileTabs";
 import { getCompensationList } from "@/modules/compensation/queries";
@@ -276,15 +295,6 @@ export default async function EmployeeProfile({
   );
   const termination = terminationRows.at(0) ?? null;
   const { today } = getDateContext();
-  const lifecycleStage = getEmployeeLifecycleStage(
-    employee.status,
-    employee.probationEnd,
-    today,
-  );
-  const lastStateChange = latestEmploymentStateChangeDate(
-    history,
-    employee.startDate,
-  );
   const experienceRecords = profileRecords.filter(
     (record) => record.kind === "experience",
   );
@@ -306,6 +316,80 @@ export default async function EmployeeProfile({
     tenureEmployee,
     today,
   );
+  const tenureDays = calculateEmploymentTenureDays(tenureEmployee, today);
+  // Newest first: the first row is in force unless employment has ended.
+  const isCurrentRow = (index: number) =>
+    index === 0 && employee.status !== "inactive";
+  // No history rows (older records, or history not shown to this viewer):
+  // the current state is the only row, in force since the start date.
+  const historyRows = history.length
+    ? history
+    : [
+        {
+          id: 0,
+          effectiveDate: employee.startDate,
+          jobTitle: employee.jobTitle,
+          level: employee.level,
+          managerId: employee.managerId,
+          managerName: relationships.manager
+            ? `${relationships.manager.firstName} ${relationships.manager.lastName}`
+            : null,
+          location: employee.location,
+          division: employee.division,
+          department: employee.department,
+          team: employee.team,
+          employmentType: employee.employmentType,
+          // Stands for the employed state, so it is kept even after leaving.
+          status: "active",
+          changeReason: "",
+        },
+      ];
+  const positionRows = employmentFieldHistory(historyRows, [
+    "jobTitle",
+    "level",
+    "managerId",
+    "location",
+    "division",
+    "department",
+  ]);
+  const positionHistory = positionRows.map((row, index) => ({
+    key: String(row.id),
+    current: isCurrentRow(index),
+    cells: {
+      effectiveDate: formatShortDate(row.effectiveDate, locale),
+      jobTitle: row.jobTitle,
+      level: row.level ?? "",
+      department: row.department,
+      division: row.division,
+      location: row.location,
+      manager: row.managerName ?? "",
+    },
+  }));
+  const employmentTypeRows = employmentFieldHistory(historyRows, [
+    "employmentType",
+  ]);
+  // Probation is not in the history: show it on the row in force when it ended.
+  const probationRowId = employee.probationEnd
+    ? employmentTypeRows.find(
+        (row) => row.effectiveDate <= employee.probationEnd!,
+      )?.id
+    : undefined;
+  const probationPeriod =
+    employee.probationEnd &&
+    formatPeriod(employee.startDate, employee.probationEnd, locale);
+  const employmentTypeHistory = employmentTypeRows.map((row, index) => ({
+    key: String(row.id),
+    current: isCurrentRow(index),
+    cells: {
+      effectiveDate: formatShortDate(row.effectiveDate, locale),
+      employmentType: row.employmentType,
+      probation: row.id === probationRowId ? (probationPeriod ?? "") : "",
+      probationEnd:
+        row.id === probationRowId && employee.probationEnd
+          ? formatShortDate(employee.probationEnd, locale)
+          : "",
+    },
+  }));
   const employmentTimeline = buildEmploymentTimeline({
     startDate: employee.startDate,
     probationEnd: employee.probationEnd,
@@ -323,6 +407,19 @@ export default async function EmployeeProfile({
     snapshots: history,
     terminations: terminationRows,
   });
+  const dayCount = new Intl.NumberFormat(locale === "uk" ? "uk-UA" : "en-GB");
+  const periodRows = tenurePeriods(
+    employmentTimeline,
+    today,
+    employee.status !== "inactive",
+  ).map((period) => ({
+    key: period.start,
+    current: period.end === null && employee.status !== "inactive",
+    cells: {
+      start: formatShortDate(period.start, locale),
+      days: period.days === null ? "" : dayCount.format(period.days),
+    },
+  }));
   const reasonLabels = new Map(
     terminationReasons.map((item) => [item.code, item.label]),
   );
@@ -344,6 +441,17 @@ export default async function EmployeeProfile({
   const technologies = profileRecords
     .filter((record) => record.kind === "skill")
     .map((record) => record.title);
+  const canAddEmploymentChange =
+    canEditEmployee && employee.status !== "inactive";
+  const employmentEditProps = {
+    employee: employeeEditDto,
+    privateDetails: access.viewSensitiveData ? privateDetails : undefined,
+    canEditSensitive: access.viewSensitiveData,
+    managerOptions,
+    orgUnits,
+    referenceValues,
+    technologies,
+  };
   const restricted = t("Restricted");
 
   return (
@@ -732,7 +840,11 @@ export default async function EmployeeProfile({
                 employee={employee}
                 manager={relationships.manager}
                 startDate={formatDate(employee.startDate, locale)}
-                tenure={formatEmployeeTenure(tenureEmployee, locale, today)}
+                tenure={formatEmployeeTenureDetailed(
+                  tenureEmployee,
+                  locale,
+                  today,
+                )}
                 previousExperience={
                   previousExperienceDays === null
                     ? null
@@ -746,272 +858,255 @@ export default async function EmployeeProfile({
                 t={t}
               />
             ) : (
-              <div className="profile-work-layout">
-                <div className="profile-work-left">
-                  <article className="panel profile-primary-panel">
-                    <ProfileCardHeading
-                      title={t("Positions")}
-                      emoji="💼"
-                      actions={
-                        canEditEmployee && employee.status !== "inactive" ? (
-                          <div className="profile-position-actions">
+              <div className="grid grid-cols-[minmax(0,65fr)_minmax(0,35fr)] items-start gap-4 max-[1100px]:grid-cols-1">
+                <div className="grid min-w-0 content-start gap-4">
+                  <HistoryCard
+                    icon={<BriefcaseBusiness />}
+                    title={t("Positions")}
+                    historyLabel="Position history"
+                    columns={[
+                      { key: "effectiveDate", header: "Effective since" },
+                      { key: "jobTitle", header: "Position" },
+                      { key: "level", header: "Level" },
+                      { key: "department", header: "Department" },
+                      { key: "division", header: "Division" },
+                      { key: "location", header: "Location" },
+                      { key: "manager", header: "Manager" },
+                    ]}
+                    rows={positionHistory}
+                    actions={
+                      <>
+                        {canAddEmploymentChange && (
+                          <>
                             <EmployeeProfileEditButton
-                              employee={employeeEditDto}
-                              privateDetails={
-                                access.viewSensitiveData
-                                  ? privateDetails
-                                  : undefined
-                              }
-                              canEditSensitive={access.viewSensitiveData}
-                              managerOptions={managerOptions}
-                              orgUnits={orgUnits}
-                              referenceValues={referenceValues}
-                              technologies={technologies}
+                              {...employmentEditProps}
                               buttonLabel="Add position"
-                              buttonClassName={buttonClassName()}
-                              icon={<Plus size={15} />}
-                              mode="employment-change"
-                            />
-                            <EmployeeProfileEditButton
-                              employee={employeeEditDto}
-                              privateDetails={
-                                access.viewSensitiveData
-                                  ? privateDetails
-                                  : undefined
-                              }
-                              canEditSensitive={access.viewSensitiveData}
-                              managerOptions={managerOptions}
-                              orgUnits={orgUnits}
-                              referenceValues={referenceValues}
-                              technologies={technologies}
-                              buttonLabel="Edit"
+                              ariaLabel="Add position"
                               buttonClassName={buttonClassName({
                                 variant: "icon",
                               })}
+                              icon={<Plus size={16} />}
+                              iconOnly
+                              mode="employment-change"
+                            />
+                            <EmployeeProfileEditButton
+                              {...employmentEditProps}
+                              buttonLabel="Edit"
                               ariaLabel="Edit position"
-                              icon={<Pencil size={15} />}
+                              buttonClassName={buttonClassName({
+                                variant: "icon",
+                              })}
+                              icon={<Pencil size={16} />}
                               iconOnly
                               mode="employment-edit"
                             />
-                          </div>
-                        ) : undefined
-                      }
-                    />
-                    <p className="profile-updated-note">
+                          </>
+                        )}
+                      </>
+                    }
+                  >
+                    <EffectiveSince>
                       {t("Effective since")}{" "}
-                      {formatShortDate(lastStateChange, locale)}
-                    </p>
-                    <dl className="detail-list profile-work-facts">
-                      <Detail
-                        icon={<BriefcaseBusiness />}
+                      {formatShortDate(
+                        positionRows.at(0)?.effectiveDate ?? employee.startDate,
+                        locale,
+                      )}
+                    </EffectiveSince>
+                    <FieldGrid>
+                      <FieldCell
+                        icon={<Layers />}
                         label={t("Position")}
                         value={employee.jobTitle}
                       />
-                      <Detail
-                        icon={<BriefcaseBusiness />}
-                        label={t("Level")}
-                        value={employee.level ?? t("Not specified")}
-                      />
-                      <Detail
-                        icon={<Network />}
-                        label={t("Manager")}
-                        value={
-                          relationships.manager
-                            ? `${relationships.manager.firstName} ${relationships.manager.lastName}`
-                            : t("Not assigned")
-                        }
-                      />
-                      <Detail
+                      <FieldCell
                         icon={<MapPin />}
                         label={t("Location")}
                         value={employee.location}
                       />
-                      <Detail
-                        icon={<Network />}
+                      <FieldCell
+                        icon={<TrendingUp />}
+                        label={t("Level")}
+                        value={employee.level}
+                      />
+                      <FieldCell
+                        icon={<Globe />}
                         label={t("Division")}
                         value={employee.division}
                       />
-                      <Detail
+                      <FieldCell
+                        icon={<UserRound />}
+                        label={t("Manager")}
+                        value={
+                          relationships.manager && (
+                            <ManagerLink manager={relationships.manager} />
+                          )
+                        }
+                      />
+                      <FieldCell
                         icon={<Network />}
                         label={t("Department")}
                         value={employee.department}
                       />
-                    </dl>
-                  </article>
-                  <article className="panel profile-primary-panel">
-                    <ProfileCardHeading
-                      title={t("Employment cycle")}
-                      emoji="🔄"
-                    />
-                    <div className="employment-cycle-groups">
-                      <section className="employment-cycle-group">
-                        <dl className="detail-list employment-cycle-facts">
-                          <Detail
-                            icon={<BriefcaseBusiness />}
-                            label={t("Lifecycle stage")}
-                            value={t(
-                              lifecycleStage === "working"
-                                ? "Working"
-                                : lifecycleStage === "probation"
-                                  ? "Probation"
-                                  : lifecycleStage === "on_leave"
-                                    ? "On leave"
-                                    : "Terminated",
-                            )}
+                    </FieldGrid>
+                  </HistoryCard>
+                  <HistoryCard
+                    icon={<ClipboardList />}
+                    title={t("Employment status")}
+                    historyLabel="Employment status history"
+                    columns={[
+                      { key: "effectiveDate", header: "Effective since" },
+                      { key: "employmentType", header: "Employment type" },
+                      { key: "probation", header: "Probation period" },
+                      { key: "probationEnd", header: "Probation end" },
+                    ]}
+                    rows={employmentTypeHistory}
+                    actions={
+                      <>
+                        {canAddEmploymentChange && (
+                          <EmployeeProfileEditButton
+                            {...employmentEditProps}
+                            buttonLabel="Add employment change"
+                            ariaLabel="Add employment change"
+                            dialogTitle="Add employment change"
+                            buttonClassName={buttonClassName({
+                              variant: "icon",
+                            })}
+                            icon={<Plus size={16} />}
+                            iconOnly
+                            mode="employment-change"
                           />
-                          <Detail
-                            icon={<BriefcaseBusiness />}
-                            label={t("Employment type")}
-                            value={employee.employmentType}
-                          />
-                          <Detail
-                            icon={<CalendarDays />}
-                            label={t("Probation end")}
-                            value={
-                              employee.probationEnd
-                                ? formatDate(employee.probationEnd, locale)
-                                : t("Not set")
-                            }
-                          />
-                          <Detail
-                            icon={<CalendarDays />}
-                            label={t("Work schedule")}
-                            value={
-                              schedule.source === "default"
-                                ? t("By default")
-                                : formatSchedule(schedule, locale, t)
-                            }
-                          />
-                          <Detail
-                            icon={<CalendarDays />}
-                            label={t("Start date")}
-                            value={formatDate(employee.startDate, locale)}
-                          />
-                          <Detail
-                            icon={<CalendarDays />}
-                            label={t("Time at company")}
-                            value={formatEmployeeTenure(
-                              tenureEmployee,
-                              locale,
-                              today,
-                            )}
-                          />
-                          <Detail
-                            icon={<CalendarDays />}
-                            label={t("Termination date")}
-                            value={
-                              termination
-                                ? formatDate(termination.lastWorkingDay, locale)
-                                : t("Not applicable")
-                            }
-                          />
-                          <Detail
-                            icon={<BriefcaseBusiness />}
-                            label={t("Termination type")}
-                            value={
-                              termination
-                                ? t(termination.terminationType)
-                                : t("Not applicable")
-                            }
-                          />
-                          <Detail
-                            icon={<ShieldCheck />}
-                            label={t("Eligible for rehire")}
-                            value={
-                              termination
-                                ? termination.rehireEligible
-                                  ? t("Yes")
-                                  : t("No")
-                                : t("Not applicable")
-                            }
-                          />
-                        </dl>
-                      </section>
-                      <section className="employment-cycle-group">
-                        <dl className="detail-list employment-cycle-facts">
-                          <Detail
-                            icon={<History />}
-                            label={t("Experience before employment")}
-                            value={
-                              previousExperienceDays === null
-                                ? t("Not available")
-                                : formatExperienceDays(
-                                    previousExperienceDays,
-                                    locale,
-                                  )
-                            }
-                          />
-                          <Detail
-                            icon={<History />}
-                            label={t("Total work experience")}
-                            value={
-                              totalExperience === null
-                                ? t("Not available")
-                                : formatExperienceDays(totalExperience, locale)
-                            }
-                          />
-                          <Detail
-                            icon={<History />}
-                            label={t("Termination reasons")}
-                            value={
-                              terminationReasonsText || t("Not applicable")
-                            }
-                          />
-                          <Detail
-                            icon={<History />}
-                            label={t("Description")}
-                            value={
-                              termination?.description || t("Not applicable")
-                            }
-                          />
-                        </dl>
-                      </section>
-                    </div>
-                  </article>
-                </div>
-                <article className="panel profile-primary-panel profile-work-timeline">
-                  <ProfileCardHeading title={t("Timeline")} emoji="🕘" />
-                  <div className="history-timeline">
-                    {employmentTimeline.map((item, index) => (
-                      <TimelineItem
-                        key={`${item.kind}-${item.date}-${index}`}
-                        date={item.date}
-                        title={
-                          item.kind === "hired"
-                            ? t("Hired")
-                            : item.kind === "probation"
-                              ? t(
-                                  item.date <= today
-                                    ? "Probation completed"
-                                    : "Probation ends",
-                                )
-                              : item.kind === "termination"
-                                ? t("Employment ended")
-                                : formatEmploymentReason(
-                                    item.state.changeReason,
-                                    t,
-                                  ) || t("Employment changed")
-                        }
-                        detail={
-                          item.kind === "termination"
-                            ? item.terminationType
-                              ? t(item.terminationType)
-                              : ""
-                            : item.kind === "probation"
-                              ? t("Probation period")
-                              : [
-                                  item.state.jobTitle,
-                                  item.state.department,
-                                  item.state.level,
-                                ]
-                                  .filter(Boolean)
-                                  .join(" · ")
-                        }
-                        locale={locale}
+                        )}
+                      </>
+                    }
+                  >
+                    <EffectiveSince>
+                      {t("Effective since")}{" "}
+                      {formatShortDate(
+                        employmentTypeRows.at(0)?.effectiveDate ??
+                          employee.startDate,
+                        locale,
+                      )}
+                    </EffectiveSince>
+                    <FieldGrid>
+                      <FieldCell
+                        icon={<BriefcaseBusiness />}
+                        label={t("Employment type")}
+                        value={employee.employmentType}
                       />
-                    ))}
-                  </div>
-                </article>
+                      <FieldCell
+                        icon={<Hourglass />}
+                        label={t("Probation period")}
+                        value={probationPeriod}
+                      />
+                      <FieldCell
+                        icon={<CalendarCheck />}
+                        label={t("Probation end")}
+                        value={
+                          employee.probationEnd &&
+                          formatDate(employee.probationEnd, locale)
+                        }
+                      />
+                      <FieldCell
+                        icon={<Clock />}
+                        label={t("Work schedule")}
+                        value={
+                          schedule.source === "default"
+                            ? t("By default")
+                            : formatSchedule(schedule, locale, t)
+                        }
+                      />
+                    </FieldGrid>
+                  </HistoryCard>
+                  <HistoryCard
+                    icon={<RefreshCw />}
+                    title={t("Employment cycle")}
+                    historyLabel="Employment cycle history"
+                    columns={[
+                      { key: "start", header: "Start date" },
+                      { key: "days", header: "Tenure (days)", align: "end" },
+                    ]}
+                    rows={periodRows}
+                  >
+                    <FieldGrid>
+                      <FieldCell
+                        icon={<CalendarDays />}
+                        label={t("Start date")}
+                        value={formatDate(employee.startDate, locale)}
+                      />
+                      <FieldCell
+                        icon={<History />}
+                        label={t("Experience before employment")}
+                        value={
+                          previousExperienceDays !== null &&
+                          formatExperienceDays(previousExperienceDays, locale)
+                        }
+                      />
+                      <FieldCell
+                        icon={<RefreshCw />}
+                        label={t("Time at company")}
+                        value={formatEmployeeTenureDetailed(
+                          tenureEmployee,
+                          locale,
+                          today,
+                        )}
+                        extra={
+                          tenureDays !== null &&
+                          formatDayCount(tenureDays, locale)
+                        }
+                      />
+                      <FieldCell
+                        icon={<Award />}
+                        label={t("Total work experience")}
+                        value={
+                          totalExperience !== null &&
+                          formatExperienceDays(totalExperience, locale)
+                        }
+                      />
+                    </FieldGrid>
+                  </HistoryCard>
+                  {termination && (
+                    <Card icon={<LogOut />} title={t("End of employment")}>
+                      <FieldGrid>
+                        <FieldCell
+                          icon={<CalendarX />}
+                          label={t("Termination date")}
+                          value={formatDate(termination.lastWorkingDay, locale)}
+                        />
+                        <FieldCell
+                          icon={<FileText />}
+                          label={t("Termination type")}
+                          value={t(termination.terminationType)}
+                        />
+                        <FieldCell
+                          icon={<MessageSquare />}
+                          label={t("Termination reasons")}
+                          value={terminationReasonsText}
+                        />
+                        <FieldCell
+                          icon={<RotateCcw />}
+                          label={t("Eligible for rehire")}
+                          value={
+                            termination.rehireEligible ? t("Yes") : t("No")
+                          }
+                        />
+                        <FieldCell
+                          icon={<AlignLeft />}
+                          label={t("Description")}
+                          value={termination.description}
+                        />
+                      </FieldGrid>
+                    </Card>
+                  )}
+                </div>
+                <Card icon={<History />} title={t("Timeline")}>
+                  <Timeline
+                    items={employmentTimeline.map((item, index) => ({
+                      key: `${item.kind}-${item.date}-${index}`,
+                      date: formatDate(item.date, locale),
+                      ...timelineEntry(item, t, today, probationPeriod),
+                    }))}
+                  />
+                </Card>
               </div>
             ),
           },
@@ -1136,28 +1231,12 @@ export default async function EmployeeProfile({
   );
 }
 
-function TimelineItem({
-  date,
-  title,
-  detail,
-  locale,
-}: {
-  date: string;
-  title: string;
-  detail: string;
-  locale: "uk" | "en";
-}) {
+/** Muted "Effective since …" line at the top of a card. */
+function EffectiveSince({ children }: { children: ReactNode }) {
   return (
-    <div>
-      <span className="history-icon">
-        <History size={15} />
-      </span>
-      <span>
-        <strong>{title}</strong>
-        <small>{detail}</small>
-      </span>
-      <time>{formatDate(date, locale)}</time>
-    </div>
+    <p className="m-0 text-(length:--text-xs) leading-[1.4] text-muted">
+      {children}
+    </p>
   );
 }
 
@@ -1194,6 +1273,87 @@ function formatDate(value: string, locale: "uk" | "en") {
     year: "numeric",
   }).format(new Date(`${value}T00:00:00`));
 }
+
+/** Icon, title and detail of one timeline event. */
+function timelineEntry(
+  item: EmploymentTimelineItem,
+  t: (key: string) => string,
+  today: string,
+  probationPeriod: string | null,
+) {
+  switch (item.kind) {
+    case "hired":
+      return {
+        icon: <UserPlus />,
+        title: t("Hired"),
+        detail: stateSummary(item.state),
+      };
+    case "probation_start":
+      return {
+        icon: <Hourglass />,
+        title: t("Probation started"),
+        detail: probationPeriod ?? "",
+      };
+    case "probation":
+      return {
+        icon: <CalendarCheck />,
+        title: t(item.date <= today ? "Probation completed" : "Probation ends"),
+        detail: t("Probation period"),
+      };
+    case "termination":
+      return {
+        icon: <LogOut />,
+        title: t("Employment ended"),
+        detail: item.terminationType ? t(item.terminationType) : "",
+      };
+    case "change": {
+      // The biggest change names the event; others keep the stored reason.
+      const kind = item.changed.includes("jobTitle")
+        ? "Position changed"
+        : item.changed.includes("level")
+          ? "Level changed"
+          : item.changed.includes("employmentType")
+            ? "Employment terms changed"
+            : null;
+      const reason = formatEmploymentReason(item.state.changeReason, t);
+      const ownReason = !SYSTEM_CHANGE_REASONS.has(item.state.changeReason);
+      return {
+        icon: kind === "Level changed" ? <TrendingUp /> : <BriefcaseBusiness />,
+        title: kind ? t(kind) : reason || t("Employment changed"),
+        detail: [
+          kind && ownReason ? reason : "",
+          kind === "Employment terms changed"
+            ? item.state.employmentType
+            : stateSummary(item.state),
+        ]
+          .filter(Boolean)
+          .join(" · "),
+      };
+    }
+  }
+}
+
+function stateSummary(state: {
+  jobTitle: string;
+  department: string;
+  level: string | null;
+}) {
+  return [state.jobTitle, state.department, state.level]
+    .filter(Boolean)
+    .join(" · ");
+}
+
+/** Reasons the system writes itself, not typed by HR. */
+const SYSTEM_CHANGE_REASONS = new Set([
+  "",
+  "Profile update",
+  "Profile updated",
+  "Employment details changed",
+  "Employee created",
+  "Employee rehired",
+  "Employment change recorded",
+  "Current employment details corrected",
+]);
 
 function formatEmploymentReason(reason: string, t: (key: string) => string) {
   if (reason === "Profile updated") return t("Employment details changed");

@@ -434,11 +434,17 @@ export function getOrgUnits() {
     .orderBy(orgUnits.sortOrder, orgUnits.id);
 }
 
-export function getReferenceValues() {
+// With a kind, only that catalog: an employee editing their own skills
+// gets the technologies, not the other HR catalogs.
+export function getReferenceValues(kind?: string) {
   return getDb()
     .select()
     .from(referenceValues)
-    .where(eq(referenceValues.active, true))
+    .where(
+      kind
+        ? and(eq(referenceValues.active, true), eq(referenceValues.kind, kind))
+        : eq(referenceValues.active, true),
+    )
     .orderBy(
       referenceValues.kind,
       referenceValues.sortOrder,

@@ -75,6 +75,7 @@ import {
 } from "@/components/profile/ColleagueProfileTabs";
 import { EmployeeDocuments } from "@/components/EmployeeDocuments";
 import { EmployeeProfileRecords } from "@/components/EmployeeProfileRecords";
+import { isOwnProfile } from "@/modules/people/profile-record-access";
 import { TimeTracker } from "@/components/TimeTracker";
 import { getActiveTimeProjects, getTimeOverview } from "@/modules/time/queries";
 import {
@@ -160,6 +161,10 @@ export default async function EmployeeProfile({
   const isPreview = user.isPreview === true;
   const canEditEmployee = access.managePeople;
   const isSelf = user.employeeId === employee.id;
+  // Skills, education and certificates: HR, or the employee on their own
+  // profile (the API checks the same rule).
+  const canEditOwnRecords =
+    canEditEmployee || isOwnProfile(user.employeeId, employee.id);
   // The Employee role gets a short version of other people's profiles.
   const colleagueView = isColleagueView(user, employee.id);
   // Same as the People list and the client API: no former colleagues.
@@ -252,7 +257,11 @@ export default async function EmployeeProfile({
           canManageInventory(user.role, access.manageInventory),
         ),
     access.managePeople ? getOrgUnits() : Promise.resolve([]),
-    access.managePeople ? getReferenceValues() : Promise.resolve([]),
+    access.managePeople
+      ? getReferenceValues()
+      : isSelf
+        ? getReferenceValues("technology")
+        : Promise.resolve([]),
     access.managePeople ? getTerminationReasonCatalog() : Promise.resolve([]),
     canViewPrivateDetails
       ? getEmployeePrivateDetails(employee.id)
@@ -726,7 +735,7 @@ export default async function EmployeeProfile({
                   <EmployeeProfileRecords
                     employeeId={employee.id}
                     initialRecords={clientProfileRecords}
-                    canEdit={canEditEmployee}
+                    canEdit={canEditOwnRecords}
                     technologyOptions={referenceValues}
                     personalLayout
                     visibleKinds={["skill"]}
@@ -734,7 +743,7 @@ export default async function EmployeeProfile({
                   <EmployeeProfileRecords
                     employeeId={employee.id}
                     initialRecords={clientProfileRecords}
-                    canEdit={canEditEmployee}
+                    canEdit={canEditOwnRecords}
                     technologyOptions={referenceValues}
                     personalLayout
                     visibleKinds={["education"]}
@@ -742,7 +751,7 @@ export default async function EmployeeProfile({
                   <EmployeeProfileRecords
                     employeeId={employee.id}
                     initialRecords={clientProfileRecords}
-                    canEdit={canEditEmployee}
+                    canEdit={canEditOwnRecords}
                     technologyOptions={referenceValues}
                     personalLayout
                     visibleKinds={["certification"]}

@@ -1,13 +1,16 @@
-import { and, eq, isNull, ne, or, sql } from "drizzle-orm";
+import { and, eq, inArray, isNull, ne, or, sql } from "drizzle-orm";
 import { getD1, getDb } from "@/db";
 import {
   employeePrivateDetails,
+  employeeProfileRecords,
   employmentHistory,
   employees,
   referenceValues,
+  storedFiles,
   users,
 } from "@/db/schema";
-import { getAccessPolicy, getCurrentUser } from "@/lib/auth";
+import { deleteStoredFile } from "@/modules/files/storage";
+import { getAccessPolicy, getCurrentUser, type CurrentUser } from "@/lib/auth";
 import {
   contactsEditEmployeeSchema,
   employmentChangeEmployeeSchema,
@@ -333,6 +336,29 @@ export async function PATCH(
     status,
   });
 
+  const keptTechnologyIds = allowedTechnologies.map(({ id }) => id);
+  // Skill rows this save removes; their attachments are deleted after it.
+  const removedSkillIds = (
+    await db
+      .select({
+        id: employeeProfileRecords.id,
+        referenceValueId: employeeProfileRecords.referenceValueId,
+      })
+      .from(employeeProfileRecords)
+      .where(
+        and(
+          eq(employeeProfileRecords.employeeId, employeeId),
+          eq(employeeProfileRecords.kind, "skill"),
+        ),
+      )
+  )
+    .filter(
+      (row) =>
+        row.referenceValueId === null ||
+        !keptTechnologyIds.includes(row.referenceValueId),
+    )
+    .map((row) => row.id);
+
   try {
     const d1 = getD1();
     const now = new Date().toISOString();
@@ -380,17 +406,20 @@ export async function PATCH(
       d1
         .prepare("UPDATE users SET email=? WHERE employee_id=?")
         .bind(email, employeeId),
+      // Sync skills in place: a kept technology keeps its row, details and
+      // attachment (employees fill these in themselves); only unchecked
+      // ones go and only new ones are added.
       d1
         .prepare(
-          "DELETE FROM employee_profile_records WHERE employee_id=? AND kind='skill'",
+          "DELETE FROM employee_profile_records WHERE employee_id=? AND kind='skill' AND (reference_value_id IS NULL OR reference_value_id NOT IN (SELECT value FROM json_each(?)))",
         )
-        .bind(employeeId),
+        .bind(employeeId, JSON.stringify(keptTechnologyIds)),
       ...allowedTechnologies.map(({ id, label }) =>
         d1
           .prepare(
-            "INSERT INTO employee_profile_records (employee_id,kind,title,reference_value_id) VALUES (?,'skill',?,?)",
+            "INSERT INTO employee_profile_records (employee_id,kind,title,reference_value_id) SELECT ?,'skill',?,? WHERE NOT EXISTS (SELECT 1 FROM employee_profile_records WHERE employee_id=? AND kind='skill' AND reference_value_id=?)",
           )
-          .bind(employeeId, label, id),
+          .bind(employeeId, label, id, employeeId, id),
       ),
       d1
         .prepare(
@@ -536,6 +565,7 @@ export async function PATCH(
       );
     }
     await d1.batch(statements);
+    await deleteRemovedSkillAttachments(removedSkillIds, user);
     const [employee] = await db
       .select()
       .from(employees)
@@ -964,4 +994,35 @@ async function updateEmploymentFields(
       { status: 500 },
     );
   }
+}
+
+// Attachments of skill rows the profile save removed. Only rows that are
+// really gone: a row kept by a concurrent change keeps its file.
+async function deleteRemovedSkillAttachments(
+  recordIds: number[],
+  user: CurrentUser,
+) {
+  if (!recordIds.length) return;
+  const db = getDb();
+  const remaining = new Set(
+    (
+      await db
+        .select({ id: employeeProfileRecords.id })
+        .from(employeeProfileRecords)
+        .where(inArray(employeeProfileRecords.id, recordIds))
+    ).map((row) => row.id),
+  );
+  const gone = recordIds.filter((id) => !remaining.has(id)).map(String);
+  if (!gone.length) return;
+  const files = await db
+    .select({ id: storedFiles.id })
+    .from(storedFiles)
+    .where(
+      and(
+        eq(storedFiles.relatedEntityType, "employee_profile_record"),
+        inArray(storedFiles.relatedEntityId, gone),
+      ),
+    );
+  for (const file of files)
+    await deleteStoredFile(file.id, user).catch(() => {});
 }

@@ -116,69 +116,84 @@ export default async function Home() {
         fileId={shownHomeBanner(bannerFiles)?.id ?? null}
         canManage={canManageHomeBanner(user)}
       />
-      <section className="hero-row home-hero-v2 flex-wrap gap-y-3!">
-        <div>
-          <div className="flex items-center gap-4">
-            {employee && (
-              <Avatar
-                size="lg"
-                firstName={employee.firstName}
-                lastName={employee.lastName}
-                src={
-                  employee.photoFileId
-                    ? `/api/files/${employee.photoFileId}`
-                    : null
-                }
-              />
-            )}
-            <div>
-              <p className="eyebrow">{formatHeadingDate(date.today, locale)}</p>
-              <h1 className="mb-0! font-light!">
-                {greeting},{" "}
-                {employee ? (
-                  <Link
-                    className="greeting-profile-link"
-                    href={`/employees/${employee.id}`}
-                  >
-                    {greetingName}
-                  </Link>
-                ) : (
-                  greetingName
-                )}
-                .
-              </h1>
+      {/* Container for the header: its narrow layout depends on the header's own width. */}
+      <div className="@container">
+        <section className="hero-row home-hero-v2 flex-wrap gap-y-3! max-[700px]:flex-row! @max-[48rem]:justify-start! @max-[48rem]:gap-x-2!">
+          <div className="@max-[48rem]:basis-full">
+            <div className="flex items-center gap-4">
+              {employee && (
+                <Avatar
+                  size="lg"
+                  firstName={employee.firstName}
+                  lastName={employee.lastName}
+                  src={
+                    employee.photoFileId
+                      ? `/api/files/${employee.photoFileId}`
+                      : null
+                  }
+                />
+              )}
+              <div>
+                <p className="eyebrow">
+                  {formatHeadingDate(date.today, locale)}
+                </p>
+                <h1 className="mb-0! font-light!">
+                  {greeting},{" "}
+                  {employee ? (
+                    <Link
+                      className="greeting-profile-link"
+                      href={`/employees/${employee.id}`}
+                    >
+                      {greetingName}
+                    </Link>
+                  ) : (
+                    greetingName
+                  )}
+                  .
+                </h1>
+              </div>
             </div>
           </div>
           {user.employeeId && (
-            <div className="mt-3 flex flex-wrap gap-2">
+            // Narrow: the buttons become header items and wrap one at a time.
+            <div className="ml-auto flex flex-wrap gap-2 self-start @max-[48rem]:contents">
               <LeaveRequestButton />
-              <LinkButton variant="ghost" href="/time">
+              <LinkButton variant="primary" href="/time">
                 <Clock3 size={16} /> {t("Time")}
               </LinkButton>
             </div>
           )}
-        </div>
-        {announcementData && (
-          <div className="flex flex-wrap gap-2 self-start">
-            <HomeContentManager
-              {...announcementData}
-              section="announcements"
-              action="create"
-              variant="ghost"
-              label={t("Create a quick poll")}
-              icon={<ChartNoAxesColumnIncreasing size={16} />}
-              withPoll
+          {user.employeeId && announcementData && (
+            // Narrow: pushes the announcement buttons right, only while all four fit one line.
+            // shortcut: 46rem is the measured width (~733px) of the four Ukrainian labels; re-measure if labels change.
+            <span
+              aria-hidden
+              className="-ml-2 hidden grow @min-[46rem]:@max-[48rem]:block"
             />
-            <HomeContentManager
-              {...announcementData}
-              section="announcements"
-              action="create"
-              label={t("Create announcement")}
-              icon={<Megaphone size={16} />}
-            />
-          </div>
-        )}
-      </section>
+          )}
+          {announcementData && (
+            // Own line on the right; narrow: header items like the buttons above.
+            <div className="ml-auto flex basis-full flex-wrap justify-end gap-2 @max-[48rem]:contents">
+              <HomeContentManager
+                {...announcementData}
+                section="announcements"
+                action="create"
+                variant="ghost"
+                label={t("Create a quick poll")}
+                icon={<ChartNoAxesColumnIncreasing size={16} />}
+                withPoll
+              />
+              <HomeContentManager
+                {...announcementData}
+                section="announcements"
+                action="create"
+                label={t("Create announcement")}
+                icon={<Megaphone size={16} />}
+              />
+            </div>
+          )}
+        </section>
+      </div>
 
       <section className="home-layout-v2">
         <div className="grid gap-3">

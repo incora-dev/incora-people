@@ -6,7 +6,12 @@ import { z } from "zod";
 
 const schema = z.object({
   kind: z.enum(["technology", "level", "position", "legal_entity"]),
-  label: z.string().trim().min(1).max(100),
+  label: z
+    .string()
+    .trim()
+    .min(1)
+    .max(100)
+    .transform((label) => label.replace(/\s+/g, " ")),
   sortOrder: z.coerce.number().int().min(0).max(10000).default(100),
 });
 

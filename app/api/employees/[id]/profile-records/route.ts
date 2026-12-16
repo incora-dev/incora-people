@@ -16,18 +16,33 @@ import {
   validatePrivateFile,
 } from "@/modules/files/storage";
 import { applicationErrorResponse } from "@/modules/shared/application-error";
+import {
+  canChangeProfileRecord,
+  canOpenProfileRecords,
+} from "@/modules/people/profile-record-access";
+
+// HR manages every record. An employee changes only the self-service kinds
+// (skills, education, certificates) on their own profile.
+function forbidden() {
+  return Response.json(
+    { error: "HR administrator access required." },
+    { status: 403 },
+  );
+}
 
 export async function POST(
   request: Request,
   { params }: { params: Promise<{ id: string }> },
 ) {
   const user = await getCurrentUser();
-  if (!(await getAccessPolicy(user)).managePeople)
-    return Response.json(
-      { error: "HR administrator access required." },
-      { status: 403 },
-    );
+  const { managePeople } = await getAccessPolicy(user);
   const employeeId = Number((await params).id);
+  const viewer = {
+    managePeople,
+    viewerEmployeeId: user.employeeId,
+    employeeId,
+  };
+  if (!canOpenProfileRecords(viewer)) return forbidden();
   if (!Number.isInteger(employeeId) || !(await employeeExists(employeeId)))
     return Response.json({ error: "Employee not found." }, { status: 404 });
   let input;
@@ -57,6 +72,8 @@ export async function POST(
     if (!parsed.ok) return parsed.response;
     input = parsed.data;
   }
+  if (!canChangeProfileRecord({ ...viewer, kind: input.kind }))
+    return forbidden();
   if (input.kind === "compensation") {
     return Response.json(
       { error: "Create compensation history from the Compensation section." },
@@ -195,12 +212,14 @@ export async function DELETE(
   { params }: { params: Promise<{ id: string }> },
 ) {
   const user = await getCurrentUser();
-  if (!(await getAccessPolicy(user)).managePeople)
-    return Response.json(
-      { error: "HR administrator access required." },
-      { status: 403 },
-    );
+  const { managePeople } = await getAccessPolicy(user);
   const employeeId = Number((await params).id);
+  const viewer = {
+    managePeople,
+    viewerEmployeeId: user.employeeId,
+    employeeId,
+  };
+  if (!canOpenProfileRecords(viewer)) return forbidden();
   const recordId = Number(new URL(request.url).searchParams.get("recordId"));
   if (
     !Number.isInteger(employeeId) ||
@@ -224,6 +243,8 @@ export async function DELETE(
     .limit(1);
   if (!record)
     return Response.json({ error: "Record not found." }, { status: 404 });
+  if (!canChangeProfileRecord({ ...viewer, kind: record.kind }))
+    return forbidden();
   const [attachment] = await getDb()
     .select({ id: storedFiles.id })
     .from(storedFiles)
@@ -263,12 +284,14 @@ export async function PATCH(
   { params }: { params: Promise<{ id: string }> },
 ) {
   const user = await getCurrentUser();
-  if (!(await getAccessPolicy(user)).managePeople)
-    return Response.json(
-      { error: "HR administrator access required." },
-      { status: 403 },
-    );
+  const { managePeople } = await getAccessPolicy(user);
   const employeeId = Number((await params).id);
+  const viewer = {
+    managePeople,
+    viewerEmployeeId: user.employeeId,
+    employeeId,
+  };
+  if (!canOpenProfileRecords(viewer)) return forbidden();
   let input;
   let attachment: File | null = null;
   if (request.headers.get("content-type")?.includes("multipart/form-data")) {
@@ -308,6 +331,8 @@ export async function PATCH(
     .limit(1);
   if (!current)
     return Response.json({ error: "Record not found." }, { status: 404 });
+  if (!canChangeProfileRecord({ ...viewer, kind: current.kind }))
+    return forbidden();
   if (current.kind !== input.kind)
     return Response.json(
       { error: "The record type cannot be changed." },

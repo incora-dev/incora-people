@@ -11,8 +11,8 @@ export type TimelineEntry = {
 };
 
 /**
- * Vertical timeline: icons in grey circles joined by a thin line, a line
- * between the entries. Entries keep the given order.
+ * Vertical timeline: icons in grey circles joined by a thin
+ * line. Entries keep the given order.
  */
 export function Timeline({ items }: { items: TimelineEntry[] }) {
   return (
@@ -28,7 +28,7 @@ export function Timeline({ items }: { items: TimelineEntry[] }) {
           >
             {item.icon}
           </span>
-          <div className="grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-start gap-x-3 border-neutral-bg py-3 [li+li>&]:border-t">
+          <div className="grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-start gap-x-3 py-3">
             <span className="grid min-w-0 gap-0.5">
               <span className="text-(length:--text-nav) leading-[1.4] font-medium wrap-anywhere text-black">
                 {item.title}

@@ -172,8 +172,10 @@ export default async function Home() {
             />
           )}
           {announcementData && (
-            // Own line on the right; narrow: header items like the buttons above.
-            <div className="ml-auto flex basis-full flex-wrap justify-end gap-2 @max-[48rem]:contents">
+            // Own line under the buttons above, or beside the greeting without them; narrow: header items.
+            <div
+              className={`ml-auto flex flex-wrap justify-end gap-2 @max-[48rem]:contents ${user.employeeId ? "basis-full" : ""}`}
+            >
               <HomeContentManager
                 {...announcementData}
                 section="announcements"

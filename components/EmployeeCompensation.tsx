@@ -1,7 +1,20 @@
 "use client";
 
-import { useCallback, useMemo, useState, type FormEvent } from "react";
-import { Eye, EyeOff, Plus, Pencil, Trash2 } from "lucide-react";
+import { useCallback, useState, type FormEvent } from "react";
+import {
+  CalendarDays,
+  Eye,
+  EyeOff,
+  Layers,
+  Plus,
+  Pencil,
+  RefreshCw,
+  Trash2,
+  Wallet,
+  type LucideIcon,
+} from "lucide-react";
+import { ActionMenu } from "@/components/ui/ActionMenu";
+import { Card } from "@/components/ui/Card";
 import { DataTable, type DataTableColumn } from "@/components/ui/DataTable";
 import { Checkbox } from "@/components/ui/Checkbox";
 import {
@@ -11,17 +24,46 @@ import {
   DialogBody,
 } from "@/components/ui/Dialog";
 import { DateField } from "@/components/ui/DateField";
-import { Button } from "@/components/ui/Button";
-import { Chip } from "@/components/ui/Chip";
 import { EmptyState } from "@/components/ui/EmptyState";
+import { Button } from "@/components/ui/Button";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import { Field } from "@/components/ui/Field";
+import { FileField } from "@/components/ui/FileField";
 import { FormError } from "@/components/ui/FormError";
-import { ProfileCardHeading } from "@/components/ProfileCardHeading";
 import { useI18n } from "@/components/LocaleProvider";
-import type { CompensationListItem } from "@/modules/compensation/contracts";
+import type {
+  AdditionalCompensationType,
+  CompensationListItem,
+} from "@/modules/compensation/contracts";
 
 type RevealedAmount = { amountCents: number; currency: string };
+
+/** Sections of the additional tab, in order; labels are translation keys. */
+const ADDITIONAL_TYPES: {
+  value: AdditionalCompensationType;
+  title: string;
+  option: string;
+  icon: LucideIcon;
+}[] = [
+  {
+    value: "one_time",
+    title: "One-time payment type",
+    option: "One-time",
+    icon: Wallet,
+  },
+  {
+    value: "recurring_fixed",
+    title: "Recurring fixed payment type",
+    option: "Recurring fixed",
+    icon: CalendarDays,
+  },
+  {
+    value: "recurring_variable",
+    title: "Recurring variable payment type",
+    option: "Recurring variable",
+    icon: RefreshCw,
+  },
+];
 
 export function EmployeeCompensation({
   employeeId,
@@ -37,6 +79,9 @@ export function EmployeeCompensation({
   const [kind, setKind] = useState<"base" | "additional">("base");
   const [revealed, setRevealed] = useState<Record<number, RevealedAmount>>({});
   const [dialogOpen, setDialogOpen] = useState(false);
+  // Type preset by the section's "+" for a new additional record.
+  const [newType, setNewType] =
+    useState<AdditionalCompensationType>("one_time");
   const [editingItem, setEditingItem] = useState<CompensationListItem | null>(
     null,
   );
@@ -160,163 +205,101 @@ export function EmployeeCompensation({
     });
   }
 
-  const visibleItems = items.filter((item) => item.kind === kind);
+  function openNew(
+    nextKind: "base" | "additional",
+    type: AdditionalCompensationType = "one_time",
+  ) {
+    setKind(nextKind);
+    setNewType(type);
+    setEditingItem(null);
+    setError("");
+    setDialogOpen(true);
+  }
+
   // Amounts are not part of the list: they arrive only through reveal, so
-  // the Amount column cannot sort. Each cell carries its caption for the
-  // card layout on narrower screens.
-  const columns = useMemo<DataTableColumn<CompensationListItem>[]>(() => {
-    const captioned = (
-      label: string,
-      content: React.ReactNode,
-      className = "",
-    ) => (
-      <span
-        className={`compensation-cell ${className}`.trim()}
-        data-label={t(label)}
-      >
-        {content}
-      </span>
-    );
-    return [
-      ...(kind === "additional"
-        ? [
-            {
-              key: "name",
-              header: "Name",
-              minWidth: 110,
-              // Sorts by what the cell shows, "Not provided" included.
-              sortValue: (item: CompensationListItem) =>
-                item.label || t("Not provided"),
-              cell: (item: CompensationListItem) =>
-                captioned("Name", item.label || t("Not provided")),
-            },
-          ]
-        : []),
-      {
-        key: "effectiveFrom",
-        header: "Effective from",
-        minWidth: 120,
-        sortValue: (item) => item.effectiveFrom,
-        cell: (item) =>
-          captioned(
-            "Effective from",
-            <>
-              {formatDate(item.effectiveFrom, locale)}
-              {item.isCurrent && <Chip tone="warning">{t("Current")}</Chip>}
-            </>,
-            "compensation-date",
-          ),
-      },
-      {
-        key: "amount",
-        header: "Amount",
-        minWidth: 120,
-        cell: (item) => {
-          const visibleAmount = revealed[item.id];
-          const amount = visibleAmount
-            ? new Intl.NumberFormat(locale === "uk" ? "uk-UA" : "en-US", {
-                style: "currency",
-                currency: visibleAmount.currency,
-              }).format(visibleAmount.amountCents / 100)
-            : "•••••";
-          return captioned(
-            "Amount",
-            <>
-              <strong>{amount}</strong>
-              <Button
-                type="button"
-                variant="icon"
-                aria-label={t(visibleAmount ? "Hide amount" : "Reveal amount")}
-                onClick={() => void reveal(item.id)}
-              >
-                {visibleAmount ? <EyeOff size={17} /> : <Eye size={17} />}
-              </Button>
-            </>,
-            "compensation-amount",
-          );
-        },
-      },
-      {
-        key: "period",
-        header: "Period",
-        minWidth: 80,
-        sortValue: (item) => t(item.period),
-        cell: (item) => captioned("Period", t(item.period)),
-      },
-      {
-        key: "schedule",
-        header: "Payment schedule",
-        minWidth: 120,
-        sortValue: (item) => t(paymentLabel(item.paymentSchedule)),
-        cell: (item) =>
-          captioned("Payment schedule", t(paymentLabel(item.paymentSchedule))),
-      },
-      {
-        key: "attachments",
-        header: "Attachments",
-        minWidth: 120,
-        // File names wrap instead of widening the table.
-        truncate: true,
-        cell: (item) =>
-          captioned(
-            "Attachments",
-            item.attachments.length ? (
-              item.attachments.map((attachment) => (
-                <span key={attachment.id}>{attachment.name}</span>
-              ))
-            ) : (
-              <span className="muted">—</span>
-            ),
-            "compensation-attachments",
-          ),
-      },
-    ];
-  }, [kind, locale, reveal, revealed, t]);
-  return (
-    <article className="panel profile-compensation-card">
-      <ProfileCardHeading
-        title={t("Compensation")}
-        emoji="💰"
-        actions={
-          canEdit ? (
-            <Button
-              variant="primary"
-              type="button"
-              onClick={() => {
-                setEditingItem(null);
-                setKind(kind);
-                setError("");
-                setDialogOpen(true);
-              }}
+  // the Amount column cannot sort.
+  const columns: DataTableColumn<CompensationListItem>[] = [
+    ...(kind === "additional"
+      ? [
+          {
+            key: "name",
+            header: "Name",
+            minWidth: 110,
+            // Sorts by what the cell shows, "Not provided" included.
+            sortValue: (item: CompensationListItem) =>
+              item.label || t("Not provided"),
+            cell: (item: CompensationListItem) =>
+              item.label || t("Not provided"),
+          },
+        ]
+      : []),
+    {
+      key: "effectiveFrom",
+      header: "Effective from",
+      minWidth: 120,
+      // Equal shares spread the columns over the width; the fixed ⋯ column
+      // turns off DataTable's default first-column grow.
+      grow: 1,
+      sortValue: (item) => item.effectiveFrom,
+      cell: (item) => (
+        <span className="inline-flex items-center gap-2">
+          {formatDate(item.effectiveFrom, locale)}
+          {item.isCurrent && (
+            <span
+              className="size-2 rounded-full bg-success-text"
+              title={t("Current")}
             >
-              <Plus size={16} /> {t("Add")}
-            </Button>
-          ) : undefined
-        }
-      />
-      <SegmentedControl
-        className="compensation-switch"
-        ariaLabel={t("Compensation type")}
-        value={kind}
-        onChange={setKind}
-        options={[
-          { value: "base", label: t("Base compensation") },
-          { value: "additional", label: t("Additional compensation") },
-        ]}
-      />
-      {visibleItems.length ? (
-        <DataTable
-          className={`compensation-table ${kind === "additional" ? "additional" : "base"}`}
-          rows={visibleItems}
-          rowKey={(item) => item.id}
-          columns={columns}
-          ariaLabel={t(
-            kind === "base" ? "Base compensation" : "Additional compensation",
+              <span className="sr-only">{t("Current")}</span>
+            </span>
           )}
-          pageSize={false}
-          rowActions={
-            canEdit
-              ? (item) => [
+        </span>
+      ),
+    },
+    {
+      key: "amount",
+      header: "Amount",
+      minWidth: 120,
+      grow: 1,
+      cell: (item) => {
+        const visibleAmount = revealed[item.id];
+        return (
+          <span className="inline-flex items-center gap-2">
+            {visibleAmount
+              ? new Intl.NumberFormat(locale === "uk" ? "uk-UA" : "en-US", {
+                  style: "currency",
+                  currency: visibleAmount.currency,
+                }).format(visibleAmount.amountCents / 100)
+              : "****"}
+            <Button
+              type="button"
+              variant="icon"
+              aria-label={t(visibleAmount ? "Hide amount" : "Reveal amount")}
+              onClick={() => void reveal(item.id)}
+            >
+              {visibleAmount ? <EyeOff size={16} /> : <Eye size={16} />}
+            </Button>
+          </span>
+        );
+      },
+    },
+    {
+      key: "period",
+      header: "Period",
+      minWidth: 80,
+      grow: 1,
+      sortValue: (item) => t(item.period),
+      cell: (item) => t(item.period),
+    },
+    ...(canEdit
+      ? [
+          {
+            key: "actions",
+            header: "",
+            width: "52px",
+            align: "end" as const,
+            cell: (item: CompensationListItem) => (
+              <ActionMenu
+                actions={[
                   {
                     icon: Pencil,
                     label: t("Edit compensation"),
@@ -337,21 +320,112 @@ export function EmployeeCompensation({
                     ),
                     onClick: () => void deleteItem(item),
                   },
-                ]
-              : undefined
-          }
-          rowDetails={(item) =>
-            item.comment ? (
-              <span className="compensation-comment-row">
-                <strong>{t("Comment")}:</strong> {item.comment}
-              </span>
-            ) : null
-          }
-        />
+                ]}
+              />
+            ),
+          },
+        ]
+      : []),
+  ];
+
+  const table = (rows: CompensationListItem[], label: string) => (
+    <DataTable
+      rows={rows}
+      rowKey={(item) => item.id}
+      columns={columns}
+      ariaLabel={label}
+      pageSize={false}
+      empty={{ text: t("Nothing found") }}
+    />
+  );
+
+  return (
+    <Card
+      title={t("Compensation")}
+      icon={<Layers />}
+      actions={
+        canEdit ? (
+          <ActionMenu
+            ariaLabel={t("Add")}
+            label={
+              <>
+                <Plus size={16} /> {t("Add")}
+              </>
+            }
+            actions={[
+              {
+                icon: Plus,
+                label: t("Base compensation"),
+                onClick: () => openNew("base"),
+              },
+              {
+                icon: Plus,
+                label: t("Additional compensation"),
+                onClick: () => openNew("additional"),
+              },
+            ]}
+          />
+        ) : undefined
+      }
+    >
+      <SegmentedControl
+        className="justify-self-start"
+        ariaLabel={t("Compensation type")}
+        value={kind}
+        onChange={setKind}
+        options={[
+          { value: "base", label: t("Base compensation") },
+          { value: "additional", label: t("Additional compensation") },
+        ]}
+      />
+      {kind === "base" ? (
+        table(
+          items.filter((item) => item.kind === "base"),
+          t("Base compensation"),
+        )
       ) : (
-        <EmptyState>{t("No compensation records yet.")}</EmptyState>
+        <div className="grid">
+          {ADDITIONAL_TYPES.map(({ value, title, icon: Icon }) => {
+            const rows = items.filter(
+              (item) =>
+                item.kind === "additional" &&
+                (item.additionalType ?? "one_time") === value,
+            );
+            return (
+              <section
+                key={value}
+                className="flex items-start gap-3 border-b border-neutral-bg py-3 last:border-b-0"
+              >
+                <Icon size={20} className="mt-0.5 shrink-0" aria-hidden />
+                <div className="grid min-w-0 flex-1 gap-1">
+                  <h3 className="m-0! text-(length:--text-sm)! font-semibold">
+                    {t(title)}
+                  </h3>
+                  {rows.length ? (
+                    table(rows, t(title))
+                  ) : (
+                    <EmptyState className="justify-start! p-0! text-(length:--text-sm)!">
+                      {t("Nothing found")}
+                    </EmptyState>
+                  )}
+                </div>
+                {canEdit && (
+                  <Button
+                    type="button"
+                    variant="icon"
+                    aria-label={`${t("Add")}: ${t(title)}`}
+                    title={t("Add")}
+                    onClick={() => openNew("additional", value)}
+                  >
+                    <Plus size={16} />
+                  </Button>
+                )}
+              </section>
+            );
+          })}
+        </div>
       )}
-      {error && <FormError>{t(error)}</FormError>}
+      {error && !dialogOpen && <FormError>{t(error)}</FormError>}
       {notice && (
         <p className="muted" role="status">
           {notice}
@@ -365,7 +439,7 @@ export function EmployeeCompensation({
           }}
         >
           <div
-            className="dialog compensation-dialog"
+            className="dialog w-[min(760px,calc(100vw-32px))]! max-h-[min(88vh,850px)]!"
             role="dialog"
             aria-modal="true"
             aria-labelledby="compensation-dialog-title"
@@ -416,13 +490,31 @@ export function EmployeeCompensation({
                     />
                   </Field>
                 )}
+                {(editingItem?.kind ?? kind) === "additional" && (
+                  <Field label={t("Payment type")} className="span-two">
+                    <select
+                      name="additionalType"
+                      defaultValue={
+                        editingItem
+                          ? (editingItem.additionalType ?? "one_time")
+                          : newType
+                      }
+                    >
+                      {ADDITIONAL_TYPES.map(({ value, option }) => (
+                        <option key={value} value={value}>
+                          {t(option)}
+                        </option>
+                      ))}
+                    </select>
+                  </Field>
+                )}
                 <DateField
                   name="effectiveFrom"
                   label={t("Effective from")}
                   value={editingItem?.effectiveFrom ?? ""}
                   required
                 />
-                <div className="compensation-amount-fields span-two">
+                <div className="span-two grid min-w-0 grid-cols-3 gap-[15px] max-[760px]:grid-cols-1 [&>label]:min-w-0">
                   <Field label={t("Amount")}>
                     <input
                       name="amount"
@@ -484,7 +576,7 @@ export function EmployeeCompensation({
                   />
                 </Field>
                 {editingItem?.attachments.length ? (
-                  <fieldset className="span-two compensation-existing-files">
+                  <fieldset className="span-two grid min-w-0 gap-2 rounded-[var(--radius-md)] border border-neutral-bg p-3 [&_label]:min-w-0 [&_label]:wrap-anywhere">
                     <legend>{t("Current attachments")}</legend>
                     {editingItem.attachments.map((attachment) => (
                       <Checkbox
@@ -499,20 +591,14 @@ export function EmployeeCompensation({
                     ))}
                   </fieldset>
                 ) : null}
-                <Field
-                  label={t("Attachments (optional)")}
-                  className="span-two profile-record-file-picker"
-                >
-                  <input
+                <div className="span-two">
+                  <FileField
                     name="files"
-                    type="file"
                     multiple
-                    accept=".pdf,.docx,.jpg,.jpeg,.png,.webp"
+                    label={t("Attachments")}
+                    hint={t("PDF, DOCX, JPEG, PNG or WebP · maximum 10 MB.")}
                   />
-                  <small>
-                    {t("PDF, DOCX, JPEG, PNG or WebP · maximum 10 MB.")}
-                  </small>
-                </Field>
+                </div>
                 {error && (
                   <FormError className="span-two">{t(error)}</FormError>
                 )}
@@ -534,22 +620,14 @@ export function EmployeeCompensation({
           </div>
         </DialogBackdrop>
       )}
-    </article>
+    </Card>
   );
 }
 
 function formatDate(value: string, locale: "uk" | "en") {
   return new Intl.DateTimeFormat(locale === "uk" ? "uk-UA" : "en-GB", {
     day: "2-digit",
-    month: "short",
+    month: "2-digit",
     year: "numeric",
   }).format(new Date(`${value}T00:00:00`));
-}
-
-function paymentLabel(schedule: string) {
-  return schedule === "weekly"
-    ? "Weekly"
-    : schedule === "quarterly"
-      ? "Quarterly"
-      : "Monthly";
 }

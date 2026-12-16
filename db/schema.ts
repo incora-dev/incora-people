@@ -189,6 +189,7 @@ export const employeeCompensations = sqliteTable(
       .references(() => employees.id),
     kind: text("kind").notNull(),
     label: text("label"),
+    additionalType: text("additional_type"),
     effectiveFrom: text("effective_from").notNull(),
     amountCents: integer("amount_cents").notNull(),
     currency: text("currency").notNull(),
@@ -207,6 +208,10 @@ export const employeeCompensations = sqliteTable(
     check(
       "employee_compensations_kind_check",
       sql`${table.kind} IN ('base', 'additional')`,
+    ),
+    check(
+      "employee_compensations_additional_type_check",
+      sql`${table.additionalType} IN ('one_time', 'recurring_fixed', 'recurring_variable')`,
     ),
     check(
       "employee_compensations_amount_check",

@@ -678,8 +678,8 @@ test("includes durable extended employee profile records", async () => {
   assert.match(compensationApiHandlers, /employee\.compensation_revealed/);
   assert.match(compensationHandlers, /toCompensationListDto/);
   assert.doesNotMatch(compensationApiHandlers, /amountCents.*details/s);
-  assert.match(compensation, /compensation-table/);
-  assert.match(compensation, /item\.attachments\.map/);
+  assert.match(compensation, /ADDITIONAL_TYPES\.map/);
+  assert.match(compensation, /editingItem\.attachments\.map/);
   assert.match(compensationQueries, /Amounts are intentionally not selected/);
   assert.match(compensationQueries, /getCompensationForReveal/);
   assert.match(employeeUpdate, /d1\.batch\(statements\)/);
@@ -704,21 +704,21 @@ test("includes durable extended employee profile records", async () => {
   );
   assert.match(fileStorage, /storedFileDeletionAuditDetails/);
   assert.match(fileAudit, /Compensation attachment deleted/);
-  // The table is a DataTable: edit and a confirmed delete are row actions,
-  // the comment is a line under the row, and the amount column cannot sort
-  // (amounts are not in the list; they arrive only through reveal).
+  // The table is a DataTable: edit and a confirmed delete sit in the row's
+  // ⋯ menu, and the amount column cannot sort (amounts are not in the list;
+  // they arrive only through reveal).
   assert.match(compensation, /<DataTable/);
   assert.match(compensation, /icon: Trash2,[\s\S]*?danger: true/);
   assert.match(
     compensation,
     /confirmText: t\(\s*"Delete this compensation record and its attachments\?"/,
   );
-  assert.match(compensation, /rowDetails=\{\(item\) =>\s*item\.comment/);
+  assert.match(compensation, /<ActionMenu/);
   assert.match(
     compensation,
-    /key: "amount",\s*header: "Amount",\s*minWidth: \d+,\s*cell:/,
+    /key: "amount",\s*header: "Amount",\s*minWidth: \d+,\s*grow: 1,\s*cell:/,
   );
-  assert.match(css, /\.compensation-table \.data-table-row\s*\{/);
+  assert.doesNotMatch(css, /compensation/);
   assert.match(route, /employee\.profile_record_created/);
   assert.match(route, /employee\.profile_record_updated/);
   assert.match(route, /employee\.profile_record_deleted/);
@@ -755,27 +755,15 @@ test("profile history renders only the normalized employment timeline", async ()
   assert.match(page, /probationEnd:\s*employee\.probationEnd/);
 });
 
-test("compensation form groups Amount, Currency and Period and cards before desktop narrows", async () => {
-  const [component, css] = await Promise.all([
-    source("components/EmployeeCompensation.tsx"),
-    source("app/globals.css"),
-  ]);
-  assert.match(component, /compensation-amount-fields span-two/);
+test("compensation form groups Amount, Currency and Period, one column on phones", async () => {
+  const component = await source("components/EmployeeCompensation.tsx");
+  assert.match(
+    component,
+    /span-two grid min-w-0 grid-cols-3 [^"]*max-\[760px\]:grid-cols-1/,
+  );
   assert.match(
     component,
     /<Field label=\{t\("Payment schedule"\)\} className="span-two">/,
-  );
-  assert.match(
-    css,
-    /\.compensation-amount-fields\s*\{[^}]*grid-template-columns:\s*repeat\(3,\s*minmax\(0,\s*1fr\)\)/s,
-  );
-  assert.match(
-    css,
-    /\.compensation-amount-fields\s*\{\s*grid-template-columns:\s*minmax\(0,\s*1fr\)/s,
-  );
-  assert.match(
-    css,
-    /@media\s*\(max-width:\s*1100px\)\s*\{\s*\.compensation-table/s,
   );
 });
 
@@ -1928,7 +1916,7 @@ test("keeps employee profile surfaces on a shared localized UI scale", async () 
   assert.match(documents, /<ProfileCardHeading/);
   assert.match(assets, /<ProfileCardHeading/);
   assert.match(profile, /title=\{t\("Timeline"\)\}/);
-  assert.match(compensation, /<EmptyState>/);
+  assert.match(compensation, /<EmptyState\b/);
   for (const file of [documents, assets, compensation, profile, expenses]) {
     assert.doesNotMatch(
       file,

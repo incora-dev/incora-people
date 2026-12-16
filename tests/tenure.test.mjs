@@ -3,7 +3,10 @@ import test from "node:test";
 import {
   calculateEmploymentTenureDays,
   calculateTotalExperienceDays,
+  formatDayCount,
   formatEmployeeTenure,
+  formatEmployeeTenureDetailed,
+  formatPeriod,
   tenureYears,
 } from "../modules/people/tenure.ts";
 
@@ -90,4 +93,41 @@ test("total work experience does not grow after termination", () => {
     calculateTotalExperienceDays(null, employee, "2026-09-30"),
     null,
   );
+});
+
+test("detailed tenure counts years, months and days", () => {
+  const employee = { startDate: "2024-01-31", status: "active" };
+  assert.equal(
+    formatEmployeeTenureDetailed(employee, "uk", "2026-03-05"),
+    "2 р. 1 міс. 5 дн.",
+  );
+  assert.equal(
+    formatEmployeeTenureDetailed(employee, "en", "2024-01-31"),
+    "First day",
+  );
+  assert.equal(
+    formatEmployeeTenureDetailed(
+      {
+        startDate: "2024-01-10",
+        status: "inactive",
+        lastWorkingDay: "2025-01-10",
+      },
+      "uk",
+      "2026-03-05",
+    ),
+    "1 р.",
+  );
+  assert.equal(
+    formatEmployeeTenureDetailed(employee, "uk", "2024-01-20"),
+    "Початок через 11 днів",
+  );
+  assert.equal(formatDayCount(812, "uk"), "812 днів");
+  assert.equal(formatDayCount(1, "en"), "1 day");
+});
+
+test("a probation length counts calendar months and days", () => {
+  assert.equal(formatPeriod("2022-03-14", "2022-06-14", "uk"), "3 міс.");
+  assert.equal(formatPeriod("2025-01-01", "2025-03-31", "uk"), "2 міс. 30 дн.");
+  assert.equal(formatPeriod("2025-01-01", "2025-01-15", "uk"), "14 дн.");
+  assert.equal(formatPeriod("2025-02-01", "2025-01-15", "uk"), null);
 });

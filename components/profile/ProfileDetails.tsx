@@ -1,23 +1,38 @@
+import Link from "next/link";
+import { Avatar } from "@/components/ui/Avatar";
 import { PersonList, type PersonListItem } from "@/components/ui/PersonList";
 import { Card } from "@/components/ui/Card";
 
-export function Detail({
-  icon,
-  label,
-  value,
+/** The manager's avatar and name, linking to their profile. */
+export function ManagerLink({
+  manager,
 }: {
-  icon: React.ReactNode;
-  label: string;
-  value: string;
+  manager: {
+    id: number;
+    firstName: string;
+    lastName: string;
+    photoFileId: string | null;
+  };
 }) {
   return (
-    <div>
-      <dt>
-        {icon}
-        <span>{label}</span>
-      </dt>
-      <dd>{value}</dd>
-    </div>
+    <Link
+      href={`/employees/${manager.id}`}
+      className="inline-flex min-w-0 items-center gap-2"
+    >
+      <Avatar
+        size="sm"
+        shape="circle"
+        className="size-6! text-[9px]!"
+        firstName={manager.firstName}
+        lastName={manager.lastName}
+        src={manager.photoFileId ? `/api/files/${manager.photoFileId}` : null}
+        aria-hidden="true"
+      />
+      {/* Black, not the blue that FieldCell gives links. */}
+      <span className="text-black">
+        {manager.firstName} {manager.lastName}
+      </span>
+    </Link>
   );
 }
 

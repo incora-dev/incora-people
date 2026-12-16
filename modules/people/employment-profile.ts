@@ -154,6 +154,34 @@ export function collapseEmploymentSnapshots<T extends EmploymentSnapshot>(
   return result;
 }
 
+/**
+ * History rows in which one of the given fields changed, newest first.
+ * Terminations are left out: they have their own block and timeline entry.
+ */
+export function employmentFieldHistory<T extends EmploymentSnapshot>(
+  snapshots: T[],
+  fields: ReadonlyArray<keyof MeaningfulEmploymentState>,
+) {
+  const rows: T[] = [];
+  let ended = false;
+  for (const snapshot of collapseEmploymentSnapshots(snapshots)) {
+    if (isTerminationSnapshot(snapshot)) {
+      ended = true;
+      continue;
+    }
+    const previous = rows.at(-1);
+    // A rehire starts a new row even into the same job.
+    if (
+      !previous ||
+      ended ||
+      fields.some((field) => snapshot[field] !== previous[field])
+    )
+      rows.push(snapshot);
+    ended = false;
+  }
+  return rows.reverse();
+}
+
 export function latestEmploymentStateChangeDate<T extends EmploymentSnapshot>(
   snapshots: T[],
   fallback: string,
@@ -278,6 +306,40 @@ export function buildEmploymentTimeline<T extends EmploymentSnapshot>(input: {
       right.date.localeCompare(left.date) ||
       order[left.kind] - order[right.kind],
   );
+}
+
+/**
+ * Each stretch of work, from a hire to the termination that follows it (or
+ * today), newest first. Rehires give several rows. An open stretch of someone
+ * no longer employed has no known end, so no day count.
+ */
+export function tenurePeriods(
+  items: EmploymentTimelineItem[],
+  today: string,
+  employed = true,
+) {
+  const hires = items
+    .filter((item) => item.kind === "hired")
+    .map((item) => item.date)
+    .sort();
+  const ends = items
+    .filter((item) => item.kind === "termination")
+    .map((item) => item.date)
+    .sort();
+  return hires
+    .map((start, index) => {
+      const next = hires[index + 1];
+      const end =
+        ends.find((date) => date >= start && (!next || date < next)) ?? null;
+      const from = toUtcDay(start);
+      const to = toUtcDay(end ?? today);
+      const days =
+        from === null || to === null || (!end && !employed)
+          ? null
+          : Math.max(0, Math.floor((to - from) / DAY_MS));
+      return { start, end, days };
+    })
+    .reverse();
 }
 
 function isHireSnapshot(snapshot: EmploymentSnapshot) {

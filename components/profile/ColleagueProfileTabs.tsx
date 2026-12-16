@@ -1,5 +1,7 @@
 import {
+  Award,
   BriefcaseBusiness,
+  ClipboardList,
   CalendarDays,
   Globe,
   History,
@@ -13,15 +15,15 @@ import {
   TrendingUp,
   UserRound,
 } from "lucide-react";
-import { ProfileCardHeading } from "@/components/ProfileCardHeading";
 import {
-  Detail,
   emailLink,
+  ManagerLink,
   phoneLink,
   RelationshipCard,
 } from "@/components/profile/ProfileDetails";
 import { FieldList, FieldRow } from "@/components/ui/FieldList";
 import { Card } from "@/components/ui/Card";
+import { FieldCell, FieldGrid } from "@/components/ui/FieldGrid";
 import type { EmployeeRecord } from "@/modules/people/types";
 
 type Manager = {
@@ -162,76 +164,70 @@ export function ColleagueWorkTab({
   totalExperience: string | null;
 }) {
   return (
-    <div className="profile-work-left">
-      <article className="panel profile-primary-panel">
-        <ProfileCardHeading title={t("Positions")} emoji="💼" />
-        <dl className="detail-list profile-work-facts">
-          <Detail
-            icon={<BriefcaseBusiness />}
+    // No timeline for colleagues, so the cards take the full width.
+    <div className="grid min-w-0 content-start gap-4">
+      <Card icon={<BriefcaseBusiness />} title={t("Positions")}>
+        <FieldGrid>
+          <FieldCell
+            icon={<Layers />}
             label={t("Position")}
             value={employee.jobTitle}
           />
-          <Detail
-            icon={<BriefcaseBusiness />}
-            label={t("Level")}
-            value={employee.level ?? t("Not specified")}
-          />
-          <Detail
-            icon={<Network />}
-            label={t("Department")}
-            value={employee.department}
-          />
-          <Detail
+          <FieldCell
             icon={<MapPin />}
             label={t("Location")}
             value={employee.location}
           />
-          <Detail
-            icon={<Network />}
-            label={t("Manager")}
-            value={
-              manager
-                ? `${manager.firstName} ${manager.lastName}`
-                : t("Not assigned")
-            }
+          <FieldCell
+            icon={<TrendingUp />}
+            label={t("Level")}
+            value={employee.level}
           />
-        </dl>
-      </article>
-      <article className="panel profile-primary-panel">
-        <ProfileCardHeading title={t("Employment status")} emoji="📋" />
-        <dl className="detail-list profile-work-facts">
-          <Detail
+          <FieldCell
+            icon={<Network />}
+            label={t("Department")}
+            value={employee.department}
+          />
+          <FieldCell
+            icon={<UserRound />}
+            label={t("Manager")}
+            value={manager && <ManagerLink manager={manager} />}
+          />
+        </FieldGrid>
+      </Card>
+      <Card icon={<ClipboardList />} title={t("Employment status")}>
+        <FieldGrid>
+          <FieldCell
             icon={<BriefcaseBusiness />}
             label={t("Employment type")}
             value={employee.employmentType}
           />
-        </dl>
-      </article>
-      <article className="panel profile-primary-panel">
-        <ProfileCardHeading title={t("Employment cycle")} emoji="🔄" />
-        <dl className="detail-list profile-work-facts">
-          <Detail
+        </FieldGrid>
+      </Card>
+      <Card icon={<RefreshCw />} title={t("Employment cycle")}>
+        <FieldGrid>
+          <FieldCell
             icon={<CalendarDays />}
             label={t("Start date")}
             value={startDate}
           />
-          <Detail
-            icon={<CalendarDays />}
+          <FieldCell
+            icon={<History />}
+            label={t("Experience before employment")}
+            value={previousExperience}
+          />
+          <FieldCell
+            icon={<RefreshCw />}
             label={t("Time at company")}
             value={tenure}
           />
-          <Detail
-            icon={<History />}
-            label={t("Experience before employment")}
-            value={previousExperience ?? "—"}
-          />
-          <Detail
-            icon={<History />}
+          <FieldCell
+            icon={<Award />}
             label={t("Total work experience")}
-            value={totalExperience ?? "—"}
+            value={totalExperience}
           />
-        </dl>
-      </article>
+        </FieldGrid>
+      </Card>
     </div>
   );
 }

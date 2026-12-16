@@ -882,6 +882,7 @@ export function EmployeeProfileEditButton({
   mode = "profile",
   ariaLabel,
   iconOnly = false,
+  dialogTitle,
   onActivate,
 }: {
   employee: EmployeeEditDto;
@@ -897,6 +898,8 @@ export function EmployeeProfileEditButton({
   mode?: "profile" | "employment-change" | "employment-edit" | "contacts";
   ariaLabel?: string;
   iconOnly?: boolean;
+  /** Translation key; replaces the title the mode gives the dialog. */
+  dialogTitle?: string;
   onActivate?: () => void;
 }) {
   const { t } = useI18n();
@@ -912,6 +915,7 @@ export function EmployeeProfileEditButton({
             : undefined
         }
         aria-label={ariaLabel ? t(ariaLabel) : undefined}
+        title={iconOnly ? t(ariaLabel ?? buttonLabel) : undefined}
         onClick={() => {
           onActivate?.();
           setEditing(true);
@@ -934,6 +938,7 @@ export function EmployeeProfileEditButton({
           referenceValues={referenceValues}
           technologies={technologies}
           mode={mode}
+          title={dialogTitle}
           onClose={() => setEditing(false)}
         />
       )}
@@ -1225,6 +1230,7 @@ function EditEmployeeDialog({
   referenceValues,
   technologies,
   mode,
+  title,
   onClose,
 }: {
   employee: EmployeeEditDto;
@@ -1235,6 +1241,7 @@ function EditEmployeeDialog({
   referenceValues: ReferenceValueDto[];
   technologies: string[];
   mode: "profile" | "employment-change" | "employment-edit" | "contacts";
+  title?: string;
   onClose: () => void;
 }) {
   const { t } = useI18n();
@@ -1300,20 +1307,17 @@ function EditEmployeeDialog({
       >
         <DialogHeader
           title={t(
-            mode === "employment-change"
-              ? "Add position"
-              : mode === "employment-edit"
-                ? "Edit position"
-                : mode === "contacts"
-                  ? "Edit contacts"
-                  : "Edit employee profile",
+            title ??
+              (mode === "employment-change"
+                ? "Add position"
+                : mode === "employment-edit"
+                  ? "Edit position"
+                  : mode === "contacts"
+                    ? "Edit contacts"
+                    : "Edit employee profile"),
           )}
           titleId="edit-profile-title"
           onClose={onClose}
-          description={
-            mode === "employment-change" &&
-            t("Record a meaningful employment change for this employee.")
-          }
         />
         <form className="dialog-form" onSubmit={submit}>
           <DialogBody className="form-grid">
@@ -1466,9 +1470,12 @@ function EditEmployeeDialog({
               </>
             ) : (
               <>
-                <div className="form-section-title span-two">
-                  {t("Employment")}
-                </div>
+                {/* The position dialogs have only this section: no heading. */}
+                {mode === "profile" && (
+                  <div className="form-section-title span-two">
+                    {t("Employment")}
+                  </div>
+                )}
                 {mode === "profile" && (
                   <Field label={t("Employee ID")}>
                     <input

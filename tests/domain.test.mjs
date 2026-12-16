@@ -79,7 +79,9 @@ import {
   collapseEmploymentSnapshots,
   employmentStateKey,
   employmentChangeConflict,
+  employmentFieldHistory,
   genericProfileStartDateChanged,
+  tenurePeriods,
   latestEmploymentStateChangeDate,
 } from "../modules/people/employment-profile.ts";
 import { compensationSchema } from "../modules/compensation/contracts.ts";
@@ -1673,4 +1675,84 @@ test("editing a note keeps the times of an entry that ran for days", () => {
     clockIn: "2026-12-08T19:00:00.000Z",
     clockOut: night.clockOut,
   });
+});
+
+test("employment field history keeps only rows where the chosen fields changed", () => {
+  const base = {
+    jobTitle: "Engineer",
+    level: "Middle",
+    managerId: 1,
+    location: "Lviv",
+    division: "Ukraine",
+    department: "Engineering",
+    team: null,
+    employmentType: "Full-time",
+    status: "active",
+    changeReason: "Employee created",
+  };
+  const snapshots = [
+    { ...base, id: 1, effectiveDate: "2025-01-01" },
+    { ...base, id: 2, effectiveDate: "2025-06-01", level: "Senior" },
+    {
+      ...base,
+      id: 3,
+      effectiveDate: "2025-09-01",
+      level: "Senior",
+      employmentType: "Part-time",
+    },
+    {
+      ...base,
+      id: 4,
+      effectiveDate: "2026-01-01",
+      level: "Senior",
+      employmentType: "Part-time",
+      status: "inactive",
+      changeReason: "Employment ended: resignation",
+    },
+  ];
+  assert.deepEqual(
+    employmentFieldHistory(snapshots, ["jobTitle", "level"]).map(
+      (row) => row.id,
+    ),
+    [2, 1],
+  );
+  assert.deepEqual(
+    employmentFieldHistory(snapshots, ["employmentType"]).map((row) => row.id),
+    [3, 1],
+  );
+  assert.deepEqual(employmentFieldHistory([], ["employmentType"]), []);
+  // Rehired into the same job after leaving: a new row.
+  const rehired = [
+    ...snapshots,
+    {
+      ...base,
+      id: 5,
+      effectiveDate: "2026-06-01",
+      level: "Senior",
+      employmentType: "Part-time",
+      changeReason: "Employee rehired",
+    },
+  ];
+  assert.deepEqual(
+    employmentFieldHistory(rehired, ["jobTitle", "level"]).map((row) => row.id),
+    [5, 2, 1],
+  );
+});
+
+test("tenure periods run from each hire to its termination or today", () => {
+  const items = [
+    { kind: "hired", date: "2025-01-01" },
+    { kind: "termination", date: "2025-01-31", terminationType: null },
+    { kind: "probation", date: "2025-03-01" },
+    { kind: "hired", date: "2026-01-01" },
+  ];
+  assert.deepEqual(tenurePeriods(items, "2026-01-11"), [
+    { start: "2026-01-01", end: null, days: 10 },
+    { start: "2025-01-01", end: "2025-01-31", days: 30 },
+  ]);
+  assert.deepEqual(tenurePeriods([], "2026-01-11"), []);
+  // Left without a termination record: the open stretch has no day count.
+  assert.deepEqual(tenurePeriods(items.slice(0, 1), "2026-01-11", false), [
+    { start: "2025-01-01", end: null, days: null },
+  ]);
 });

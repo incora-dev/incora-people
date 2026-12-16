@@ -92,6 +92,79 @@ export function formatEmployeeTenure(
   return remainder ? `${years} yr ${remainder} mo` : `${years} yr`;
 }
 
+/** Tenure as years, months and days ("2 р. 3 міс. 5 дн."). */
+export function formatEmployeeTenureDetailed(
+  employee: TenureEmployee,
+  locale: "uk" | "en",
+  today = localToday(),
+) {
+  const endDate = tenureEndDate(employee, today);
+  const startDay = toUtcDay(employee.startDate);
+  const end = toUtcDay(endDate);
+  const start = splitDate(employee.startDate);
+  const endParts = splitDate(endDate);
+  // Invalid dates and future starts keep the short wording.
+  if (
+    startDay === null ||
+    end === null ||
+    startDay > end ||
+    !start ||
+    !endParts
+  )
+    return formatEmployeeTenure(employee, locale, today);
+  let months = (endParts.year - start.year) * 12 + endParts.month - start.month;
+  if (endParts.day < start.day) months -= 1;
+  // The start day moved forward by whole months, clamped to short months.
+  const monthIndex = start.month - 1 + months;
+  const anchorYear = start.year + Math.floor(monthIndex / 12);
+  const anchorMonth = monthIndex % 12;
+  const lastDay = new Date(
+    Date.UTC(anchorYear, anchorMonth + 1, 0),
+  ).getUTCDate();
+  const anchor = Date.UTC(
+    anchorYear,
+    anchorMonth,
+    Math.min(start.day, lastDay),
+  );
+  const days = Math.round((end - anchor) / DAY_MS);
+  const years = Math.floor(months / 12);
+  const parts =
+    locale === "uk"
+      ? [
+          years && `${years} р.`,
+          months % 12 && `${months % 12} міс.`,
+          days && `${days} дн.`,
+        ]
+      : [
+          years && `${years} yr`,
+          months % 12 && `${months % 12} mo`,
+          days && `${days} d`,
+        ];
+  return (
+    parts.filter(Boolean).join(" ") ||
+    (locale === "uk" ? "Перший день" : "First day")
+  );
+}
+
+/** Length from one date to another, e.g. a probation: "3 міс." / "14 дн.". */
+export function formatPeriod(start: string, end: string, locale: "uk" | "en") {
+  const from = toUtcDay(start);
+  const to = toUtcDay(end);
+  if (from === null || to === null || to < from) return null;
+  return formatEmployeeTenureDetailed(
+    { startDate: start, status: "active" },
+    locale,
+    end,
+  );
+}
+
+/** "812 днів" / "812 days". */
+export function formatDayCount(days: number, locale: "uk" | "en") {
+  return locale === "uk"
+    ? `${days} ${ukDays(days)}`
+    : `${days} ${days === 1 ? "day" : "days"}`;
+}
+
 function localToday() {
   const now = new Date();
   return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;

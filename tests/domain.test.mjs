@@ -1256,9 +1256,12 @@ test("employment timeline uses historical hire state and emits termination once"
       ["termination", "2026-06-30"],
       ["change", "2025-03-01"],
       ["probation", "2023-04-02"],
+      ["probation_start", "2023-01-02"],
       ["hired", "2023-01-02"],
     ],
   );
+  // The promotion is told apart by what changed.
+  assert.deepEqual(timeline[1].changed, ["jobTitle", "level"]);
   assert.equal(
     timeline.filter((item) => item.kind === "termination").length,
     1,
@@ -1313,7 +1316,7 @@ test("employment timeline orders same-day events Termination, Change, Probation,
   });
   assert.deepEqual(
     timeline.map((item) => item.kind),
-    ["termination", "change", "probation", "hired"],
+    ["termination", "change", "probation", "probation_start", "hired"],
   );
 });
 
@@ -1354,7 +1357,7 @@ test("employment timeline displays newest first and preserves historical hire st
 
   assert.deepEqual(
     timeline.map((item) => item.date),
-    ["2026-09-01", "2025-03-01", "2024-05-19", "2024-02-19"],
+    ["2026-09-01", "2025-03-01", "2024-05-19", "2024-02-19", "2024-02-19"],
   );
   assert.equal(timeline.filter((item) => item.kind === "hired").length, 1);
   assert.equal(
@@ -1755,4 +1758,54 @@ test("tenure periods run from each hire to its termination or today", () => {
   assert.deepEqual(tenurePeriods(items.slice(0, 1), "2026-01-11", false), [
     { start: "2025-01-01", end: null, days: null },
   ]);
+});
+
+test("same-day timeline changes show the later one first, with what changed", () => {
+  const state = {
+    jobTitle: "Engineer",
+    level: "Middle",
+    managerId: null,
+    location: "Lviv",
+    division: "Ukraine",
+    department: "Engineering",
+    team: null,
+    employmentType: "Full-time",
+    status: "active",
+  };
+  const timeline = buildEmploymentTimeline({
+    startDate: "2026-01-01",
+    currentState: { ...state, level: "Lead" },
+    snapshots: [
+      {
+        ...state,
+        id: 1,
+        effectiveDate: "2026-01-01",
+        changeReason: "Employee created",
+      },
+      {
+        ...state,
+        id: 2,
+        effectiveDate: "2026-05-01",
+        level: "Senior",
+        changeReason: "Promotion",
+      },
+      {
+        ...state,
+        id: 3,
+        effectiveDate: "2026-05-01",
+        level: "Lead",
+        employmentType: "Part-time",
+        changeReason: "Promotion",
+      },
+    ],
+  });
+  assert.deepEqual(
+    timeline
+      .filter((item) => item.kind === "change")
+      .map((item) => [item.state.id, item.changed]),
+    [
+      [3, ["level", "employmentType"]],
+      [2, ["level"]],
+    ],
+  );
 });

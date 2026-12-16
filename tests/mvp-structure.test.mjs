@@ -748,7 +748,9 @@ test("profile history renders only the normalized employment timeline", async ()
   assert.ok(end > start);
   const timelineMarkup = page.slice(start, end);
   assert.match(timelineMarkup, /employmentTimeline\.map\(/);
-  assert.equal([...timelineMarkup.matchAll(/t\("Hired"\)/g)].length, 1);
+  assert.match(timelineMarkup, /timelineEntry\(item,/);
+  // One "Hired" title, in the per-event helper.
+  assert.equal([...page.matchAll(/t\("Hired"\)/g)].length, 1);
   assert.doesNotMatch(timelineMarkup, /employee\.probationEnd/);
   assert.match(page, /probationEnd:\s*employee\.probationEnd/);
 });

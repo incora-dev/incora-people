@@ -35,7 +35,14 @@ type MeaningfulEmploymentState = Pick<
 export type EmploymentTimelineItem =
   | { kind: "hired"; date: string; state: EmploymentState }
   | { kind: "probation"; date: string }
-  | { kind: "change"; date: string; state: EmploymentSnapshot }
+  | { kind: "probation_start"; date: string }
+  | {
+      kind: "change";
+      date: string;
+      state: EmploymentSnapshot;
+      /** Fields that differ from the state before; empty if none is known. */
+      changed: Array<keyof MeaningfulEmploymentState>;
+    }
   | {
       kind: "termination";
       date: string;
@@ -99,6 +106,18 @@ export function formatExperienceDays(days: number, locale: "uk" | "en") {
     ? `${years} ${years === 1 ? "year" : "years"} ${remainingMonths} ${remainingMonths === 1 ? "month" : "months"}`
     : `${years} ${years === 1 ? "year" : "years"}`;
 }
+
+const meaningfulFields: Array<keyof MeaningfulEmploymentState> = [
+  "jobTitle",
+  "level",
+  "managerId",
+  "location",
+  "division",
+  "department",
+  "team",
+  "employmentType",
+  "status",
+];
 
 export function employmentStateKey(snapshot: EmploymentSnapshot) {
   return JSON.stringify([
@@ -263,17 +282,24 @@ export function buildEmploymentTimeline<T extends EmploymentSnapshot>(input: {
     };
   });
   if (input.probationEnd) {
+    items.push({ kind: "probation_start", date: input.startDate });
     items.push({ kind: "probation", date: input.probationEnd });
   }
 
   const terminationSnapshots = collapsed.filter(isTerminationSnapshot);
+  let previous: EmploymentSnapshot | null = null;
   for (const snapshot of collapsed) {
-    if (hiredSnapshotIds.has(snapshot.id)) continue;
     if (isTerminationSnapshot(snapshot)) continue;
+    const before = previous;
+    previous = snapshot;
+    if (hiredSnapshotIds.has(snapshot.id)) continue;
     items.push({
       kind: "change",
       date: snapshot.effectiveDate,
       state: snapshot,
+      changed: before
+        ? meaningfulFields.filter((field) => snapshot[field] !== before[field])
+        : [],
     });
   }
 
@@ -300,11 +326,20 @@ export function buildEmploymentTimeline<T extends EmploymentSnapshot>(input: {
     }
   }
 
-  const order = { termination: 0, change: 1, probation: 2, hired: 3 };
+  const order = {
+    termination: 0,
+    change: 1,
+    probation: 2,
+    probation_start: 3,
+    hired: 4,
+  };
+  // Same day and kind: the later record first, like the rest of the list.
+  const added = new Map(items.map((item, index) => [item, index]));
   return items.sort(
     (left, right) =>
       right.date.localeCompare(left.date) ||
-      order[left.kind] - order[right.kind],
+      order[left.kind] - order[right.kind] ||
+      added.get(right)! - added.get(left)!,
   );
 }
 

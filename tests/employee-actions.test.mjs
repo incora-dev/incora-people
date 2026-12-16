@@ -148,7 +148,7 @@ test("general profile edits create history only for employment-state changes", a
   assert.match(route, /changeReason \|\| "Employment details changed"/);
   assert.match(
     profile,
-    /formatEmploymentReason\(\s*item\.state\.changeReason,\s*t\s*,\s*\)/,
+    /formatEmploymentReason\(item\.state\.changeReason, t\)/,
   );
   assert.match(
     translations,

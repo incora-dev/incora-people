@@ -115,6 +115,7 @@ import { getTerminationReasonCatalog } from "@/modules/people/lifecycle";
 import {
   calculatePreviousExperienceDays,
   buildEmploymentTimeline,
+  type EmploymentTimelineItem,
   employmentFieldHistory,
   formatExperienceDays,
   tenurePeriods,
@@ -1101,46 +1102,8 @@ export default async function EmployeeProfile({
                   <Timeline
                     items={employmentTimeline.map((item, index) => ({
                       key: `${item.kind}-${item.date}-${index}`,
-                      icon:
-                        item.kind === "hired" ? (
-                          <UserPlus />
-                        ) : item.kind === "probation" ? (
-                          <Hourglass />
-                        ) : item.kind === "termination" ? (
-                          <LogOut />
-                        ) : (
-                          <BriefcaseBusiness />
-                        ),
-                      title:
-                        item.kind === "hired"
-                          ? t("Hired")
-                          : item.kind === "probation"
-                            ? t(
-                                item.date <= today
-                                  ? "Probation completed"
-                                  : "Probation ends",
-                              )
-                            : item.kind === "termination"
-                              ? t("Employment ended")
-                              : formatEmploymentReason(
-                                  item.state.changeReason,
-                                  t,
-                                ) || t("Employment changed"),
-                      detail:
-                        item.kind === "termination"
-                          ? item.terminationType
-                            ? t(item.terminationType)
-                            : ""
-                          : item.kind === "probation"
-                            ? t("Probation period")
-                            : [
-                                item.state.jobTitle,
-                                item.state.department,
-                                item.state.level,
-                              ]
-                                .filter(Boolean)
-                                .join(" · "),
                       date: formatDate(item.date, locale),
+                      ...timelineEntry(item, t, today, probationPeriod),
                     }))}
                   />
                 </Card>
@@ -1310,6 +1273,87 @@ function formatDate(value: string, locale: "uk" | "en") {
     year: "numeric",
   }).format(new Date(`${value}T00:00:00`));
 }
+
+/** Icon, title and detail of one timeline event. */
+function timelineEntry(
+  item: EmploymentTimelineItem,
+  t: (key: string) => string,
+  today: string,
+  probationPeriod: string | null,
+) {
+  switch (item.kind) {
+    case "hired":
+      return {
+        icon: <UserPlus />,
+        title: t("Hired"),
+        detail: stateSummary(item.state),
+      };
+    case "probation_start":
+      return {
+        icon: <Hourglass />,
+        title: t("Probation started"),
+        detail: probationPeriod ?? "",
+      };
+    case "probation":
+      return {
+        icon: <CalendarCheck />,
+        title: t(item.date <= today ? "Probation completed" : "Probation ends"),
+        detail: t("Probation period"),
+      };
+    case "termination":
+      return {
+        icon: <LogOut />,
+        title: t("Employment ended"),
+        detail: item.terminationType ? t(item.terminationType) : "",
+      };
+    case "change": {
+      // The biggest change names the event; others keep the stored reason.
+      const kind = item.changed.includes("jobTitle")
+        ? "Position changed"
+        : item.changed.includes("level")
+          ? "Level changed"
+          : item.changed.includes("employmentType")
+            ? "Employment terms changed"
+            : null;
+      const reason = formatEmploymentReason(item.state.changeReason, t);
+      const ownReason = !SYSTEM_CHANGE_REASONS.has(item.state.changeReason);
+      return {
+        icon: kind === "Level changed" ? <TrendingUp /> : <BriefcaseBusiness />,
+        title: kind ? t(kind) : reason || t("Employment changed"),
+        detail: [
+          kind && ownReason ? reason : "",
+          kind === "Employment terms changed"
+            ? item.state.employmentType
+            : stateSummary(item.state),
+        ]
+          .filter(Boolean)
+          .join(" · "),
+      };
+    }
+  }
+}
+
+function stateSummary(state: {
+  jobTitle: string;
+  department: string;
+  level: string | null;
+}) {
+  return [state.jobTitle, state.department, state.level]
+    .filter(Boolean)
+    .join(" · ");
+}
+
+/** Reasons the system writes itself, not typed by HR. */
+const SYSTEM_CHANGE_REASONS = new Set([
+  "",
+  "Profile update",
+  "Profile updated",
+  "Employment details changed",
+  "Employee created",
+  "Employee rehired",
+  "Employment change recorded",
+  "Current employment details corrected",
+]);
 
 function formatEmploymentReason(reason: string, t: (key: string) => string) {
   if (reason === "Profile updated") return t("Employment details changed");

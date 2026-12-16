@@ -273,6 +273,7 @@ function toCompensationListDto(row: Record<string, unknown>) {
     id: row.id,
     kind: row.kind,
     label: row.label,
+    additionalType: row.additionalType ?? null,
     effectiveFrom: row.effectiveFrom,
     currency: row.currency,
     period: row.period,

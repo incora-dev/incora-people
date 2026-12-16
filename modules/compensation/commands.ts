@@ -64,11 +64,12 @@ export async function updateCompensationRecord(
     const statements = [
       d1
         .prepare(
-          "UPDATE employee_compensations SET kind=?,label=?,effective_from=?,amount_cents=?,currency=?,period=?,payment_schedule=?,comment=?,updated_at=? WHERE id=? AND employee_id=?",
+          "UPDATE employee_compensations SET kind=?,label=?,additional_type=?,effective_from=?,amount_cents=?,currency=?,period=?,payment_schedule=?,comment=?,updated_at=? WHERE id=? AND employee_id=?",
         )
         .bind(
           next.kind,
           next.label,
+          next.additionalType,
           next.effectiveFrom,
           next.amountCents,
           next.currency,

@@ -874,11 +874,38 @@ test("keeps personal contacts complete and rejects generic salary storage", () =
     }).success,
     true,
   );
+  assert.equal(
+    compensationSchema.safeParse({
+      kind: "additional",
+      additionalType: "recurring_variable",
+      effectiveFrom: "2026-09-01",
+      amount: 300,
+      currency: "USD",
+      period: "month",
+      paymentSchedule: "monthly",
+    }).success,
+    true,
+  );
+  // An additional record without a type is a one-time payment.
+  assert.equal(
+    compensationSchema.safeParse({
+      kind: "additional",
+      effectiveFrom: "2026-09-01",
+      amount: 300,
+      currency: "USD",
+      period: "month",
+      paymentSchedule: "monthly",
+    }).data?.additionalType,
+    "one_time",
+  );
   for (const invalid of [
     { currency: "GBP" },
     { period: "fortnight" },
     { paymentSchedule: "biweekly" },
     { kind: "bonus" },
+    // Base records must not carry a type; unknown types are rejected.
+    { kind: "additional", additionalType: "monthly_bonus" },
+    { additionalType: "one_time" },
   ]) {
     assert.equal(
       compensationSchema.safeParse({

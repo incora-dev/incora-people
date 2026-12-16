@@ -422,6 +422,23 @@ test("compensation update merge only changes amount when one is explicitly sent"
   );
 });
 
+test("compensation update merge keeps the additional type only on additional records", () => {
+  const merge = (current, input) =>
+    mergeCompensationUpdate(current, { removeAttachmentIds: [], ...input })
+      .additionalType;
+  assert.equal(merge(baseCompensation, { additionalType: "one_time" }), null);
+  const additional = {
+    ...baseCompensation,
+    kind: "additional",
+    additionalType: null,
+  };
+  assert.equal(merge(additional, {}), "one_time");
+  assert.equal(
+    merge(additional, { additionalType: "recurring_fixed" }),
+    "recurring_fixed",
+  );
+});
+
 function attachmentRoute(viewer) {
   const file = {
     objectKey: "private/compensation/contract.pdf",

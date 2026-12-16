@@ -11880,149 +11880,6 @@ button.setting-card-link {
   width: min(960px, calc(100vw - 32px));
 }
 
-/* On wide screens the compensation card is laid out like the other table
-   panels (see the end of this file); on narrower ones the table becomes
-   cards with captions (see the 1100px block). */
-.compensation-table {
-  min-width: 0;
-  background: #fff;
-}
-
-.compensation-amount-fields {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 15px;
-  min-width: 0;
-}
-
-.compensation-amount-fields > label {
-  min-width: 0;
-}
-
-.compensation-cell {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-width: 0;
-  overflow-wrap: anywhere;
-  font-size: var(--text-sm);
-}
-
-.compensation-cell small,
-.compensation-attachments {
-  display: grid;
-  gap: 4px;
-}
-
-.compensation-attachments a {
-  overflow-wrap: anywhere;
-}
-
-.compensation-date i {
-  width: 7px;
-  height: 7px;
-  flex: 0 0 auto;
-  border-radius: 50%;
-  background: var(--incora-yellow);
-}
-
-.compensation-amount {
-  justify-content: space-between;
-}
-
-.compensation-amount strong {
-  font-variant-numeric: tabular-nums;
-}
-
-.compensation-switch {
-  margin: 20px 0 16px;
-}
-
-.compensation-dialog {
-  width: min(760px, calc(100vw - 32px));
-  max-height: min(88vh, 850px);
-}
-
-@media (max-width: 760px) {
-  .compensation-amount-fields {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-
-@media (max-width: 1100px) {
-  .compensation-table {
-    border: 0;
-    border-radius: 0;
-    overflow: visible;
-    background: transparent;
-  }
-
-  /* Cards: no header or sizing rows; each row is its own one-column card. */
-  .compensation-table .data-table-scroll {
-    overflow: visible;
-  }
-
-  .compensation-table .data-table {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) !important;
-    gap: 12px;
-    width: 100%;
-    min-width: 0;
-  }
-
-  .compensation-table .data-table-head,
-  .compensation-table .data-table-row.data-table-sizer {
-    display: none;
-  }
-
-  .compensation-table .data-table-row {
-    display: grid;
-    grid-column: 1;
-    grid-template-columns: minmax(0, 1fr);
-    gap: 8px;
-    min-height: 0;
-    padding: 12px;
-    border: 1px solid var(--neutral-bg);
-    border-radius: var(--radius-lg);
-    background: #fff;
-  }
-
-  .compensation-table .data-table-row > span,
-  .compensation-table .data-table-row > .data-table-row-details {
-    position: static;
-    display: block;
-    padding: 0;
-    box-shadow: none;
-  }
-
-  .compensation-table .data-table-row > .data-table-actions {
-    display: flex;
-    justify-content: flex-end;
-  }
-
-  .compensation-cell {
-    display: grid;
-    grid-template-columns: minmax(92px, 0.7fr) minmax(0, 1.3fr);
-    align-items: start;
-    gap: 12px;
-  }
-
-  .compensation-cell::before {
-    content: attr(data-label);
-    color: var(--muted);
-    font-size: var(--text-xs);
-  }
-
-  .compensation-amount {
-    display: flex;
-    justify-content: space-between;
-  }
-
-  .compensation-amount::before {
-    margin-right: auto;
-  }
-}
-
 /* Profile cards use one shared heading rhythm. */
 .profile-card-heading {
   align-items: center;
@@ -12061,47 +11918,6 @@ button.setting-card-link {
   flex: 1 1 auto;
   min-width: 0;
   overflow-wrap: anywhere;
-}
-
-.compensation-amount {
-  justify-content: flex-start;
-  gap: 8px;
-}
-
-.compensation-comment-row {
-  display: block;
-  min-width: 0;
-  padding-top: 8px;
-  border-top: 1px solid var(--neutral-bg);
-  color: var(--muted);
-  font-size: var(--text-xs);
-  overflow-wrap: anywhere;
-}
-
-.compensation-comment-row strong {
-  color: var(--text);
-}
-
-.compensation-existing-files {
-  display: grid;
-  gap: 8px;
-  min-width: 0;
-  padding: 12px;
-  border: 1px solid var(--neutral-bg);
-  border-radius: var(--radius-md);
-}
-
-.compensation-existing-files label {
-  min-width: 0;
-  overflow-wrap: anywhere;
-}
-
-.profile-compensation-card > .profile-card-heading {
-  margin-bottom: 8px;
-}
-
-.profile-compensation-card .compensation-switch {
-  margin-top: 8px;
 }
 
 .sr-only {
@@ -12143,7 +11959,6 @@ button.setting-card-link {
 }
 
 .employee-profile-workspace .profile-primary-panel,
-.employee-profile-workspace .profile-compensation-card,
 .employee-profile-workspace .employee-documents,
 .employee-profile-workspace .employee-assets {
   padding: var(--profile-card-padding);
@@ -12177,14 +11992,6 @@ button.setting-card-link {
 
 .employee-profile-workspace .profile-record-grid {
   gap: var(--profile-section-gap);
-}
-
-.employee-profile-workspace .profile-compensation-card > .profile-card-heading {
-  margin-bottom: 12px;
-}
-
-.employee-profile-workspace .profile-compensation-card .compensation-switch {
-  margin: 0 0 16px;
 }
 
 .employee-profile-workspace .employee-documents-heading {
@@ -12383,7 +12190,6 @@ button.setting-card-link {
   }
 
   .employee-profile-workspace .profile-primary-panel,
-  .employee-profile-workspace .profile-compensation-card,
   .employee-profile-workspace .employee-documents,
   .employee-profile-workspace .employee-assets {
     padding: var(--profile-card-padding);
@@ -13365,43 +13171,6 @@ button.setting-card-link {
 @media (max-width: 640px) {
   .inventory-asset-fields {
     grid-template-columns: 1fr;
-  }
-}
-
-/* Compensation as a table panel, like Leave, Expenses or Employees: no card
-   padding, an 18px heading area (title, Add, Base/Additional) over a line,
-   and the table right under it, edge to edge, its text in line with the
-   heading. Narrower screens keep the padded card with record cards. */
-@media (min-width: 1101px) {
-  .employee-profile-workspace .profile-compensation-card {
-    padding: 0;
-    overflow: hidden;
-  }
-
-  .employee-profile-workspace
-    .profile-compensation-card
-    > .profile-card-heading {
-    margin: 0;
-    padding: 16px 16px 12px;
-  }
-
-  .employee-profile-workspace .profile-compensation-card .compensation-switch {
-    margin: 0 16px 12px;
-  }
-
-  .profile-compensation-card .compensation-table {
-    --data-table-inset: 16px;
-    border-top: 1px solid var(--neutral-bg);
-  }
-
-  .profile-compensation-card > .form-error,
-  .profile-compensation-card > [role="status"] {
-    margin: 0;
-    padding: 12px 16px;
-    border: 0;
-    border-top: 1px solid var(--neutral-bg);
-    border-radius: 0;
-    background: transparent;
   }
 }
 

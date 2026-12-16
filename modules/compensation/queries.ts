@@ -4,6 +4,7 @@ import { employeeCompensations, employees, storedFiles } from "@/db/schema";
 import { getDateContext } from "@/modules/shared/date";
 import { groupCompensationAttachments } from "@/modules/compensation/attachments";
 import type { CompensationRecordForUpdate } from "@/modules/compensation/domain";
+import type { AdditionalCompensationType } from "@/modules/compensation/contracts";
 
 /** Amounts are intentionally not selected by this list query. */
 export async function getCompensationList(employeeId: number) {
@@ -14,6 +15,7 @@ export async function getCompensationList(employeeId: number) {
       id: employeeCompensations.id,
       kind: employeeCompensations.kind,
       label: employeeCompensations.label,
+      additionalType: employeeCompensations.additionalType,
       effectiveFrom: employeeCompensations.effectiveFrom,
       currency: employeeCompensations.currency,
       period: employeeCompensations.period,
@@ -72,6 +74,7 @@ export async function getCompensationList(employeeId: number) {
   return rows.map((row) => ({
     ...row,
     kind: row.kind as "base" | "additional",
+    additionalType: row.additionalType as AdditionalCompensationType | null,
     isCurrent: row.id === currentBase?.id,
     attachments: attachmentsByCompensation.get(String(row.id)) ?? [],
   }));
@@ -111,6 +114,7 @@ export async function getCompensationForUpdate(
       employeeId: employeeCompensations.employeeId,
       kind: employeeCompensations.kind,
       label: employeeCompensations.label,
+      additionalType: employeeCompensations.additionalType,
       effectiveFrom: employeeCompensations.effectiveFrom,
       amountCents: employeeCompensations.amountCents,
       currency: employeeCompensations.currency,
@@ -128,5 +132,9 @@ export async function getCompensationForUpdate(
     .limit(1);
   if (!row) return undefined;
   if (row.kind !== "base" && row.kind !== "additional") return undefined;
-  return { ...row, kind: row.kind };
+  return {
+    ...row,
+    kind: row.kind,
+    additionalType: row.additionalType as AdditionalCompensationType | null,
+  };
 }

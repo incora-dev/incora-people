@@ -1,7 +1,13 @@
 "use client";
 
-import { type KeyboardEvent, useEffect, useRef, useState } from "react";
-import { Ellipsis } from "lucide-react";
+import {
+  type KeyboardEvent,
+  type ReactNode,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
+import { ChevronDown, Ellipsis } from "lucide-react";
 import { useI18n } from "@/components/LocaleProvider";
 import { Button } from "../Button";
 import { ConfirmActionDialog, type DataTableRowAction } from "../DataTable";
@@ -13,7 +19,17 @@ export type ActionMenuItem = DataTableRowAction & {
 };
 
 /** Three-dot menu; positioned fixed so a table's scroll box cannot clip it. */
-export function ActionMenu({ actions }: { actions: ActionMenuItem[] }) {
+export function ActionMenu({
+  actions,
+  label,
+  ariaLabel,
+}: {
+  actions: ActionMenuItem[];
+  /** Name of the menu panel; defaults to "More actions". */
+  ariaLabel?: string;
+  /** Text button with a caret ("Add ▾") instead of the three dots. */
+  label?: ReactNode;
+}) {
   const { t } = useI18n();
   const anchorRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
@@ -85,9 +101,9 @@ export function ActionMenu({ actions }: { actions: ActionMenuItem[] }) {
       <Button
         ref={triggerRef}
         type="button"
-        variant="icon"
-        aria-label={t("More actions")}
-        title={t("More actions")}
+        variant={label ? "ghost" : "icon"}
+        aria-label={label ? undefined : t("More actions")}
+        title={label ? undefined : t("More actions")}
         aria-haspopup="menu"
         aria-expanded={position !== null}
         onClick={(event) => {
@@ -102,14 +118,20 @@ export function ActionMenu({ actions }: { actions: ActionMenuItem[] }) {
           });
         }}
       >
-        <Ellipsis size={16} />
+        {label ? (
+          <>
+            {label} <ChevronDown size={16} aria-hidden="true" />
+          </>
+        ) : (
+          <Ellipsis size={16} />
+        )}
       </Button>
       {position && (
         <div
           ref={panelRef}
           className="dropdown-panel employee-leave-menu-panel"
           role="menu"
-          aria-label={t("More actions")}
+          aria-label={ariaLabel ?? t("More actions")}
           onKeyDown={moveFocus}
           style={{
             position: "fixed",

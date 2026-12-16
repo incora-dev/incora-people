@@ -78,6 +78,7 @@ export async function POST(
         employeeId,
         kind: parsed.data.kind,
         label: parsed.data.label || null,
+        additionalType: parsed.data.additionalType ?? null,
         effectiveFrom: parsed.data.effectiveFrom,
         amountCents: Math.round(parsed.data.amount * 100),
         currency: parsed.data.currency,

@@ -38,7 +38,10 @@ export function RichTextEditor({
   const imageInput = useRef<HTMLInputElement>(null);
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState("");
+  // Only the required check marks the editor red; an upload error does not.
+  const [invalid, setInvalid] = useState(false);
   const labelId = useId();
+  const errorId = `${labelId}-error`;
   useEffect(() => {
     if (editor.current) editor.current.innerHTML = initialValue;
     sync();
@@ -58,7 +61,10 @@ export function RichTextEditor({
       (field.textContent ?? "").trim().length >= 2 ||
       Boolean(field.querySelector("img"));
     input.value = required && !filled ? "" : field.innerHTML;
-    if (filled || !required) setError("");
+    if (filled || !required) {
+      setError("");
+      setInvalid(false);
+    }
   }
   // The value depends on `required`, so a change of it re-syncs.
   useEffect(sync, [required]);
@@ -172,6 +178,8 @@ export function RichTextEditor({
         aria-multiline="true"
         aria-labelledby={label ? labelId : undefined}
         aria-required={required || undefined}
+        aria-invalid={invalid || undefined}
+        aria-describedby={error ? errorId : undefined}
         data-placeholder={placeholder ?? t("Announcement text")}
         onInput={sync}
       />
@@ -188,19 +196,26 @@ export function RichTextEditor({
         onInvalid={(event) => {
           event.preventDefault();
           setError(t("Required field."));
+          setInvalid(true);
           if (isFirstInvalid(event.currentTarget)) editor.current?.focus();
         }}
       />
-      {error && <FormError className="rich-editor-error">{error}</FormError>}
     </div>
   );
-  if (!label) return editorBox;
+  // The error sits under the box, as in every Field.
   return (
     <div className="field">
-      <span id={labelId} className="field-label">
-        {label}
-      </span>
+      {label && (
+        <span id={labelId} className="field-label">
+          {label}
+        </span>
+      )}
       {editorBox}
+      {error && (
+        <FormError id={errorId} role={undefined}>
+          {error}
+        </FormError>
+      )}
     </div>
   );
 }

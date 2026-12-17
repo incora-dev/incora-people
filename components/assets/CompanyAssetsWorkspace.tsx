@@ -2,7 +2,7 @@
 
 import { useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Eye, Filter, Package, Search, UserCog, Wrench, X } from "lucide-react";
+import { Filter, Package, Search, UserCog, Wrench, X } from "lucide-react";
 import { useI18n } from "@/components/LocaleProvider";
 import { useDismissibleLayer } from "@/components/ui/useDismissibleLayer";
 import {
@@ -135,15 +135,6 @@ export function CompanyAssetsWorkspace({
               <strong>{asset.name}</strong>
               <small>{asset.assetTag}</small>
             </span>
-            <button
-              type="button"
-              className="asset-view-button"
-              aria-label={`${t("View asset")} ${asset.name}`}
-              title={t("View asset")}
-              onClick={() => setViewingId(asset.id)}
-            >
-              <Eye size={16} />
-            </button>
           </span>
         ),
       },
@@ -261,6 +252,7 @@ export function CompanyAssetsWorkspace({
           sizeRows={assets}
           rowKey={(asset) => asset.id}
           columns={columns}
+          onRowClick={(asset) => setViewingId(asset.id)}
           ariaLabel={t("Assets")}
           defaultSort={{ key: "code", direction: "asc" }}
           sortMenu={sortOptions}

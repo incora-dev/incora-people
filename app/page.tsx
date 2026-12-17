@@ -149,7 +149,6 @@ export default async function Home() {
                   ) : (
                     greetingName
                   )}
-                  .
                 </h1>
               </div>
             </div>

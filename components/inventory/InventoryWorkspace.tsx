@@ -2419,16 +2419,13 @@ function mergeAttributes(
   ];
 }
 
-/** "employee:<id>" or "name:<text>" from the holder dropdown. */
+/** "employee:<id>" from the holder dropdown. */
 function parseHolder(value: string) {
-  if (value.startsWith("employee:"))
-    return {
-      assignedEmployeeId: Number(value.slice("employee:".length)),
-      assigneeName: "",
-    };
-  if (value.startsWith("name:"))
-    return { assignedEmployeeId: null, assigneeName: value.slice(5) };
-  return { assignedEmployeeId: null, assigneeName: "" };
+  return {
+    assignedEmployeeId: value.startsWith("employee:")
+      ? Number(value.slice("employee:".length))
+      : null,
+  };
 }
 
 /** Choices plus the current value when it is not among them. */
@@ -2459,9 +2456,7 @@ function InventoryAssetFields({
   );
   const holder = asset?.assignedEmployeeId
     ? `employee:${asset.assignedEmployeeId}`
-    : asset?.assigneeName
-      ? `name:${asset.assigneeName}`
-      : "";
+    : "";
   const holderPeople =
     asset?.assignedEmployeeId &&
     !people.some((person) => person.id === asset.assignedEmployeeId)
@@ -2521,11 +2516,6 @@ function InventoryAssetFields({
               {`${person.firstName} ${person.lastName}`.trim()}
             </option>
           ))}
-          {asset?.assigneeName && (
-            <option value={`name:${asset.assigneeName}`}>
-              {asset.assigneeName} ({t("not in the system")})
-            </option>
-          )}
         </select>
       </Field>
       <Field label={t("Assigned since")}>

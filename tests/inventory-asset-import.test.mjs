@@ -121,7 +121,42 @@ test("register details fill inventory items matched by code", async () => {
       since: "2025-01-24",
     },
   );
-  assert.equal(item(db, "Left A6").holder, "Someone Else");
+  // A name without an employee record is a past holder, not the current one.
+  run(db, [
+    [
+      "Left A6",
+      "",
+      "Ноутбук",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "someone else",
+      "24.01.2025",
+    ],
+  ]);
+  assert.equal(item(db, "Left A6").holder, "");
+  assert.equal(item(db, "Left A6").employeeId, null);
+  assert.deepEqual(
+    db
+      .prepare(
+        `SELECT employee_id AS employeeId, holder_name AS name, starts_on AS startsOn, ends_on AS endsOn, status
+        FROM inventory_item_assignments WHERE item_id = (SELECT id FROM inventory_items WHERE sku = 'Left A6')`,
+      )
+      .all()
+      .map((row) => ({ ...row })),
+    [
+      {
+        employeeId: null,
+        name: "Someone Else",
+        startsOn: null,
+        endsOn: null,
+        status: "completed",
+      },
+    ],
+  );
   assert.equal(item(db, "Left A6").description, "note");
   assert.equal(
     db.prepare("SELECT count(*) AS n FROM inventory_items").get().n,

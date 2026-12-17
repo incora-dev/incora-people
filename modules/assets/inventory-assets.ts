@@ -48,12 +48,13 @@ type AssignmentRow = {
   id: number;
   itemId: number;
   status: AssetAssignmentRecord["status"];
-  startsOn: string;
+  startsOn: string | null;
   endsOn: string | null;
-  employeeId: number;
-  firstName: string;
-  lastName: string;
-  jobTitle: string;
+  employeeId: number | null;
+  holderName: string;
+  firstName: string | null;
+  lastName: string | null;
+  jobTitle: string | null;
   photoFileId: string | null;
 };
 
@@ -110,13 +111,14 @@ export async function getInventoryAssets(
         .prepare(
           `SELECT assignment.id, assignment.item_id AS itemId, assignment.status,
             assignment.starts_on AS startsOn, assignment.ends_on AS endsOn,
-            assignment.employee_id AS employeeId, employee.first_name AS firstName, employee.last_name AS lastName,
+            assignment.employee_id AS employeeId, assignment.holder_name AS holderName,
+            employee.first_name AS firstName, employee.last_name AS lastName,
             employee.job_title AS jobTitle,
             (SELECT file.id FROM stored_files file
               WHERE file.owner_employee_id = employee.id AND file.kind = 'profile_photo'
               ORDER BY file.created_at DESC LIMIT 1) AS photoFileId
           FROM inventory_item_assignments assignment
-          JOIN employees employee ON employee.id = assignment.employee_id
+          LEFT JOIN employees employee ON employee.id = assignment.employee_id
           JOIN inventory_items item ON item.id = assignment.item_id
           JOIN inventory_groups grp ON grp.id = item.group_id
           WHERE item.active = 1 AND grp.name IN (${groups.map(() => "?").join(", ")})
@@ -184,18 +186,29 @@ export async function getInventoryAssets(
       assignmentTracked: canManage,
       assignee,
       assignments: (assignmentsByItem.get(row.id) ?? []).map(
-        ({ id, status, startsOn, endsOn, employeeId, ...employee }) => ({
+        ({
           id,
           status,
           startsOn,
           endsOn,
           employeeId,
-          employee: {
-            firstName: employee.firstName,
-            lastName: employee.lastName,
-            jobTitle: employee.jobTitle,
-            photoFileId: employee.photoFileId,
-          },
+          holderName,
+          ...employee
+        }) => ({
+          id,
+          status,
+          startsOn,
+          endsOn,
+          employeeId,
+          employee:
+            employeeId === null
+              ? { ...splitName(holderName), jobTitle: "", photoFileId: null }
+              : {
+                  firstName: employee.firstName ?? "",
+                  lastName: employee.lastName ?? "",
+                  jobTitle: employee.jobTitle ?? "",
+                  photoFileId: employee.photoFileId,
+                },
         }),
       ),
     };

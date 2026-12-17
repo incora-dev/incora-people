@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
-import { asc, ne } from "drizzle-orm";
+import { asc } from "drizzle-orm";
 import { getDb } from "@/db";
 import { employees } from "@/db/schema";
 import { InventoryWorkspace } from "@/components/inventory/InventoryWorkspace";
@@ -33,7 +33,6 @@ export default async function InventoryPage() {
             lastName: employees.lastName,
           })
           .from(employees)
-          .where(ne(employees.status, "inactive"))
           .orderBy(asc(employees.firstName), asc(employees.lastName))
       : Promise.resolve([]),
     showAssetForm ? getOrgUnits() : Promise.resolve([]),

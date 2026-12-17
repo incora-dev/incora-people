@@ -12,14 +12,13 @@ export type InventoryAssignment = {
 };
 
 /**
- * An active item of an assignable group, handed to an employee who has not
- * left. Both statements repeat the condition, so the event row is written
- * only when the update applies, and a holder deactivated after validation is
- * still refused.
+ * An active item of an assignable group, handed to an existing employee,
+ * active or not. Both statements repeat the condition, so the event row is
+ * written only when the update applies.
  */
 const assignableCondition = `item.id = ? AND item.active = 1
   AND item.group_id IN (SELECT id FROM inventory_groups WHERE name IN (${ASSIGNABLE_INVENTORY_GROUPS.map(() => "?").join(", ")}))
-  AND EXISTS (SELECT 1 FROM employees WHERE id = ? AND status <> 'inactive')`;
+  AND EXISTS (SELECT 1 FROM employees WHERE id = ?)`;
 
 const updateSql = `UPDATE inventory_items AS item
   SET assigned_employee_id = ?, assignee_name = '', assigned_since = ?,
@@ -126,8 +125,7 @@ export const cancelScheduledAssignmentSql = `UPDATE inventory_item_assignments
 
 /**
  * Hands over every item whose planned date has come, as item.assign would,
- * then cancels plans that can no longer happen (item written off, employee
- * left). Run by the worker's cron; repeated runs change nothing.
+ * then cancels plans that can no longer happen (item written off). Run by the worker's cron; repeated runs change nothing.
  */
 export function dueAssignmentStatements(today: string, now: string) {
   const due = `FROM inventory_item_assignments plan
@@ -136,7 +134,7 @@ export function dueAssignmentStatements(today: string, now: string) {
       AND item.active = 1
       AND item.assigned_employee_id IS NOT plan.employee_id
       AND item.group_id IN (SELECT id FROM inventory_groups WHERE name IN (${ASSIGNABLE_INVENTORY_GROUPS.map(() => "?").join(", ")}))
-      AND EXISTS (SELECT 1 FROM employees WHERE id = plan.employee_id AND status <> 'inactive')`;
+      AND EXISTS (SELECT 1 FROM employees WHERE id = plan.employee_id)`;
   const dueValues = [today, ...ASSIGNABLE_INVENTORY_GROUPS];
   return [
     {

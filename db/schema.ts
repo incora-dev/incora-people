@@ -868,7 +868,10 @@ export const inventoryItems = sqliteTable(
   ],
 );
 
-/** Holder history of inventory items; see 0084_inventory_item_assignments. */
+/**
+ * Holder history of inventory items; see 0084_inventory_item_assignments.
+ * Past holders without an employee record carry holder_name instead (0088).
+ */
 export const inventoryItemAssignments = sqliteTable(
   "inventory_item_assignments",
   {
@@ -876,10 +879,9 @@ export const inventoryItemAssignments = sqliteTable(
     itemId: integer("item_id")
       .notNull()
       .references(() => inventoryItems.id),
-    employeeId: integer("employee_id")
-      .notNull()
-      .references(() => employees.id),
-    startsOn: text("starts_on").notNull(),
+    employeeId: integer("employee_id").references(() => employees.id),
+    holderName: text("holder_name").notNull().default(""),
+    startsOn: text("starts_on"),
     endsOn: text("ends_on"),
     status: text("status", {
       enum: ["scheduled", "active", "completed", "cancelled"],

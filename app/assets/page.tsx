@@ -1,4 +1,7 @@
 import type { Metadata } from "next";
+import { asc } from "drizzle-orm";
+import { getDb } from "@/db";
+import { employees } from "@/db/schema";
 import { CompanyAssetsWorkspace } from "@/components/assets/CompanyAssetsWorkspace";
 import { getAccessPolicy, getCurrentUser } from "@/lib/auth";
 import { getEmployeeDirectory, getOrgUnits } from "@/lib/data";
@@ -36,10 +39,12 @@ export default async function AssetsPage({
     hasCompanyAssetsAccess(user),
   ]);
   const canManageAccess = canManageCompanyAssetsAccess(user.role);
+  const canAssign =
+    companyAccess && canManageInventory(user.role, access.manageInventory);
   // Same visibility rules as the people directory: filter choices never list
   // anyone the viewer could not already find on /employees. People who see
   // only their own assets receive no directory at all.
-  const [assets, units, people, accessGrants] = await Promise.all([
+  const [assets, units, people, accessGrants, holders] = await Promise.all([
     getInventoryAssets(user, access, { heldByViewerOnly: !companyAccess }),
     getOrgUnits(),
     companyAccess
@@ -49,22 +54,36 @@ export default async function AssetsPage({
         })
       : Promise.resolve([]),
     canManageAccess ? getCompanyAssetsAccessGrants() : Promise.resolve([]),
+    // Holder choices match /inventory: every employee, inactive ones included.
+    canAssign
+      ? getDb()
+          .select({
+            id: employees.id,
+            firstName: employees.firstName,
+            lastName: employees.lastName,
+            jobTitle: employees.jobTitle,
+          })
+          .from(employees)
+          .orderBy(asc(employees.firstName), asc(employees.lastName))
+      : Promise.resolve([]),
   ]);
-  const canAssign =
-    companyAccess && canManageInventory(user.role, access.manageInventory);
-  // Current employees: holder choices for inventory managers and grant
-  // choices for access managers; sent to nobody else.
-  const currentPeople =
-    canAssign || canManageAccess
-      ? people
-          .filter((person) => person.status !== "inactive")
-          .map((person) => ({
-            id: person.id,
-            firstName: person.firstName,
-            lastName: person.lastName,
-            jobTitle: person.jobTitle ?? "",
-          }))
-      : [];
+  const choice = (person: {
+    id: number;
+    firstName: string;
+    lastName: string;
+    jobTitle: string | null;
+  }) => ({
+    id: person.id,
+    firstName: person.firstName,
+    lastName: person.lastName,
+    jobTitle: person.jobTitle ?? "",
+  });
+  // Holder choices for inventory managers and grant choices (current
+  // employees) for access managers; sent to nobody else.
+  const assignablePeople = holders.map(choice);
+  const currentPeople = canManageAccess
+    ? people.filter((person) => person.status !== "inactive").map(choice)
+    : [];
   const filterOptions = withAssetPlaces(
     buildAssetFilterOptions(
       units,
@@ -87,7 +106,7 @@ export default async function AssetsPage({
       // The profile's "Manage assets" link opens the Mine tab.
       initialScope={(await searchParams).scope === "mine" ? "mine" : "company"}
       canAssign={canAssign}
-      assignablePeople={canAssign ? currentPeople : []}
+      assignablePeople={assignablePeople}
       pageAccess={
         canManageAccess
           ? { grants: accessGrants, people: currentPeople }

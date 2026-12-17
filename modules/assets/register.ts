@@ -12,9 +12,11 @@ export type AssetAttribute = { label: string; value: string };
 export type AssetAssignmentRecord = {
   id: number;
   status: "scheduled" | "active" | "completed" | "cancelled";
-  startsOn: string;
+  /** Unknown for some imported past holders. */
+  startsOn: string | null;
   endsOn: string | null;
-  employeeId: number;
+  /** Null for a past holder without an employee record. */
+  employeeId: number | null;
   employee: {
     firstName: string;
     lastName: string;

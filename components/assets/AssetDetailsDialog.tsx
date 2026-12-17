@@ -93,7 +93,9 @@ function formatDate(value: string, locale: string) {
   }).format(new Date(`${value}T00:00:00`));
 }
 
-function formatShortDate(value: string) {
+/** Some imported past holders have no known start date. */
+function formatShortDate(value: string | null) {
+  if (!value) return "—";
   const [year, month, day] = value.split("-");
   return `${day}.${month}.${year}`;
 }
@@ -543,8 +545,8 @@ export function AssetDetailsDialog({
                     </div>
                     <span className="text-muted whitespace-nowrap">
                       {formatShortDate(item.startsOn)}
-                      {item.status !== "scheduled" &&
-                        item.status !== "cancelled" &&
+                      {/* A past holder with an unknown return date shows the issue date only. */}
+                      {(item.endsOn || item.status === "active") &&
                         ` — ${item.endsOn ? formatShortDate(item.endsOn) : t("present")}`}
                     </span>
                     <Chip tone={assignmentStatus[item.status].tone}>

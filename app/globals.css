@@ -57,11 +57,6 @@
   border-radius: var(--radius-lg);
 }
 
-.rich-editor-error {
-  margin: 0;
-  padding: 8px 12px;
-}
-
 .knowledge-editor-field {
   display: grid;
   gap: 8px;
@@ -1665,7 +1660,8 @@ select {
         .mobile-menu-search,
         .select-wrap,
         .employee-leave-amount,
-        .file-field-control
+        .file-field-control,
+        .rich-editor
       )
       *
   ),
@@ -3039,6 +3035,13 @@ h2 {
 .rich-editor-toolbar button:hover {
   border-color: var(--neutral-bg);
   background: #fff;
+}
+/* The required check marks the whole box, toolbar included. */
+.rich-editor:has(> [aria-invalid="true"]) {
+  border-color: var(--danger);
+}
+.rich-editor:has(> [aria-invalid="true"]:focus) {
+  box-shadow: 0 0 0 3px rgb(211 75 75 / 20%);
 }
 .rich-editor-field {
   min-height: 150px;

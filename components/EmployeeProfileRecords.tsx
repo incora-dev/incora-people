@@ -119,7 +119,7 @@ export function EmployeeProfileRecords({
                         variant="icon"
                         onClick={() => setKind(sectionKind)}
                         aria-label={`${t("Add")} ${t(label)}`}
-                        title={`${t("Add")} ${t(label)}`}
+                        tooltip={`${t("Add")} ${t(label)}`}
                       >
                         <Plus size={16} />
                       </Button>

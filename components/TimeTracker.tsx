@@ -533,15 +533,11 @@ export function TimeTracker({
             </div>
           )}
         <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
-          {metrics.map((metric, index) => (
+          {metrics.map((metric) => (
             <div className="panel grid gap-2 p-4" key={metric.label}>
               <div className="flex items-center gap-1 text-(length:--text-sm)">
                 {metric.label}
-                <Tooltip
-                  text={metric.hint}
-                  // The last card sits at the right edge of the page.
-                  align={index === metrics.length - 1 ? "end" : "start"}
-                >
+                <Tooltip text={metric.hint}>
                   <span
                     className="inline-flex cursor-help"
                     tabIndex={0}
@@ -761,7 +757,7 @@ function MonthCalendar({
                 </span>
                 <div className="flex gap-1">
                   {markers.map(({ Icon, label, className }) => (
-                    <Tooltip text={label} key={label} align="end">
+                    <Tooltip text={label} key={label}>
                       <Icon
                         size={14}
                         className={className}
@@ -794,7 +790,7 @@ function MonthCalendar({
                       <div>{formatHours(worked, t)}</div>
                     </div>
                     <div className="text-right">
-                      <Tooltip text={t("Expected")} align="end">
+                      <Tooltip text={t("Expected")}>
                         <abbr
                           className="text-[10px] text-muted no-underline"
                           aria-label={t("Expected")}

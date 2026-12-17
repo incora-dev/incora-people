@@ -6,6 +6,7 @@ import { useI18n } from "@/components/LocaleProvider";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { DataTable } from "@/components/ui/DataTable";
+import { Tooltip } from "@/components/ui/Tooltip";
 
 export type HistoryRow = {
   key: string;
@@ -54,7 +55,7 @@ export function HistoryCard({
               onClick={() => setOpen(!open)}
               aria-label={t(historyLabel)}
               aria-pressed={open}
-              title={t(historyLabel)}
+              tooltip={t(historyLabel)}
             >
               <History size={16} />
             </Button>
@@ -79,12 +80,11 @@ export function HistoryCard({
                 <span className="inline-flex items-center gap-2">
                   {row.cells[column.key]}
                   {row.current && (
-                    <span
-                      className="size-2 rounded-full bg-success-text"
-                      title={t("Current")}
-                    >
-                      <span className="sr-only">{t("Current")}</span>
-                    </span>
+                    <Tooltip text={t("Current")}>
+                      <span className="size-2 rounded-full bg-success-text">
+                        <span className="sr-only">{t("Current")}</span>
+                      </span>
+                    </Tooltip>
                   )}
                 </span>
               ) : (

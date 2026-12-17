@@ -262,7 +262,7 @@ export function AssetDetailsDialog({
             variant="icon"
             onClick={download}
             aria-label={t("Download")}
-            title={t("Download")}
+            tooltip={t("Download")}
           >
             <Download size={18} />
           </Button>

@@ -169,7 +169,7 @@ export function AccessGrantsDialog({
                     variant="icon"
                     disabled={busy}
                     aria-label={`${t("Revoke access")} ${grant.firstName} ${grant.lastName}`}
-                    title={t("Revoke access")}
+                    tooltip={t("Revoke access")}
                     onClick={() => void update([grant.employeeId], false)}
                   >
                     <Trash2 size={16} />

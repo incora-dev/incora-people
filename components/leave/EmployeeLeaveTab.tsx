@@ -57,6 +57,7 @@ import type {
   ProfileLeaveRequest,
   ProfileLeaveType,
 } from "@/modules/leave/profile";
+import { Tooltip } from "@/components/ui/Tooltip";
 
 type IconType = ComponentType<{ size?: number }>;
 
@@ -248,7 +249,7 @@ export function LeaveBalanceCard({
             className="employee-leave-calendar"
             onClick={onForecast}
             aria-label={`${t("Projected balance")}: ${t(type.name)}`}
-            title={t("Projected balance")}
+            tooltip={t("Projected balance")}
           >
             <CalendarClock size={16} />
           </Button>
@@ -501,28 +502,30 @@ function LeaveRequestsCard({
         <span className="employee-leave-row-actions">
           {canReview && item.status === "pending" && (
             <>
-              <button
-                type="button"
-                className="employee-leave-review-button"
-                onClick={() => act(item, "rejected")}
-                aria-label={`${t("Reject leave request")}: ${t(item.typeName)}`}
-                title={t("Reject leave request")}
-                disabled={busyId !== null}
-                aria-busy={busyId === item.id}
-              >
-                <X size={15} />
-              </button>
-              <button
-                type="button"
-                className="employee-leave-review-button"
-                onClick={() => act(item, "approved")}
-                aria-label={`${t("Approve leave request")}: ${t(item.typeName)}`}
-                title={t("Approve leave request")}
-                disabled={busyId !== null}
-                aria-busy={busyId === item.id}
-              >
-                <Check size={15} />
-              </button>
+              <Tooltip text={t("Reject leave request")}>
+                <button
+                  type="button"
+                  className="employee-leave-review-button"
+                  onClick={() => act(item, "rejected")}
+                  aria-label={`${t("Reject leave request")}: ${t(item.typeName)}`}
+                  disabled={busyId !== null}
+                  aria-busy={busyId === item.id}
+                >
+                  <X size={15} />
+                </button>
+              </Tooltip>
+              <Tooltip text={t("Approve leave request")}>
+                <button
+                  type="button"
+                  className="employee-leave-review-button"
+                  onClick={() => act(item, "approved")}
+                  aria-label={`${t("Approve leave request")}: ${t(item.typeName)}`}
+                  disabled={busyId !== null}
+                  aria-busy={busyId === item.id}
+                >
+                  <Check size={15} />
+                </button>
+              </Tooltip>
             </>
           )}
           <ActionMenu actions={actionsFor(item)} />
@@ -586,14 +589,15 @@ function ApprovalMark({ request }: { request: ProfileLeaveRequest }) {
         ? [CircleX, `${t("Rejected")}${by}`, "rejected"]
         : [CircleHelp, `${t("Withdrawn")}${by}`, "withdrawn"];
   return (
-    <span
-      className={`employee-leave-approval ${tone}`}
-      title={label}
-      aria-label={label}
-      role="img"
-    >
-      <Icon size={15} />
-    </span>
+    <Tooltip text={label}>
+      <span
+        className={`employee-leave-approval ${tone}`}
+        aria-label={label}
+        role="img"
+      >
+        <Icon size={15} />
+      </span>
+    </Tooltip>
   );
 }
 

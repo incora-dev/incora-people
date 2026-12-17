@@ -1039,8 +1039,8 @@ function ContentList({
                 variant="icon"
                 type="button"
                 onClick={() => onRetry(item.id)}
-                aria-label={`Retry delivery for ${item.title}`}
-                title={retryLabel}
+                aria-label={[retryLabel, item.title].filter(Boolean).join(" ")}
+                tooltip={retryLabel}
               >
                 <RotateCcw size={15} />
               </Button>

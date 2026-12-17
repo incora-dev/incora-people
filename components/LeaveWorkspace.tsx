@@ -30,6 +30,7 @@ import { formatCount } from "@/lib/i18n";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { CountBadge } from "@/components/ui/CountBadge";
 import { PanelHeading } from "@/components/ui/PanelHeading";
+import { Tooltip } from "@/components/ui/Tooltip";
 
 type Balance = {
   id: number;
@@ -343,27 +344,29 @@ export function LeaveWorkspace({
                     {formatDateRange(item.startDate, item.endDate, locale)}
                   </span>
                   <span className="approval-actions">
-                    <button
-                      type="button"
-                      onClick={() => review(item.id, "rejected")}
-                      aria-label={`${t("Reject leave request")} ${item.employeeFirstName} ${item.employeeLastName} — ${t(item.typeName)}`}
-                      title={t("Reject leave request")}
-                      disabled={reviewBusyId !== null}
-                      aria-busy={reviewBusyId === item.id}
-                    >
-                      <X size={15} />
-                    </button>
-                    <button
-                      type="button"
-                      className="approve"
-                      onClick={() => review(item.id, "approved")}
-                      aria-label={`${t("Approve leave request")} ${item.employeeFirstName} ${item.employeeLastName} — ${t(item.typeName)}`}
-                      title={t("Approve leave request")}
-                      disabled={reviewBusyId !== null}
-                      aria-busy={reviewBusyId === item.id}
-                    >
-                      <Check size={15} />
-                    </button>
+                    <Tooltip text={t("Reject leave request")}>
+                      <button
+                        type="button"
+                        onClick={() => review(item.id, "rejected")}
+                        aria-label={`${t("Reject leave request")} ${item.employeeFirstName} ${item.employeeLastName} — ${t(item.typeName)}`}
+                        disabled={reviewBusyId !== null}
+                        aria-busy={reviewBusyId === item.id}
+                      >
+                        <X size={15} />
+                      </button>
+                    </Tooltip>
+                    <Tooltip text={t("Approve leave request")}>
+                      <button
+                        type="button"
+                        className="approve"
+                        onClick={() => review(item.id, "approved")}
+                        aria-label={`${t("Approve leave request")} ${item.employeeFirstName} ${item.employeeLastName} — ${t(item.typeName)}`}
+                        disabled={reviewBusyId !== null}
+                        aria-busy={reviewBusyId === item.id}
+                      >
+                        <Check size={15} />
+                      </button>
+                    </Tooltip>
                   </span>
                 </div>
               ))}

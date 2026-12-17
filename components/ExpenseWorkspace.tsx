@@ -34,6 +34,7 @@ import { FormError } from "@/components/ui/FormError";
 import { formatCount } from "@/lib/i18n";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { PanelHeading } from "@/components/ui/PanelHeading";
+import { Tooltip } from "@/components/ui/Tooltip";
 
 type Policy = {
   id: number;
@@ -443,23 +444,25 @@ export function ExpenseWorkspace({
               </span>
               <strong>{money(item.amountCents, item.currency)}</strong>
               <span className="approval-actions">
-                <button
-                  type="button"
-                  onClick={() => setRejecting(item)}
-                  aria-label={`${t("Reject reimbursement")} ${item.employeeFirstName} ${item.employeeLastName}`}
-                  title={t("Reject reimbursement")}
-                >
-                  <X size={15} />
-                </button>
-                <button
-                  type="button"
-                  className="approve"
-                  onClick={() => review(item.id, "approved")}
-                  aria-label={`${t("Approve reimbursement")} ${item.employeeFirstName} ${item.employeeLastName}`}
-                  title={t("Approve reimbursement")}
-                >
-                  <Check size={15} />
-                </button>
+                <Tooltip text={t("Reject reimbursement")}>
+                  <button
+                    type="button"
+                    onClick={() => setRejecting(item)}
+                    aria-label={`${t("Reject reimbursement")} ${item.employeeFirstName} ${item.employeeLastName}`}
+                  >
+                    <X size={15} />
+                  </button>
+                </Tooltip>
+                <Tooltip text={t("Approve reimbursement")}>
+                  <button
+                    type="button"
+                    className="approve"
+                    onClick={() => review(item.id, "approved")}
+                    aria-label={`${t("Approve reimbursement")} ${item.employeeFirstName} ${item.employeeLastName}`}
+                  >
+                    <Check size={15} />
+                  </button>
+                </Tooltip>
               </span>
             </div>
           ))}

@@ -106,7 +106,6 @@ function assignmentPhoto(item: AssetAssignmentRecord) {
     : null;
 }
 
-/** Lets inventory managers hand the asset over to a current employee. */
 export type AssetAssignment = {
   people: EmployeeSelectOption[];
   onAssigned: () => void;

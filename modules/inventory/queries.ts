@@ -1,4 +1,6 @@
-import { getD1 } from "@/db";
+import { asc } from "drizzle-orm";
+import { getD1, getDb } from "@/db";
+import { employees } from "@/db/schema";
 import {
   buildInventoryCorrectionHistoryQuery,
   type InventoryHistoryScope,
@@ -471,4 +473,17 @@ export async function getOfficeInventory(
       corrections,
     },
   };
+}
+
+/** Every employee, inactive ones included, as asset holder choices. */
+export function getAssetHolderChoices() {
+  return getDb()
+    .select({
+      id: employees.id,
+      firstName: employees.firstName,
+      lastName: employees.lastName,
+      jobTitle: employees.jobTitle,
+    })
+    .from(employees)
+    .orderBy(asc(employees.firstName), asc(employees.lastName));
 }

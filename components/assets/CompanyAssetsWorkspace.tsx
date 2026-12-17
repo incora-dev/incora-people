@@ -61,7 +61,6 @@ export function CompanyAssetsWorkspace({
   ownAssetsOnly?: boolean;
   /** Tab selected on load, e.g. Mine when opened from the own profile. */
   initialScope?: Scope;
-  /** Inventory managers may hand assets over to current employees. */
   canAssign?: boolean;
   assignablePeople?: EmployeeSelectOption[];
   filterOptions: AssetFilterOptions;

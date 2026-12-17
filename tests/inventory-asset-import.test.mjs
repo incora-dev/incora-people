@@ -157,6 +157,18 @@ test("register details fill inventory items matched by code", async () => {
       },
     ],
   );
+  // Cyrillic names differing only in case are the same past holder.
+  for (const name of ["Іван Петренко", "ІВАН  ПЕТРЕНКО"])
+    run(db, [["Left A6", "", "Ноутбук", "", "", "", "", "", "", name, ""]]);
+  assert.deepEqual(
+    db
+      .prepare(
+        "SELECT holder_name AS name FROM inventory_item_assignments WHERE holder_name LIKE 'І%'",
+      )
+      .all()
+      .map((row) => row.name),
+    ["Іван Петренко"],
+  );
   assert.equal(item(db, "Left A6").description, "note");
   assert.equal(
     db.prepare("SELECT count(*) AS n FROM inventory_items").get().n,

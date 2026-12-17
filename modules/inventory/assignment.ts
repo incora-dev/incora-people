@@ -125,7 +125,8 @@ export const cancelScheduledAssignmentSql = `UPDATE inventory_item_assignments
 
 /**
  * Hands over every item whose planned date has come, as item.assign would,
- * then cancels plans that can no longer happen (item written off). Run by the worker's cron; repeated runs change nothing.
+ * then cancels plans that can no longer happen (item written off, employee
+ * left). Run by the worker's cron; repeated runs change nothing.
  */
 export function dueAssignmentStatements(today: string, now: string) {
   const due = `FROM inventory_item_assignments plan
@@ -134,7 +135,7 @@ export function dueAssignmentStatements(today: string, now: string) {
       AND item.active = 1
       AND item.assigned_employee_id IS NOT plan.employee_id
       AND item.group_id IN (SELECT id FROM inventory_groups WHERE name IN (${ASSIGNABLE_INVENTORY_GROUPS.map(() => "?").join(", ")}))
-      AND EXISTS (SELECT 1 FROM employees WHERE id = plan.employee_id)`;
+      AND EXISTS (SELECT 1 FROM employees WHERE id = plan.employee_id AND status <> 'inactive')`;
   const dueValues = [today, ...ASSIGNABLE_INVENTORY_GROUPS];
   return [
     {

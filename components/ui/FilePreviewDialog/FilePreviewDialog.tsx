@@ -13,31 +13,38 @@ export function FilePreviewDialog({
   name,
   contentType,
   compact = true,
+  onClose,
 }: {
   fileId: string;
   name: string;
   contentType: string;
   compact?: boolean;
+  /** Opened by the caller (e.g. a menu item): no own button, shown until closed. */
+  onClose?: () => void;
 }) {
   const { t } = useI18n();
-  const [open, setOpen] = useState(false);
+  const [ownOpen, setOwnOpen] = useState(false);
+  const open = onClose !== undefined || ownOpen;
+  const close = onClose ?? (() => setOwnOpen(false));
   const previewUrl = `/api/files/${fileId}?preview=1`;
   const canPreview =
     contentType.startsWith("image/") || contentType === "application/pdf";
 
   return (
     <>
-      <Button
-        variant={compact ? "icon" : "ghost"}
-        type="button"
-        onClick={() => setOpen(true)}
-        aria-label={`${t("Preview")} ${name}`}
-      >
-        <Eye size={compact ? 17 : 15} />
-        {!compact && t("Preview")}
-      </Button>
+      {!onClose && (
+        <Button
+          variant={compact ? "icon" : "ghost"}
+          type="button"
+          onClick={() => setOwnOpen(true)}
+          aria-label={`${t("Preview")} ${name}`}
+        >
+          <Eye size={compact ? 17 : 15} />
+          {!compact && t("Preview")}
+        </Button>
+      )}
       {open && (
-        <DialogBackdrop onClose={() => setOpen(false)}>
+        <DialogBackdrop onClose={close}>
           <section
             className="file-preview-dialog"
             role="dialog"
@@ -58,7 +65,7 @@ export function FilePreviewDialog({
                 <Button
                   variant="icon"
                   type="button"
-                  onClick={() => setOpen(false)}
+                  onClick={close}
                   aria-label={t("Close")}
                 >
                   <X size={18} />

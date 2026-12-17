@@ -1912,8 +1912,8 @@ test("keeps employee profile surfaces on a shared localized UI scale", async () 
   assert.match(i18n, /"Employee documents": "Документи працівника"/);
   assert.match(i18n, /"HR private": "Приватні HR-документи"/);
   assert.match(documents, /folder\.createdByEmail !== "system@incora\.local"/);
-  assert.match(documents, /className="document-row-actions"/);
-  assert.match(documents, /<ProfileCardHeading/);
+  assert.match(documents, /<CollapsibleSection/);
+  assert.match(documents, /<Card\b/);
   assert.match(assets, /<ProfileCardHeading/);
   assert.match(profile, /title=\{t\("Timeline"\)\}/);
   assert.match(compensation, /<EmptyState\b/);
@@ -1934,7 +1934,6 @@ test("keeps employee profile surfaces on a shared localized UI scale", async () 
   }
   assert.match(expenses, /className="expense-workspace"/);
   assert.match(styles, /--profile-card-title-size:\s*18px/);
-  assert.match(styles, /\.employee-profile-workspace \.document-row-actions/);
   assert.match(styles, /\.expense-workspace \.expense-section/);
 });
 
@@ -2476,4 +2475,22 @@ test("project routes require project access and never delete tracked time", asyn
   assert.match(itemRoute, /export async function DELETE/);
   assert.match(projects, /Make it inactive instead\./);
   assert.match(projects, /ne\(employees\.status, "inactive"\)/);
+});
+
+test("editing an employee document folder moves its files to the new access level", async () => {
+  const route = await source(
+    "app/api/employees/[id]/documents/folders/[folderId]/route.ts",
+  );
+  assert.match(route, /if \(!access\.managePeople\)/);
+  assert.match(route, /eq\(employeeDocumentFolders\.employeeId, employeeId\)/);
+  // Folder and file access levels change in one atomic batch.
+  assert.match(
+    route,
+    /d1\.batch\(\[[\s\S]*UPDATE employee_document_folders[\s\S]*UPDATE stored_files SET visibility = \? WHERE folder_id = \?/,
+  );
+  assert.match(route, /employee\.document_folder_updated/);
+  assert.match(route, /employee\.document_folder_deleted/);
+  // A folder with documents is never deleted.
+  assert.match(route, /notExists\(/);
+  assert.match(route, /Move or delete the documents in this folder first\./);
 });

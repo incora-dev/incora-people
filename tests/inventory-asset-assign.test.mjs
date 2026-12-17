@@ -105,10 +105,10 @@ test("inactive, written-off and non-asset items cannot be assigned", async () =>
   assert.deepEqual(assignedEvents(db), []);
 });
 
-test("employees who have left cannot receive assets", async () => {
+test("employees who have left can receive assets", async () => {
   const db = await database();
-  assert.equal(assign(db, 9001, "gone@example.test"), 0);
-  assert.deepEqual(assignedEvents(db), []);
+  assert.equal(assign(db, 9001, "gone@example.test"), 1);
+  assert.equal(assignedEvents(db).length, 1);
 });
 
 const history = (db, itemId = 9001) =>
@@ -194,7 +194,7 @@ test("a scheduled handover waits for its date, then replaces the holder and keep
   assert.equal(history(db).length, 2);
 });
 
-test("a scheduled handover can be edited and cancelled; one for a leaver is dropped", async () => {
+test("a scheduled handover can be edited and cancelled, also for a leaver", async () => {
   const db = await database();
   assign(db, 9001);
   schedule(db, "demo@example.test", "2026-12-10");
@@ -212,10 +212,10 @@ test("a scheduled handover can be edited and cancelled; one for a leaver is drop
     db.prepare(cancelScheduledAssignmentSql).run("now", id, 9001).changes,
     0,
   );
-  // An employee who has left cannot be planned at all.
-  assert.equal(schedule(db, "gone@example.test", "2026-12-15"), 0);
+  // An employee who has left can be planned too.
+  assert.equal(schedule(db, "gone@example.test", "2026-12-15"), 1);
   assert.deepEqual(
     history(db).map((row) => row.status),
-    ["active", "cancelled"],
+    ["active", "cancelled", "scheduled"],
   );
 });

@@ -28,9 +28,8 @@ async function first<T extends ResultRow>(sql: string, ...values: unknown[]) {
 }
 
 /**
- * A newly chosen holder must be a current employee. Keeping the existing
- * holder is always allowed, so editing other fields of an item held by
- * someone who has since left does not fail.
+ * A newly chosen holder must be an existing employee; inactive ones are
+ * allowed, as assets stay with people after they leave.
  */
 async function validateItemHolder(command: InventoryCommand) {
   if (command.action === "item.assign") {
@@ -45,7 +44,7 @@ async function validateItemHolder(command: InventoryCommand) {
       if (current?.assignedEmployeeId === command.assignedEmployeeId)
         return "This employee already holds the asset.";
     }
-    return isCurrentEmployee(command.assignedEmployeeId);
+    return employeeExists(command.assignedEmployeeId);
   }
   if (command.action !== "item.save") return null;
   const employeeId = command.assetDetails?.assignedEmployeeId;
@@ -60,17 +59,15 @@ async function validateItemHolder(command: InventoryCommand) {
     );
     if (current?.assignedEmployeeId === employeeId) return null;
   }
-  return isCurrentEmployee(employeeId);
+  return employeeExists(employeeId);
 }
 
-async function isCurrentEmployee(employeeId: number) {
-  const employee = await first<{ status: string }>(
-    "SELECT status FROM employees WHERE id = ?",
+async function employeeExists(employeeId: number) {
+  const employee = await first<{ id: number }>(
+    "SELECT id FROM employees WHERE id = ?",
     employeeId,
   );
-  return employee && employee.status !== "inactive"
-    ? null
-    : "Assets may be assigned to current employees only.";
+  return employee ? null : "Employee not found.";
 }
 
 function errorResponse(error: unknown) {

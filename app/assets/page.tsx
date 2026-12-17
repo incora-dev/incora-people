@@ -52,19 +52,18 @@ export default async function AssetsPage({
   ]);
   const canAssign =
     companyAccess && canManageInventory(user.role, access.manageInventory);
-  // Current employees: holder choices for inventory managers and grant
-  // choices for access managers; sent to nobody else.
-  const currentPeople =
-    canAssign || canManageAccess
-      ? people
-          .filter((person) => person.status !== "inactive")
-          .map((person) => ({
-            id: person.id,
-            firstName: person.firstName,
-            lastName: person.lastName,
-            jobTitle: person.jobTitle ?? "",
-          }))
-      : [];
+  const choice = (person: (typeof people)[number]) => ({
+    id: person.id,
+    firstName: person.firstName,
+    lastName: person.lastName,
+    jobTitle: person.jobTitle ?? "",
+  });
+  // Holder choices (inactive people included) for inventory managers and
+  // grant choices (current employees) for access managers; sent to nobody else.
+  const assignablePeople = canAssign ? people.map(choice) : [];
+  const currentPeople = canManageAccess
+    ? people.filter((person) => person.status !== "inactive").map(choice)
+    : [];
   const filterOptions = withAssetPlaces(
     buildAssetFilterOptions(
       units,
@@ -87,7 +86,7 @@ export default async function AssetsPage({
       // The profile's "Manage assets" link opens the Mine tab.
       initialScope={(await searchParams).scope === "mine" ? "mine" : "company"}
       canAssign={canAssign}
-      assignablePeople={canAssign ? currentPeople : []}
+      assignablePeople={assignablePeople}
       pageAccess={
         canManageAccess
           ? { grants: accessGrants, people: currentPeople }

@@ -8,8 +8,10 @@
 //   without a matching item are skipped; nothing is created.
 // - Each item gets one catalog event for the import, however often it runs.
 // - Each detail field is written only while it is still empty on the item.
-// - The holder is written only while the item has no holder at all. A holder
-//   is linked to an employee on an exact name match, otherwise kept as text.
+// - The holder is written only while the item has no holder at all, and only
+//   when the name matches an employee exactly (active or not). A name without
+//   an employee record becomes a past holder in the assignment history, once;
+//   the item stays unassigned.
 // - Rows in the "Списано" (written-off) category never get a holder.
 import { excelDate, normalizeSerialNumber } from "./asset-import-sql.mjs";
 
@@ -120,12 +122,22 @@ export function buildInventoryAssetImportSql(header, body) {
     statements.push(
       `UPDATE inventory_items SET ${updates.join(",\n  ")},\n  updated_by_email = 'system:asset-register-import', updated_at = CURRENT_TIMESTAMP\nWHERE ${match};`,
     );
+    const since = nullable(registerDate(cell(row, "Видано")));
     if (holder)
-      statements.push(`UPDATE inventory_items SET
-  assigned_employee_id = ${employee},
-  assignee_name = CASE WHEN ${employee} IS NULL THEN ${text(holder)} ELSE '' END,
-  assigned_since = ${nullable(registerDate(cell(row, "Видано")))}
-WHERE ${match} AND assigned_employee_id IS NULL AND assignee_name = '' AND assigned_since IS NULL;`);
+      statements.push(
+        `UPDATE inventory_items SET
+  assigned_employee_id = ${employee}, assigned_since = ${since},
+  updated_by_email = 'system:asset-register-import'
+WHERE ${match} AND assigned_employee_id IS NULL AND assignee_name = '' AND assigned_since IS NULL
+  AND ${employee} IS NOT NULL;`,
+        `INSERT INTO inventory_item_assignments(item_id, holder_name, starts_on, status, created_by_email)
+SELECT item.id, ${text(holder)}, ${since}, 'completed', 'system:asset-register-import'
+FROM inventory_items item WHERE ${match.replace("sku", "item.sku")}
+  AND ${employee} IS NULL
+  AND NOT EXISTS (SELECT 1 FROM inventory_item_assignments past
+    WHERE past.item_id = item.id AND past.employee_id IS NULL
+      AND lower(past.holder_name) = lower(${text(holder)}));`,
+      );
     statements.push(
       `INSERT INTO inventory_catalog_events(entity_type, entity_id, action, details, actor_email, created_at)
 SELECT 'item', id, 'updated', 'Asset register details imported', 'system:asset-register-import', CURRENT_TIMESTAMP

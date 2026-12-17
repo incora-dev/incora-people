@@ -93,7 +93,9 @@ function formatDate(value: string, locale: string) {
   }).format(new Date(`${value}T00:00:00`));
 }
 
-function formatShortDate(value: string) {
+/** Some imported past holders have no known start date. */
+function formatShortDate(value: string | null) {
+  if (!value) return "—";
   const [year, month, day] = value.split("-");
   return `${day}.${month}.${year}`;
 }

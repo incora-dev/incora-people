@@ -168,3 +168,21 @@
   [role="option"].without-avatar {
   grid-template-columns: var(--checkbox-size) minmax(0, 1fr);
 }
+
+/* A rejected value draws the trigger's red border, like any other control. */
+.searchable-select:has(> input[aria-invalid="true"])
+  > .searchable-select-trigger {
+  border-color: var(--danger);
+}
+
+/* The multi-select names itself, so its error sits under it as in Field. */
+.searchable-multi-select > .form-error {
+  position: absolute;
+  top: calc(100% + 2px);
+  right: 0;
+  left: 0;
+  overflow: hidden;
+  line-height: 14px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

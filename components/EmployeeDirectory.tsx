@@ -33,6 +33,7 @@ import { EmptyState } from "@/components/ui/EmptyState";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import { Avatar } from "@/components/ui/Avatar";
 import { Field } from "@/components/ui/Field";
+import { FileField } from "@/components/ui/FileField";
 import { FormError } from "@/components/ui/FormError";
 import type { EmployeeDirectoryItem } from "@/modules/people/types";
 import {
@@ -677,9 +678,14 @@ function ImportEmployeesDialog({ onClose }: { onClose: () => void }) {
                 </span>
               </div>
             </div>
-            <Field label={t("CSV file")} className="span-two">
-              <input name="file" type="file" accept=".csv,text/csv" required />
-            </Field>
+            <div className="span-two">
+              <FileField
+                name="file"
+                label={t("CSV file")}
+                accept=".csv,text/csv"
+                required
+              />
+            </div>
             <LinkButton
               variant="ghost"
               className="import-template-link"

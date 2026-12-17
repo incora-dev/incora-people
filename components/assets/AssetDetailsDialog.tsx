@@ -347,7 +347,6 @@ export function AssetDetailsDialog({
               <form
                 className="asset-dialog-assign-form"
                 onSubmit={submitAssignment}
-                noValidate
               >
                 <Field label={t("Employee")}>
                   <SearchableSelect

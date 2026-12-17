@@ -6,6 +6,7 @@ import { useI18n } from "@/components/LocaleProvider";
 import { DataTable, type DataTableColumn } from "@/components/ui/DataTable";
 import { Checkbox } from "@/components/ui/Checkbox";
 import { Button } from "@/components/ui/Button";
+import { Field } from "@/components/ui/Field";
 import type { ReferenceValueDto } from "@/modules/admin/types";
 
 const groups = [
@@ -101,13 +102,15 @@ export function ReferenceDataSettings({
             className="reference-add-row"
             onSubmit={(event) => void create(event, kind)}
           >
-            <input
-              name="label"
-              required
-              maxLength={100}
-              placeholder={t("New value")}
-              aria-label={`${t("New value")} · ${t(titles[kind])}`}
-            />
+            <Field>
+              <input
+                name="label"
+                required
+                maxLength={100}
+                placeholder={t("New value")}
+                aria-label={`${t("New value")} · ${t(titles[kind])}`}
+              />
+            </Field>
             <Button variant="primary" disabled={adding === kind}>
               <Plus size={15} /> {t("Add")}
             </Button>

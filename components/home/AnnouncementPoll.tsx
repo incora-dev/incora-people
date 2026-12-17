@@ -1,9 +1,26 @@
 "use client";
-import { FormEvent, useState } from "react";
+import { FormEvent, useState, type ReactNode } from "react";
 import Image from "next/image";
 import { useI18n } from "@/components/LocaleProvider";
 import type { PollQuestion } from "@/modules/announcements/polls";
 import { Button } from "@/components/ui/Button";
+import { useFieldError } from "@/components/ui/Field";
+import { FormError } from "@/components/ui/FormError";
+
+/** A question shows an unanswered required choice like any field. */
+function QuestionFieldset({ children }: { children: ReactNode }) {
+  const { error, errorId, captureProps } = useFieldError();
+  return (
+    <fieldset className="poll-form-question" {...captureProps}>
+      {children}
+      {error && (
+        <FormError id={errorId} role={undefined}>
+          {error}
+        </FormError>
+      )}
+    </fieldset>
+  );
+}
 
 export function AnnouncementPoll({
   poll,
@@ -49,7 +66,7 @@ export function AnnouncementPoll({
       <h2>{poll.title}</h2>
       {poll.description && <p>{poll.description}</p>}
       {poll.questions.map((question, index) => (
-        <fieldset className="poll-form-question" key={question.id}>
+        <QuestionFieldset key={question.id}>
           <legend>
             <span>{index + 1}</span>
             <strong>{question.title}</strong>
@@ -106,7 +123,7 @@ export function AnnouncementPoll({
               })}
             </div>
           )}
-        </fieldset>
+        </QuestionFieldset>
       ))}
       <Button variant="primary" disabled={busy}>
         {busy

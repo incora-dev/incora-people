@@ -13,6 +13,7 @@ import { Button } from "@/components/ui/Button";
 import { LinkButton } from "@/components/ui/LinkButton";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Field } from "@/components/ui/Field";
+import { FileField } from "@/components/ui/FileField";
 import { FormError } from "@/components/ui/FormError";
 import { PageHeader } from "@/components/ui/PageHeader";
 type FolderRow = { id: number; name: string; description: string };
@@ -158,14 +159,9 @@ export function DocumentWorkspace({
                   <Field label={t("Title")}>
                     <input name="title" />
                   </Field>
-                  <Field label={t("File")} className="span-two">
-                    <input
-                      name="file"
-                      type="file"
-                      accept=".pdf,.docx,.jpg,.jpeg,.png,.webp"
-                      required
-                    />
-                  </Field>
+                  <div className="span-two">
+                    <FileField name="file" label={t("File")} required />
+                  </div>
                 </>
               )}
               {error && <FormError>{t(error)}</FormError>}

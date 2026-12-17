@@ -6,6 +6,7 @@ import { useI18n } from "@/components/LocaleProvider";
 import { Button } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Avatar } from "@/components/ui/Avatar";
+import { useFieldError } from "@/components/ui/Field";
 import { FormError } from "@/components/ui/FormError";
 
 export type AnnouncementEngagementDto = {
@@ -34,6 +35,7 @@ export function AnnouncementEngagement({
   const [engagement, setEngagement] = useState(initialEngagement);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const comment = useFieldError();
 
   async function update(payload: Record<string, string>) {
     setBusy(true);
@@ -121,7 +123,7 @@ export function AnnouncementEngagement({
 
       <form className="announcement-comment-form" onSubmit={submitComment}>
         <label htmlFor="announcement-comment">{t("Add a comment")}</label>
-        <div>
+        <div {...comment.captureProps}>
           <textarea
             id="announcement-comment"
             name="body"
@@ -134,6 +136,11 @@ export function AnnouncementEngagement({
             <Send size={16} /> {busy ? t("Sending…") : t("Post comment")}
           </Button>
         </div>
+        {comment.error && (
+          <FormError id={comment.errorId} role={undefined}>
+            {comment.error}
+          </FormError>
+        )}
       </form>
       {error && <FormError>{error}</FormError>}
     </section>

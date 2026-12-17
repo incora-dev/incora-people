@@ -10,7 +10,7 @@ import {
   DialogBody,
 } from "@/components/ui/Dialog";
 import { Button } from "@/components/ui/Button";
-import { Field } from "@/components/ui/Field";
+import { Field, useFieldError } from "@/components/ui/Field";
 import { FormError } from "@/components/ui/FormError";
 import { validateBugScreenshot } from "@/modules/bugs/client-validation";
 
@@ -22,6 +22,7 @@ export function BugReportDialog({ onClose }: { onClose: () => void }) {
   const [fileName, setFileName] = useState("");
   const [message, setMessage] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  const screenshot = useFieldError();
   const [sent, setSent] = useState(false);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
@@ -68,17 +69,26 @@ export function BugReportDialog({ onClose }: { onClose: () => void }) {
   function selectScreenshot(file: File | undefined) {
     setMessage("");
     const fileError = validateBugScreenshot(file ?? null);
+    const input = fileRef.current;
     if (fileError) {
-      if (fileRef.current) fileRef.current.value = "";
+      // The reason shows under the upload, like any rejected field.
+      if (input) {
+        input.value = "";
+        input.setCustomValidity(t(fileError));
+        input.reportValidity();
+      }
       setFileName("");
-      setMessage(t(fileError));
       return;
     }
+    input?.setCustomValidity("");
     setFileName(file?.name ?? "");
   }
 
   function removeScreenshot() {
-    if (fileRef.current) fileRef.current.value = "";
+    if (fileRef.current) {
+      fileRef.current.value = "";
+      fileRef.current.setCustomValidity("");
+    }
     setFileName("");
     setMessage("");
   }
@@ -112,47 +122,55 @@ export function BugReportDialog({ onClose }: { onClose: () => void }) {
             </div>
           </DialogBody>
         ) : (
-          <form className="dialog-form" noValidate onSubmit={submit}>
+          <form className="dialog-form" onSubmit={submit}>
             <DialogBody className="grid gap-4">
               <Field label={t("Describe what happened")}>
                 <textarea
                   value={description}
                   onChange={(event) => setDescription(event.target.value)}
                   rows={5}
+                  minLength={10}
                   maxLength={3000}
                   required
                 />
               </Field>
-              <div className="bug-upload-row">
-                <label className="bug-upload">
-                  <Camera size={18} aria-hidden="true" />
-                  <span>
-                    <strong>{t("Add a screenshot")}</strong>
-                    <small>
-                      {fileName || t("PNG, JPEG or WebP, up to 10 MB")}
-                    </small>
-                  </span>
-                  <input
-                    ref={fileRef}
-                    type="file"
-                    accept="image/jpeg,image/png,image/webp"
-                    aria-label={t("Add a screenshot")}
-                    onChange={(event) =>
-                      selectScreenshot(event.target.files?.[0])
-                    }
-                    required
-                  />
-                </label>
-                {fileName && (
-                  <Button
-                    type="button"
-                    variant="icon"
-                    className="bug-upload-remove"
-                    onClick={removeScreenshot}
-                    aria-label={t("Remove screenshot")}
-                  >
-                    <X size={16} aria-hidden="true" />
-                  </Button>
+              <div className="field" {...screenshot.captureProps}>
+                <div className="bug-upload-row">
+                  <label className="bug-upload">
+                    <Camera size={18} aria-hidden="true" />
+                    <span>
+                      <strong>{t("Add a screenshot")}</strong>
+                      <small>
+                        {fileName || t("PNG, JPEG or WebP, up to 10 MB")}
+                      </small>
+                    </span>
+                    <input
+                      ref={fileRef}
+                      type="file"
+                      accept="image/jpeg,image/png,image/webp"
+                      aria-label={t("Add a screenshot")}
+                      onChange={(event) =>
+                        selectScreenshot(event.target.files?.[0])
+                      }
+                      required
+                    />
+                  </label>
+                  {fileName && (
+                    <Button
+                      type="button"
+                      variant="icon"
+                      className="bug-upload-remove"
+                      onClick={removeScreenshot}
+                      aria-label={t("Remove screenshot")}
+                    >
+                      <X size={16} aria-hidden="true" />
+                    </Button>
+                  )}
+                </div>
+                {screenshot.error && (
+                  <FormError id={screenshot.errorId} role={undefined}>
+                    {screenshot.error}
+                  </FormError>
                 )}
               </div>
               {message && <FormError>{message}</FormError>}

@@ -40,7 +40,8 @@ export function fieldValidationMessage(
   const { type = "", validity } = control;
   if (validity.valueMissing) {
     if (type === "file") return { key: "Choose a file." };
-    if (type.startsWith("select")) return { key: "Choose a value." };
+    if (type.startsWith("select") || type === "radio" || type === "checkbox")
+      return { key: "Choose a value." };
     return { key: "Required field." };
   }
   if (validity.typeMismatch && type === "email")
@@ -90,11 +91,6 @@ export function isFirstInvalid(control: FormControl) {
   return !first || (first as unknown) === control;
 }
 
-export type FieldProps = ComponentProps<"div"> & {
-  /** Field name shown above the control. A required control adds a red asterisk. */
-  label: ReactNode;
-};
-
 type Control = HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement;
 
 function describedBy(control: Control, errorId: string, add: boolean) {
@@ -106,11 +102,24 @@ function describedBy(control: Control, errorId: string, add: boolean) {
   else control.removeAttribute("aria-describedby");
 }
 
+/** A radio marks its whole group invalid, so the whole group is cleared. */
+function groupOf(control: Control): Control[] {
+  if (control.type !== "radio" || !control.name || !control.form)
+    return [control];
+  const group = control.form.elements.namedItem(control.name);
+  return group instanceof RadioNodeList
+    ? (Array.from(group) as Control[])
+    : [control];
+}
+
 /**
- * Form field: name above its control and, when the browser rejects the value,
- * our own error under it instead of the browser's tooltip.
+ * The platform's one way to show a rejected value: the browser's tooltip is
+ * replaced by our message under the field, and the control gets
+ * `aria-invalid`, which draws its red border. Spread `captureProps` on any
+ * element that wraps the controls and render `error` with `FormError` and
+ * `errorId`. Custom checks use `setCustomValidity`: its text is shown as is.
  */
-export function Field({ label, className, children, ...props }: FieldProps) {
+export function useFieldError() {
   const { t } = useI18n();
   const errorId = `${useId()}-error`;
   const [error, setError] = useState("");
@@ -129,8 +138,10 @@ export function Field({ label, className, children, ...props }: FieldProps) {
 
   function clear(control: Control) {
     setError("");
-    control.removeAttribute("aria-invalid");
-    describedBy(control, errorId, false);
+    for (const member of groupOf(control)) {
+      member.removeAttribute("aria-invalid");
+      describedBy(member, errorId, false);
+    }
   }
 
   function revalidate(control: Control) {
@@ -138,7 +149,7 @@ export function Field({ label, className, children, ...props }: FieldProps) {
     else show(control);
   }
 
-  function onInvalid(event: FormEvent<HTMLLabelElement>) {
+  function onInvalid(event: FormEvent<HTMLElement>) {
     const control = event.target as Control;
     if (!("validity" in control)) return;
     event.preventDefault(); // hides the browser tooltip; submission stays blocked
@@ -148,9 +159,12 @@ export function Field({ label, className, children, ...props }: FieldProps) {
     if (isFirstInvalid(control)) control.focus();
   }
 
-  function onEdit(event: FormEvent<HTMLLabelElement>) {
+  function onEdit(event: FormEvent<HTMLElement>) {
     const control = event.target as Control;
-    if (error && "validity" in control) revalidate(control);
+    // Only a control marked invalid is checked again: typing in a search box
+    // next to it must not hide its error.
+    if (error && control.getAttribute?.("aria-invalid") === "true")
+      revalidate(control);
   }
 
   // Values set from state (step buttons, resets) fire no input event.
@@ -168,15 +182,36 @@ export function Field({ label, className, children, ...props }: FieldProps) {
     return () => form.removeEventListener("reset", onReset);
   }, [error]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  return {
+    error,
+    errorId,
+    captureProps: {
+      onInvalidCapture: onInvalid,
+      onInputCapture: onEdit,
+      onChangeCapture: onEdit,
+    },
+  };
+}
+
+export type FieldProps = ComponentProps<"div"> & {
+  /**
+   * Field name shown above the control. A required control adds a red
+   * asterisk. Leave it out only when the control has its own `aria-label`.
+   */
+  label?: ReactNode;
+};
+
+/**
+ * Form field: name above its control and, when the browser rejects the value,
+ * our own error under it instead of the browser's tooltip.
+ */
+export function Field({ label, className, children, ...props }: FieldProps) {
+  const { error, errorId, captureProps } = useFieldError();
+
   return (
     <div {...props} className={className ? `field ${className}` : "field"}>
-      <label
-        className="field-body"
-        onInvalidCapture={onInvalid}
-        onInputCapture={onEdit}
-        onChangeCapture={onEdit}
-      >
-        <span className="field-label">{label}</span>
+      <label className="field-body" {...captureProps}>
+        {label !== undefined && <span className="field-label">{label}</span>}
         {children}
       </label>
       {/* No alert role: a failed submit would read every error at once.

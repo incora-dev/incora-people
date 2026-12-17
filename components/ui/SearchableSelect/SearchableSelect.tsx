@@ -1,9 +1,12 @@
 "use client";
 
-import { useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Check, ChevronDown, Search, X } from "lucide-react";
+import { useI18n } from "@/components/LocaleProvider";
 import { Avatar } from "../Avatar";
 import { EmptyState } from "../EmptyState";
+import { useFieldError } from "../Field";
+import { FormError } from "../FormError";
 
 export type SearchableSelectOption = {
   id: number;
@@ -56,6 +59,8 @@ export type SearchableSelectProps = CommonProps &
         /** Visible field name; the multi-select renders its own. */
         label: string;
         selectedLabel: (count: number) => string;
+        /** At least one value. The multi-select shows its own error. */
+        required?: boolean;
       }
   );
 
@@ -83,9 +88,15 @@ export function initialSelectedIds(
 export function SearchableSelect(props: SearchableSelectProps) {
   const { name, options, placeholder, searchPlaceholder, emptyLabel } = props;
   const multi = props.multiOptions === true;
-  const required = !props.multiOptions && Boolean(props.required);
+  const required = Boolean(props.required);
+  const { t } = useI18n();
+  // The single select sits in a Field, which shows its error; the
+  // multi-select names itself, so it shows its own in the same way.
+  const { error, errorId, captureProps } = useFieldError();
   const rootRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
+  const checkRef = useRef<HTMLInputElement>(null);
+  const pickedRef = useRef(false);
   const menuRef = useRef<HTMLDivElement>(null);
   const [selectedIds, setSelectedIds] = useState(() =>
     initialSelectedIds(props),
@@ -93,6 +104,23 @@ export function SearchableSelect(props: SearchableSelectProps) {
   const [query, setQuery] = useState("");
   const [open, setOpen] = useState(false);
   const selected = options.filter((option) => selectedIds.includes(option.id));
+
+  // A hidden input is never validated, so a visually hidden text input
+  // carries the required check, like the browser's own controls.
+  useEffect(() => {
+    checkRef.current?.setCustomValidity(
+      selectedIds.length ? "" : t("Choose a value."),
+    );
+  }, [selectedIds, t]);
+
+  // Picking sets state, not the input, so tell the field to check again.
+  useEffect(() => {
+    if (!pickedRef.current) {
+      pickedRef.current = true;
+      return;
+    }
+    checkRef.current?.dispatchEvent(new Event("input", { bubbles: true }));
+  }, [selectedIds]);
   const filtered = useMemo(() => {
     const normalized = query.trim().toLocaleLowerCase("uk-UA");
     if (!normalized) return options;
@@ -174,6 +202,7 @@ export function SearchableSelect(props: SearchableSelectProps) {
           : "searchable-select"
       }
       ref={rootRef}
+      {...(multi ? captureProps : {})}
       onBlur={(event) => {
         if (!rootRef.current?.contains(event.relatedTarget as Node | null)) {
           setOpen(false);
@@ -186,8 +215,19 @@ export function SearchableSelect(props: SearchableSelectProps) {
         type="hidden"
         name={name}
         value={multi ? JSON.stringify(selectedIds) : (selectedIds[0] ?? "")}
-        required={required}
       />
+      {required && (
+        <input
+          ref={checkRef}
+          className="sr-only!"
+          tabIndex={-1}
+          aria-hidden="true"
+          required
+          value={selectedIds.length ? "selected" : ""}
+          onChange={() => undefined}
+          onFocus={() => triggerRef.current?.focus()}
+        />
+      )}
       <button
         ref={triggerRef}
         type="button"
@@ -274,6 +314,11 @@ export function SearchableSelect(props: SearchableSelectProps) {
             {filtered.length === 0 && <EmptyState>{emptyLabel}</EmptyState>}
           </div>
         </div>
+      )}
+      {multi && error && (
+        <FormError id={errorId} role={undefined}>
+          {error}
+        </FormError>
       )}
     </div>
   );

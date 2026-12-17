@@ -1680,6 +1680,20 @@ select {
   box-shadow: 0 0 0 3px rgb(211 75 75 / 20%);
 }
 
+/* Controls without the shared box, and buttons inside fields, would show the
+   browser's blue focus ring. Keyboard focus stays visible, in our yellow. */
+:where(
+    input:is([type="checkbox"], [type="radio"], [type="file"], [type="range"], [type="color"]),
+    .date-field-picker,
+    .date-field-calendar button,
+    .searchable-select-menu button,
+    .searchable-select-chips button,
+    .rich-editor-toolbar button
+  ):where(:focus-visible) {
+  outline: 2px solid var(--incora-yellow-strong);
+  outline-offset: 1px;
+}
+
 /* Colour pickers sit in field rows, so they share the control box. */
 input[type="color"] {
   height: var(--control-height);

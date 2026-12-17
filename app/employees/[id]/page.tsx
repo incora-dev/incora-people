@@ -143,7 +143,7 @@ export default async function EmployeeProfile({
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ month?: string }>;
+  searchParams: Promise<{ month?: string | string[] }>;
 }) {
   const { locale, t } = await getServerI18n();
   const { id } = await params;
@@ -285,7 +285,11 @@ export default async function EmployeeProfile({
       : Promise.resolve(null),
     hasCompanyAssetsAccess(user),
     tabAccess.time
-      ? getTimeOverview(employee.id, month)
+      ? // A repeated ?month arrives as an array: show the current month then.
+        getTimeOverview(
+          employee.id,
+          typeof month === "string" ? month : undefined,
+        )
       : Promise.resolve(null),
     isSelf ? getActiveTimeProjects(employee.id) : Promise.resolve([]),
   ]);

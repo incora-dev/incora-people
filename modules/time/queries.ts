@@ -76,7 +76,12 @@ export async function getTimeOverview(
     .limit(1);
 
   const monthRange = getMonthDateRange(date.monthKey, timeZone);
-  const weekRange = getWeekDateRange(date.today, timeZone);
+  // The current week too, for clients that show it (mobile app); another
+  // month needs only its own days.
+  const weekRange =
+    date.monthKey === current.monthKey
+      ? getWeekDateRange(date.today, timeZone)
+      : null;
   const historyRange = monthRange
     ? {
         utcStart:

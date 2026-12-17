@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import {
   ChevronDown,
@@ -26,6 +27,8 @@ import { formatTimeInZone } from "@/modules/shared/date";
 
 export function GlobalTimeControl() {
   const { t } = useI18n();
+  // Pages showing time (the Time tab) reload their data after a change here.
+  const router = useRouter();
   const layerRef = useRef<HTMLDivElement>(null);
   const [entry, setEntry] = useState<Entry | undefined>();
   const [openBreak, setOpenBreak] = useState<BreakEntry | undefined>();
@@ -104,6 +107,7 @@ export function GlobalTimeControl() {
         setProjectId(null);
       }
       setOpenBreak(undefined);
+      router.refresh();
     } else {
       setError(result.error ?? "Could not update the timer.");
       setMenuOpen(true);
@@ -128,9 +132,10 @@ export function GlobalTimeControl() {
       mode?: "break_start" | "break_end";
       error?: string;
     };
-    if (response.ok && result.entry)
+    if (response.ok && result.entry) {
       setOpenBreak(result.mode === "break_start" ? result.entry : undefined);
-    else {
+      router.refresh();
+    } else {
       setError(result.error ?? "Could not update the break.");
       setMenuOpen(true);
     }

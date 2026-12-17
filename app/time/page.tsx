@@ -14,7 +14,7 @@ export const dynamic = "force-dynamic";
 export default async function TimePage({
   searchParams,
 }: {
-  searchParams: Promise<{ month?: string }>;
+  searchParams: Promise<{ month?: string | string[] }>;
 }) {
   const { month } = await searchParams;
   const { t } = await getServerI18n();
@@ -36,7 +36,8 @@ export default async function TimePage({
   }
   const employeeId = user.employeeId;
   const [overview, projects] = await Promise.all([
-    getTimeOverview(employeeId, month),
+    // A repeated ?month arrives as an array: show the current month then.
+    getTimeOverview(employeeId, typeof month === "string" ? month : undefined),
     getActiveTimeProjects(employeeId),
   ]);
 

@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState, type ReactNode } from "react";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import {
   AlertTriangle,
   BriefcaseMedical,
@@ -101,24 +101,44 @@ export function TimeTracker({
 }) {
   const { locale, t } = useI18n();
   const pathname = usePathname();
+  const router = useRouter();
   const [history, setHistory] = useState(initialHistory);
+  const [breakHistory, setBreakHistory] = useState(initialBreaks);
+  // A router refresh (header clock, autofill) brings new entries: take them.
+  const [loaded, setLoaded] = useState({ initialHistory, initialBreaks });
+  if (
+    loaded.initialHistory !== initialHistory ||
+    loaded.initialBreaks !== initialBreaks
+  ) {
+    setLoaded({ initialHistory, initialBreaks });
+    setHistory(initialHistory);
+    setBreakHistory(initialBreaks);
+  }
   // "all", "none" (no project) or a project id.
   const [projectFilter, setProjectFilter] = useState("all");
-  const shownHistory =
-    projectFilter === "all"
-      ? history
-      : history.filter((entry) =>
-          projectFilter === "none"
-            ? !entry.projectId
-            : entry.projectId === Number(projectFilter),
-        );
+  const shownHistory = useMemo(
+    () =>
+      projectFilter === "all"
+        ? history
+        : history.filter((entry) =>
+            projectFilter === "none"
+              ? !entry.projectId
+              : entry.projectId === Number(projectFilter),
+          ),
+    [history, projectFilter],
+  );
+  // Breaks of the shown entries only, so the filter applies to them too.
+  const shownBreaks = useMemo(() => {
+    if (shownHistory === history) return breakHistory;
+    const ids = new Set(shownHistory.map((entry) => entry.id));
+    return breakHistory.filter((item) => ids.has(item.timeEntryId));
+  }, [breakHistory, history, shownHistory]);
   const projectOptions = new Map<number, string>([
     ...projects.map((project) => [project.id, project.name] as const),
     ...Object.entries(projectNames).map(
       ([id, name]) => [Number(id), name] as const,
     ),
   ]);
-  const [breakHistory, setBreakHistory] = useState(initialBreaks);
   const timeZone = schedule?.timezone ?? initialTimeZone;
   const [manualOpen, setManualOpen] = useState(false);
   const [manualDate, setManualDate] = useState<string | null>(null);
@@ -153,7 +173,7 @@ export function TimeTracker({
           : netDurationMinutes(entry, breakHistory))
       );
     }, 0);
-    const breaks = breakHistory.reduce((total, entry) => {
+    const breaks = shownBreaks.reduce((total, entry) => {
       if (!entry.endedAt) return total;
       return (
         total +
@@ -216,6 +236,7 @@ export function TimeTracker({
     monthDays,
     monthRange,
     schedule,
+    shownBreaks,
     shownHistory,
     timeZone,
   ]);
@@ -235,7 +256,7 @@ export function TimeTracker({
           )
         : 0,
       breaks: range
-        ? breakHistory.reduce(
+        ? shownBreaks.reduce(
             (total, item) =>
               total +
               clippedDurationMinutes(item.startedAt, item.endedAt, range),
@@ -426,7 +447,8 @@ export function TimeTracker({
         <div className="flex flex-wrap items-center gap-2">
           <LinkButton
             variant="secondary"
-            href={pathname}
+            // With ?month, so the profile reopens its Time tab.
+            href={`${pathname}?month=${date.today.slice(0, 7)}`}
             scroll={false}
             aria-current={currentMonth ? "date" : undefined}
           >
@@ -567,14 +589,14 @@ export function TimeTracker({
           <AutofillDialog
             month={date.monthKey}
             onClose={() => setAutofillOpen(false)}
-            // The page holds the month's entries; reload shows the new ones.
-            onDone={() => window.location.reload()}
+            // The page holds the month's entries; a refresh brings the new ones.
+            onDone={() => router.refresh()}
           />
         )}
         {selectedDate && (
           <DayEntriesDialog
             date={selectedDate}
-            entries={history.filter((entry) =>
+            entries={shownHistory.filter((entry) =>
               entryOverlapsLocalDay(entry, selectedDate, timeZone),
             )}
             breaks={breakHistory}

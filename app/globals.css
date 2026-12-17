@@ -7422,192 +7422,7 @@ body {
   border-top: 1px solid var(--neutral-bg);
 }
 
-.employee-documents {
-  display: grid;
-  gap: 16px;
-}
-
-.employee-documents-heading h2,
-.employee-documents-heading p {
-  margin: 0;
-}
-
-.employee-documents-heading {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 16px;
-}
-
-.document-folder-create {
-  display: grid;
-  grid-template-columns: minmax(180px, 1fr) minmax(180px, 0.7fr) auto;
-  align-items: end;
-  gap: 12px;
-  padding: 12px;
-  border: 1px solid var(--incora-yellow);
-  border-radius: var(--radius-lg);
-  background: var(--incora-yellow-light);
-}
-
-.employee-documents-heading > div > p:last-child {
-  color: var(--muted);
-  font-size: var(--text-sm);
-  margin-top: 4px;
-}
-
-.document-upload-form {
-  align-items: end;
-  background: var(--neutral-bg);
-  border: 1px solid var(--neutral-bg);
-  border-radius: var(--radius-lg);
-  display: grid;
-  gap: 12px;
-  grid-template-columns:
-    minmax(150px, 0.6fr) minmax(130px, 0.45fr) minmax(220px, 1fr)
-    auto;
-  padding: 12px;
-}
-
-.document-upload-help {
-  color: var(--muted);
-  font-size: var(--text-xs);
-  margin: -8px 0 0;
-}
-
-.document-list {
-  border: 1px solid var(--neutral-bg);
-  border-radius: var(--radius-lg);
-  overflow: hidden;
-}
-
-.employee-document-folders {
-  display: grid;
-  gap: 12px;
-}
-
-.employee-document-folder {
-  overflow: hidden;
-  border: 1px solid var(--neutral-bg);
-  border-radius: var(--radius-lg);
-  background: #fff;
-}
-
-.employee-document-folder > header {
-  display: grid;
-  grid-template-columns: 36px minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 8px;
-  min-height: 58px;
-  padding: 8px 12px;
-  background: #fafaf8;
-}
-
-.employee-document-folder > header > span {
-  display: grid;
-  place-items: center;
-  width: 34px;
-  height: 34px;
-  border-radius: var(--radius-md);
-  color: var(--incora-yellow-dark);
-  background: var(--incora-yellow-light);
-}
-
-.employee-document-folder > header strong,
-.employee-document-folder > header small {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-}
-
-.employee-document-folder > header small {
-  margin-top: 4px;
-  color: var(--muted);
-  font-size: var(--text-xs);
-}
-
-.employee-document-folder > header b {
-  display: grid;
-  place-items: center;
-  min-width: 24px;
-  height: 24px;
-  border-radius: var(--radius-lg);
-  background: var(--neutral-bg);
-  font-size: var(--text-xs);
-}
-
-.employee-document-folder .document-list {
-  border: 0;
-  border-top: 1px solid var(--neutral-bg);
-  border-radius: 0;
-}
-
-.document-row {
-  align-items: center;
-  display: grid;
-  gap: 12px;
-  grid-template-columns: 38px minmax(0, 1fr) 36px 36px;
-  min-height: 64px;
-  padding: 8px 12px;
-}
-
-.document-row:has(.document-move-select) {
-  grid-template-columns: 38px minmax(0, 1fr) minmax(120px, 170px) 36px 36px;
-}
-
-.document-move-select {
-  width: 100%;
-  min-width: 0;
-}
-
-.document-row + .document-row {
-  border-top: 1px solid var(--neutral-bg);
-}
-
-.document-icon {
-  align-items: center;
-  background: var(--incora-yellow-light);
-  border-radius: var(--radius-md);
-  color: var(--black);
-  display: flex;
-  height: 38px;
-  justify-content: center;
-  width: 38px;
-}
-
-.document-name {
-  display: grid;
-  gap: 4px;
-  min-width: 0;
-}
-
-.document-name strong {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.document-name small {
-  color: var(--muted);
-}
-
 @media (max-width: 720px) {
-  .document-upload-form,
-  .document-folder-create {
-    grid-template-columns: 1fr;
-  }
-
-  .document-upload-form .button {
-    width: 100%;
-  }
-
-  .employee-documents-heading {
-    flex-direction: column;
-  }
-
-  .document-row:has(.document-move-select) {
-    grid-template-columns: 34px minmax(0, 1fr) 34px 34px;
-  }
 
   .announcement-comment-form > div {
     grid-template-columns: 1fr;
@@ -7615,11 +7430,6 @@ body {
 
   .announcement-comment-form .button {
     width: 100%;
-  }
-
-  .document-move-select {
-    grid-column: 2 / -1;
-    grid-row: 2;
   }
 }
 
@@ -11235,10 +11045,7 @@ button.setting-card-link {
 }
 
 @media (max-width: 760px) {
-  .reference-add-row input,
-  .document-upload-form input,
-  .document-folder-create input,
-  .document-folder-create select {
+  .reference-add-row input {
     min-width: 0;
     max-width: 100%;
     width: 100%;
@@ -11806,7 +11613,6 @@ button.setting-card-link {
 /* Keep every profile tab consistent with the Personal and Work panels. The
    Documents and Assets views are full-width articles, so without their own
    inset their headings and controls sit directly against the card border. */
-.employee-profile-workspace .employee-documents,
 .employee-profile-workspace .employee-assets {
   padding: 24px;
   box-sizing: border-box;
@@ -11843,7 +11649,6 @@ button.setting-card-link {
 }
 
 @media (max-width: 700px) {
-  .employee-profile-workspace .employee-documents,
   .employee-profile-workspace .employee-assets {
     padding: 20px;
   }
@@ -11934,7 +11739,6 @@ button.setting-card-link {
 }
 
 .employee-profile-workspace .profile-primary-panel,
-.employee-profile-workspace .employee-documents,
 .employee-profile-workspace .employee-assets {
   padding: var(--profile-card-padding);
 }
@@ -11969,20 +11773,6 @@ button.setting-card-link {
   gap: var(--profile-section-gap);
 }
 
-.employee-profile-workspace .employee-documents-heading {
-  display: grid;
-  gap: 4px;
-  padding: 0;
-  border: 0;
-  border-radius: 0;
-  background: transparent;
-}
-
-.employee-profile-workspace .employee-documents-heading .profile-card-heading {
-  margin-bottom: 0;
-}
-
-.employee-profile-workspace .employee-documents-description,
 .employee-profile-workspace .employee-assets-description {
   margin: 0;
   color: var(--muted);
@@ -11994,98 +11784,6 @@ button.setting-card-link {
   display: grid;
   align-content: start;
   gap: var(--profile-section-gap);
-}
-
-.employee-profile-workspace .document-upload-form {
-  align-items: end;
-  gap: 12px;
-  padding: 16px;
-}
-
-.employee-profile-workspace .document-folder-create {
-  grid-template-columns: repeat(2, minmax(0, 1fr)) auto;
-  align-items: end;
-  gap: 12px;
-  padding: 16px;
-  border: 1px solid var(--neutral-bg);
-  border-radius: var(--radius-lg);
-  background: var(--neutral-bg);
-}
-
-.employee-profile-workspace .document-folder-create input,
-.employee-profile-workspace .document-folder-create select {
-  min-width: 0;
-}
-
-.employee-profile-workspace .document-folder-create input,
-.employee-profile-workspace .document-folder-create select {
-  width: 100%;
-}
-
-.employee-profile-workspace .document-upload-form select,
-.employee-profile-workspace .document-move-select {
-  width: 100%;
-  min-width: 0;
-}
-
-.employee-profile-workspace .document-move-select {
-  width: min(180px, 100%);
-  min-width: 130px;
-  flex: 0 1 180px;
-}
-
-.employee-profile-workspace .employee-document-folder > header {
-  min-height: 56px;
-  padding: 8px 12px;
-}
-
-.employee-profile-workspace .employee-document-folder > header strong {
-  min-width: 0;
-  font-size: var(--text-sm);
-  line-height: 1.35;
-  overflow-wrap: anywhere;
-}
-
-.employee-profile-workspace .employee-document-folder > header small {
-  font-size: var(--text-xs);
-  line-height: 1.35;
-}
-
-.employee-profile-workspace .employee-document-folder > header b {
-  min-width: 26px;
-  height: 26px;
-  font-size: var(--text-xs);
-}
-
-.employee-profile-workspace .document-row {
-  grid-template-columns: 38px minmax(0, 1fr) auto;
-  gap: 12px;
-  min-height: 68px;
-  padding: 12px;
-}
-
-.employee-profile-workspace .document-name {
-  align-content: center;
-}
-
-.employee-profile-workspace .document-name strong {
-  min-width: 0;
-  line-height: 1.4;
-  white-space: normal;
-  overflow-wrap: anywhere;
-}
-
-.employee-profile-workspace .document-name small {
-  line-height: 1.4;
-  overflow-wrap: anywhere;
-}
-
-.employee-profile-workspace .document-row-actions {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 8px;
-  min-width: 0;
 }
 
 .topbar .global-search {
@@ -12143,20 +11841,6 @@ button.setting-card-link {
   }
 }
 
-@media (max-width: 1100px) and (min-width: 761px) {
-  .employee-profile-workspace .document-upload-form {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .employee-profile-workspace .document-folder-create {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .employee-profile-workspace .document-upload-form > .button {
-    width: 100%;
-  }
-}
-
 @media (max-width: 760px) {
   .employee-profile-workspace {
     --profile-card-padding: 20px;
@@ -12165,7 +11849,6 @@ button.setting-card-link {
   }
 
   .employee-profile-workspace .profile-primary-panel,
-  .employee-profile-workspace .employee-documents,
   .employee-profile-workspace .employee-assets {
     padding: var(--profile-card-padding);
   }
@@ -12180,29 +11863,6 @@ button.setting-card-link {
 
   .employee-profile-workspace .profile-card-heading h2 {
     font-size: var(--text-lg);
-  }
-
-  .employee-profile-workspace .document-folder-create,
-  .employee-profile-workspace .document-upload-form {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .employee-profile-workspace .document-row {
-    grid-template-columns: 36px minmax(0, 1fr);
-    gap: 8px;
-    padding: 12px;
-  }
-
-  .employee-profile-workspace .document-row-actions {
-    grid-column: 2 / -1;
-    flex-wrap: wrap;
-    justify-content: flex-start;
-  }
-
-  .employee-profile-workspace .document-row-actions .document-move-select {
-    width: 100%;
-    max-width: none;
-    flex: 1 1 100%;
   }
 
   .topbar .global-search {

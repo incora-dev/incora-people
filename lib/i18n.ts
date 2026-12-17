@@ -678,8 +678,6 @@ const uk = {
   "Technologies to include": "Включити технології",
   "Technologies to exclude": "Виключити технології",
   "No values": "Значень немає",
-  "Files are grouped into folders with explicit access levels.":
-    "Файли згруповано в папки з чітко визначеними рівнями доступу.",
   "Folder name": "Назва папки",
   "Employee and HR": "Працівник і HR",
   "HR only": "Лише HR",
@@ -687,6 +685,11 @@ const uk = {
   "Create a folder before uploading the first document.":
     "Перед завантаженням першого документа створіть папку.",
   "Could not create the folder.": "Не вдалося створити папку.",
+  "Could not delete the folder.": "Не вдалося видалити папку.",
+  "Delete folder": "Видалити папку",
+  "Delete the folder “{name}”?": "Видалити папку «{name}»?",
+  "Move or delete the documents in this folder first.":
+    "Спочатку перемістіть або видаліть документи з цієї папки.",
   "Could not move this document.": "Не вдалося перемістити документ.",
   "Move to folder": "Перемістити до папки",
   Unfiled: "Без папки",
@@ -1716,6 +1719,15 @@ const uk = {
   "Employee documents": "Документи працівника",
   "HR private": "Приватні HR-документи",
   "Upload document": "Завантажити документ",
+  "Upload file": "Завантажити файл",
+  "Edit folder": "Редагувати папку",
+  "The employee will see every document in this folder.":
+    "Працівник побачить усі документи в цій папці.",
+  "Could not save the folder.": "Не вдалося зберегти папку.",
+  Move: "Перемістити",
+  "Visible to HR only": "Бачить лише HR",
+  "Visible to the employee and HR": "Бачать працівник і HR",
+  "Delete the document “{name}”?": "Видалити документ «{name}»?",
   "No documents in this folder.": "У цій папці документів немає.",
   "No document folders yet.": "Папок з документами ще немає.",
   Folder: "Папка",

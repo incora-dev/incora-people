@@ -545,8 +545,8 @@ export function AssetDetailsDialog({
                     </div>
                     <span className="text-muted whitespace-nowrap">
                       {formatShortDate(item.startsOn)}
-                      {item.status !== "scheduled" &&
-                        item.status !== "cancelled" &&
+                      {/* A past holder with an unknown return date shows the issue date only. */}
+                      {(item.endsOn || item.status === "active") &&
                         ` — ${item.endsOn ? formatShortDate(item.endsOn) : t("present")}`}
                     </span>
                     <Chip tone={assignmentStatus[item.status].tone}>

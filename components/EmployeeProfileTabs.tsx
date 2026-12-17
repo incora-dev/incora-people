@@ -14,11 +14,13 @@ export type EmployeeProfileTab = {
 export function EmployeeProfileTabs({
   tabs,
   ariaLabel,
+  initialTabId,
 }: {
   tabs: EmployeeProfileTab[];
   ariaLabel: string;
+  initialTabId?: string;
 }) {
-  const [activeId, setActiveId] = useState(tabs[0]?.id ?? "");
+  const [activeId, setActiveId] = useState(initialTabId ?? tabs[0]?.id ?? "");
   const active = tabs.find((tab) => tab.id === activeId) ?? tabs[0];
   if (!active) return null;
 

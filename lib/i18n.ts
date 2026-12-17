@@ -501,6 +501,26 @@ const uk = {
   "Probation end": "Завершення випробувального терміну",
   "Adding…": "Додавання…",
   "Monthly summary": "Підсумок місяця",
+  List: "Список",
+  // Day cell short labels: worked and expected.
+  W: "В",
+  E: "Н",
+  "All projects": "Усі проєкти",
+  "Time entries": "Записи часу",
+  "Day / Date": "День / Дата",
+  "Start / end": "Початок / кінець",
+  "Total worked": "Загалом відпрацьовано",
+  "Scheduled hours this month, without weekends and public holidays.":
+    "Робочі години за графіком у цьому місяці, без вихідних і державних свят.",
+  "Recorded time this month, without breaks.":
+    "Час із записів за цей місяць, без перерв.",
+  "Time worked above the expected hours of the month.":
+    "Скільки відпрацьовано понад норму місяця.",
+  "All breaks taken this month.": "Усі перерви за цей місяць.",
+  "Approved absences, counted in scheduled hours.":
+    "Затверджені відсутності, переведені в години за графіком.",
+  "Worked time plus absences minus expected hours.":
+    "Відпрацьований час плюс відсутності мінус норма.",
   "Add time": "Додати час",
   "This month is locked. Time entries and correction requests are read-only.":
     "Цей місяць закрито. Записи часу та коригування доступні лише для перегляду.",

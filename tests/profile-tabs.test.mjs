@@ -88,16 +88,16 @@ test("profile has no History or More tab and shows Time before Documents", async
   assert.match(profile, /record\.kind !== "dependent",?\s*\)/);
 });
 
-test("read-only timesheet hides clock, schedule and edit actions", async () => {
+test("read-only timesheet hides edit actions", async () => {
   const [tracker, dialogs] = await Promise.all([
     read("components/TimeTracker.tsx"),
     read("components/time/TimeEntryDialogs.tsx"),
   ]);
-  assert.match(tracker, /\{!readOnly && \(\s*<div className="page-actions">/);
   assert.match(
     tracker,
-    /\{!readOnly && \(\s*<>\s*<article className="panel clock-card">/,
+    /const editActions = !readOnly && \(\s*<>\s*<LinkButton\s+native/,
   );
+  assert.doesNotMatch(tracker, /clock-card|ScheduleCard/);
   assert.match(tracker, /readOnly=\{readOnly\}/);
   assert.match(dialogs, /entry\.clockOut && !readOnly &&/);
   assert.match(dialogs, /\{!readOnly && \(\s*<Button variant="primary" block/);

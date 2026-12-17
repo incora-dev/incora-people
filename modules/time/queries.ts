@@ -17,6 +17,7 @@ import {
   employees,
   leaveRequests,
   leaveRequestDays,
+  leaveTypes,
   timeCorrections,
   timeEntries,
   timeProjects,
@@ -27,6 +28,7 @@ import { getAssignedActiveProjects } from "@/modules/time/projects";
 import { getEmployeeTimezone } from "@/modules/time/periods";
 import { hasOrganizationScope, type CurrentUser } from "@/lib/auth";
 import {
+  dateContextForMonth,
   dateKeyInTimeZone,
   getDateContext,
   getMonthDateRange,
@@ -43,7 +45,8 @@ import {
 
 export async function getTimeOverview(
   employeeId: number,
-  requestedDate?: DateContext,
+  /** A context, or a YYYY-MM month shown with the real today. */
+  requestedDate?: DateContext | string,
 ) {
   const db = getDb();
   const [schedule] = await db
@@ -58,7 +61,11 @@ export async function getTimeOverview(
     : isValidTimeZone(fallback)
       ? fallback
       : "Europe/Kyiv";
-  const date = requestedDate ?? getDateContext(new Date(), timeZone);
+  const current = getDateContext(new Date(), timeZone);
+  const date =
+    typeof requestedDate === "string"
+      ? (dateContextForMonth(requestedDate, current.today) ?? current)
+      : (requestedDate ?? current);
   const [openEntry] = await db
     .select()
     .from(timeEntries)
@@ -157,8 +164,10 @@ export async function getTimeOverview(
       startDate: leaveRequests.startDate,
       endDate: leaveRequests.endDate,
       days: leaveRequests.days,
+      typeCode: leaveTypes.code,
     })
     .from(leaveRequests)
+    .innerJoin(leaveTypes, eq(leaveRequests.leaveTypeId, leaveTypes.id))
     .where(
       and(
         eq(leaveRequests.employeeId, employeeId),
@@ -194,6 +203,19 @@ export async function getTimeOverview(
     date.monthEnd,
     schedule?.workDays,
   );
+
+  const leaveCodes: Record<string, string> = {};
+  for (const code of new Set(approvedLeave.map((request) => request.typeCode)))
+    for (const [day, amount] of Object.entries(
+      buildAbsenceAllocations(
+        approvedLeave.filter((request) => request.typeCode === code),
+        approvedLeaveDays,
+        date.monthStart,
+        date.monthEnd,
+        schedule?.workDays,
+      ),
+    ))
+      if (amount > 0) leaveCodes[day] = code;
 
   const holidayRows = await db
     .select({ date: companyHolidays.date })
@@ -240,6 +262,9 @@ export async function getTimeOverview(
       0,
     ),
     absenceAllocations,
+    // Leave type per day; sick leave is health data, so pages pass it on
+    // only to viewers who may see leave details.
+    leaveCodes,
     corrections,
     periodLocked:
       period?.status === "locking" ||

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Clock3, ShieldAlert, UsersRound } from "lucide-react";
+import { ShieldAlert, UsersRound } from "lucide-react";
 import { getAccessPolicy, getCurrentUser } from "@/lib/auth";
 import { getActiveTimeProjects, getTimeOverview } from "@/lib/data";
 import { TimeTracker } from "@/components/TimeTracker";
@@ -11,7 +11,12 @@ export const metadata: Metadata = { title: "Time" };
 
 export const dynamic = "force-dynamic";
 
-export default async function TimePage() {
+export default async function TimePage({
+  searchParams,
+}: {
+  searchParams: Promise<{ month?: string }>;
+}) {
+  const { month } = await searchParams;
   const { t } = await getServerI18n();
   const user = await getCurrentUser();
   const access = await getAccessPolicy(user);
@@ -31,40 +36,35 @@ export default async function TimePage() {
   }
   const employeeId = user.employeeId;
   const [overview, projects] = await Promise.all([
-    getTimeOverview(employeeId),
+    getTimeOverview(employeeId, month),
     getActiveTimeProjects(employeeId),
   ]);
 
   return (
-    <>
-      <PageHeader
-        icon={Clock3}
-        title={t("My time")}
-        actions={
-          access.approveTime && (
-            <div className="page-actions">
-              <LinkButton variant="ghost" href="/time/team">
-                <UsersRound size={16} /> {t("Team timesheets")}
-              </LinkButton>
-            </div>
-          )
-        }
-      />
-      <TimeTracker
-        openEntry={overview.openEntry}
-        openBreak={overview.openBreak}
-        initialHistory={overview.history}
-        initialBreaks={overview.breakHistory}
-        absenceDays={overview.absenceDays}
-        absenceAllocations={overview.absenceAllocations}
-        initialSchedule={overview.schedule}
-        initialDate={overview.date}
-        initialTimeZone={overview.timeZone}
-        periodLocked={overview.periodLocked}
-        holidayDates={overview.holidayDates}
-        projects={projects}
-        projectNames={overview.projectNames}
-      />
-    </>
+    <TimeTracker
+      // The month's data arrive as initial state: remount on another month.
+      key={overview.date.monthKey}
+      openEntry={overview.openEntry}
+      initialHistory={overview.history}
+      initialBreaks={overview.breakHistory}
+      absenceDays={overview.absenceDays}
+      absenceAllocations={overview.absenceAllocations}
+      leaveCodes={overview.leaveCodes}
+      initialSchedule={overview.schedule}
+      initialDate={overview.date}
+      initialTimeZone={overview.timeZone}
+      periodLocked={overview.periodLocked}
+      holidayDates={overview.holidayDates}
+      projects={projects}
+      projectNames={overview.projectNames}
+      pageHeader={{
+        title: t("My time"),
+        actions: access.approveTime && (
+          <LinkButton variant="ghost" href="/time/team">
+            <UsersRound size={16} /> {t("Team timesheets")}
+          </LinkButton>
+        ),
+      }}
+    />
   );
 }

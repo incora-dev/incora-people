@@ -1,7 +1,4 @@
 import type { Metadata } from "next";
-import { asc } from "drizzle-orm";
-import { getDb } from "@/db";
-import { employees } from "@/db/schema";
 import { CompanyAssetsWorkspace } from "@/components/assets/CompanyAssetsWorkspace";
 import { getAccessPolicy, getCurrentUser } from "@/lib/auth";
 import { getEmployeeDirectory, getOrgUnits } from "@/lib/data";
@@ -16,6 +13,7 @@ import {
   hasCompanyAssetsAccess,
 } from "@/modules/assets/company-assets-access";
 import { canManageInventory } from "@/modules/inventory/domain";
+import { getAssetHolderChoices } from "@/modules/inventory/queries";
 import {
   canViewInactiveEmployees,
   canViewNotInvitedEmployees,
@@ -55,17 +53,7 @@ export default async function AssetsPage({
       : Promise.resolve([]),
     canManageAccess ? getCompanyAssetsAccessGrants() : Promise.resolve([]),
     // Holder choices match /inventory: every employee, inactive ones included.
-    canAssign
-      ? getDb()
-          .select({
-            id: employees.id,
-            firstName: employees.firstName,
-            lastName: employees.lastName,
-            jobTitle: employees.jobTitle,
-          })
-          .from(employees)
-          .orderBy(asc(employees.firstName), asc(employees.lastName))
-      : Promise.resolve([]),
+    canAssign ? getAssetHolderChoices() : Promise.resolve([]),
   ]);
   const choice = (person: {
     id: number;

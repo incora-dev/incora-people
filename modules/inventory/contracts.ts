@@ -85,10 +85,6 @@ const item = z.object({
   assetDetails: inventoryAssetDetailsSchema.optional(),
 });
 
-/**
- * Hands an active inventory item over to a current employee; a future date
- * plans the handover. With assignmentId it changes that planned handover.
- */
 const assign = z.object({
   action: z.literal("item.assign"),
   itemId: positiveId,

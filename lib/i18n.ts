@@ -1580,7 +1580,6 @@ const uk = {
   "Export to": "Експортувати в",
   "To be assigned": "До призначення",
   "In repair": "У ремонті",
-  "View asset": "Переглянути актив",
   Price: "Ціна",
   "Warranty ends": "Гарантія закінчується",
   Model: "Модель",

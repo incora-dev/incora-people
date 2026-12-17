@@ -79,6 +79,17 @@ const fillNull = (column, value) =>
  * @param {string[]} header first CSV row
  * @param {string[][]} body remaining rows
  */
+// SQLite lower() folds only ASCII, so names are cased here before comparing.
+function holderName(name) {
+  return name
+    .replace(/\s+/g, " ")
+    .toLocaleLowerCase("uk")
+    .replace(
+      /(^|[ -])(\p{L})/gu,
+      (_, start, letter) => start + letter.toLocaleUpperCase("uk"),
+    );
+}
+
 export function buildInventoryAssetImportSql(header, body) {
   const column = Object.fromEntries(
     header.map((name, index) => [name.trim(), index]),
@@ -101,7 +112,7 @@ export function buildInventoryAssetImportSql(header, body) {
     const holder =
       cell(row, "Категорія") === WRITTEN_OFF_CATEGORY
         ? ""
-        : cell(row, "Призначено");
+        : holderName(cell(row, "Призначено"));
     const employee = `(SELECT id FROM employees WHERE lower(trim(first_name) || ' ' || trim(last_name)) = lower(${text(holder)}) ORDER BY id LIMIT 1)`;
     const updates = [
       fillEmpty(
@@ -136,7 +147,7 @@ FROM inventory_items item WHERE ${match.replace("sku", "item.sku")}
   AND ${employee} IS NULL
   AND NOT EXISTS (SELECT 1 FROM inventory_item_assignments past
     WHERE past.item_id = item.id AND past.employee_id IS NULL
-      AND lower(past.holder_name) = lower(${text(holder)}));`,
+      AND past.holder_name = ${text(holder)});`,
       );
     statements.push(
       `INSERT INTO inventory_catalog_events(entity_type, entity_id, action, details, actor_email, created_at)

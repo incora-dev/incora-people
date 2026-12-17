@@ -95,7 +95,6 @@ export function InventoryWorkspace({
   initialData: InventorySnapshot;
   canManage: boolean;
   isSuperAdmin: boolean;
-  /** Current employees an item can be handed to (managers only). */
   people?: { id: number; firstName: string; lastName: string }[];
   /** Division and department choices for the item form (managers only). */
   orgUnits?: { divisions: string[]; departments: string[] };

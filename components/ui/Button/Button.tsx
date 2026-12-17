@@ -1,4 +1,5 @@
 import type { ComponentProps } from "react";
+import { Tooltip } from "../Tooltip";
 
 /**
  * Button class names, for elements that cannot be a <Button> (labels, links).
@@ -37,7 +38,11 @@ export function buttonClassName({
     .join(" ");
 }
 
-export type ButtonProps = ComponentProps<"button"> & ButtonStyleProps;
+export type ButtonProps = ComponentProps<"button"> &
+  ButtonStyleProps & {
+    /** Tooltip text; also the accessible name when aria-label is not set. */
+    tooltip?: string;
+  };
 
 /** Shared action button. Keeps the native `type` default, as <button> does. */
 export function Button({
@@ -45,12 +50,15 @@ export function Button({
   block,
   tone,
   className,
+  tooltip,
   ...props
 }: ButtonProps) {
-  return (
+  const button = (
     <button
+      aria-label={tooltip}
       {...props}
       className={buttonClassName({ variant, block, tone, className })}
     />
   );
+  return tooltip ? <Tooltip text={tooltip}>{button}</Tooltip> : button;
 }

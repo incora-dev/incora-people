@@ -18,6 +18,7 @@ import { EmptyState } from "@/components/ui/EmptyState";
 import { Avatar } from "@/components/ui/Avatar";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { PanelHeading } from "@/components/ui/PanelHeading";
+import { Tooltip } from "@/components/ui/Tooltip";
 
 export function CalendarWorkspace({
   events,
@@ -194,12 +195,13 @@ export function CalendarWorkspace({
                     key={day}
                   >
                     {activeAbsences.length > 0 && (
-                      <i
-                        style={{ background: activeAbsences[0].color }}
-                        title={activeSummary}
-                        role="img"
-                        aria-label={`${person.firstName} ${person.lastName} · ${activeSummary}`}
-                      />
+                      <Tooltip text={activeSummary}>
+                        <i
+                          style={{ background: activeAbsences[0].color }}
+                          role="img"
+                          aria-label={`${person.firstName} ${person.lastName} · ${activeSummary}`}
+                        />
+                      </Tooltip>
                     )}
                   </span>
                 );
@@ -258,13 +260,18 @@ export function CalendarWorkspace({
                   )}
                 </small>
               </span>
-              <time
-                dateTime={person.absences[0]?.startDate}
-                title={absenceSummary}
-              >
-                {person.absences
-                  .map((absence) => `${absence.startDate} — ${absence.endDate}`)
-                  .join(", ")}
+              {/* The bubble sits inside <time>: on phones <time> is a grid item. */}
+              <time dateTime={person.absences[0]?.startDate}>
+                <Tooltip text={absenceSummary}>
+                  <span>
+                    {person.absences
+                      .map(
+                        (absence) =>
+                          `${absence.startDate} — ${absence.endDate}`,
+                      )
+                      .join(", ")}
+                  </span>
+                </Tooltip>
               </time>
             </Link>
           );

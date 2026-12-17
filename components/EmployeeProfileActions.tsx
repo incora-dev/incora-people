@@ -45,6 +45,7 @@ import {
   type EmployeeDeletionBlockingRecord,
   type EmployeeDeletionOutcome,
 } from "@/modules/people/deletion-policy";
+import { Tooltip } from "@/components/ui/Tooltip";
 
 type EmployeeDeletionPreview = {
   deletable: boolean;
@@ -239,6 +240,17 @@ export function EmployeeProfileActions({
 
   const latestInvitation = invitationSummaryState?.recentAttempts[0] ?? null;
   const staleSending = latestInvitation?.staleSending ?? false;
+  const invitationSendable = Boolean(
+    invitationSummaryState &&
+    !invitationBusy &&
+    invitationSummaryState.eligible &&
+    invitationSummaryState.deliveryConfigured &&
+    !(latestInvitation?.status === "sending" && !staleSending) &&
+    !(
+      (latestInvitation?.status === "uncertain" || staleSending) &&
+      !latestInvitation?.retrySafe
+    ),
+  );
 
   async function sendInvitation() {
     const summary = invitationSummaryState;
@@ -586,22 +598,9 @@ export function EmployeeProfileActions({
               {canManageInvitations &&
                 invitationSummaryState &&
                 invitationSummaryState.invitationState !== "accepted" && (
-                  <button
-                    type="button"
-                    className="profile-actions-menu-item"
-                    role="menuitem"
-                    onClick={() => void sendInvitation()}
-                    disabled={
-                      invitationBusy ||
-                      !invitationSummaryState.eligible ||
-                      !invitationSummaryState.deliveryConfigured ||
-                      (latestInvitation?.status === "sending" &&
-                        !staleSending) ||
-                      ((latestInvitation?.status === "uncertain" ||
-                        staleSending) &&
-                        !latestInvitation?.retrySafe)
-                    }
-                    title={
+                  <Tooltip
+                    className="grid"
+                    text={
                       !invitationSummaryState.deliveryConfigured
                         ? t("No invitation delivery is configured.")
                         : !invitationSummaryState.eligible
@@ -613,17 +612,30 @@ export function EmployeeProfileActions({
                           : undefined
                     }
                   >
-                    <Mail size={15} aria-hidden="true" />
-                    {t(
-                      invitationActionLabel({
-                        busy: invitationBusy,
-                        latestStatus: latestInvitation?.status,
-                        invitationState: invitationSummaryState.invitationState,
-                        retrySafe: latestInvitation?.retrySafe ?? false,
-                        staleSending,
-                      }),
-                    )}
-                  </button>
+                    <button
+                      type="button"
+                      className="profile-actions-menu-item"
+                      role="menuitem"
+                      // aria-disabled, not disabled: the reason tooltip still
+                      // shows on hover and reaches screen readers.
+                      aria-disabled={!invitationSendable || undefined}
+                      onClick={() => {
+                        if (invitationSendable) void sendInvitation();
+                      }}
+                    >
+                      <Mail size={15} aria-hidden="true" />
+                      {t(
+                        invitationActionLabel({
+                          busy: invitationBusy,
+                          latestStatus: latestInvitation?.status,
+                          invitationState:
+                            invitationSummaryState.invitationState,
+                          retrySafe: latestInvitation?.retrySafe ?? false,
+                          staleSending,
+                        }),
+                      )}
+                    </button>
+                  </Tooltip>
                 )}
               {canTerminate && editableEmployee && (
                 <div
@@ -906,28 +918,29 @@ export function EmployeeProfileEditButton({
   const [editing, setEditing] = useState(false);
   return (
     <>
-      <button
-        type="button"
-        className={buttonClassName}
-        role={
-          buttonClassName.includes("profile-actions-menu-item")
-            ? "menuitem"
-            : undefined
-        }
-        aria-label={ariaLabel ? t(ariaLabel) : undefined}
-        title={iconOnly ? t(ariaLabel ?? buttonLabel) : undefined}
-        onClick={() => {
-          onActivate?.();
-          setEditing(true);
-        }}
-      >
-        {icon ?? <Pencil size={17} />}
-        {iconOnly ? (
-          <span className="sr-only">{t(buttonLabel)}</span>
-        ) : (
-          t(buttonLabel)
-        )}
-      </button>
+      <Tooltip text={iconOnly ? t(ariaLabel ?? buttonLabel) : undefined}>
+        <button
+          type="button"
+          className={buttonClassName}
+          role={
+            buttonClassName.includes("profile-actions-menu-item")
+              ? "menuitem"
+              : undefined
+          }
+          aria-label={ariaLabel ? t(ariaLabel) : undefined}
+          onClick={() => {
+            onActivate?.();
+            setEditing(true);
+          }}
+        >
+          {icon ?? <Pencil size={17} />}
+          {iconOnly ? (
+            <span className="sr-only">{t(buttonLabel)}</span>
+          ) : (
+            t(buttonLabel)
+          )}
+        </button>
+      </Tooltip>
       {editing && (
         <EditEmployeeDialog
           employee={employee}

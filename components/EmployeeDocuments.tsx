@@ -257,7 +257,7 @@ export function EmployeeDocuments({
               variant="icon"
               type="button"
               aria-label={t("Upload file")}
-              title={t("Upload file")}
+              tooltip={t("Upload file")}
               onClick={() => {
                 setError("");
                 setUploadOpen(true);
@@ -271,7 +271,7 @@ export function EmployeeDocuments({
               variant="icon"
               type="button"
               aria-label={t("New folder")}
-              title={t("New folder")}
+              tooltip={t("New folder")}
               onClick={() => {
                 setError("");
                 setFolderOpen(true);
@@ -513,7 +513,7 @@ export function EmployeeDocuments({
                   variant="icon"
                   href={`/api/files/${document.id}`}
                   aria-label={`${t("Download")} ${document.originalName}`}
-                  title={t("Download")}
+                  tooltip={t("Download")}
                 >
                   <Download size={17} />
                 </LinkButton>

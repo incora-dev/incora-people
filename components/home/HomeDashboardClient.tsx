@@ -84,7 +84,7 @@ export function HomeContentManager({
           variant="icon"
           type="button"
           aria-label={label ?? (action === "create" ? t("Create") : t("Edit"))}
-          title={label ?? (action === "create" ? t("Create") : t("Edit"))}
+          tooltip={label ?? (action === "create" ? t("Create") : t("Edit"))}
           onClick={() => setOpen(true)}
         >
           {icon ??

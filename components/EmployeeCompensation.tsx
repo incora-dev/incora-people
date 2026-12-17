@@ -35,6 +35,7 @@ import type {
   AdditionalCompensationType,
   CompensationListItem,
 } from "@/modules/compensation/contracts";
+import { Tooltip } from "@/components/ui/Tooltip";
 
 type RevealedAmount = { amountCents: number; currency: string };
 
@@ -245,12 +246,11 @@ export function EmployeeCompensation({
         <span className="inline-flex items-center gap-2">
           {formatDate(item.effectiveFrom, locale)}
           {item.isCurrent && (
-            <span
-              className="size-2 rounded-full bg-success-text"
-              title={t("Current")}
-            >
-              <span className="sr-only">{t("Current")}</span>
-            </span>
+            <Tooltip text={t("Current")}>
+              <span className="size-2 rounded-full bg-success-text">
+                <span className="sr-only">{t("Current")}</span>
+              </span>
+            </Tooltip>
           )}
         </span>
       ),
@@ -414,7 +414,7 @@ export function EmployeeCompensation({
                     type="button"
                     variant="icon"
                     aria-label={`${t("Add")}: ${t(title)}`}
-                    title={t("Add")}
+                    tooltip={t("Add")}
                     onClick={() => openNew("additional", value)}
                   >
                     <Plus size={16} />

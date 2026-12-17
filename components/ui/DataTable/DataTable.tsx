@@ -51,6 +51,7 @@ import { Button } from "../Button";
 import { Checkbox } from "../Checkbox";
 import { LinkButton } from "../LinkButton";
 import { EmptyState } from "../EmptyState";
+import { Tooltip } from "../Tooltip";
 
 const SKELETON_ROWS = 5;
 const INTERACTIVE = "a, button, input, select, textarea, label, [role=button]";
@@ -434,7 +435,7 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
                                 target="_blank"
                                 rel="noreferrer"
                                 aria-label={action.label}
-                                title={action.label}
+                                tooltip={action.label}
                               >
                                 <Icon size={16} />
                               </LinkButton>
@@ -448,7 +449,7 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
                               tone={action.danger ? "danger" : undefined}
                               disabled={action.disabled}
                               aria-label={action.label}
-                              title={action.label}
+                              tooltip={action.label}
                               onClick={() => runAction(action)}
                             >
                               <Icon size={16} />
@@ -581,7 +582,7 @@ function ViewSettingsMenu<Row>({
         type="button"
         variant="ghost"
         aria-label={t("View settings")}
-        title={t("View settings")}
+        tooltip={t("View settings")}
         aria-expanded={open}
         onClick={() => {
           setOpen((value) => !value);
@@ -608,22 +609,22 @@ function ViewSettingsMenu<Row>({
                     ["desc", "Descending", ArrowDownWideNarrow],
                   ] as const
                 ).map(([value, label, Icon]) => (
-                  <button
-                    type="button"
-                    key={value}
-                    className={direction === value ? "active" : ""}
-                    aria-pressed={direction === value}
-                    aria-label={t(label)}
-                    title={t(label)}
-                    onClick={() =>
-                      onSortChange({
-                        key: sort?.key ?? sortOptions[0].key,
-                        direction: value,
-                      })
-                    }
-                  >
-                    <Icon size={15} />
-                  </button>
+                  <Tooltip text={t(label)} key={value}>
+                    <button
+                      type="button"
+                      className={direction === value ? "active" : ""}
+                      aria-pressed={direction === value}
+                      aria-label={t(label)}
+                      onClick={() =>
+                        onSortChange({
+                          key: sort?.key ?? sortOptions[0].key,
+                          direction: value,
+                        })
+                      }
+                    >
+                      <Icon size={15} />
+                    </button>
+                  </Tooltip>
                 ))}
               </div>
               <div className="data-table-sort-field">
@@ -703,7 +704,7 @@ function ExportMenu({
         type="button"
         variant="ghost"
         aria-label={t("Export to")}
-        title={t("Export to")}
+        tooltip={t("Export to")}
         aria-expanded={open}
         onClick={() => setOpen((value) => !value)}
       >

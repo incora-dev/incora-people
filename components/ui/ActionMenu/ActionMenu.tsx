@@ -12,6 +12,7 @@ import { useI18n } from "@/components/LocaleProvider";
 import { Button } from "../Button";
 import { ConfirmActionDialog, type DataTableRowAction } from "../DataTable";
 import { useDismissibleLayer } from "../useDismissibleLayer";
+import { Tooltip } from "../Tooltip";
 
 export type ActionMenuItem = DataTableRowAction & {
   /** Why the item is disabled; shown as its tooltip. */
@@ -103,7 +104,7 @@ export function ActionMenu({
         type="button"
         variant={label ? "ghost" : "icon"}
         aria-label={label ? undefined : t("More actions")}
-        title={label ? undefined : t("More actions")}
+        tooltip={label ? undefined : t("More actions")}
         aria-haspopup="menu"
         aria-expanded={position !== null}
         onClick={(event) => {
@@ -142,29 +143,29 @@ export function ActionMenu({
           {actions.map((action) => {
             const Icon = action.icon;
             return (
-              <button
-                key={action.label}
-                type="button"
-                role="menuitem"
-                className={action.danger ? "danger" : undefined}
-                // aria-disabled keeps the reason tooltip working on hover.
-                aria-disabled={action.disabled || undefined}
-                title={action.hint}
-                aria-label={
-                  action.hint ? `${action.label}. ${action.hint}` : undefined
-                }
-                onClick={() => {
-                  if (action.disabled) return;
-                  setPosition(null);
-                  // Any action with a confirmation title asks first, red or not.
-                  if (action.danger || action.confirmTitle)
-                    setConfirming(action);
-                  else action.onClick?.();
-                }}
-              >
-                <Icon size={15} />
-                {action.label}
-              </button>
+              <Tooltip text={action.hint} key={action.label} className="grid">
+                <button
+                  type="button"
+                  role="menuitem"
+                  className={action.danger ? "danger" : undefined}
+                  // aria-disabled keeps the reason tooltip working on hover.
+                  aria-disabled={action.disabled || undefined}
+                  aria-label={
+                    action.hint ? `${action.label}. ${action.hint}` : undefined
+                  }
+                  onClick={() => {
+                    if (action.disabled) return;
+                    setPosition(null);
+                    // Any action with a confirmation title asks first, red or not.
+                    if (action.danger || action.confirmTitle)
+                      setConfirming(action);
+                    else action.onClick?.();
+                  }}
+                >
+                  <Icon size={15} />
+                  {action.label}
+                </button>
+              </Tooltip>
             );
           })}
         </div>

@@ -64,7 +64,6 @@ export const inventoryAssetDetailsSchema = z.object({
     .max(30)
     .default([]),
   assignedEmployeeId: positiveId.nullable().default(null),
-  assigneeName: z.string().trim().max(160).default(""),
   assignedSince: activeDate,
 });
 

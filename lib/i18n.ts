@@ -1598,7 +1598,6 @@ const uk = {
   "Asset details": "Дані активу",
   "Assigned since": "Дата видачі",
   "Additional characteristics": "Додаткові характеристики",
-  "not in the system": "немає в системі",
   cables: "Шнури",
   "Current assignment": "Поточне призначення",
   Assign: "Призначити",

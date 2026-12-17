@@ -494,14 +494,11 @@ async function executeCommand(command: InventoryCommand, actor: string) {
         );
       if (command.assetDetails) {
         const details = command.assetDetails;
-        const holderName = details.assignedEmployeeId
-          ? ""
-          : details.assigneeName;
-        const hasHolder = Boolean(details.assignedEmployeeId || holderName);
+        // Only employees hold items; names without an account live in history.
         statements.push(
           db
             .prepare(
-              "UPDATE inventory_items SET serial_number=?,price=?,division=?,department=?,warranty_ends=?,repair_history=?,attributes_json=?,assigned_employee_id=?,assignee_name=?,assigned_since=? WHERE sku=?",
+              "UPDATE inventory_items SET serial_number=?,price=?,division=?,department=?,warranty_ends=?,repair_history=?,attributes_json=?,assigned_employee_id=?,assignee_name='',assigned_since=? WHERE sku=?",
             )
             .bind(
               details.serialNumber,
@@ -512,8 +509,9 @@ async function executeCommand(command: InventoryCommand, actor: string) {
               details.repairHistory,
               JSON.stringify(details.attributes),
               details.assignedEmployeeId,
-              holderName,
-              hasHolder ? (details.assignedSince ?? null) : null,
+              details.assignedEmployeeId
+                ? (details.assignedSince ?? null)
+                : null,
               command.sku,
             ),
         );

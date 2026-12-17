@@ -140,11 +140,14 @@ export const metadata: Metadata = { title: "Employee profile" };
 
 export default async function EmployeeProfile({
   params,
+  searchParams,
 }: {
   params: Promise<{ id: string }>;
+  searchParams: Promise<{ month?: string | string[] }>;
 }) {
   const { locale, t } = await getServerI18n();
   const { id } = await params;
+  const { month } = await searchParams;
   const employeeId = Number(id);
   const user = await getCurrentUser();
   const access = await getAccessPolicy(user);
@@ -281,7 +284,13 @@ export default async function EmployeeProfile({
       ? getEmployeeInvitationSummary(employee.id)
       : Promise.resolve(null),
     hasCompanyAssetsAccess(user),
-    tabAccess.time ? getTimeOverview(employee.id) : Promise.resolve(null),
+    tabAccess.time
+      ? // A repeated ?month arrives as an array: show the current month then.
+        getTimeOverview(
+          employee.id,
+          typeof month === "string" ? month : undefined,
+        )
+      : Promise.resolve(null),
     isSelf ? getActiveTimeProjects(employee.id) : Promise.resolve([]),
   ]);
   const canViewAsEmployee = Boolean(
@@ -535,6 +544,8 @@ export default async function EmployeeProfile({
 
       <EmployeeProfileTabs
         ariaLabel={t("Profile sections")}
+        // Month links of the Time tab reload the page: reopen that tab.
+        initialTabId={month ? "time" : undefined}
         tabs={[
           {
             id: "personal",
@@ -1181,12 +1192,14 @@ export default async function EmployeeProfile({
                   label: t("Time"),
                   content: (
                     <TimeTracker
+                      // Initial state per month: remount on another month.
+                      key={timeOverview.date.monthKey}
                       openEntry={timeOverview.openEntry}
-                      openBreak={timeOverview.openBreak}
                       initialHistory={timeOverview.history}
                       initialBreaks={timeOverview.breakHistory}
                       absenceDays={timeOverview.absenceDays}
                       absenceAllocations={timeOverview.absenceAllocations}
+                      leaveCodes={canViewLeave ? timeOverview.leaveCodes : {}}
                       initialSchedule={timeOverview.schedule}
                       initialDate={timeOverview.date}
                       initialTimeZone={timeOverview.timeZone}

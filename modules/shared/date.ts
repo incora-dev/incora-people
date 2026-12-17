@@ -27,14 +27,22 @@ export function getDateContext(
   }).formatToParts(now);
   const value = (type: Intl.DateTimeFormatPartTypes) =>
     parts.find((part) => part.type === type)?.value ?? "";
-  const year = Number(value("year"));
-  const month = Number(value("month"));
-  const day = value("day");
-  const monthKey = `${year}-${String(month).padStart(2, "0")}`;
-  const lastDay = new Date(Date.UTC(year, month, 0)).getUTCDate();
+  const monthKey = `${value("year")}-${value("month")}`;
+  return dateContextForMonth(monthKey, `${monthKey}-${value("day")}`)!;
+}
 
+/** Context of another month (YYYY-MM) that keeps the real today; null when invalid. */
+export function dateContextForMonth(
+  monthKey: string,
+  today: string,
+): DateContext | null {
+  const match = /^(\d{4})-(0[1-9]|1[0-2])$/.exec(monthKey);
+  if (!match) return null;
+  const year = Number(match[1]);
+  const month = Number(match[2]);
+  const lastDay = new Date(Date.UTC(year, month, 0)).getUTCDate();
   return {
-    today: `${monthKey}-${day}`,
+    today,
     year,
     month,
     monthKey,

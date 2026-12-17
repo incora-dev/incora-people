@@ -29,6 +29,7 @@
   --success-text: #207a49;
   --success-bg: #dcf5e3;
   --error-text: #a43f3f;
+  --error-bg: #fbe4e4;
   --info-text: #2f5f9e;
   --info-bg: #e8f0fb;
 
@@ -98,6 +99,7 @@
   --color-success-text: var(--success-text);
   --color-success-bg: var(--success-bg);
   --color-error-text: var(--error-text);
+  --color-error-bg: var(--error-bg);
   --color-info-text: var(--info-text);
   --color-info-bg: var(--info-bg);
 }

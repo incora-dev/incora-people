@@ -18,6 +18,7 @@ export const COLORS = [
   "neutral-bg",
   "success-text",
   "success-bg",
+  "error-bg",
   "error-text",
   "info-text",
   "info-bg",

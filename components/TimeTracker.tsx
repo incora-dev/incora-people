@@ -1,24 +1,26 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState, type ReactNode } from "react";
+import { usePathname, useRouter } from "next/navigation";
 import {
   AlertTriangle,
-  Building2,
+  BriefcaseMedical,
   CalendarDays,
-  CheckCircle2,
-  Coffee,
+  ChevronLeft,
   Clock3,
-  LogIn,
-  LogOut,
-  HousePlug,
+  ChevronRight,
   Download,
+  Handshake,
+  List,
+  Timer,
+  Info,
+  Plane,
   Plus,
-  Rows3,
+  Star,
   WandSparkles,
 } from "lucide-react";
 import { useI18n } from "@/components/LocaleProvider";
 import { AutofillDialog } from "@/components/time/AutofillDialog";
-import { ScheduleCard } from "@/components/time/ScheduleCard";
 import {
   DayEntriesDialog,
   ManualEntryDialog,
@@ -38,7 +40,6 @@ import type {
   WorkScheduleDto as WorkSchedule,
 } from "@/modules/time/types";
 import {
-  classifyWorkday,
   clippedDurationMinutes,
   formatMinutes,
   intervalIntersectsRange,
@@ -46,32 +47,46 @@ import {
   netDurationMinutesClipped,
 } from "@/modules/time/domain";
 import { Button } from "@/components/ui/Button";
+import { Chip } from "@/components/ui/Chip";
+import { DataTable, type DataTableColumn } from "@/components/ui/DataTable";
 import { LinkButton } from "@/components/ui/LinkButton";
+import { PageHeader } from "@/components/ui/PageHeader";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
+import { Tooltip } from "@/components/ui/Tooltip";
+
+type DaySummary = {
+  worked: number;
+  breaks: number;
+  absence: number;
+  expected: number;
+};
 
 export function TimeTracker({
   openEntry,
-  openBreak,
   initialHistory,
   initialBreaks,
   absenceDays,
   absenceAllocations,
-  initialSchedule,
-  initialDate,
+  leaveCodes = {},
+  initialSchedule: schedule,
+  initialDate: date,
   initialTimeZone,
   periodLocked,
   holidayDates,
   projects,
   projectNames,
   readOnly = false,
+  pageHeader,
 }: {
   openEntry: TimeEntry | undefined;
-  openBreak: BreakEntry | undefined;
   initialHistory: TimeEntry[];
   initialBreaks: BreakEntry[];
   absenceDays: number;
   absenceAllocations: Record<string, number>;
+  /** Leave type code per day; empty for viewers without leave access. */
+  leaveCodes?: Record<string, string>;
   initialSchedule: WorkSchedule | undefined;
+  /** The month shown; `today` stays the real date. */
   initialDate: DateContext;
   initialTimeZone: string;
   periodLocked: boolean;
@@ -81,48 +96,61 @@ export function TimeTracker({
   projectNames: Record<number, string>;
   // Another employee's timesheet: the time APIs act on the signed-in user only.
   readOnly?: boolean;
+  /** Page title and its buttons; the edit buttons then join them. */
+  pageHeader?: { title: string; actions?: ReactNode };
 }) {
   const { locale, t } = useI18n();
-  const [activeEntry, setActiveEntry] = useState(openEntry);
-  const [activeBreak, setActiveBreak] = useState(openBreak);
+  const pathname = usePathname();
+  const router = useRouter();
   const [history, setHistory] = useState(initialHistory);
   const [breakHistory, setBreakHistory] = useState(initialBreaks);
-  const [now, setNow] = useState(() => Date.now());
-  const [busy, setBusy] = useState(false);
-  const [message, setMessage] = useState("");
-  const [breakBusy, setBreakBusy] = useState(false);
-  const [schedule, setSchedule] = useState(initialSchedule);
+  // A router refresh (header clock, autofill) brings new entries: take them.
+  const [loaded, setLoaded] = useState({ initialHistory, initialBreaks });
+  if (
+    loaded.initialHistory !== initialHistory ||
+    loaded.initialBreaks !== initialBreaks
+  ) {
+    setLoaded({ initialHistory, initialBreaks });
+    setHistory(initialHistory);
+    setBreakHistory(initialBreaks);
+  }
+  // "all", "none" (no project) or a project id.
+  const [projectFilter, setProjectFilter] = useState("all");
+  const shownHistory = useMemo(
+    () =>
+      projectFilter === "all"
+        ? history
+        : history.filter((entry) =>
+            projectFilter === "none"
+              ? !entry.projectId
+              : entry.projectId === Number(projectFilter),
+          ),
+    [history, projectFilter],
+  );
+  // Breaks of the shown entries only, so the filter applies to them too.
+  const shownBreaks = useMemo(() => {
+    if (shownHistory === history) return breakHistory;
+    const ids = new Set(shownHistory.map((entry) => entry.id));
+    return breakHistory.filter((item) => ids.has(item.timeEntryId));
+  }, [breakHistory, history, shownHistory]);
+  const projectOptions = new Map<number, string>([
+    ...projects.map((project) => [project.id, project.name] as const),
+    ...Object.entries(projectNames).map(
+      ([id, name]) => [Number(id), name] as const,
+    ),
+  ]);
   const timeZone = schedule?.timezone ?? initialTimeZone;
   const [manualOpen, setManualOpen] = useState(false);
   const [manualDate, setManualDate] = useState<string | null>(null);
   const [selectedDate, setSelectedDate] = useState<string | null>(null);
-  const [note, setNote] = useState("");
   const [autofillOpen, setAutofillOpen] = useState(false);
-  const [selectedProjectId, setSelectedProjectId] = useState<number | null>(
-    null,
-  );
-  const [selectedWorkMode, setSelectedWorkMode] = useState<
-    "office" | "remote" | null
-  >(openEntry?.workMode ?? null);
-  const [view, setView] = useState<"month" | "week">("month");
-  const date = initialDate;
+  const [view, setView] = useState<"calendar" | "list">("calendar");
   const monthDays = new Date(Date.UTC(date.year, date.month, 0)).getUTCDate();
-
-  // The ticking clock is only shown to the owner while a session runs.
-  const ticking = !readOnly && Boolean(activeEntry);
-  useEffect(() => {
-    if (!ticking) return;
-    const timer = window.setInterval(() => setNow(Date.now()), 1000);
-    return () => window.clearInterval(timer);
-  }, [ticking]);
-
-  const duration = activeEntry
-    ? formatDuration(now - new Date(activeEntry.clockIn).getTime())
-    : "00:00:00";
+  const monthRange = getMonthDateRange(date.monthKey, timeZone);
+  const currentMonth = date.today.startsWith(date.monthKey);
 
   const monthStats = useMemo(() => {
-    const monthRange = getMonthDateRange(date.monthKey, timeZone);
-    const monthEntries = history.filter((entry) => {
+    const monthEntries = shownHistory.filter((entry) => {
       if (!monthRange)
         return dateKeyInZone(entry.clockIn, timeZone).startsWith(date.monthKey);
       const start = new Date(entry.clockIn).getTime();
@@ -145,7 +173,7 @@ export function TimeTracker({
           : netDurationMinutes(entry, breakHistory))
       );
     }, 0);
-    const breaks = breakHistory.reduce((total, entry) => {
+    const breaks = shownBreaks.reduce((total, entry) => {
       if (!entry.endedAt) return total;
       return (
         total +
@@ -194,6 +222,7 @@ export function TimeTracker({
       breaks,
       expected,
       overtime: Math.max(0, worked - expected),
+      absence: absenceDays * daily,
       difference: credited - expected,
       daily,
     };
@@ -202,15 +231,17 @@ export function TimeTracker({
     date.month,
     date.monthKey,
     date.year,
-    history,
     holidayDates,
     breakHistory,
     monthDays,
+    monthRange,
     schedule,
+    shownBreaks,
+    shownHistory,
     timeZone,
   ]);
 
-  function daySummary(day: string) {
+  function daySummary(day: string): DaySummary {
     const range = getDayDateRange(day, timeZone);
     const scheduled = (schedule?.workDays ?? "1,2,3,4,5")
       .split(",")
@@ -218,14 +249,14 @@ export function TimeTracker({
       .includes(isoWeekday(new Date(`${day}T12:00:00Z`).getUTCDay()));
     return {
       worked: range
-        ? history.reduce(
+        ? shownHistory.reduce(
             (total, entry) =>
               total + netDurationMinutesClipped(entry, breakHistory, range),
             0,
           )
         : 0,
       breaks: range
-        ? breakHistory.reduce(
+        ? shownBreaks.reduce(
             (total, item) =>
               total +
               clippedDurationMinutes(item.startedAt, item.endedAt, range),
@@ -239,142 +270,243 @@ export function TimeTracker({
     };
   }
 
-  async function toggle() {
-    if (!activeEntry && !selectedWorkMode) {
-      setMessage(t("Choose where you are working before starting."));
-      return;
-    }
-    setBusy(true);
-    setMessage("");
-    const response = await fetch(
-      activeEntry ? "/api/time/clock-out" : "/api/time/clock-in",
-      {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify(
-          activeEntry
-            ? {}
-            : {
-                projectId: selectedProjectId,
-                workMode: selectedWorkMode,
-                note,
-              },
+  const signed = (minutes: number) =>
+    `${minutes < 0 ? "−" : "+"}${formatHours(Math.abs(minutes), t)}`;
+  const weekdayNames =
+    locale === "uk"
+      ? t("Day abbreviations").split(",")
+      : ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+  const dayRows = Array.from({ length: monthDays }, (_, index) => {
+    const dateKey = `${date.monthKey}-${String(index + 1).padStart(2, "0")}`;
+    const weekday = isoWeekday(new Date(`${dateKey}T12:00:00Z`).getUTCDay());
+    return {
+      dateKey,
+      day: index + 1,
+      weekday,
+      entries: shownHistory
+        .filter((entry) => entryOverlapsLocalDay(entry, dateKey, timeZone))
+        .sort((x, y) => x.clockIn.localeCompare(y.clockIn)),
+      ...daySummary(dateKey),
+    };
+  });
+  type DayRow = (typeof dayRows)[number];
+  const dayColumns: DataTableColumn<DayRow>[] = [
+    {
+      key: "day",
+      header: "Day / Date",
+      cell: (row) => `${row.day} ${weekdayNames[row.weekday - 1]}`,
+    },
+    {
+      key: "expected",
+      header: "Expected",
+      cell: (row) => formatHours(row.expected, t),
+    },
+    {
+      key: "worked",
+      header: "Worked",
+      cell: (row) => formatHours(row.worked, t),
+    },
+    {
+      key: "interval",
+      header: "Start / end",
+      minWidth: 150,
+      cell: (row) =>
+        row.entries.length ? (
+          <div className="grid gap-1 py-2 tabular-nums">
+            {row.entries.map((entry) => (
+              <div className="flex items-center gap-2" key={entry.id}>
+                <Timer size={14} className="shrink-0 text-muted" aria-hidden />
+                {formatTimeInZone(entry.clockIn, timeZone)} –{" "}
+                {entry.clockOut
+                  ? formatTimeInZone(entry.clockOut, timeZone)
+                  : t("In progress")}
+              </div>
+            ))}
+          </div>
+        ) : (
+          "—"
         ),
+    },
+    {
+      key: "overtime",
+      header: "Overtime",
+      cell: (row) =>
+        row.worked > row.expected
+          ? formatHours(row.worked - row.expected, t)
+          : "—",
+    },
+    {
+      key: "breaks",
+      header: "Breaks",
+      cell: (row) => formatHours(row.breaks, t),
+    },
+    {
+      key: "absence",
+      header: "Absence",
+      cell: (row) => formatHours(row.absence, t),
+    },
+    {
+      key: "total",
+      header: "Total worked",
+      cell: (row) => formatHours(row.worked + row.absence, t),
+    },
+    {
+      key: "difference",
+      header: "Difference",
+      cell: (row) => {
+        const difference = row.worked + row.absence - row.expected;
+        return (
+          <span
+            className={difference < 0 ? "text-error-text" : "text-success-text"}
+          >
+            {signed(difference)}
+          </span>
+        );
       },
-    );
-    const result = (await response.json()) as {
-      entry?: TimeEntry;
-      mode?: "started" | "already_running" | "stopped" | "already_stopped";
-      error?: string;
-    };
-    if (!response.ok || !result.entry) {
-      setMessage(result.error ?? t("Could not update time."));
-      setBusy(false);
-      return;
-    }
-
-    if (result.mode === "started" || result.mode === "already_running") {
-      setNote("");
-      setActiveEntry(result.entry);
-      setActiveBreak(undefined);
-      setHistory((items) => [
-        result.entry!,
-        ...items.filter((item) => item.id !== result.entry!.id),
-      ]);
-      setMessage(t("Workday started."));
-    } else {
-      setActiveEntry(undefined);
-      setActiveBreak(undefined);
-      setHistory((items) =>
-        items.map((item) =>
-          item.id === result.entry!.id ? result.entry! : item,
-        ),
-      );
-      setMessage(t("Workday completed."));
-      setSelectedWorkMode(null);
-    }
-    setBusy(false);
-  }
-
-  async function toggleBreak() {
-    setBreakBusy(true);
-    setMessage("");
-    const response = await fetch("/api/time/break/toggle", {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify(
-        activeBreak
-          ? { action: "end", breakId: activeBreak.id }
-          : { action: "start" },
+    },
+  ];
+  const metrics = [
+    {
+      label: t("Expected"),
+      hint: t(
+        "Scheduled hours this month, without weekends and public holidays.",
       ),
-    });
-    const result = (await response.json()) as {
-      entry?: BreakEntry;
-      mode?: "break_start" | "break_end";
-      error?: string;
-    };
-    if (!response.ok || !result.entry) {
-      setMessage(result.error ?? t("Could not update the break."));
-      setBreakBusy(false);
-      return;
-    }
-    if (result.mode === "break_start") {
-      setActiveBreak(result.entry);
-      setBreakHistory((items) => [
-        result.entry!,
-        ...items.filter((item) => item.id !== result.entry!.id),
-      ]);
-    } else {
-      setActiveBreak(undefined);
-      setBreakHistory((items) =>
-        items.map((item) =>
-          item.id === result.entry!.id ? result.entry! : item,
-        ),
-      );
-    }
-    setMessage(
-      result.mode === "break_start"
-        ? t("Break started.")
-        : t("Break completed."),
-    );
-    setBreakBusy(false);
-  }
+      value: formatHours(monthStats.expected, t),
+    },
+    {
+      label: t("Worked"),
+      hint: t("Recorded time this month, without breaks."),
+      value: formatHours(monthStats.worked, t),
+    },
+    {
+      label: t("Overtime"),
+      hint: t("Time worked above the expected hours of the month."),
+      value: formatHours(monthStats.overtime, t),
+    },
+    {
+      label: t("Breaks"),
+      hint: t("All breaks taken this month."),
+      value: formatHours(monthStats.breaks, t),
+    },
+    {
+      label: t("Absence"),
+      hint: t("Approved absences, counted in scheduled hours."),
+      value: formatHours(monthStats.absence, t),
+    },
+    {
+      label: t("Difference"),
+      hint: t("Worked time plus absences minus expected hours."),
+      value: signed(monthStats.difference),
+      tone: monthStats.difference < 0 ? "text-error-text" : "text-success-text",
+    },
+  ];
+
+  const editActions = !readOnly && (
+    <>
+      <LinkButton
+        native
+        variant="ghost"
+        href={`/api/time/export?month=${date.monthKey}`}
+      >
+        <Download size={15} /> {t("Export")}
+      </LinkButton>
+      {!openEntry && !periodLocked && (
+        <Button variant="ghost" onClick={() => setAutofillOpen(true)}>
+          <WandSparkles size={15} /> {t("Autofill")}
+        </Button>
+      )}
+      <Button
+        variant="primary"
+        id="manual"
+        onClick={() => {
+          setManualDate(currentMonth ? date.today : date.monthStart);
+          setManualOpen(true);
+        }}
+        disabled={periodLocked}
+      >
+        <Plus size={15} /> {t("Add time")}
+      </Button>
+    </>
+  );
 
   return (
-    <section className="time-layout">
-      <article className="panel time-summary span-time-grid">
-        <div className="time-summary-heading">
-          <div>
-            <p className="eyebrow">{formatMonth(date, locale)}</p>
-            <h2>{t("Monthly summary")}</h2>
-          </div>
-          {!readOnly && (
+    <>
+      {pageHeader && (
+        <PageHeader
+          icon={Clock3}
+          title={pageHeader.title}
+          actions={
             <div className="page-actions">
-              <LinkButton native variant="ghost" href="/api/time/export">
-                <Download size={15} /> {t("Export")}
-              </LinkButton>
-              <Button
-                variant="primary"
-                id="manual"
-                onClick={() => {
-                  setManualDate(date.today);
-                  setManualOpen(true);
-                }}
-                disabled={periodLocked}
-              >
-                <Plus size={15} /> {t("Add time")}
-              </Button>
-              {!activeEntry && !periodLocked && (
-                <Button
-                  variant="ghost"
-                  onClick={() => setAutofillOpen(true)}
-                  disabled={busy}
-                >
-                  <WandSparkles size={15} /> {t("Autofill")}
-                </Button>
-              )}
+              {pageHeader.actions}
+              {editActions}
             </div>
-          )}
+          }
+        />
+      )}
+      <section className="grid min-w-0 gap-4">
+        <div className="flex flex-wrap items-center gap-2">
+          <LinkButton
+            variant="secondary"
+            // With ?month, so the profile reopens its Time tab.
+            href={`${pathname}?month=${date.today.slice(0, 7)}`}
+            scroll={false}
+            aria-current={currentMonth ? "date" : undefined}
+          >
+            {t("Current month")}
+          </LinkButton>
+          <LinkButton
+            variant="icon"
+            href={`${pathname}?month=${shiftMonth(date, -1)}`}
+            scroll={false}
+            aria-label={t("Previous month")}
+          >
+            <ChevronLeft size={16} />
+          </LinkButton>
+          <span className="text-muted">{formatMonth(date, locale)}</span>
+          <LinkButton
+            variant="icon"
+            href={`${pathname}?month=${shiftMonth(date, 1)}`}
+            scroll={false}
+            aria-label={t("Next month")}
+          >
+            <ChevronRight size={16} />
+          </LinkButton>
+          <div className="ml-auto flex flex-wrap items-center gap-2">
+            {!pageHeader && editActions}
+            <select
+              className="h-[34px]!"
+              aria-label={t("Project")}
+              value={projectFilter}
+              onChange={(event) => setProjectFilter(event.target.value)}
+            >
+              <option value="all">{t("All projects")}</option>
+              {[...projectOptions].map(([id, name]) => (
+                <option key={id} value={id}>
+                  {name}
+                </option>
+              ))}
+              <option value="none">{t("No project")}</option>
+            </select>
+            <SegmentedControl
+              // Options as tall as the project select; `!` beats the unlayered component CSS.
+              className="[&_.segmented-option]:min-h-[34px]!"
+              ariaLabel={t("Timesheet view")}
+              value={view}
+              onChange={setView}
+              options={[
+                {
+                  value: "calendar",
+                  icon: <CalendarDays size={14} />,
+                  label: t("Calendar"),
+                },
+                {
+                  value: "list",
+                  icon: <List size={14} />,
+                  label: t("List"),
+                },
+              ]}
+            />
+          </div>
         </div>
         {periodLocked && (
           <div className="time-warning">
@@ -385,504 +517,314 @@ export function TimeTracker({
           </div>
         )}
         {!readOnly &&
-          activeEntry &&
-          dateKeyInZone(activeEntry.clockIn, timeZone) !== date.today && (
+          openEntry &&
+          dateKeyInZone(openEntry.clockIn, timeZone) !== date.today && (
             <div className="time-warning">
               <AlertTriangle size={16} />{" "}
               {t("This entry may be missing a clock-out.")}
               <button
                 className="text-link"
                 onClick={() =>
-                  setSelectedDate(dateKeyInZone(activeEntry.clockIn, timeZone))
+                  setSelectedDate(dateKeyInZone(openEntry.clockIn, timeZone))
                 }
               >
                 {t("Open day")}
               </button>
             </div>
           )}
-        <div className="time-metric-strip">
-          <Metric
-            label={t("Worked")}
-            value={formatMinutes(monthStats.worked, t)}
-          />
-          <Metric
-            label={t("Expected")}
-            value={formatMinutes(monthStats.expected, t)}
-          />
-          <Metric
-            label={t("Breaks")}
-            value={formatMinutes(monthStats.breaks, t)}
-          />
-          <Metric label={t("Absence")} value={`${absenceDays} ${t("d")}`} />
-          <Metric
-            label={t("Overtime")}
-            value={formatMinutes(monthStats.overtime, t)}
-          />
-          <Metric
-            label={t("Difference")}
-            value={`${monthStats.difference < 0 ? "−" : "+"}${formatMinutes(Math.abs(monthStats.difference), t)}`}
-            tone={monthStats.difference < 0 ? "negative" : "positive"}
-          />
+        <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
+          {metrics.map((metric, index) => (
+            <div className="panel grid gap-2 p-4" key={metric.label}>
+              <div className="flex items-center gap-1 text-(length:--text-sm)">
+                {metric.label}
+                <Tooltip
+                  text={metric.hint}
+                  // The last card sits at the right edge of the page.
+                  align={index === metrics.length - 1 ? "end" : "start"}
+                >
+                  <span
+                    className="inline-flex cursor-help"
+                    tabIndex={0}
+                    role="img"
+                    aria-label={metric.hint}
+                  >
+                    <Info size={14} className="text-muted" aria-hidden />
+                  </span>
+                </Tooltip>
+              </div>
+              <strong
+                className={`text-(length:--text-lg) ${metric.tone ?? ""}`}
+              >
+                {metric.value}
+              </strong>
+            </div>
+          ))}
         </div>
-        <SegmentedControl
-          className="time-view-switch"
-          ariaLabel={t("Timesheet view")}
-          value={view}
-          onChange={setView}
-          options={[
-            {
-              value: "month",
-              icon: <CalendarDays size={14} />,
-              label: t("Month"),
-            },
-            { value: "week", icon: <Rows3 size={14} />, label: t("Week") },
-          ]}
-        />
-        {view === "month" ? (
+        {view === "calendar" ? (
           <MonthCalendar
-            history={history}
-            breaks={breakHistory}
-            absenceDays={absenceDays}
-            absenceAllocations={absenceAllocations}
             date={date}
             holidayDates={holidayDates}
-            expectedMinutes={monthStats.daily}
-            schedule={schedule}
-            timeZone={timeZone}
+            absenceAllocations={absenceAllocations}
+            leaveCodes={leaveCodes}
+            summary={daySummary}
+            signed={signed}
             onSelectDate={setSelectedDate}
           />
         ) : (
-          <WeekOverview
-            history={history}
-            breaks={breakHistory}
-            date={date}
-            schedule={schedule}
-            timeZone={timeZone}
+          <DataTable
+            rows={dayRows}
+            density="compact"
+            rowKey={(row) => row.dateKey}
+            columns={dayColumns}
+            ariaLabel={t("Time entries")}
+            defaultSort={null}
+            pageSize={false}
+            rowClassName={(row) =>
+              row.weekday > 5 ? "bg-[#fafafa]" : undefined
+            }
+            onRowClick={(row) => setSelectedDate(row.dateKey)}
           />
         )}
-      </article>
-
-      {!readOnly && (
-        <>
-          <article className="panel clock-card">
-            <div
-              className={activeEntry ? "clock-visual active" : "clock-visual"}
-            >
-              <Clock3 size={36} />
-            </div>
-            <p className="eyebrow">
-              {activeEntry ? t("Clocked in") : t("Not tracking")}
-            </p>
-            <div className="live-time">{duration}</div>
-            <p className="muted">
-              {activeEntry
-                ? `${t("Started today at")} ${formatTimeInZone(activeEntry.clockIn, timeZone)}`
-                : t("Start when you begin your workday.")}
-            </p>
-            {!activeEntry && (
-              <div className="time-work-mode-picker">
-                <span>{t("Where are you working?")}</span>
-                <SegmentedControl
-                  block
-                  ariaLabel={t("Work mode")}
-                  value={selectedWorkMode}
-                  onChange={(mode) => {
-                    setSelectedWorkMode(mode);
-                    setMessage("");
-                  }}
-                  options={[
-                    {
-                      value: "office",
-                      icon: <Building2 size={16} />,
-                      label: t("In office"),
-                    },
-                    {
-                      value: "remote",
-                      icon: <HousePlug size={16} />,
-                      label: t("Remote"),
-                    },
-                  ]}
-                />
-              </div>
+        {autofillOpen && (
+          <AutofillDialog
+            month={date.monthKey}
+            onClose={() => setAutofillOpen(false)}
+            // The page holds the month's entries; a refresh brings the new ones.
+            onDone={() => router.refresh()}
+          />
+        )}
+        {selectedDate && (
+          <DayEntriesDialog
+            date={selectedDate}
+            entries={shownHistory.filter((entry) =>
+              entryOverlapsLocalDay(entry, selectedDate, timeZone),
             )}
-            {activeEntry && (
-              <span className="active-work-mode">
-                {activeEntry.workMode === "remote" ? (
-                  <HousePlug size={15} />
-                ) : (
-                  <Building2 size={15} />
-                )}
-                {activeEntry.workMode === "remote"
-                  ? t("Remote")
-                  : t("In office")}
-              </span>
-            )}
-            {activeBreak && (
-              <span className="break-indicator">
-                <Coffee size={15} /> {t("On break since")}{" "}
-                {formatTimeInZone(activeBreak.startedAt, timeZone)}
-              </span>
-            )}
-            <Button
-              variant={activeEntry ? "danger" : "primary"}
-              className="clock-button"
-              onClick={toggle}
-              disabled={
-                busy || periodLocked || (!activeEntry && !selectedWorkMode)
-              }
-            >
-              {activeEntry ? <LogOut size={18} /> : <LogIn size={18} />}
-              {busy
-                ? t("Saving…")
-                : activeEntry
-                  ? t("Clock out")
-                  : t("Clock in")}
-            </Button>
-            {!activeEntry && projects.length > 0 && (
-              <label className="time-project-picker">
-                {t("Project")}
-                <select
-                  value={selectedProjectId ?? ""}
-                  onChange={(event) =>
-                    setSelectedProjectId(
-                      event.target.value ? Number(event.target.value) : null,
-                    )
-                  }
-                >
-                  <option value="">{t("No project")}</option>
-                  {projects.map((project) => (
-                    <option key={project.id} value={project.id}>
-                      {project.name}
-                    </option>
-                  ))}
-                </select>
-              </label>
-            )}
-            {!activeEntry && (
-              <label className="time-project-picker">
-                {t("What are you working on?")}
-                <input
-                  className="w-full normal-case"
-                  value={note}
-                  maxLength={500}
-                  placeholder={t("Optional")}
-                  onChange={(event) => setNote(event.target.value)}
-                />
-              </label>
-            )}
-            {activeEntry && (
-              <Button
-                variant="ghost"
-                className="clock-button"
-                onClick={toggleBreak}
-                disabled={breakBusy}
-              >
-                <Coffee size={18} />
-                {breakBusy
-                  ? t("Saving…")
-                  : activeBreak
-                    ? t("End break")
-                    : t("Start break")}
-              </Button>
-            )}
-            {message && (
-              <p className="time-message">
-                <CheckCircle2 size={16} /> {message}
-              </p>
-            )}
-          </article>
-
-          <ScheduleCard schedule={schedule} onSaved={setSchedule} />
-        </>
-      )}
-      {autofillOpen && (
-        <AutofillDialog
-          month={date.monthKey}
-          onClose={() => setAutofillOpen(false)}
-          // The page holds the month's entries; reload shows the new ones.
-          onDone={() => window.location.reload()}
-        />
-      )}
-      {selectedDate && (
-        <DayEntriesDialog
-          date={selectedDate}
-          entries={history.filter((entry) =>
-            entryOverlapsLocalDay(entry, selectedDate, timeZone),
-          )}
-          breaks={breakHistory}
-          // Leave, holidays and entries are loaded for the current month only.
-          summary={
-            selectedDate.startsWith(date.monthKey)
-              ? daySummary(selectedDate)
-              : undefined
-          }
-          projects={projects}
-          projectNames={projectNames}
-          timeZone={timeZone}
-          onClose={() => setSelectedDate(null)}
-          onDeleted={(id) => {
-            setHistory((items) => items.filter((item) => item.id !== id));
-            setBreakHistory((items) =>
-              items.filter((item) => item.timeEntryId !== id),
-            );
-          }}
-          onUpdated={(updated) =>
-            setHistory((items) =>
-              items.map((item) => (item.id === updated.id ? updated : item)),
-            )
-          }
-          readOnly={readOnly}
-          onAdd={() => {
-            setManualDate(selectedDate);
-            setSelectedDate(null);
-            setManualOpen(true);
-          }}
-        />
-      )}
-      {manualOpen && (
-        <ManualEntryDialog
-          today={manualDate ?? date.today}
-          projects={projects}
-          timeZone={timeZone}
-          onClose={() => setManualOpen(false)}
-          onCreated={(created) => setHistory((items) => [created, ...items])}
-        />
-      )}
-    </section>
-  );
-}
-
-function Metric({
-  label,
-  value,
-  tone = "",
-}: {
-  label: string;
-  value: string;
-  tone?: string;
-}) {
-  return (
-    <div className={tone}>
-      <span>{label}</span>
-      <strong>{value}</strong>
-    </div>
+            breaks={breakHistory}
+            // Leave, holidays and entries are loaded for the current month only.
+            summary={
+              selectedDate.startsWith(date.monthKey)
+                ? daySummary(selectedDate)
+                : undefined
+            }
+            projects={projects}
+            projectNames={projectNames}
+            timeZone={timeZone}
+            onClose={() => setSelectedDate(null)}
+            onDeleted={(id) => {
+              setHistory((items) => items.filter((item) => item.id !== id));
+              setBreakHistory((items) =>
+                items.filter((item) => item.timeEntryId !== id),
+              );
+            }}
+            onUpdated={(updated) =>
+              setHistory((items) =>
+                items.map((item) => (item.id === updated.id ? updated : item)),
+              )
+            }
+            readOnly={readOnly}
+            onAdd={() => {
+              setManualDate(selectedDate);
+              setSelectedDate(null);
+              setManualOpen(true);
+            }}
+          />
+        )}
+        {manualOpen && (
+          <ManualEntryDialog
+            today={manualDate ?? date.today}
+            projects={projects}
+            timeZone={timeZone}
+            onClose={() => setManualOpen(false)}
+            onCreated={(created) => setHistory((items) => [created, ...items])}
+          />
+        )}
+      </section>
+    </>
   );
 }
 
 function MonthCalendar({
-  history,
-  breaks,
-  absenceDays,
-  absenceAllocations,
   date,
   holidayDates,
-  expectedMinutes,
-  schedule,
-  timeZone,
+  absenceAllocations,
+  leaveCodes = {},
+  summary,
+  signed,
   onSelectDate,
 }: {
-  history: TimeEntry[];
-  breaks: BreakEntry[];
-  absenceDays: number;
-  absenceAllocations: Record<string, number>;
   date: DateContext;
   holidayDates: string[];
-  expectedMinutes: number;
-  schedule: WorkSchedule | undefined;
-  timeZone: string;
+  absenceAllocations: Record<string, number>;
+  /** Leave type code per day; empty for viewers without leave access. */
+  leaveCodes?: Record<string, string>;
+  summary: (day: string) => DaySummary;
+  signed: (minutes: number) => string;
   onSelectDate: (date: string) => void;
 }) {
   const { locale, t } = useI18n();
   const monthDays = new Date(Date.UTC(date.year, date.month, 0)).getUTCDate();
-  const entries = new Map<number, number>();
-  for (let day = 1; day <= monthDays; day += 1) {
-    const dateKey = `${date.monthKey}-${String(day).padStart(2, "0")}`;
-    const range = getDayDateRange(dateKey, timeZone);
-    if (!range) continue;
-    const minutes = history.reduce(
-      (total, entry) => total + netDurationMinutesClipped(entry, breaks, range),
-      0,
-    );
-    entries.set(day, minutes);
-  }
-  const blanks = new Date(date.year, date.month - 1, 1).getDay() || 7;
-  const scheduledWeekdays = new Set(
-    (schedule?.workDays ?? "1,2,3,4,5").split(",").map(Number),
+  const blanks =
+    (new Date(Date.UTC(date.year, date.month - 1, 1)).getUTCDay() || 7) - 1;
+  const dayLabel = new Intl.DateTimeFormat(
+    locale === "uk" ? "uk-UA" : "en-GB",
+    {
+      day: "numeric",
+      month: "short",
+      timeZone: "UTC",
+    },
   );
+  const cell =
+    "min-h-[104px] border-t border-r border-neutral-bg p-2 [&:nth-child(7n)]:border-r-0";
   return (
-    <div className="month-calendar">
-      <div className="month-weekdays">
+    <div className="panel overflow-x-auto p-0">
+      <div className="grid min-w-[700px] grid-cols-7">
         {(locale === "uk"
           ? t("Day abbreviations").split(",")
           : ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
         ).map((day) => (
-          <span key={day}>{day}</span>
+          <div
+            className="border-r border-neutral-bg bg-[#fafafa] px-2 py-3 text-(length:--text-xs) text-muted last:border-r-0"
+            key={day}
+          >
+            {day}
+          </div>
         ))}
-      </div>
-      <div className="month-days">
-        {Array.from({ length: blanks - 1 }, (_, index) => (
-          <span className="empty" key={`blank-${index}`} />
+        {Array.from({ length: blanks }, (_, index) => (
+          <div className={`${cell} bg-[#fafafa]`} key={`blank-${index}`} />
         ))}
         {Array.from({ length: monthDays }, (_, index) => {
           const day = index + 1;
-          const minutes = entries.get(day) ?? 0;
-          const weekday = new Date(
-            Date.UTC(date.year, date.month - 1, day),
-          ).getUTCDay();
-          const weekend = !scheduledWeekdays.has(isoWeekday(weekday));
-          const holiday = holidayDates.includes(
-            `${date.monthKey}-${String(day).padStart(2, "0")}`,
-          );
           const dateKey = `${date.monthKey}-${String(day).padStart(2, "0")}`;
-          const absenceAmount = Math.min(1, absenceAllocations[dateKey] ?? 0);
-          const status = classifyWorkday({
-            date: dateKey,
-            today: date.today,
-            workedMinutes: minutes,
-            expectedMinutes,
-            scheduled: !weekend,
-            holiday,
-            absenceAmount,
-          });
+          const { worked, absence, expected } = summary(dateKey);
+          const holiday = holidayDates.includes(dateKey);
+          const onLeave = (absenceAllocations[dateKey] ?? 0) > 0;
+          const weekday = isoWeekday(
+            new Date(Date.UTC(date.year, date.month - 1, day)).getUTCDay(),
+          );
+          // Past workdays and today that still owe time show their shortfall too.
+          const shown =
+            worked > 0 || (dateKey <= date.today && expected > absence);
+          const difference = worked + absence - expected;
+          const leaveCode = leaveCodes[dateKey];
+          const markers = [
+            ...(onLeave
+              ? [
+                  leaveCode === "sick"
+                    ? {
+                        Icon: BriefcaseMedical,
+                        label: t("Sick Leave"),
+                        className: "text-error-text",
+                      }
+                    : leaveCode === "unpaid"
+                      ? {
+                          Icon: Handshake,
+                          label: t("Unpaid Leave"),
+                          className: "text-info-text",
+                        }
+                      : {
+                          Icon: Plane,
+                          label: t("Leave"),
+                          className: "text-info-text",
+                        },
+                ]
+              : []),
+            ...(holiday
+              ? [
+                  {
+                    Icon: Star,
+                    label: t("Holiday"),
+                    className: "fill-current text-success-text",
+                  },
+                ]
+              : []),
+          ];
           return (
             <button
               type="button"
-              className={status === "open" ? "" : status}
+              className={`${cell} grid content-start gap-2 bg-transparent text-left font-[inherit] text-inherit hover:outline-2 hover:-outline-offset-2 hover:outline-incora-yellow focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-incora-yellow ${weekday > 5 ? "bg-[#fafafa]!" : ""}`}
               key={day}
               onClick={() => onSelectDate(dateKey)}
               aria-label={`${t("Open day")} ${dateKey}`}
             >
-              <span>{day}</span>
-              {minutes ? (
-                <strong>{formatMinutes(minutes, t)}</strong>
-              ) : (
-                <small>
-                  {holiday
-                    ? t("Holiday")
-                    : weekend
-                      ? t("Weekend")
-                      : absenceAmount > 0
-                        ? t("Leave")
-                        : "—"}
-                </small>
+              <div className="flex items-center justify-between gap-1 text-(length:--text-xs)">
+                <span
+                  className={
+                    dateKey === date.today
+                      ? "rounded-md bg-incora-yellow-light px-2 py-0.5 font-semibold text-incora-yellow-dark"
+                      : undefined
+                  }
+                  aria-current={dateKey === date.today ? "date" : undefined}
+                >
+                  {dayLabel.format(
+                    new Date(Date.UTC(date.year, date.month - 1, day)),
+                  )}
+                </span>
+                <div className="flex gap-1">
+                  {markers.map(({ Icon, label, className }) => (
+                    <Tooltip text={label} key={label} align="end">
+                      <Icon
+                        size={14}
+                        className={className}
+                        role="img"
+                        aria-label={label}
+                      />
+                    </Tooltip>
+                  ))}
+                </div>
+              </div>
+              {shown && (
+                <>
+                  <Chip
+                    tone={difference < 0 ? "error" : "success"}
+                    // Light red, unlike the grey error chip elsewhere.
+                    className={`w-full! justify-center text-(length:--text-xs)! ${difference < 0 ? "bg-error-bg!" : ""}`}
+                  >
+                    {signed(difference)}
+                  </Chip>
+                  <div className="flex justify-between gap-1 text-(length:--text-xs)">
+                    <div>
+                      <Tooltip text={t("Worked")}>
+                        <abbr
+                          className="text-[10px] text-muted no-underline"
+                          aria-label={t("Worked")}
+                        >
+                          {t("W")}
+                        </abbr>
+                      </Tooltip>
+                      <div>{formatHours(worked, t)}</div>
+                    </div>
+                    <div className="text-right">
+                      <Tooltip text={t("Expected")} align="end">
+                        <abbr
+                          className="text-[10px] text-muted no-underline"
+                          aria-label={t("Expected")}
+                        >
+                          {t("E")}
+                        </abbr>
+                      </Tooltip>
+                      <div>{formatHours(expected, t)}</div>
+                    </div>
+                  </div>
+                </>
               )}
             </button>
           );
         })}
+        {Array.from(
+          { length: (7 - ((blanks + monthDays) % 7)) % 7 },
+          (_, index) => (
+            <div className={`${cell} bg-[#fafafa]`} key={`tail-${index}`} />
+          ),
+        )}
       </div>
-      {absenceDays > 0 && (
-        <p className="calendar-note">
-          {absenceDays}{" "}
-          {t("approved absence day(s) are credited in the monthly difference.")}
-        </p>
-      )}
     </div>
   );
 }
 
-function WeekOverview({
-  history,
-  breaks,
-  date,
-  schedule,
-  timeZone,
-}: {
-  history: TimeEntry[];
-  breaks: BreakEntry[];
-  date: DateContext;
-  schedule: WorkSchedule | undefined;
-  timeZone: string;
-}) {
-  const { locale, t } = useI18n();
-  const today = new Date(`${date.today}T12:00:00`);
-  const weekStart = new Date(today);
-  weekStart.setDate(today.getDate() - ((today.getDay() + 6) % 7));
-  const expected = scheduledDayMinutes(schedule);
-  const rows = Array.from({ length: 7 }, (_, index) => {
-    const day = new Date(weekStart);
-    day.setDate(weekStart.getDate() + index);
-    const key = localDateKey(day);
-    const range = getDayDateRange(key, timeZone);
-    const entries = history.filter((entry) => {
-      if (!range) return dateKeyInZone(entry.clockIn, timeZone) === key;
-      const start = new Date(entry.clockIn).getTime();
-      const end = entry.clockOut
-        ? new Date(entry.clockOut).getTime()
-        : Number.POSITIVE_INFINITY;
-      return (
-        Number.isFinite(start) &&
-        Number.isFinite(end) &&
-        start < new Date(range.utcEnd).getTime() &&
-        end > new Date(range.utcStart).getTime()
-      );
-    });
-    const worked = entries.reduce((total, entry) => {
-      if (!entry.clockOut) return total;
-      return (
-        total +
-        (range
-          ? netDurationMinutesClipped(entry, breaks, range)
-          : netDurationMinutes(entry, breaks))
-      );
-    }, 0);
-    return { day, key, entries, worked };
-  });
-  return (
-    <div className="week-overview">
-      {rows.map((row) => (
-        <div className={row.key === date.today ? "today" : ""} key={row.key}>
-          <span>
-            <strong>
-              {new Intl.DateTimeFormat(locale === "uk" ? "uk-UA" : "en-GB", {
-                weekday: "short",
-                day: "numeric",
-                month: "short",
-              }).format(row.day)}
-            </strong>
-            <small>
-              {row.entries.length ? t("Recorded") : t("No entries")}
-            </small>
-          </span>
-          <span>
-            <strong>{formatMinutes(row.worked, t)}</strong>
-            <small>
-              {expected
-                ? `${t("Expected")}: ${formatMinutes(expected, t)}`
-                : ""}
-            </small>
-          </span>
-        </div>
-      ))}
-    </div>
-  );
-}
-
-function formatDuration(milliseconds: number) {
-  const seconds = Math.max(0, Math.floor(milliseconds / 1000));
-  const hours = Math.floor(seconds / 3600);
-  const minutes = Math.floor((seconds % 3600) / 60);
-  const rest = seconds % 60;
-  return [hours, minutes, rest]
-    .map((value) => String(value).padStart(2, "0"))
-    .join(":");
-}
-
-function scheduledDayMinutes(schedule: WorkSchedule | undefined) {
-  if (!schedule) return 0;
-  const [startHour, startMinute] = schedule.startTime.split(":").map(Number);
-  const [endHour, endMinute] = schedule.endTime.split(":").map(Number);
-  return Math.max(
-    0,
-    endHour * 60 +
-      endMinute -
-      startHour * 60 -
-      startMinute -
-      schedule.breakMinutes,
-  );
-}
-
-function localDateKey(value: Date) {
-  return `${value.getFullYear()}-${String(value.getMonth() + 1).padStart(2, "0")}-${String(value.getDate()).padStart(2, "0")}`;
+/** YYYY-MM of the month `offset` months from the shown one. */
+function shiftMonth(date: DateContext, offset: number) {
+  const shifted = new Date(Date.UTC(date.year, date.month - 1 + offset, 1));
+  return `${shifted.getUTCFullYear()}-${String(shifted.getUTCMonth() + 1).padStart(2, "0")}`;
 }
 
 function dateKeyInZone(value: string, timeZone = "Europe/Kyiv") {
@@ -904,4 +846,9 @@ function formatMonth(date: DateContext, locale: "uk" | "en") {
     month: "long",
     year: "numeric",
   }).format(new Date(date.year, date.month - 1, 1));
+}
+
+/** Like formatMinutes, without "0 m" on whole hours. */
+function formatHours(minutes: number, t: (key: string) => string) {
+  return minutes % 60 ? formatMinutes(minutes, t) : `${minutes / 60} ${t("h")}`;
 }

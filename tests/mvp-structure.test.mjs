@@ -234,7 +234,7 @@ test("includes compact navigation, global search and manual time", async () => {
   assert.match(shell, /Request leave/);
   assert.match(shell, /Notifications/);
   assert.match(search, /like\(employees\.jobTitle/);
-  assert.match(tracker, /Monthly summary/);
+  assert.match(tracker, /Current month/);
   assert.match(tracker, /ManualEntryDialog/);
   assert.match(dialogs, /Add time manually/);
   assert.match(manualRoute, /time\.manual_entry_created/);
@@ -1290,14 +1290,15 @@ test("ships admin-managed home communications for MVP 2", async () => {
   assert.match(migration, /CREATE TABLE `company_events`/);
 });
 
-test("adds weekly review and direct day-by-day time editing", async () => {
+test("adds month navigation, entry list and day-by-day time editing", async () => {
   const [tracker, dialogs, entriesRoute] = await Promise.all([
     source("components/TimeTracker.tsx"),
     source("components/time/TimeEntryDialogs.tsx"),
     source("app/api/time/entries/route.ts"),
   ]);
-  assert.match(tracker, /WeekOverview/);
-  assert.match(tracker, /value: "week"/);
+  assert.match(tracker, /shiftMonth\(date, -1\)/);
+  assert.match(tracker, /value: "list"/);
+  assert.match(tracker, /<DataTable/);
   assert.match(tracker, /onChange=\{setView\}/);
   assert.match(tracker, /This entry may be missing a clock-out/);
   assert.match(tracker, /DayEntriesDialog/);
@@ -1367,9 +1368,8 @@ test("uses explicit idempotent web clock commands instead of toggle semantics", 
   assert.match(globalControl, /\/api\/time\/clock-in/);
   assert.match(globalControl, /\/api\/time\/clock-out/);
   assert.doesNotMatch(globalControl, /\/api\/time\/toggle/);
-  assert.match(tracker, /\/api\/time\/clock-in/);
-  assert.match(tracker, /\/api\/time\/clock-out/);
-  assert.doesNotMatch(tracker, /\/api\/time\/toggle/);
+  // Clocking in and out lives in the header control only.
+  assert.doesNotMatch(tracker, /\/api\/time\/(clock-in|clock-out|toggle)/);
   assert.match(clockIn, /clientClockIn/);
   assert.match(clockOut, /clientClockOut/);
   assert.match(commands, /already_running/);
@@ -1668,7 +1668,6 @@ test("dismisses every popup consistently without losing edited form data", async
     "components/knowledge/KnowledgeWorkspace.tsx",
     "components/one-on-one/OneOnOneWorkspace.tsx",
     "components/tasks/TaskWorkspace.tsx",
-    "components/time/ScheduleCard.tsx",
   ];
   const [backdrop, shell, timer, ...modals] = await Promise.all([
     source("components/ui/Dialog/Dialog.tsx"),
@@ -1848,15 +1847,13 @@ test("uses the shared CountBadge for number badges", async () => {
 });
 
 test("keeps the next UI iteration localized, touch-friendly and semantically selected", async () => {
-  const [i18n, directory, tasks, schedule, announcements, styles] =
-    await Promise.all([
-      source("lib/i18n.ts"),
-      source("components/EmployeeDirectory.tsx"),
-      source("components/tasks/TaskWorkspace.tsx"),
-      source("components/time/ScheduleCard.tsx"),
-      source("modules/announcements/content.ts"),
-      source("app/globals.css"),
-    ]);
+  const [i18n, directory, tasks, announcements, styles] = await Promise.all([
+    source("lib/i18n.ts"),
+    source("components/EmployeeDirectory.tsx"),
+    source("components/tasks/TaskWorkspace.tsx"),
+    source("modules/announcements/content.ts"),
+    source("app/globals.css"),
+  ]);
   assert.match(i18n, /export function formatCount/);
   assert.match(i18n, /new Intl\.PluralRules/);
   assert.match(
@@ -1882,7 +1879,6 @@ test("keeps the next UI iteration localized, touch-friendly and semantically sel
   assert.match(segmented, /aria-checked=\{checked\}/);
   assert.match(tabs, /role="tab"/);
   assert.match(tabs, /aria-selected=\{selected\}/);
-  assert.match(schedule, /formatCount/);
   assert.match(announcements, /withBlockSpacing/);
   assert.match(styles, /\.employee-mobile-context/);
   assert.match(

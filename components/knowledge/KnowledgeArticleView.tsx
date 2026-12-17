@@ -27,6 +27,7 @@ import {
 import { Button } from "@/components/ui/Button";
 import { LinkButton } from "@/components/ui/LinkButton";
 import { Field } from "@/components/ui/Field";
+import { FileField } from "@/components/ui/FileField";
 import { FormError } from "@/components/ui/FormError";
 import { RichTextEditor } from "@/components/admin/RichTextEditor";
 import {
@@ -262,12 +263,7 @@ export function KnowledgeArticleView({
               {t("Add a screenshot or file")}
             </strong>
             <form onSubmit={uploadAttachment}>
-              <input
-                name="file"
-                type="file"
-                accept=".pdf,.docx,.jpg,.jpeg,.png,.webp"
-                required
-              />
+              <FileField name="file" label={t("File")} required />
               <Button variant="ghost">
                 <Upload size={15} />
                 {t("Attach file")}

@@ -29,6 +29,7 @@ import { Chip } from "@/components/ui/Chip";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Avatar } from "@/components/ui/Avatar";
 import { Field } from "@/components/ui/Field";
+import { FileField } from "@/components/ui/FileField";
 import { FormError } from "@/components/ui/FormError";
 import { formatCount } from "@/lib/i18n";
 import { PageHeader } from "@/components/ui/PageHeader";
@@ -586,19 +587,16 @@ function ExpenseDialog({
             <Field label={t("Description")} className="span-two">
               <textarea name="description" rows={3} required />
             </Field>
-            <Field label={t("Receipt file")} className="span-two">
-              <input
+            <div className="span-two">
+              <FileField
                 name="receipt"
-                type="file"
-                accept=".pdf,.docx,.jpg,.jpeg,.png,.webp"
+                label={t("Receipt file")}
                 required={policy.requiresReceipt}
-              />
-              <small>
-                {t(
+                hint={t(
                   "PDF, DOCX, JPEG, PNG or WebP · maximum 10 MB. Stored privately.",
                 )}
-              </small>
-            </Field>
+              />
+            </div>
             <p className="muted span-two">
               {t("Policy")}: {money(policy.perRequestLimit, policy.currency)}{" "}
               {t("per request")}, {policy.maxRequestsPerYear}{" "}

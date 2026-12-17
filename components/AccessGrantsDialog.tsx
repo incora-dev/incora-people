@@ -123,9 +123,10 @@ export function AccessGrantsDialog({
           description={description}
         />
         <DialogBody>
-          <form className="access-grants-form" onSubmit={grant} noValidate>
+          <form className="access-grants-form" onSubmit={grant}>
             <SearchableSelect
               multiOptions
+              required
               key={pickerKey}
               name="employeeIds"
               options={candidateOptions}

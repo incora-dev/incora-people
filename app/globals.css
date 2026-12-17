@@ -221,6 +221,10 @@
   box-shadow: 0 0 0 3px var(--incora-yellow-focus);
 }
 
+.bug-report-dialog .bug-upload:has([aria-invalid="true"]) {
+  border-color: var(--danger);
+}
+
 .bug-report-dialog .bug-upload > span {
   display: grid;
   gap: 4px;
@@ -1162,7 +1166,8 @@
 
 .reference-add-row {
   grid-template-columns: 1fr auto;
-  margin: 12px 0;
+  /* The bottom margin leaves the gap a field error sits in. */
+  margin: 12px 0 16px;
 }
 
 /* Reference values (DataTable): each card's table runs edge to edge and
@@ -1647,6 +1652,36 @@ select {
     .file-field-control
   ):has([aria-invalid="true"]) {
   border-color: var(--danger);
+}
+
+/* A rejected field keeps its red border while focused; the halo turns red
+   too, so the focused field still reads as wrong. */
+[aria-invalid="true"]:focus:not(
+    :where(
+        .field-search,
+        .global-search,
+        .admin-table-search,
+        .asset-search,
+        .mobile-menu-search,
+        .select-wrap,
+        .employee-leave-amount,
+        .file-field-control
+      )
+      *
+  ),
+:where(
+    .field-search,
+    .global-search,
+    .admin-table-search,
+    .asset-search,
+    .mobile-menu-search,
+    .select-wrap,
+    .searchable-select-trigger,
+    .employee-leave-amount,
+    .file-field-control
+  ):has([aria-invalid="true"]):focus-within {
+  border-color: var(--danger);
+  box-shadow: 0 0 0 3px rgb(211 75 75 / 20%);
 }
 
 /* Colour pickers sit in field rows, so they share the control box. */
@@ -3098,6 +3133,9 @@ h2 {
   padding: 16px;
   border: 1px solid var(--neutral-bg);
   border-radius: var(--radius-lg);
+}
+.poll-form-question:has(input[aria-invalid="true"]) {
+  border-color: var(--danger);
 }
 .poll-form-question legend {
   display: inline-flex;
@@ -9757,9 +9795,12 @@ button.setting-card-link {
 }
 .knowledge-attachments form {
   flex-wrap: wrap;
+  /* The button lines up with the file control, not its label. */
+  align-items: flex-end;
 }
-.knowledge-attachments input {
-  max-width: 320px;
+.knowledge-attachments .file-field {
+  flex: 1 1 280px;
+  max-width: 420px;
 }
 @media (max-width: 720px) {
   .knowledge-page-heading {
@@ -9832,8 +9873,7 @@ button.setting-card-link {
   .knowledge-attachments form {
     align-items: stretch;
   }
-  .knowledge-attachments input {
-    width: 100%;
+  .knowledge-attachments .file-field {
     max-width: none;
   }
   .asset-grid {

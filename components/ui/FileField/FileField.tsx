@@ -5,6 +5,8 @@ import { FileText, X } from "lucide-react";
 import { useI18n } from "@/components/LocaleProvider";
 import { formatCount } from "@/lib/i18n";
 import { buttonClassName } from "../Button";
+import { useFieldError } from "../Field";
+import { FormError } from "../FormError";
 
 export const DEFAULT_FILE_ACCEPT = ".pdf,.docx,.jpg,.jpeg,.png,.webp";
 
@@ -44,6 +46,7 @@ export function FileField({
   const id = useId();
   const inputId = `${id}-input`;
   const hintId = `${id}-hint`;
+  const { error, errorId, captureProps } = useFieldError();
 
   useEffect(() => {
     onFilesChangeRef.current = onFilesChange;
@@ -87,7 +90,7 @@ export function FileField({
           );
 
   return (
-    <div className="field file-field">
+    <div className="field file-field" {...captureProps}>
       <div className="file-field-label-row">
         <label className="field-label" htmlFor={inputId}>
           {label}
@@ -143,6 +146,11 @@ export function FileField({
         <small id={hintId} className="file-field-hint">
           {hint}
         </small>
+      )}
+      {error && (
+        <FormError id={errorId} role={undefined}>
+          {error}
+        </FormError>
       )}
     </div>
   );

@@ -12728,8 +12728,8 @@ button.setting-card-link {
 
 .employee-leave-cards {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 260px));
-  gap: 12px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
 }
 
 .employee-leave-card {
@@ -12792,17 +12792,82 @@ button.setting-card-link {
   margin-top: 16px;
 }
 
-.employee-leave-section {
+/* The tab's own look; the home page reuses the card without it. */
+.employee-leave-tab .panel {
+  border-radius: var(--radius-xl);
+  box-shadow: 0 1px 3px rgba(24, 24, 26, 0.04);
+}
+
+.employee-leave-tab .employee-leave-card {
+  grid-template-rows: auto auto auto auto;
+  align-content: start;
+  min-height: 0;
+  padding: 20px;
+}
+
+.employee-leave-tab .employee-leave-card header {
+  gap: 12px;
+  height: auto;
+}
+
+.employee-leave-tab .employee-leave-type-icon {
+  width: 20px;
+  height: 20px;
+  color: var(--black);
+}
+
+.employee-leave-tab .employee-leave-card h3 {
+  font-size: 17px;
+  font-weight: 500;
+}
+
+.employee-leave-tab .employee-leave-card-label {
+  font-size: 13px;
+}
+
+.employee-leave-tab .employee-leave-card-value {
+  font-size: 30px;
+  font-weight: 500;
+}
+
+.employee-leave-tab .employee-leave-card-value small {
+  font-size: 14px;
+  font-weight: 400;
+}
+
+.employee-leave-tab .employee-leave-card footer {
+  align-items: center;
+  gap: 8px;
+}
+
+.employee-leave-tab .button {
+  min-height: 38px;
+  border-radius: var(--radius-md);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.employee-leave-tab .employee-leave-card footer .icon-button,
+.employee-leave-tab .employee-leave-card footer .button {
+  height: 38px;
+  border: 1px solid var(--neutral-bg);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+}
+
+.employee-leave-tab .employee-leave-card footer .icon-button,
+.employee-leave-tab .employee-leave-card footer .employee-leave-calendar {
+  width: 38px;
   padding: 0;
-  overflow: hidden;
+}
+
+.employee-leave-section {
+  min-width: 0;
+  padding: 0 20px 20px;
 }
 
 .employee-leave-section .form-message {
-  margin: 12px 16px 0;
-}
-
-.employee-leave-section .data-table-panel {
-  --data-table-inset: 16px;
+  margin: 12px 0 0;
 }
 
 .employee-leave-section-heading {
@@ -12810,15 +12875,18 @@ button.setting-card-link {
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
-  min-height: 58px;
-  padding: 8px 16px;
+  gap: 12px;
+  padding: 16px 0;
   border-bottom: 1px solid var(--neutral-bg);
 }
 
 .employee-leave-section-heading h2 {
+  display: flex;
+  align-items: center;
+  gap: 12px;
   margin: 0;
-  font-size: var(--text-lg);
+  font-size: 20px;
+  font-weight: 500;
 }
 
 .employee-leave-section-heading > div {
@@ -12828,14 +12896,28 @@ button.setting-card-link {
   gap: 8px;
 }
 
+/* Export is an icon button here; its tooltip names it. */
+.employee-leave-section-heading .dropdown-anchor .button {
+  width: 38px;
+  padding: 0;
+}
+
+.employee-leave-section-heading .data-table-toolbar-label,
+.employee-leave-section-heading .dropdown-anchor .button > svg:last-child {
+  display: none;
+}
+
 .employee-leave-select {
   min-width: 150px;
+  height: 38px;
+  border-radius: var(--radius-md);
+  font-size: 14px;
 }
 
 .employee-leave-year {
   display: inline-flex;
   align-items: stretch;
-  height: 34px;
+  height: 38px;
   border: 1px solid var(--neutral-bg);
   border-radius: var(--radius-md);
   background: var(--surface);
@@ -12845,7 +12927,7 @@ button.setting-card-link {
 .employee-leave-year button {
   display: grid;
   place-items: center;
-  width: 32px;
+  width: 36px;
   border: 0;
   background: transparent;
   color: inherit;
@@ -12859,74 +12941,102 @@ button.setting-card-link {
 .employee-leave-year strong {
   display: grid;
   place-items: center;
-  min-width: 58px;
+  min-width: 64px;
   border-inline: 1px solid var(--neutral-bg);
-  font-size: var(--text-sm);
+  font-size: 14px;
+  font-weight: 500;
 }
 
 .employee-leave-totals {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px;
+  display: flex;
+  flex-wrap: wrap;
+  row-gap: 12px;
   margin: 0;
-  padding: 16px;
-  border-bottom: 1px solid var(--neutral-bg);
+  padding: 16px 0 0;
 }
 
 .employee-leave-totals div {
   display: flex;
   flex-direction: column-reverse;
   gap: 4px;
+  min-width: 200px;
+  padding-right: 24px;
+}
+
+.employee-leave-totals div + div {
+  padding-left: 24px;
+  border-left: 1px solid var(--neutral-bg);
 }
 
 .employee-leave-totals dt {
   color: var(--muted);
-  font-size: var(--text-sm);
+  font-size: 13px;
 }
 
 .employee-leave-totals dd {
   margin: 0;
-  font-size: var(--text-metric);
-  font-weight: 700;
+  font-size: 22px;
+  font-weight: 500;
 }
 
-.employee-leave-totals dd small {
-  font-size: var(--text-sm);
-  font-weight: 600;
+.employee-leave-section .data-table-panel {
+  --data-table-inset: 16px;
+  --data-table-row-height: 48px;
+}
+
+.employee-leave-section .data-table-pagination-top {
+  min-height: 52px;
+  padding: 8px 0;
+  font-size: 13px;
+}
+
+.employee-leave-section .data-table-pagination-top strong {
+  color: var(--black);
+  font-weight: 500;
+}
+
+.employee-leave-section .data-table-scroll {
+  border: 1px solid var(--neutral-bg);
+  border-radius: var(--radius-md);
+}
+
+.employee-leave-section .data-table {
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+
+.employee-leave-section .data-table-head {
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+.employee-leave-section .data-table .chip {
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.employee-leave-section .data-table-pagination button.active {
+  font-weight: 500;
 }
 
 .employee-leave-request-type {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 12px;
   min-width: 0;
 }
 
-.employee-leave-request-type > span:last-child,
 .employee-leave-history-description {
   display: grid;
+  padding-block: 4px;
   line-height: 1.45;
 }
 
-.employee-leave-request-type strong {
-  font-size: var(--text-sm);
-  font-weight: 600;
-}
-
-.employee-leave-request-type small,
 .employee-leave-history-description small {
   color: var(--muted);
-  font-size: var(--text-xs);
-}
-
-.employee-leave-section .data-table-compact {
-  --data-table-row-height: 44px;
-}
-
-.employee-leave-status {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
+  font-size: 13px;
 }
 
 .employee-leave-approval {
@@ -12943,7 +13053,8 @@ button.setting-card-link {
   color: var(--danger);
 }
 
-.employee-leave-approval.withdrawn {
+.employee-leave-approval.withdrawn,
+.employee-leave-approval.pending {
   color: var(--muted);
 }
 
@@ -12978,14 +13089,22 @@ button.setting-card-link {
 
 @media (max-width: 860px) {
   .employee-leave-cards {
-    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    grid-template-columns: 1fr;
   }
 }
 
 @media (max-width: 560px) {
-  .employee-leave-cards,
-  .employee-leave-totals {
-    grid-template-columns: 1fr;
+  .employee-leave-section {
+    padding: 0 12px 12px;
+  }
+
+  .employee-leave-totals div {
+    min-width: 0;
+    padding-right: 16px;
+  }
+
+  .employee-leave-totals div + div {
+    padding-left: 16px;
   }
 
   .employee-leave-section-heading > div {
@@ -13090,7 +13209,7 @@ button.setting-card-link {
 .employee-leave-drawer-stats dd {
   margin: 2px 0 0;
   font-size: var(--text-md);
-  font-weight: 700;
+  font-weight: 500;
 }
 
 .employee-leave-drawer-table {

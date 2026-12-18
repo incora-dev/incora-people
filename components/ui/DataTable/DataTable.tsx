@@ -85,6 +85,7 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
     ariaLabel,
     sortMenu,
     pageSize = 20,
+    paginationPosition = "bottom",
     density = "regular",
     minWidth,
     rowHref,
@@ -223,6 +224,18 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
     <ExportMenu onCsv={exportCsv} onXlsx={exportXlsx} />
   ) : null;
 
+  const pagination =
+    pageSize !== false ? (
+      <Pagination
+        position={paginationPosition}
+        page={table.page}
+        pageCount={table.pageCount}
+        pageSize={pageSize}
+        totalRows={table.totalRows}
+        onPageChange={table.setPage}
+      />
+    ) : null;
+
   const stickyClass = (key: string) =>
     key === stickyColumn ? " data-table-sticky" : "";
 
@@ -235,6 +248,7 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
         ? toolbar({ viewSettings, exportMenu })
         : toolbar}
       {responsiveCss && <style>{responsiveCss}</style>}
+      {paginationPosition === "top" && pagination}
       <div
         ref={scrollRef}
         className={`data-table-scroll${overflow.start ? " data-table-overflow-start" : ""}${overflow.end ? " data-table-overflow-end" : ""}`}
@@ -475,15 +489,7 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
       {!loading && table.totalRows === 0 && empty && (
         <EmptyState icon={empty.icon}>{empty.text}</EmptyState>
       )}
-      {pageSize !== false && (
-        <Pagination
-          page={table.page}
-          pageCount={table.pageCount}
-          pageSize={pageSize}
-          totalRows={table.totalRows}
-          onPageChange={table.setPage}
-        />
-      )}
+      {paginationPosition === "bottom" && pagination}
       {confirming && (
         <ConfirmActionDialog
           action={confirming}

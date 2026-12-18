@@ -111,6 +111,8 @@ export type DataTableProps<Row> = {
   sortMenu?: boolean | DataTableSortOption<Row>[];
   /** Rows per page; false shows every row. Defaults to 20. */
   pageSize?: number | false;
+  /** "top" puts the row summary and page buttons above the table. */
+  paginationPosition?: "top" | "bottom";
   density?: DataTableDensity;
   /**
    * Optional minimum table width in px. Without it the table is as wide as

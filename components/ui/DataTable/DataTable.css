@@ -460,6 +460,11 @@
   cursor: pointer;
 }
 
+/* paginationPosition="top": no line above the table. */
+.data-table-pagination-top {
+  border-top: 0;
+}
+
 .data-table-pagination button.active {
   background: var(--incora-yellow);
   font-weight: 700;

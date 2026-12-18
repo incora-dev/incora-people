@@ -48,6 +48,7 @@ export type AssetRegisterItem = {
     lastName: string;
     jobTitle: string;
     assignedSince: string | null;
+    photoFileId?: string | null;
     cycle: ReturnType<typeof assetEmploymentCycle>;
   } | null;
   /** Holder history, newest first; only for inventory managers. */

@@ -1,19 +1,24 @@
 "use client";
 
 import { useState, useTransition, type FormEvent } from "react";
+import Link from "next/link";
 import {
+  Archive,
+  ArrowDownToLine,
+  ArrowRightLeft,
   CalendarClock,
   Coffee,
-  Download,
+  Copy,
   Laptop,
   Microwave,
   Monitor,
   MonitorSmartphone,
   Pencil,
   PlugZap,
-  Plus,
   Smartphone,
+  SquareCheck,
   Trash2,
+  Undo2,
   UserPlus,
   X,
   type LucideIcon,
@@ -21,6 +26,10 @@ import {
 import { useI18n } from "@/components/LocaleProvider";
 import { DateField } from "@/components/ui/DateField";
 import { DialogBackdrop } from "@/components/ui/Dialog";
+import {
+  ConfirmActionDialog,
+  type DataTableRowAction,
+} from "@/components/ui/DataTable";
 import {
   SearchableSelect,
   employeeSelectOptions,
@@ -32,6 +41,12 @@ import { Avatar } from "@/components/ui/Avatar";
 import { Chip } from "@/components/ui/Chip";
 import { Field } from "@/components/ui/Field";
 import { FormError } from "@/components/ui/FormError";
+import { AssetEditForm, type AssetOrgUnits } from "./AssetEditForm";
+import { AssetQrCode } from "./AssetQrCode";
+import {
+  ASSET_SPEC_FIELDS,
+  assetSpecFields,
+} from "@/modules/inventory/asset-specs";
 import { csvCell } from "@/lib/csv";
 import type { AssetAssignmentRecord } from "@/modules/assets/register";
 import { getDateContext } from "@/modules/shared/date";
@@ -61,6 +76,7 @@ export type AssetDetails = {
     jobTitle: string;
     /** ISO date the asset was handed over. */
     assignedSince: string | null;
+    photoFileId?: string | null;
   } | null;
   /** Holder history, newest first; empty for people who cannot manage it. */
   assignments: AssetAssignmentRecord[];
@@ -100,28 +116,54 @@ function formatShortDate(value: string | null) {
   return `${day}.${month}.${year}`;
 }
 
-function assignmentPhoto(item: AssetAssignmentRecord) {
-  return item.employee.photoFileId
-    ? `/api/files/${item.employee.photoFileId}`
-    : null;
+function photoUrl(person: { photoFileId?: string | null }) {
+  return person.photoFileId ? `/api/files/${person.photoFileId}` : null;
 }
 
-export type AssetAssignment = {
+/** What inventory managers can do from the window. */
+export type AssetManagement = {
   people: EmployeeSelectOption[];
-  onAssigned: () => void;
+  orgUnits: AssetOrgUnits;
+  onChanged: () => void;
+  /** Called with the code of a new copy, to open it. */
+  onCopied: (assetTag: string) => void;
 };
+
+function ToolButton({
+  icon: Icon,
+  label,
+  onClick,
+}: {
+  icon: LucideIcon;
+  label: string;
+  onClick: () => void;
+}) {
+  return (
+    <Button
+      type="button"
+      variant="icon"
+      tooltip={label}
+      aria-label={label}
+      onClick={onClick}
+    >
+      <Icon size={15} />
+    </Button>
+  );
+}
 
 export function AssetDetailsDialog({
   asset,
-  assign,
+  manage,
   onClose,
 }: {
   asset: AssetDetails;
-  assign?: AssetAssignment;
+  manage?: AssetManagement;
   onClose: () => void;
 }) {
   const { locale, t } = useI18n();
   const [assigning, setAssigning] = useState(false);
+  const [editing, setEditing] = useState<"edit" | "copy" | null>(null);
+  const [confirming, setConfirming] = useState<DataTableRowAction | null>(null);
   /** The planned handover being edited in the assign form. */
   const [editingPlan, setEditingPlan] = useState<AssetAssignmentRecord | null>(
     null,
@@ -131,16 +173,24 @@ export function AssetDetailsDialog({
   const saving = submitting || refreshing;
   const [error, setError] = useState("");
   const today = getDateContext().today;
-  const canAssign = Boolean(assign) && asset.status !== "retired";
-  const people = (assign?.people ?? []).filter(
+  const retired = asset.status === "retired";
+  const canAssign = Boolean(manage) && !retired;
+  const people = (manage?.people ?? []).filter(
     (person) => person.id !== asset.assignee?.id,
   );
   const plan = asset.assignments.find((item) => item.status === "scheduled");
 
   function startAssigning(edit: AssetAssignmentRecord | null = null) {
     setError("");
+    setEditing(null);
     setEditingPlan(edit);
     setAssigning(true);
+  }
+
+  function startEditing(mode: "edit" | "copy") {
+    setError("");
+    setAssigning(false);
+    setEditing(mode);
   }
 
   async function submitAssignment(event: FormEvent<HTMLFormElement>) {
@@ -162,7 +212,7 @@ export function AssetDetailsDialog({
     });
   }
 
-  async function send(command: Record<string, unknown>) {
+  async function send(command: Record<string, unknown>, after?: () => void) {
     setSubmitting(true);
     setError("");
     try {
@@ -188,8 +238,10 @@ export function AssetDetailsDialog({
       // never shows again and the button stays busy until the update lands.
       startRefresh(() => {
         setAssigning(false);
+        setEditing(null);
         setEditingPlan(null);
-        assign?.onAssigned();
+        manage?.onChanged();
+        after?.();
       });
     } catch {
       setError(t("Inventory operation failed."));
@@ -197,17 +249,35 @@ export function AssetDetailsDialog({
       setSubmitting(false);
     }
   }
+
+  function saveDetails(fields: Record<string, unknown>) {
+    const copying = editing === "copy";
+    void send(
+      {
+        action: copying ? "asset.copy" : "asset.update",
+        itemId: asset.id,
+        fields,
+      },
+      copying
+        ? () => manage?.onCopied(String(fields.sku).toUpperCase())
+        : undefined,
+    );
+  }
+
   const Icon = categoryIcons[asset.category] ?? MonitorSmartphone;
-  const assignment = asset.assignee
-    ? t("Assigned")
-    : asset.status === "repair"
-      ? t("In repair")
-      : t("Not assigned");
+  const assignment = asset.assignee ? t("Assigned") : t("Not assigned");
+  const specs = assetSpecFields(asset.category);
+  const specLabels = new Set<string>(specs.map((spec) => spec.label));
+  // Price, serial number and repairs are private: without inventory access
+  // their empty rows are left out rather than shown as missing.
+  const hidden = (value: string) => !asset.assignmentTracked && !value;
   const details: { label: string; value: string }[] = [
     { label: t("Code"), value: asset.assetTag },
     { label: t("Category"), value: t(asset.category) },
-    { label: t("Serial number"), value: asset.serialNumber },
-    { label: t("Price"), value: asset.price },
+    ...[
+      { label: t("Serial number"), value: asset.serialNumber },
+      { label: t("Price"), value: asset.price },
+    ].filter((item) => !hidden(item.value)),
     { label: t("Location"), value: asset.location },
     { label: t("Division"), value: asset.division },
     { label: t("Department"), value: asset.department },
@@ -215,10 +285,26 @@ export function AssetDetailsDialog({
       label: t("Warranty ends"),
       value: asset.warrantyEnds ? formatDate(asset.warrantyEnds, locale) : "",
     },
-    ...asset.attributes.map((item) => ({
-      label: t(item.label),
-      value: item.value,
+    ...(hidden(asset.repairHistory)
+      ? []
+      : [{ label: t("Repair history"), value: asset.repairHistory }]),
+    { label: t("Asset status"), value: t(retired ? "Archived" : "Active") },
+    ...specs.map((spec) => ({
+      label: t(spec.title),
+      value:
+        asset.attributes.find((item) => item.label === spec.label)?.value ?? "",
     })),
+    ...asset.attributes
+      .filter((item) => !specLabels.has(item.label))
+      .map((item) => ({
+        // Archived assets have no category of their own to pick fields by.
+        label: t(
+          ASSET_SPEC_FIELDS.find((spec) => spec.label === item.label)?.title ??
+            item.label,
+        ),
+        value: item.value,
+      })),
+    { label: t("Description"), value: asset.description },
   ];
 
   function download() {
@@ -231,8 +317,7 @@ export function AssetDetailsDialog({
           ? `${asset.assignee.firstName} ${asset.assignee.lastName}`
           : assignment,
       ],
-      [t("Description"), asset.description],
-      [t("Repair history"), asset.repairHistory],
+      [t("Assigned since"), asset.assignee?.assignedSince ?? ""],
     ];
     const csv = rows.map((row) => row.map(csvCell).join(",")).join("\r\n");
     const url = URL.createObjectURL(
@@ -245,8 +330,35 @@ export function AssetDetailsDialog({
     URL.revokeObjectURL(url);
   }
 
+  const assignee = asset.assignee;
+  const assigneeCard = assignee && (
+    <>
+      <Avatar
+        shape="circle"
+        firstName={assignee.firstName}
+        lastName={assignee.lastName}
+        src={photoUrl(assignee)}
+      />
+      <span>
+        <strong>
+          {assignee.firstName} {assignee.lastName}
+        </strong>
+        {assignee.jobTitle && <span>{assignee.jobTitle}</span>}
+        {assignee.assignedSince && (
+          <small>
+            {t("Since")} {formatShortDate(assignee.assignedSince)}
+          </small>
+        )}
+      </span>
+    </>
+  );
+
   return (
-    <DialogBackdrop onClose={onClose}>
+    <DialogBackdrop
+      onClose={onClose}
+      // Only an open form holds unsaved input.
+      confirmWhenDirty={assigning || editing !== null}
+    >
       <div
         className="dialog asset-dialog"
         role="dialog"
@@ -257,40 +369,63 @@ export function AssetDetailsDialog({
           <span>
             {t("Assets")} · {asset.assetTag}
           </span>
-          <Button
-            type="button"
-            variant="icon"
+          {canAssign && (
+            <ToolButton
+              icon={Archive}
+              label={t("Archive asset")}
+              onClick={() =>
+                setConfirming({
+                  icon: Archive,
+                  label: t("Archive"),
+                  confirmTitle: t("Archive asset?"),
+                  confirmText: t(
+                    "The asset is returned from its holder and moves to archived assets.",
+                  ),
+                  danger: true,
+                  onClick: () =>
+                    void send({ action: "asset.archive", itemId: asset.id }),
+                })
+              }
+            />
+          )}
+          {manage && (
+            <>
+              <ToolButton
+                icon={Pencil}
+                label={t("Edit asset")}
+                onClick={() => startEditing("edit")}
+              />
+              {/* A copy of an archived asset would be born archived. */}
+              {!retired && (
+                <ToolButton
+                  icon={Copy}
+                  label={t("Duplicate asset")}
+                  onClick={() => startEditing("copy")}
+                />
+              )}
+            </>
+          )}
+          <ToolButton
+            icon={ArrowDownToLine}
+            label={t("Download asset details")}
             onClick={download}
-            aria-label={t("Download")}
-            tooltip={t("Download")}
-          >
-            <Download size={18} />
-          </Button>
+          />
           <span className="asset-dialog-bar-divider" />
           <kbd>Esc</kbd>
-          <Button
-            type="button"
-            variant="icon"
-            onClick={onClose}
-            aria-label={t("Close")}
-          >
-            <X size={18} />
-          </Button>
+          <ToolButton icon={X} label={t("Close")} onClick={onClose} />
         </div>
 
         <header className="asset-dialog-header">
           <span className="asset-dialog-icon">
-            <Icon size={22} />
+            <Icon size={20} />
           </span>
           <div>
-            <h2 id="asset-dialog-title">
+            <h2 id="asset-dialog-title" data-dialog-initial-focus>
               {asset.name}
-              {asset.assignmentTracked && (
-                <span
-                  className={`asset-unassigned${asset.assignee ? " asset-assigned" : ""}`}
-                >
+              {(asset.assignmentTracked || asset.assignee) && (
+                <Chip tone={asset.assignee ? "success" : undefined}>
                   {assignment}
-                </span>
+                </Chip>
               )}
             </h2>
             <p>
@@ -300,46 +435,87 @@ export function AssetDetailsDialog({
             </p>
           </div>
           {canAssign && !assigning && (
-            <Button
-              type="button"
-              variant="primary"
-              className="asset-dialog-assign"
-              onClick={() => startAssigning()}
-            >
-              <Plus size={16} /> {t("Assign")}
-            </Button>
+            <div className="asset-dialog-header-actions">
+              {asset.assignee ? (
+                <>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    disabled={saving}
+                    onClick={() => startAssigning()}
+                  >
+                    <ArrowRightLeft size={14} /> {t("Reassign")}
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="primary"
+                    disabled={saving}
+                    onClick={() =>
+                      setConfirming({
+                        icon: Undo2,
+                        label: t("Mark as returned"),
+                        confirmText: t(
+                          "The assignment ends today and the asset becomes available.",
+                        ),
+                        onClick: () =>
+                          void send({
+                            action: "asset.return",
+                            itemId: asset.id,
+                          }),
+                      })
+                    }
+                  >
+                    <SquareCheck size={14} /> {t("Mark as returned")}
+                  </Button>
+                </>
+              ) : (
+                <Button
+                  type="button"
+                  variant="primary"
+                  disabled={saving}
+                  onClick={() => startAssigning()}
+                >
+                  <UserPlus size={14} /> {t("Assign to employee")}
+                </Button>
+              )}
+            </div>
           )}
         </header>
 
-        <div className="asset-dialog-body grid-rows-[max-content] overflow-y-auto">
-          <section className="asset-dialog-main overflow-visible! min-[761px]:min-h-[425px]">
-            <h3>{t("Details")}</h3>
-            <dl className="asset-dialog-details">
-              {details
-                .filter(
-                  (item, index) =>
-                    asset.assignmentTracked || index < 2 || item.value,
-                )
-                .map((item) => (
-                  <div key={item.label}>
-                    <dt>{item.label}</dt>
-                    <dd>{item.value || "—"}</dd>
-                  </div>
-                ))}
-            </dl>
-            <h3>{t("Description")}</h3>
-            <p className="asset-dialog-description">
-              {asset.description || "—"}
-            </p>
-            {(asset.assignmentTracked || asset.repairHistory) && (
+        <div className="asset-dialog-body">
+          <div className="asset-dialog-main">
+            {editing && manage ? (
+              <AssetEditForm
+                key={editing}
+                asset={asset}
+                copy={editing === "copy"}
+                orgUnits={manage.orgUnits}
+                saving={saving}
+                error={error}
+                onSubmit={saveDetails}
+                onCancel={() => setEditing(null)}
+              />
+            ) : (
               <>
-                <h3>{t("Repair history")}</h3>
-                <p className="asset-dialog-description">
-                  {asset.repairHistory || "—"}
-                </p>
+                <h3>{t("Details")}</h3>
+                <dl className="asset-dialog-details">
+                  {details.map((item) => (
+                    <div key={item.label}>
+                      <dt>{item.label}</dt>
+                      <dd data-empty={!item.value || undefined}>
+                        {item.value || "—"}
+                      </dd>
+                    </div>
+                  ))}
+                </dl>
+                <AssetQrCode
+                  assetId={asset.id}
+                  assetTag={asset.assetTag}
+                  name={asset.name}
+                />
               </>
             )}
-          </section>
+          </div>
 
           <aside className="asset-dialog-side">
             <h3>{t("Current assignment")}</h3>
@@ -401,74 +577,58 @@ export function AssetDetailsDialog({
                   </Button>
                 </div>
               </form>
-            ) : asset.assignee ? (
-              <div className="asset-dialog-assignee">
-                <Avatar
-                  firstName={asset.assignee.firstName}
-                  lastName={asset.assignee.lastName}
-                />
-                <div>
-                  <strong>
-                    {asset.assignee.firstName} {asset.assignee.lastName}
-                  </strong>
-                  {asset.assignee.jobTitle && (
-                    <span>{asset.assignee.jobTitle}</span>
-                  )}
-                  {asset.assignee.assignedSince && (
-                    <small>
-                      {t("Since")}{" "}
-                      {formatShortDate(asset.assignee.assignedSince)}
-                    </small>
-                  )}
-                </div>
-              </div>
+            ) : assignee ? (
+              assignee.id !== null ? (
+                <Link
+                  className="asset-dialog-assignee"
+                  href={`/employees/${assignee.id}`}
+                >
+                  {assigneeCard}
+                </Link>
+              ) : (
+                <div className="asset-dialog-assignee">{assigneeCard}</div>
+              )
             ) : (
               <div className="asset-dialog-assignment">
-                {
-                  <>
-                    <span className="asset-dialog-assignment-icon">
-                      <UserPlus size={20} />
-                    </span>
-                    <strong>
-                      {asset.assignmentTracked ? assignment : t("No data")}
-                    </strong>
-                    <p>
-                      {!asset.assignmentTracked
-                        ? t(
-                            "Only inventory managers can see who holds this asset.",
-                          )
-                        : asset.status === "repair"
-                          ? t("This asset is being repaired.")
-                          : t(
-                              "This asset is available and not used by anyone.",
-                            )}
-                    </p>
-                    {canAssign && (
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        className="asset-dialog-assign-inline"
-                        onClick={() => startAssigning()}
-                      >
-                        <Plus size={16} /> {t("Assign")}
-                      </Button>
-                    )}
-                  </>
-                }
+                <span className="asset-dialog-assignment-icon">
+                  <UserPlus size={16} />
+                </span>
+                <strong>
+                  {asset.assignmentTracked ? assignment : t("No data")}
+                </strong>
+                <p>
+                  {!asset.assignmentTracked
+                    ? t("Only inventory managers can see who holds this asset.")
+                    : retired
+                      ? t("This asset is archived.")
+                      : t("This asset is available and not used by anyone.")}
+                </p>
+                {canAssign && (
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    onClick={() => startAssigning()}
+                  >
+                    {t("Assign to employee")}
+                  </Button>
+                )}
               </div>
             )}
+            {!assigning && !editing && error && <FormError>{error}</FormError>}
             {plan && !assigning && (
               <>
                 <h3 className="mt-4! flex items-center gap-2">
                   <CalendarClock size={14} /> {t("Scheduled assignment")}
                 </h3>
-                <div className="asset-dialog-assignee bg-incora-yellow-light">
+                <div className="asset-dialog-assignee bg-incora-yellow-light!">
                   <Avatar
+                    size="sm"
+                    shape="circle"
                     firstName={plan.employee.firstName}
                     lastName={plan.employee.lastName}
-                    src={assignmentPhoto(plan)}
+                    src={photoUrl(plan.employee)}
                   />
-                  <div className="min-w-0 flex-1">
+                  <span className="flex-1">
                     <strong>
                       {plan.employee.firstName} {plan.employee.lastName}
                     </strong>
@@ -478,12 +638,9 @@ export function AssetDetailsDialog({
                     <small>
                       {t("Since")} {formatShortDate(plan.startsOn)}
                     </small>
-                    <Chip tone="warning" className="justify-self-start">
-                      {t("Assignment scheduled")}
-                    </Chip>
-                  </div>
+                  </span>
                   {canAssign && (
-                    <div className="-mt-2 [&_.icon-button]:border-0! [&_.icon-button]:bg-transparent!">
+                    <div className="[&_.icon-button]:border-0! [&_.icon-button]:bg-transparent!">
                       <ActionMenu
                         actions={[
                           {
@@ -512,50 +669,43 @@ export function AssetDetailsDialog({
                     </div>
                   )}
                 </div>
-                {error && !assigning && <FormError>{error}</FormError>}
+              </>
+            )}
+            {asset.assignments.length > 0 && (
+              <>
+                <h3 className="mt-4!">{t("Assignment history")}</h3>
+                <ol className="asset-dialog-history">
+                  {asset.assignments.map((item) => (
+                    <li key={item.id}>
+                      <strong>
+                        {item.employee.firstName} {item.employee.lastName}
+                      </strong>
+                      <span>
+                        {formatShortDate(item.startsOn)}
+                        {/* A past holder with an unknown return date shows the issue date only. */}
+                        {(item.endsOn || item.status === "active") &&
+                          ` — ${item.endsOn ? formatShortDate(item.endsOn) : t("present")}`}
+                      </span>
+                      <Chip tone={assignmentStatus[item.status].tone}>
+                        {t(assignmentStatus[item.status].label)}
+                      </Chip>
+                    </li>
+                  ))}
+                </ol>
               </>
             )}
           </aside>
-          {asset.assignments.length > 0 && (
-            <section className="col-span-full border-t border-neutral-bg px-5 pt-4 pb-6">
-              <h3>{t("Assignment history")}</h3>
-              <ol className="m-0 grid max-h-80 list-none gap-2 overflow-y-auto p-0">
-                {asset.assignments.map((item) => (
-                  <li
-                    key={item.id}
-                    className={`flex items-center gap-3 rounded-md p-2 ${item.status === "scheduled" ? "bg-incora-yellow-light" : "border border-neutral-bg"}`}
-                  >
-                    <Avatar
-                      size="sm"
-                      firstName={item.employee.firstName}
-                      lastName={item.employee.lastName}
-                      src={assignmentPhoto(item)}
-                    />
-                    <div className="grid min-w-0 flex-1 gap-0.5">
-                      <strong className="font-medium">
-                        {item.employee.firstName} {item.employee.lastName}
-                      </strong>
-                      {item.employee.jobTitle && (
-                        <span className="text-muted">
-                          {item.employee.jobTitle}
-                        </span>
-                      )}
-                    </div>
-                    <span className="text-muted whitespace-nowrap">
-                      {formatShortDate(item.startsOn)}
-                      {/* A past holder with an unknown return date shows the issue date only. */}
-                      {(item.endsOn || item.status === "active") &&
-                        ` — ${item.endsOn ? formatShortDate(item.endsOn) : t("present")}`}
-                    </span>
-                    <Chip tone={assignmentStatus[item.status].tone}>
-                      {t(assignmentStatus[item.status].label)}
-                    </Chip>
-                  </li>
-                ))}
-              </ol>
-            </section>
-          )}
         </div>
+        {confirming && (
+          <ConfirmActionDialog
+            action={confirming}
+            onCancel={() => setConfirming(null)}
+            onConfirm={() => {
+              setConfirming(null);
+              confirming.onClick?.();
+            }}
+          />
+        )}
       </div>
     </DialogBackdrop>
   );

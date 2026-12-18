@@ -30,6 +30,13 @@ import {
   DialogHeader,
   DialogBody,
 } from "@/components/ui/Dialog";
+import { ASSET_CATEGORY_GROUPS } from "@/modules/inventory/asset-actions";
+import {
+  ASSET_SPEC_FIELDS,
+  assetSpecFields,
+  mergeAttributes,
+  parseAttributeLines,
+} from "@/modules/inventory/asset-specs";
 import { DataTable, type DataTableColumn } from "@/components/ui/DataTable";
 import { Button } from "@/components/ui/Button";
 import { Chip } from "@/components/ui/Chip";
@@ -2375,49 +2382,6 @@ export function InventoryWorkspace({
   );
 }
 
-/**
- * Characteristics with their own field, by inventory group. Values are stored
- * as item attributes under these labels; anything else goes to the optional
- * "additional characteristics" text.
- */
-const ASSET_SPEC_FIELDS = [
-  { name: "specDiagonal", label: "Діагональ", groups: ["Ноутбук", "Монітор"] },
-  { name: "specProcessor", label: "Процесор", groups: ["Ноутбук"] },
-  { name: "specMemory", label: "Пам’ять", groups: ["Ноутбук"] },
-  { name: "specYear", label: "Рік", groups: ["Ноутбук"] },
-  { name: "specSsd", label: "SSD", groups: ["Ноутбук"] },
-] as const;
-
-/** Parses "Label: value" lines into item characteristics. */
-function parseAttributeLines(text: string) {
-  return text
-    .split("\n")
-    .map((line) => {
-      const separator = line.indexOf(":");
-      return separator < 0
-        ? null
-        : {
-            label: line.slice(0, separator).trim(),
-            value: line.slice(separator + 1).trim(),
-          };
-    })
-    .filter((item): item is { label: string; value: string } =>
-      Boolean(item?.label && item.value),
-    );
-}
-
-/** Dedicated fields win over the same label typed in the free text. */
-function mergeAttributes(
-  fields: { label: string; value: string }[],
-  extra: { label: string; value: string }[],
-) {
-  const labels = new Set(fields.map((item) => item.label));
-  return [
-    ...fields.filter((item) => item.value),
-    ...extra.filter((item) => !labels.has(item.label)),
-  ];
-}
-
 /** "employee:<id>" from the holder dropdown. */
 function parseHolder(value: string) {
   return {
@@ -2447,8 +2411,10 @@ function InventoryAssetFields({
 }) {
   const { t } = useI18n();
   const attributes = asset?.attributes ?? [];
-  const specs = ASSET_SPEC_FIELDS.filter((spec) =>
-    (spec.groups as readonly string[]).includes(groupName),
+  const specs = assetSpecFields(
+    Object.entries(ASSET_CATEGORY_GROUPS).find(
+      ([, name]) => name === groupName,
+    )?.[0] ?? "",
   );
   const specLabels = new Set<string>(
     ASSET_SPEC_FIELDS.map((spec) => spec.label),

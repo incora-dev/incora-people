@@ -1577,7 +1577,7 @@ const uk = {
   "Asset scope": "Обсяг активів",
   "No serial number": "Без серійного номера",
   Unassigned: "Не призначено",
-  "Asset status": "Стан активу",
+  "Asset status": "Статус активу",
   "Assigned to": "Призначено",
   "No assets in this view.": "У цьому перегляді активів немає.",
   "Asset name": "Назва активу",
@@ -1617,6 +1617,33 @@ const uk = {
   "No data": "Немає даних",
   "Only inventory managers can see who holds this asset.":
     "Кому видано цей актив, бачать лише ті, хто веде облік інвентарю.",
+  "QR code": "QR-код",
+  "Scan to open this asset. Sign-in is required.":
+    "Відскануйте, щоб відкрити картку активу. Потрібен вхід.",
+  Print: "Друк",
+  "New copy of the asset": "Копія активу",
+  "Create copy": "Створити копію",
+  "Name: value, one per line": "Назва: значення, по одному в рядку",
+  "Archive asset": "Архівувати актив",
+  "Archive asset?": "Архівувати актив?",
+  "The asset is returned from its holder and moves to archived assets.":
+    "Актив буде повернуто від працівника та перенесено в архівні.",
+  "Edit asset": "Редагувати актив",
+  "Duplicate asset": "Дублювати актив",
+  "Download asset details": "Завантажити інформацію про актив",
+  Reassign: "Перепризначити",
+  "Mark as returned": "Позначити як повернутий",
+  "The assignment ends today and the asset becomes available.":
+    "Призначення завершиться сьогодні, і актив стане доступним.",
+  "Assign to employee": "Призначити працівнику",
+  "Release year": "Рік випуску",
+  "Screen diagonal": "Діагональ екрана",
+  RAM: "Оперативна пам’ять",
+  "This asset is archived.": "Цей актив в архіві.",
+  "This asset does not exist or you have no access to it.":
+    "Такого активу немає або у вас немає до нього доступу.",
+  "The asset is missing or cannot be changed.":
+    "Актив відсутній або його не можна змінити.",
   "Asset details": "Дані активу",
   "Assigned since": "Дата видачі",
   "Additional characteristics": "Додаткові характеристики",

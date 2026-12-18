@@ -42,6 +42,7 @@ type InventoryAssetRow = {
   jobTitle: string | null;
   employeeStatus: string | null;
   probationEnd: string | null;
+  photoFileId: string | null;
 };
 
 type AssignmentRow = {
@@ -95,7 +96,10 @@ export async function getInventoryAssets(
         item.assigned_since AS assignedSince, item.assignee_name AS assigneeName,
         employee.id AS employeeId, employee.first_name AS firstName,
         employee.last_name AS lastName, employee.job_title AS jobTitle,
-        employee.status AS employeeStatus, employee.probation_end AS probationEnd
+        employee.status AS employeeStatus, employee.probation_end AS probationEnd,
+        (SELECT file.id FROM stored_files file
+          WHERE file.owner_employee_id = employee.id AND file.kind = 'profile_photo'
+          ORDER BY file.created_at DESC LIMIT 1) AS photoFileId
       FROM inventory_items item
       JOIN inventory_groups grp ON grp.id = item.group_id
       LEFT JOIN employees employee ON employee.id = item.assigned_employee_id
@@ -145,6 +149,7 @@ export async function getInventoryAssets(
             lastName: row.lastName ?? "",
             jobTitle: row.jobTitle ?? "",
             assignedSince: row.assignedSince,
+            photoFileId: row.photoFileId,
             cycle: assetEmploymentCycle(
               getEmployeeLifecycleStage(
                 row.employeeStatus ?? "active",

@@ -18,7 +18,9 @@ import {
   CircleCheck,
   CircleHelp,
   CircleX,
+  Clock,
   Handshake,
+  History,
   Plane,
   Undo2,
   Minus,
@@ -135,6 +137,7 @@ export function EmployeeLeaveTab({
           <LeaveBalanceCard
             key={card.type.id}
             card={card}
+            plain
             canRequest={canRequest}
             onRequest={() => setDialogTypeId(card.type.id)}
             onForecast={
@@ -209,6 +212,7 @@ export function LeaveBalanceCard({
   onForecast,
   onAdjust,
   headerEnd,
+  plain,
 }: {
   card: LeaveCard;
   canRequest: boolean;
@@ -219,13 +223,18 @@ export function LeaveBalanceCard({
   onAdjust?: () => void;
   /** Extra controls at the end of the header, such as card switching. */
   headerEnd?: ReactNode;
+  /** Neutral line icon instead of the type's colour (profile Leave tab). */
+  plain?: boolean;
 }) {
   const { t } = useI18n();
   const isUnpaid = type.code === "unpaid";
   return (
     <article className="panel employee-leave-card">
       <header>
-        <LeaveTypeIcon code={type.code} color={type.color} />
+        <LeaveTypeIcon
+          code={type.code}
+          color={plain ? undefined : type.color}
+        />
         <h3>{t(type.name)}</h3>
         {headerEnd}
       </header>
@@ -276,15 +285,16 @@ export function LeaveBalanceCard({
   );
 }
 
-function LeaveTypeIcon({ code, color }: { code: string; color: string }) {
+/** Without a colour the icon is a bare line icon. */
+function LeaveTypeIcon({ code, color }: { code: string; color?: string }) {
   const Resolved = LEAVE_TYPE_ICONS[code] ?? CalendarDays;
   return (
     <span
       className="employee-leave-type-icon"
-      style={{ backgroundColor: `${color}1f`, color }}
+      style={color ? { backgroundColor: `${color}1f`, color } : undefined}
       aria-hidden="true"
     >
-      <Resolved size={16} />
+      <Resolved size={color ? 16 : 18} />
     </span>
   );
 }
@@ -316,10 +326,6 @@ function LeaveRequestsCard({
     Record<number, string>
   >({});
   const [deletedIds, setDeletedIds] = useState<number[]>([]);
-  const typeColor = useMemo(
-    () => new Map(types.map((type) => [type.id, type.color])),
-    [types],
-  );
   const rows = useMemo(
     () =>
       requests
@@ -447,48 +453,57 @@ function LeaveRequestsCard({
     {
       key: "type",
       header: "Absence type",
-      grow: 1,
-      minWidth: 210,
-      sortValue: (item) => item.startDate,
-      exportHeader: ["Absence type", "Start date", "End date"],
-      exportValue: (item) => [t(item.typeName), item.startDate, item.endDate],
+      // Shares of the width, so the columns spread evenly and still fit.
+      grow: 2.6,
+      minWidth: 180,
+      exportValue: (item) => t(item.typeName),
       cell: (item) => (
         <span className="employee-leave-request-type">
-          <LeaveTypeIcon
-            code={item.typeCode}
-            color={typeColor.get(item.leaveTypeId) ?? "#62656b"}
-          />
-          <span>
-            <strong>{t(item.typeName)}</strong>
-            <small>
-              {formatShortDate(item.startDate, locale)} –{" "}
-              {formatShortDate(item.endDate, locale)}
-            </small>
-          </span>
+          <LeaveTypeIcon code={item.typeCode} />
+          {t(item.typeName)}
         </span>
       ),
     },
     {
+      key: "period",
+      header: "Period",
+      grow: 2,
+      minWidth: 200,
+      sortValue: (item) => item.startDate,
+      exportHeader: ["Start date", "End date"],
+      exportValue: (item) => [item.startDate, item.endDate],
+      cell: (item) =>
+        `${formatShortDate(item.startDate, locale)} – ${formatShortDate(item.endDate, locale)}`,
+    },
+    {
       key: "days",
-      header: "Days",
-      align: "end",
-      minWidth: 90,
+      header: "Quantity",
+      grow: 1,
+      minWidth: 100,
+      exportHeader: "Days",
       exportValue: (item) => item.days,
-      cell: (item) => `${formatDays(item.days)} ${t("d.")}`,
+      cell: (item) => `${formatDays(item.days)} ${dayUnit(locale)}`,
     },
     {
       key: "status",
       header: "Status",
-      minWidth: 190,
+      grow: 1.2,
+      minWidth: 120,
       exportValue: (item) => t(STATUS_LABELS[item.status] ?? item.status),
       cell: (item) => (
-        <span className="employee-leave-status">
-          <Chip status={item.status}>
-            {t(STATUS_LABELS[item.status] ?? item.status)}
-          </Chip>
-          {item.status !== "pending" && <ApprovalMark request={item} />}
-        </span>
+        <Chip status={item.status}>
+          {t(STATUS_LABELS[item.status] ?? item.status)}
+        </Chip>
       ),
+    },
+    {
+      key: "approval",
+      header: "Approval",
+      grow: 1.2,
+      minWidth: 110,
+      // The reviewer is named in the tooltip only.
+      exportHeader: [],
+      cell: (item) => <ApprovalMark request={item} />,
     },
     {
       key: "actions",
@@ -543,16 +558,19 @@ function LeaveRequestsCard({
         rowKey={(item) => item.id}
         columns={columns}
         ariaLabel={t("Requests")}
-        density="compact"
+        paginationPosition="top"
         pageSize={REQUESTS_PAGE_SIZE}
         page={page}
         onPageChange={setPage}
-        defaultSort={{ key: "type", direction: "desc" }}
+        defaultSort={{ key: "period", direction: "desc" }}
         exportFileName="leave-requests"
         empty={{ icon: CalendarDays, text: t("No leave requests yet.") }}
         toolbar={({ exportMenu }) => (
           <header className="employee-leave-section-heading">
-            <h2>{t("Requests")}</h2>
+            <h2>
+              <CalendarDays size={20} aria-hidden="true" />
+              {t("Requests")}
+            </h2>
             <div>
               <select
                 className="employee-leave-select"
@@ -583,11 +601,13 @@ function ApprovalMark({ request }: { request: ProfileLeaveRequest }) {
   const { t } = useI18n();
   const by = request.reviewerName ? `: ${request.reviewerName}` : "";
   const [Icon, label, tone] =
-    request.status === "approved"
-      ? [CircleCheck, `${t("Approved")}${by}`, "approved"]
-      : request.status === "rejected"
-        ? [CircleX, `${t("Rejected")}${by}`, "rejected"]
-        : [CircleHelp, `${t("Withdrawn")}${by}`, "withdrawn"];
+    request.status === "pending"
+      ? [Clock, t("Awaiting approval"), "pending"]
+      : request.status === "approved"
+        ? [CircleCheck, `${t("Approved")}${by}`, "approved"]
+        : request.status === "rejected"
+          ? [CircleX, `${t("Rejected")}${by}`, "rejected"]
+          : [CircleHelp, `${t("Withdrawn")}${by}`, "withdrawn"];
   return (
     <Tooltip text={label}>
       <span
@@ -595,7 +615,7 @@ function ApprovalMark({ request }: { request: ProfileLeaveRequest }) {
         aria-label={label}
         role="img"
       >
-        <Icon size={15} />
+        <Icon size={18} />
       </span>
     </Tooltip>
   );
@@ -619,8 +639,9 @@ function LeaveHistoryCard({
   );
   const history = profile.history[`${year}:${typeId}`];
   const rows = history?.rows ?? [];
-  const tracksBalance =
-    profile.types.find((type) => type.id === typeId)?.code !== "unpaid";
+  const adjustmentCount = rows.filter(
+    (row) => row.kind === "adjustment",
+  ).length;
 
   const columns: DataTableColumn<LeaveHistoryRow>[] = [
     {
@@ -672,7 +693,8 @@ function LeaveHistoryCard({
       align: "end",
       minWidth: 100,
       exportValue: (row) => (row.used ? row.used : null),
-      cell: (row) => (row.used ? formatDays(row.used) : ""),
+      // Typographic minus, matching the width of "+".
+      cell: (row) => (row.used ? `−${formatDays(Math.abs(row.used))}` : "—"),
     },
     {
       key: "accrued",
@@ -680,7 +702,7 @@ function LeaveHistoryCard({
       align: "end",
       minWidth: 100,
       exportValue: (row) => (row.accrued ? row.accrued : null),
-      cell: (row) => (row.accrued ? `+${formatDays(row.accrued)}` : ""),
+      cell: (row) => (row.accrued ? `+${formatDays(row.accrued)}` : "—"),
     },
     {
       key: "balance",
@@ -691,7 +713,7 @@ function LeaveHistoryCard({
       cell: (row) =>
         row.balanceAfter === null
           ? "—"
-          : `${formatDays(row.balanceAfter)} ${t("d.")}`,
+          : `${formatDays(row.balanceAfter)} ${dayUnit(locale)}`,
     },
   ];
 
@@ -702,7 +724,7 @@ function LeaveHistoryCard({
         rowKey={(row) => row.id}
         columns={columns}
         ariaLabel={t("History")}
-        density="compact"
+        paginationPosition="top"
         pageSize={HISTORY_PAGE_SIZE}
         page={page}
         onPageChange={setPage}
@@ -714,7 +736,10 @@ function LeaveHistoryCard({
         toolbar={({ exportMenu }) => (
           <>
             <header className="employee-leave-section-heading">
-              <h2>{t("History")}</h2>
+              <h2>
+                <History size={20} aria-hidden="true" />
+                {t("History")}
+              </h2>
               <div>
                 <div
                   className="employee-leave-year"
@@ -767,15 +792,13 @@ function LeaveHistoryCard({
               <div>
                 <dt>{t("Total used")}</dt>
                 <dd>
-                  {formatDays(history?.totalUsed ?? 0)} <small>{t("d.")}</small>
+                  {formatDays(history?.totalUsed ?? 0)} {dayUnit(locale)}
                 </dd>
               </div>
-              {tracksBalance && (
-                <div>
-                  <dt>{t("Total adjustments")}</dt>
-                  <dd>{formatSigned(history?.totalAdjustments ?? 0)}</dd>
-                </div>
-              )}
+              <div>
+                <dt>{t("Total adjustments")}</dt>
+                <dd>{adjustmentCount}</dd>
+              </div>
             </dl>
           </>
         )}
@@ -1112,6 +1135,11 @@ function formatLongDate(value: string, locale: "uk" | "en") {
 
 function formatDays(value: number) {
   return (Math.round(value * 10) / 10).toFixed(1);
+}
+
+/** After a one-decimal number Ukrainian takes "дня" whatever the value. */
+function dayUnit(locale: "uk" | "en") {
+  return locale === "uk" ? "дня" : "days";
 }
 
 function formatSigned(value: number) {

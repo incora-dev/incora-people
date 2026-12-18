@@ -100,6 +100,43 @@ const cancelAssignment = z.object({
   assignmentId: positiveId,
 });
 
+/** Characteristics edited in the asset window. */
+const assetFields = inventoryAssetDetailsSchema
+  .omit({ assignedEmployeeId: true, assignedSince: true })
+  .extend({
+    sku: z
+      .string()
+      .trim()
+      .min(2)
+      .max(48)
+      .transform((value) => value.toUpperCase()),
+    name,
+    description,
+    category: z.enum(["laptop", "monitor"]).optional(),
+  });
+
+const assetUpdate = z.object({
+  action: z.literal("asset.update"),
+  itemId: positiveId,
+  fields: assetFields,
+});
+
+const assetCopy = z.object({
+  action: z.literal("asset.copy"),
+  itemId: positiveId,
+  fields: assetFields,
+});
+
+const assetReturn = z.object({
+  action: z.literal("asset.return"),
+  itemId: positiveId,
+});
+
+const assetArchive = z.object({
+  action: z.literal("asset.archive"),
+  itemId: positiveId,
+});
+
 const minimum = z.object({
   action: z.literal("stock.minimum"),
   itemId: positiveId,
@@ -259,6 +296,10 @@ export const inventoryCommandSchema = z.discriminatedUnion("action", [
   item,
   assign,
   cancelAssignment,
+  assetUpdate,
+  assetCopy,
+  assetReturn,
+  assetArchive,
   minimum,
   movement,
   countCreate,

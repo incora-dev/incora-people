@@ -1,0 +1,316 @@
+/* The asset window: compact bar and header, details beside the assignment. */
+.dialog.asset-dialog {
+  display: grid;
+  width: min(1280px, 100%);
+  max-height: calc(100vh - 48px);
+  padding: 0;
+  overflow: hidden;
+  grid-template-rows: auto auto minmax(0, 1fr);
+  font-size: var(--text-xs);
+}
+.asset-dialog-bar {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 4px 8px 4px 16px;
+  border-bottom: 1px solid var(--neutral-bg);
+  background: color-mix(in srgb, var(--neutral-bg) 40%, var(--surface));
+  color: var(--muted);
+}
+.asset-dialog-bar kbd {
+  margin-right: 2px;
+  padding: 2px 5px;
+  border: 1px solid var(--neutral-bg);
+  border-radius: var(--radius-xs);
+  background: var(--surface);
+  font: inherit;
+  font-size: var(--text-table-head);
+}
+.asset-dialog-bar > span:first-child {
+  margin-right: auto;
+}
+.asset-dialog-bar .icon-button {
+  color: var(--muted);
+}
+.asset-dialog-bar .icon-button:hover,
+.asset-dialog-bar .icon-button:focus-visible {
+  background: var(--neutral-bg);
+  color: var(--black);
+}
+.asset-dialog-bar-divider {
+  width: 1px;
+  height: 16px;
+  margin: 0 4px;
+  background: var(--neutral-bg);
+}
+.asset-dialog-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--neutral-bg);
+}
+.asset-dialog-icon {
+  display: grid;
+  width: 42px;
+  height: 42px;
+  flex: none;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--neutral-bg);
+}
+.asset-dialog-header > div:not(.asset-dialog-header-actions) {
+  min-width: 0;
+  /* The buttons wrap below once the name would get narrower than this. */
+  flex: 1 1 240px;
+}
+.asset-dialog-header h2 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: var(--text-lg);
+  font-weight: 600;
+  outline: none;
+}
+.asset-dialog-header p {
+  margin: 2px 0 0;
+  color: var(--muted);
+}
+.asset-dialog-header-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.asset-dialog .button {
+  min-height: 30px;
+  padding: 4px 10px;
+  font-size: var(--text-xs);
+}
+.asset-dialog-body {
+  display: grid;
+  min-height: 0;
+  overflow-y: auto;
+  grid-template-columns: minmax(0, 3fr) minmax(220px, 1fr);
+  grid-template-rows: max-content;
+}
+.asset-dialog-main {
+  /* The label column of the details and of the edit form. */
+  --asset-label-width: 40%;
+
+  min-width: 0;
+  padding: 12px 16px 16px;
+}
+.asset-dialog-side {
+  min-width: 0;
+  padding: 12px;
+  border-left: 1px solid var(--neutral-bg);
+}
+.asset-dialog h3 {
+  margin: 0 0 8px;
+  color: var(--muted);
+  font-size: var(--text-xs);
+  font-weight: 600;
+}
+.asset-dialog-details {
+  display: grid;
+  gap: 12px;
+  margin: 0 0 20px;
+}
+.asset-dialog-details > div {
+  display: grid;
+  grid-template-columns: var(--asset-label-width) minmax(0, 1fr);
+  gap: 12px;
+}
+.asset-dialog-details dt {
+  color: var(--muted);
+}
+.asset-dialog-details dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+.asset-dialog-details dd[data-empty] {
+  color: var(--muted);
+}
+
+/* Edit form: the same two columns as the read view. */
+.asset-form {
+  --control-height: 30px;
+
+  display: grid;
+  gap: 16px;
+}
+.asset-form :is(input:not([type="hidden"]), select, textarea) {
+  min-height: var(--control-height);
+  height: auto;
+  padding-block: 4px;
+}
+.asset-form h3 {
+  margin: 0;
+}
+.asset-form .field {
+  grid-template-columns: var(--asset-label-width) minmax(0, 1fr);
+  align-items: center;
+  column-gap: 12px;
+}
+.asset-form .field-label {
+  margin: 0;
+  font-weight: var(--font-weight-regular);
+}
+.asset-form .field > .form-error {
+  left: calc(var(--asset-label-width) + 12px);
+}
+.asset-form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.asset-dialog-assignee {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--neutral-bg) 45%, var(--surface));
+  color: inherit;
+  text-decoration: none;
+}
+a.asset-dialog-assignee:hover {
+  border-color: var(--incora-yellow-strong);
+}
+.asset-dialog-assignee > span:not(.avatar) {
+  display: grid;
+  min-width: 0;
+  gap: 2px;
+}
+.asset-dialog-assignee strong {
+  font-size: var(--text-nav);
+  font-weight: 500;
+}
+.asset-dialog-assignee span span,
+.asset-dialog-assignee small {
+  color: var(--muted);
+  font-size: var(--text-xs);
+}
+.asset-dialog-assignment {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  padding: 16px 12px;
+  border: 1px solid var(--neutral-bg);
+  border-radius: var(--radius-md);
+  text-align: center;
+}
+.asset-dialog-assignment p {
+  margin: 0;
+  color: var(--muted);
+}
+.asset-dialog-assignment-icon {
+  display: grid;
+  width: 32px;
+  height: 32px;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--neutral-bg);
+}
+.asset-dialog-assign-form {
+  display: grid;
+  gap: 20px 12px;
+}
+.asset-dialog-assign-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+.asset-dialog-history {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.asset-dialog-history li {
+  display: grid;
+  justify-items: start;
+  gap: 2px;
+  padding: 8px 0;
+  border-top: 1px solid var(--neutral-bg);
+}
+.asset-dialog-history strong {
+  font-weight: 500;
+}
+.asset-dialog-history span:not(.chip) {
+  color: var(--muted);
+}
+
+.asset-qr {
+  padding-top: 12px;
+  border-top: 1px solid var(--neutral-bg);
+}
+.asset-qr-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.asset-qr-image {
+  width: 104px;
+  flex: none;
+  border: 1px solid var(--neutral-bg);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+}
+.asset-qr-image svg {
+  display: block;
+}
+.asset-qr p {
+  margin: 0 0 8px;
+  color: var(--muted);
+}
+.asset-qr-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.asset-qr-print {
+  display: none;
+}
+
+@media print {
+  html:has(> body > .asset-qr-print),
+  body:has(> .asset-qr-print) {
+    position: static !important;
+    background: #fff !important;
+  }
+  body:has(> .asset-qr-print) > :not(.asset-qr-print) {
+    display: none !important;
+  }
+  .asset-qr-print {
+    display: grid;
+    width: 40mm;
+    justify-items: center;
+    gap: 1mm;
+    font-size: 9pt;
+    text-align: center;
+  }
+  .asset-qr-print svg {
+    width: 36mm;
+    height: 36mm;
+  }
+}
+
+@media (max-width: 760px) {
+  .asset-dialog-body {
+    grid-template-columns: 1fr;
+  }
+  .asset-dialog-side {
+    border-top: 1px solid var(--neutral-bg);
+    border-left: 0;
+  }
+  .asset-dialog-main {
+    --asset-label-width: 120px;
+  }
+}

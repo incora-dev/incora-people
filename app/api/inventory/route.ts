@@ -13,6 +13,12 @@ import {
 } from "@/modules/inventory/assignment";
 import { getDateContext } from "@/modules/shared/date";
 import {
+  assetArchiveStatements,
+  assetCopyStatements,
+  assetReturnStatements,
+  assetUpdateStatements,
+} from "@/modules/inventory/asset-actions";
+import {
   inventoryCommandSchema,
   type InventoryCommand,
 } from "@/modules/inventory/contracts";
@@ -578,6 +584,32 @@ async function executeCommand(command: InventoryCommand, actor: string) {
         .run();
       if (!result.meta.changes)
         throw new Error("The scheduled assignment is missing.");
+      return;
+    }
+    case "asset.update":
+    case "asset.copy":
+    case "asset.return":
+    case "asset.archive": {
+      const today = getDateContext().today;
+      const statements =
+        command.action === "asset.update"
+          ? assetUpdateStatements(command.itemId, command.fields, actor, now)
+          : command.action === "asset.copy"
+            ? assetCopyStatements(command.itemId, command.fields, actor, now)
+            : command.action === "asset.return"
+              ? assetReturnStatements(command.itemId, today, actor, now)
+              : assetArchiveStatements(command.itemId, today, actor, now);
+      const results = await db.batch(
+        statements.map(({ sql, values }) => db.prepare(sql).bind(...values)),
+      );
+      // The statement that changes the item: first for an edit or a copy,
+      // last for a return or an archive.
+      const main =
+        command.action === "asset.update" || command.action === "asset.copy"
+          ? results[0]
+          : results.at(-1);
+      if (!main?.meta.changes)
+        throw new Error("The asset is missing or cannot be changed.");
       return;
     }
     case "stock.minimum": {

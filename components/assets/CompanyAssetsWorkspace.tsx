@@ -54,6 +54,8 @@ export function CompanyAssetsWorkspace({
   assignablePeople = [],
   filterOptions,
   pageAccess,
+  orgUnits = { divisions: [], departments: [] },
+  initialAssetId = null,
 }: {
   assets: Asset[];
   currentEmployeeId: number | null;
@@ -66,6 +68,10 @@ export function CompanyAssetsWorkspace({
   filterOptions: AssetFilterOptions;
   /** HR and super administrators manage who else sees company assets. */
   pageAccess?: AccessGrantsData;
+  /** Choices for editing an asset; only for people who can. */
+  orgUnits?: { divisions: string[]; departments: string[] };
+  /** Asset opened by its QR link. */
+  initialAssetId?: number | null;
 }) {
   const { t } = useI18n();
   const router = useRouter();
@@ -76,8 +82,28 @@ export function CompanyAssetsWorkspace({
   const [query, setQuery] = useState("");
   const [filters, setFilters] = useState<AssetFilters>(emptyAssetFilters);
   // Kept by id so the open dialog shows fresh data after an assignment.
-  const [viewingId, setViewingId] = useState<number | null>(null);
-  const viewing = assets.find((asset) => asset.id === viewingId) ?? null;
+  // A new copy is known by its code until the refreshed list brings its id.
+  const [viewingKey, setViewingKey] = useState<number | string | null>(
+    initialAssetId,
+  );
+  const viewing =
+    assets.find((asset) =>
+      typeof viewingKey === "string"
+        ? asset.assetTag === viewingKey
+        : asset.id === viewingKey,
+    ) ?? null;
+  const missingAsset =
+    initialAssetId !== null && viewingKey === initialAssetId && !viewing;
+
+  // Once the window moves on from the asset of a QR link, reloading the page
+  // must not bring that asset back.
+  function showAsset(key: string | null) {
+    setViewingKey(key);
+    const url = new URL(window.location.href);
+    if (!url.searchParams.has("asset")) return;
+    url.searchParams.delete("asset");
+    window.history.replaceState(window.history.state, "", url);
+  }
   const [page, setPage] = useState(1);
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [accessOpen, setAccessOpen] = useState(false);
@@ -245,13 +271,19 @@ export function CompanyAssetsWorkspace({
         )}
       </section>
 
+      {missingAsset && (
+        <p role="status" className="text-muted">
+          {t("This asset does not exist or you have no access to it.")}
+        </p>
+      )}
+
       <section className="panel directory-panel asset-panel">
         <DataTable
           rows={visible}
           sizeRows={assets}
           rowKey={(asset) => asset.id}
           columns={columns}
-          onRowClick={(asset) => setViewingId(asset.id)}
+          onRowClick={(asset) => setViewingKey(asset.id)}
           ariaLabel={t("Assets")}
           defaultSort={{ key: "code", direction: "asc" }}
           sortMenu={sortOptions}
@@ -354,12 +386,17 @@ export function CompanyAssetsWorkspace({
         <AssetDetailsDialog
           key={viewing.id}
           asset={viewing}
-          assign={
+          manage={
             canAssign
-              ? { people: assignablePeople, onAssigned: () => router.refresh() }
+              ? {
+                  people: assignablePeople,
+                  orgUnits,
+                  onChanged: () => router.refresh(),
+                  onCopied: showAsset,
+                }
               : undefined
           }
-          onClose={() => setViewingId(null)}
+          onClose={() => showAsset(null)}
         />
       )}
       {accessOpen && pageAccess && (

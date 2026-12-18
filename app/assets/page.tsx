@@ -29,7 +29,10 @@ export const dynamic = "force-dynamic";
 export default async function AssetsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ scope?: string | string[] }>;
+  searchParams: Promise<{
+    scope?: string | string[];
+    asset?: string | string[];
+  }>;
 }) {
   const user = await getCurrentUser();
   const [access, companyAccess] = await Promise.all([
@@ -86,13 +89,29 @@ export default async function AssetsPage({
     ),
     assets,
   );
+  const params = await searchParams;
+  const unitNames = (type: string) =>
+    [
+      ...new Set(
+        units.filter((unit) => unit.type === type).map((unit) => unit.name),
+      ),
+    ].sort((a, b) => a.localeCompare(b));
   return (
     <CompanyAssetsWorkspace
+      initialAssetId={Number(params.asset) || null}
+      orgUnits={
+        canAssign
+          ? {
+              divisions: unitNames("division"),
+              departments: unitNames("department"),
+            }
+          : undefined
+      }
       assets={assets}
       currentEmployeeId={user.employeeId ?? null}
       ownAssetsOnly={!companyAccess}
       // The profile's "Manage assets" link opens the Mine tab.
-      initialScope={(await searchParams).scope === "mine" ? "mine" : "company"}
+      initialScope={params.scope === "mine" ? "mine" : "company"}
       canAssign={canAssign}
       assignablePeople={assignablePeople}
       pageAccess={

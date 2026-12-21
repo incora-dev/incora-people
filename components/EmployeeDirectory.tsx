@@ -227,7 +227,7 @@ export function EmployeeDirectory({
               }
             />
             <span>
-              <strong>
+              <strong className="font-medium">
                 {employee.firstName} {employee.lastName}
               </strong>
               <small>
@@ -404,7 +404,7 @@ export function EmployeeDirectory({
       <div className="directory-toolbar">
         <div className="directory-discovery-controls">
           <label className="field-search">
-            <Search size={18} />
+            <Search size={16} />
             <input
               value={query}
               onChange={(event) => {
@@ -490,7 +490,7 @@ export function EmployeeDirectory({
             />
           )}
           {invitationFilterVisible && (
-            <label className="directory-cycle-select directory-invitation-select">
+            <label className="directory-cycle-select">
               <span>{t("Invitation")}</span>
               <select
                 aria-label={t("Invitation status filter")}
@@ -572,7 +572,7 @@ export function EmployeeDirectory({
                   type="button"
                   onClick={() => setDialogOpen(true)}
                 >
-                  <Plus size={17} /> {t("Add person")}
+                  <Plus size={16} /> {t("Add employee")}
                 </Button>
               </>
             )}
@@ -889,7 +889,7 @@ function AddEmployeeDialog({
         aria-labelledby="add-person-title"
       >
         <DialogHeader
-          title={createdEmployee ? t("Employee created") : t("Add person")}
+          title={createdEmployee ? t("Employee created") : t("Add employee")}
           titleId="add-person-title"
           onClose={closeDialog}
         />
@@ -1005,7 +1005,7 @@ function AddEmployeeDialog({
                 {t("Cancel")}
               </Button>
               <Button variant="primary" disabled={submitting}>
-                {submitting ? t("Adding…") : t("Add person")}
+                {submitting ? t("Adding…") : t("Add employee")}
               </Button>
             </DialogActions>
           </form>

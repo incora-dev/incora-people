@@ -31,6 +31,7 @@ import {
 import { GlobalTimeControl } from "@/components/GlobalTimeControl";
 import { BugReportDialog } from "@/components/BugReportDialog";
 import { IncoraRoadGame } from "@/components/IncoraRoadGame";
+import { GlobalAddEmployeeDialog } from "@/components/AddEmployeeDialog";
 import { GlobalLeaveRequestDialog } from "@/components/LeaveRequestDialog";
 import { MobileAppMenu } from "@/components/MobileAppMenu";
 import { useI18n } from "@/components/LocaleProvider";
@@ -141,6 +142,7 @@ export function AppShell({
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [bugDialogOpen, setBugDialogOpen] = useState(false);
   const [leaveDialogOpen, setLeaveDialogOpen] = useState(false);
+  const [employeeDialogOpen, setEmployeeDialogOpen] = useState(false);
   const [gameOpen, setGameOpen] = useState(false);
   const [logoClicks, setLogoClicks] = useState(0);
   const [notifications, setNotifications] = useState<Notification[]>([]);
@@ -668,13 +670,21 @@ export function AppShell({
                       <small>{t("Vacation, sick or unpaid")}</small>
                     </span>
                   </button>
-                  <Link href="/employees" onClick={() => setQuickOpen(false)}>
-                    <UserPlus size={16} />
-                    <span>
-                      <strong>{t("Add a person")}</strong>
-                      <small>{t("Create an employee record")}</small>
-                    </span>
-                  </Link>
+                  {session?.access.managePeople && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setQuickOpen(false);
+                        setEmployeeDialogOpen(true);
+                      }}
+                    >
+                      <UserPlus size={16} />
+                      <span>
+                        <strong>{t("Add a person")}</strong>
+                        <small>{t("Create an employee record")}</small>
+                      </span>
+                    </button>
+                  )}
                   <Link href="/time" onClick={() => setQuickOpen(false)}>
                     <Clock3 size={16} />
                     <span>
@@ -772,6 +782,10 @@ export function AppShell({
             setMobileMenuOpen(false);
             setBugDialogOpen(true);
           }}
+          onAddEmployee={() => {
+            setMobileMenuOpen(false);
+            setEmployeeDialogOpen(true);
+          }}
           onRequestLeave={() => {
             setMobileMenuOpen(false);
             setLeaveDialogOpen(true);
@@ -819,6 +833,9 @@ export function AppShell({
       )}
       {leaveDialogOpen && (
         <GlobalLeaveRequestDialog onClose={() => setLeaveDialogOpen(false)} />
+      )}
+      {employeeDialogOpen && (
+        <GlobalAddEmployeeDialog onClose={() => setEmployeeDialogOpen(false)} />
       )}
       {gameOpen && <IncoraRoadGame onClose={() => setGameOpen(false)} />}
     </div>

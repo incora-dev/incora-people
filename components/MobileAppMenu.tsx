@@ -82,6 +82,7 @@ export function MobileAppMenu({
   onClearQuery,
   onReportBug,
   onRequestLeave,
+  onAddEmployee,
 }: {
   open: boolean;
   pathname: string;
@@ -94,6 +95,7 @@ export function MobileAppMenu({
   onClearQuery: () => void;
   onReportBug: () => void;
   onRequestLeave: () => void;
+  onAddEmployee: () => void;
 }) {
   const { t } = useI18n();
   const visibleNavigation = mobileNavigation.filter(
@@ -325,10 +327,12 @@ export function MobileAppMenu({
               <ListTodo size={17} />
               <span>{t("New people task")}</span>
             </Link>
-            <Link href="/employees" onClick={onClose}>
-              <UserPlus size={17} />
-              <span>{t("Add a person")}</span>
-            </Link>
+            {session?.access.managePeople && (
+              <button type="button" onClick={onAddEmployee}>
+                <UserPlus size={17} />
+                <span>{t("Add a person")}</span>
+              </button>
+            )}
           </div>
         </div>
 

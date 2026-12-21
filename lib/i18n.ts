@@ -76,6 +76,7 @@ const uk = {
   "Request absence": "Подати запит на відсутність",
   "No leave types are available for you this year.":
     "На цей рік для вас немає доступних типів відпусток. Зверніться до HR.",
+  "Could not load the form options.": "Не вдалося завантажити дані форми.",
   "Could not load leave options.":
     "Не вдалося завантажити дані для запиту на відпустку.",
   "Vacation, sick or unpaid": "Відпустка, лікарняний або без оплати",

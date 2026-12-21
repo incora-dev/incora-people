@@ -161,6 +161,23 @@ test("includes Leave workflows and a company calendar", async () => {
   assert.match(calendar, /<PageHeader[\s\S]*?title=\{t\("Calendar"\)\}/);
 });
 
+test("header quick add opens the add employee dialog in place", async () => {
+  const [shell, mobileMenu, optionsRoute] = await Promise.all([
+    source("components/AppShell.tsx"),
+    source("components/MobileAppMenu.tsx"),
+    source("app/api/employees/form-options/route.ts"),
+  ]);
+
+  assert.match(shell, /setEmployeeDialogOpen\(true\)/);
+  assert.match(shell, /<GlobalAddEmployeeDialog/);
+  assert.doesNotMatch(
+    shell,
+    /<Link href="\/employees" onClick=\{\(\) => setQuickOpen/,
+  );
+  assert.match(mobileMenu, /onClick=\{onAddEmployee\}/);
+  assert.match(optionsRoute, /!access\.managePeople/);
+});
+
 test("header quick add opens the leave request dialog in place", async () => {
   const [shell, mobileMenu, dialog, optionsRoute, queries] = await Promise.all([
     source("components/AppShell.tsx"),
@@ -783,7 +800,7 @@ test("uses configurable calendar-month probation defaults and accessible date fi
     source("app/api/admin/system-settings/route.ts"),
     source("components/AdminSettings.tsx"),
     source("modules/people/commands.ts"),
-    source("components/EmployeeDirectory.tsx"),
+    source("components/AddEmployeeDialog.tsx"),
     source("components/EmployeeProfileActions.tsx"),
     source("components/EmployeeCompensation.tsx"),
     source("components/ui/DateField/DateField.tsx"),

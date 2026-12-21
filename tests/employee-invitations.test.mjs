@@ -316,7 +316,7 @@ test("server routes enforce HR authorization, preview denial and account-owned e
       source("app/api/employees/[id]/invitation/route.ts"),
       source("modules/invitations/commands.ts"),
       source("modules/invitations/queries.ts"),
-      source("components/EmployeeDirectory.tsx"),
+      source("components/AddEmployeeDialog.tsx"),
       source("app/employees/[id]/page.tsx"),
     ],
   );

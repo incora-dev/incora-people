@@ -75,7 +75,7 @@ test("HR date controls use one formatted field with a keyboard-accessible calend
       source("components/EmployeeProfileRecords.tsx"),
       source("components/LeaveRequestDialog.tsx"),
       source("components/EmployeeProfileActions.tsx"),
-      source("components/EmployeeDirectory.tsx"),
+      source("components/AddEmployeeDialog.tsx"),
     ]);
   assert.match(dateField, /type="hidden" name=\{name\} value=\{iso\}/);
   assert.match(dateField, /type="text"/);

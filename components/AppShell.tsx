@@ -113,6 +113,8 @@ export function AppShell({
   const isPublicInformationPage = ["/about", "/privacy", "/terms"].includes(
     pathname.replace(/\/+$/, "") || "/",
   );
+  // The People page has its own search next to the filters.
+  const showGlobalSearch = pathname.replace(/\/+$/, "") !== "/employees";
   const router = useRouter();
   const searchRef = useRef<HTMLInputElement>(null);
   const searchLayerRef = useRef<HTMLDivElement>(null);
@@ -187,7 +189,11 @@ export function AppShell({
     if (isPublicInformationPage) return;
 
     function shortcut(event: KeyboardEvent) {
-      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
+      if (
+        (event.metaKey || event.ctrlKey) &&
+        event.key.toLowerCase() === "k" &&
+        searchRef.current
+      ) {
         event.preventDefault();
         searchRef.current?.focus();
       }
@@ -578,58 +584,63 @@ export function AppShell({
             </button>
           </div>
           <div className="global-search-wrap" ref={searchLayerRef}>
-            <label className="global-search">
-              <Search size={17} />
-              <input
-                ref={searchRef}
-                value={query}
-                onChange={(event) => setQuery(event.target.value)}
-                onFocus={() => query.length >= 2 && setSearchOpen(true)}
-                placeholder={t("Search people…")}
-                aria-label={t("Global search")}
-              />
-              {query ? (
-                <button
-                  onClick={() => {
-                    setQuery("");
-                    setSearchOpen(false);
-                  }}
-                  aria-label={t("Clear search")}
-                >
-                  <X size={14} />
-                </button>
-              ) : (
-                <kbd>Ctrl K</kbd>
-              )}
-            </label>
-            {searchOpen && (
-              <div className="dropdown-panel search-results">
-                <span className="dropdown-label">{t("People")}</span>
-                {results.map((person) => (
-                  <Link
-                    href={`/employees/${person.id}`}
-                    key={person.id}
-                    onClick={() => setSearchOpen(false)}
-                  >
-                    <Avatar
-                      size="sm"
-                      firstName={person.firstName}
-                      lastName={person.lastName}
-                    />
-                    <span>
-                      <strong>
-                        {person.firstName} {person.lastName}
-                      </strong>
-                      <small>
-                        {person.jobTitle} · {person.department}
-                      </small>
-                    </span>
-                  </Link>
-                ))}
-                {results.length === 0 && (
-                  <EmptyState>{t("No matching people.")}</EmptyState>
+            {/* The wrapper stays so the topbar keeps its layout. */}
+            {showGlobalSearch && (
+              <>
+                <label className="global-search">
+                  <Search size={17} />
+                  <input
+                    ref={searchRef}
+                    value={query}
+                    onChange={(event) => setQuery(event.target.value)}
+                    onFocus={() => query.length >= 2 && setSearchOpen(true)}
+                    placeholder={t("Search people…")}
+                    aria-label={t("Global search")}
+                  />
+                  {query ? (
+                    <button
+                      onClick={() => {
+                        setQuery("");
+                        setSearchOpen(false);
+                      }}
+                      aria-label={t("Clear search")}
+                    >
+                      <X size={14} />
+                    </button>
+                  ) : (
+                    <kbd>Ctrl K</kbd>
+                  )}
+                </label>
+                {searchOpen && (
+                  <div className="dropdown-panel search-results">
+                    <span className="dropdown-label">{t("People")}</span>
+                    {results.map((person) => (
+                      <Link
+                        href={`/employees/${person.id}`}
+                        key={person.id}
+                        onClick={() => setSearchOpen(false)}
+                      >
+                        <Avatar
+                          size="sm"
+                          firstName={person.firstName}
+                          lastName={person.lastName}
+                        />
+                        <span>
+                          <strong>
+                            {person.firstName} {person.lastName}
+                          </strong>
+                          <small>
+                            {person.jobTitle} · {person.department}
+                          </small>
+                        </span>
+                      </Link>
+                    ))}
+                    {results.length === 0 && (
+                      <EmptyState>{t("No matching people.")}</EmptyState>
+                    )}
+                  </div>
                 )}
-              </div>
+              </>
             )}
           </div>
           <div className="topbar-actions">

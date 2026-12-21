@@ -1880,9 +1880,10 @@ test("keeps the next UI iteration localized, touch-friendly and semantically sel
   assert.match(tabs, /role="tab"/);
   assert.match(tabs, /aria-selected=\{selected\}/);
   assert.match(announcements, /withBlockSpacing/);
-  assert.match(styles, /\.employee-mobile-context/);
+  const directoryStyles = await source("components/EmployeeDirectory.css");
+  assert.match(directoryStyles, /\.employee-mobile-context/);
   assert.match(
-    styles,
+    directoryStyles,
     /\.employee-person-cell \.employee-mobile-context\s*\{\s*display: none/s,
   );
   assert.match(
@@ -1952,7 +1953,7 @@ test("People directory provides lifecycle and sorting controls without exposing 
     source("modules/people/directory.ts"),
     source("components/EmployeeProfileActions.tsx"),
     source("app/employees/[id]/page.tsx"),
-    source("app/globals.css"),
+    source("components/EmployeeDirectory.css"),
     source("lib/i18n.ts"),
   ]);
 

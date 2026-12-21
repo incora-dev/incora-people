@@ -473,7 +473,7 @@ const uk = {
   Inactive: "Неактивний",
   "Reset filters": "Скинути фільтри",
   "Import CSV": "Імпортувати CSV",
-  "Add person": "Додати працівника",
+  "Add employee": "Додати працівника",
   people: "людей",
   "Employee directory": "Список працівників",
   Person: "Працівник",

@@ -20,6 +20,7 @@
 @import "../components/ui/Tabs/Tabs.css";
 @import "../components/ui/DataTable/DataTable.css";
 @import "../components/home/AnnouncementPopup.css";
+@import "../components/EmployeeDirectory.css";
 
 * {
   box-sizing: border-box;
@@ -1545,12 +1546,12 @@
 }
 
 html {
-  background: var(--neutral-bg);
+  background: var(--page-bg);
 }
 
 body {
   margin: 0;
-  background: var(--neutral-bg);
+  background: var(--page-bg);
   color: var(--black);
   font-family: var(--font-inter), Arial, sans-serif;
   font-size: var(--text-sm);
@@ -2747,147 +2748,8 @@ h2 {
   overflow: visible;
 }
 
-/* Search, status switch and selects match the 34px toolbar buttons. Phones
-   keep their larger touch targets. */
-@media (min-width: 761px) {
-  .directory-toolbar {
-    --control-height: 34px;
-  }
-}
-
-.directory-toolbar {
-  --directory-control-height: var(--control-height);
-  --directory-control-radius: var(--control-radius);
-  display: grid;
-  grid-template-areas:
-    "discovery"
-    "actions";
-  grid-template-columns: minmax(0, 1fr);
-  align-items: stretch;
-  gap: 8px;
-  padding: 12px;
-  border-bottom: 1px solid var(--neutral-bg);
-}
-
-/* Without the actions row there is no empty grid row (and gap) below. */
-.directory-toolbar:not(:has(.directory-toolbar-actions)) {
-  grid-template-areas: "discovery";
-}
-
-.directory-discovery-controls,
-.directory-toolbar-actions {
-  display: flex;
-  min-width: 0;
-  align-items: center;
-  gap: 8px;
-}
-
-/* One wrapping row: applied filters sit next to "Add filter". */
-.directory-discovery-controls {
-  grid-area: discovery;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-}
-
-@media (min-width: 761px) {
-  .directory-discovery-controls > .field-search {
-    flex: 0 1 170px;
-    width: min(170px, 100%);
-  }
-}
-
-.people-active-filters {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-/* Chips are as tall as the toolbar controls next to them. */
-.people-active-filters .asset-active-filter {
-  min-height: var(--control-height);
-}
-
-/* Single-choice values in the people filter menu, spaced like the
-   category list next to it (the panel already pads by 6px). */
-.people-filter-values .asset-filter-list {
-  padding: 0;
-}
-
-.people-filter-value {
-  display: flex;
-  flex: 1;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  padding: 8px;
-  border: 0;
-  border-radius: var(--radius-sm);
-  background: transparent;
-  color: var(--black);
-  font: inherit;
-  font-size: var(--text-sm);
-  font-weight: 500;
-  text-align: left;
-  cursor: pointer;
-}
-
-@media (max-width: 760px) {
-  .directory-discovery-controls > .people-active-filters {
-    grid-column: 1 / -1;
-  }
-}
-
-.directory-invitation-select {
-  width: 230px;
-}
-
-.directory-toolbar-actions {
-  grid-area: actions;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-  min-width: 0;
-  padding-top: 8px;
-  border-top: 1px solid var(--neutral-bg);
-}
-
 .field-search {
   width: min(360px, 100%);
-}
-
-.directory-toolbar .field-search {
-  width: 100%;
-  gap: 8px;
-}
-
-.directory-toolbar .field-search > svg {
-  width: 15px;
-  height: 15px;
-  flex: 0 0 15px;
-}
-
-.directory-toolbar .field-search:focus-within {
-  outline: 2px solid var(--incora-yellow-strong);
-  outline-offset: 2px;
-}
-
-.directory-toolbar :is(button, a, select):focus-visible {
-  outline: 2px solid var(--incora-yellow-strong);
-  outline-offset: 2px;
-}
-
-/* Focus looks like the toolbar buttons: one ring around the whole control. */
-.directory-toolbar .directory-cycle-select select:focus-visible {
-  outline: none;
-}
-
-.directory-cycle-select:focus-within:not([data-pointer]) {
-  outline: 2px solid var(--incora-yellow-strong);
-  outline-offset: 2px;
 }
 
 .select-wrap {
@@ -2898,126 +2760,9 @@ h2 {
   color: var(--muted);
 }
 
-.directory-compact-select {
-  display: block;
-  min-width: 0;
-  color: var(--muted);
-  font-size: var(--text-sm);
-  font-weight: 600;
-}
-
-.directory-compact-select select {
-  width: 100%;
-}
-
-.directory-cycle-select {
-  display: flex;
-  width: 220px;
-  min-width: 0;
-  align-items: center;
-  gap: 4px;
-  color: var(--muted);
-  font-size: var(--text-sm);
-  font-weight: 600;
-}
-
-.directory-cycle-select span {
-  flex: 0 0 auto;
-  white-space: nowrap;
-}
-
-.directory-cycle-select select {
-  width: 100%;
-  min-width: 0;
-  font-weight: 500;
-}
-
 .directory-quick-status {
   height: var(--directory-control-height);
   min-height: var(--directory-control-height);
-}
-
-.directory-compact-select select:focus-visible {
-  outline: 2px solid var(--incora-yellow-strong);
-  outline-offset: 2px;
-}
-
-@media (max-width: 1100px) and (min-width: 901px) {
-  .directory-discovery-controls {
-    display: flex;
-    flex-wrap: wrap;
-  }
-
-  .directory-discovery-controls > .field-search {
-    flex: 0 1 170px;
-    width: min(170px, 100%);
-  }
-
-  .directory-discovery-controls > .dropdown-anchor {
-    flex: 0 0 auto;
-  }
-
-  .directory-discovery-controls > .directory-quick-status {
-    flex: 0 0 auto;
-  }
-}
-
-/* Breathing room when the person cell wraps (phones). */
-.employee-directory-table .data-table-row:not(.data-table-sizer) > span {
-  padding-block: 8px;
-}
-
-.employee-department-cell {
-  color: var(--muted);
-}
-
-/* The row opens the profile: an arrow at its end, darker on hover. */
-.employee-open-cue {
-  color: var(--light-gray);
-  transition: color 140ms ease;
-}
-
-.employee-directory-table .data-table-row:hover .employee-open-cue {
-  color: var(--black);
-}
-
-/* Column headers sort on wider screens; the sort select is for phones. */
-@media (min-width: 761px) {
-  .directory-mobile-sort {
-    display: none;
-  }
-}
-
-/* Phones show person and status without a header row, as before. The
-   person text wraps there (its content no longer widens the column), so
-   the table fits the screen; wider screens keep the name on one line. */
-@media (max-width: 760px) {
-  .employee-directory-table .data-table-head {
-    display: none;
-  }
-
-  .employee-directory-table [data-col="person"] {
-    contain: inline-size;
-  }
-}
-
-.employee-work-mode {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-}
-.technology-cell {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px;
-}
-.technology-cell em {
-  padding: 4px;
-  border-radius: var(--radius-pill);
-  background: var(--incora-yellow-light);
-  color: var(--incora-yellow-dark);
-  font-size: var(--text-xs);
-  font-style: normal;
 }
 
 .rich-editor {
@@ -4435,30 +4180,9 @@ h2 {
     padding: 20px;
   }
 
-  .directory-toolbar {
-    align-items: stretch;
-    flex-direction: column;
-  }
-
-  .directory-discovery-controls,
-  .directory-toolbar-actions {
-    width: 100%;
-  }
-
-  .directory-discovery-controls {
-    align-items: stretch;
-    flex: 0 1 auto;
-  }
-
   .field-search,
   .select-wrap {
     width: 100%;
-  }
-
-  .directory-toolbar-actions .button {
-    flex: 0 0 auto;
-    justify-content: center;
-    margin-left: 0;
   }
 
   .employee-person-cell {
@@ -5416,35 +5140,6 @@ h2 {
 .leave-balance-card strong,
 .leave-balance-card small {
   display: block;
-}
-
-.import-guidance {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 12px;
-  border-radius: var(--radius-md);
-  color: var(--incora-yellow-dark);
-  background: var(--incora-yellow-light);
-}
-
-.import-guidance svg {
-  flex: 0 0 auto;
-}
-
-.import-guidance strong,
-.import-guidance span {
-  display: block;
-}
-
-.import-guidance span {
-  margin-top: 4px;
-  color: var(--muted);
-  font-size: var(--text-xs);
-}
-
-.import-template-link {
-  width: fit-content;
 }
 
 .form-success {
@@ -9500,59 +9195,9 @@ button.setting-card-link {
     padding-inline: 16px;
   }
 
-  .directory-toolbar {
-    align-items: stretch;
-    grid-template-areas:
-      "discovery"
-      "actions";
-    grid-template-columns: minmax(0, 1fr);
-    gap: 8px;
-  }
-
-  .directory-discovery-controls,
-  .directory-toolbar-actions {
-    width: 100%;
-  }
-
-  .directory-discovery-controls {
-    align-items: flex-start;
-    flex: 0 1 auto;
-    flex-wrap: wrap;
-  }
-
-  .directory-discovery-controls .field-search {
-    flex: 1 1 260px;
-    width: auto;
-  }
-
-  .directory-toolbar-actions {
-    justify-content: flex-end;
-    margin-left: 0;
-  }
-
   .page-actions {
     flex-wrap: wrap;
     justify-content: flex-end;
-  }
-}
-
-@media (max-width: 900px) and (min-width: 761px) {
-  .directory-discovery-controls {
-    display: flex;
-    flex-wrap: wrap;
-  }
-
-  .directory-discovery-controls > .field-search {
-    flex: 0 1 170px;
-    width: min(170px, 100%);
-  }
-
-  .directory-discovery-controls > .dropdown-anchor {
-    flex: 0 0 auto;
-  }
-
-  .directory-discovery-controls > .directory-quick-status {
-    flex: 0 0 auto;
   }
 }
 
@@ -9564,57 +9209,6 @@ button.setting-card-link {
 
   .main-content {
     overflow-x: clip;
-  }
-
-  .directory-toolbar {
-    grid-template-areas:
-      "discovery"
-      "actions";
-    grid-template-columns: minmax(0, 1fr);
-    padding: 12px;
-  }
-
-  .directory-discovery-controls {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    align-items: stretch;
-    gap: 8px;
-  }
-
-  .directory-discovery-controls > .field-search,
-  .directory-quick-status {
-    grid-column: 1 / -1;
-  }
-
-  .directory-discovery-controls > .field-search {
-    width: 100%;
-  }
-
-  .directory-discovery-controls > .dropdown-anchor,
-  .directory-discovery-controls > .directory-compact-select {
-    width: 100%;
-  }
-
-  .directory-quick-status .segmented-option {
-    flex: 1 1 0;
-    padding-inline: 4px;
-  }
-
-  .directory-toolbar-actions {
-    display: grid;
-    min-width: 0;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    justify-content: stretch;
-  }
-
-  .directory-toolbar-actions > .button {
-    width: 100%;
-    justify-content: center;
-    margin-left: 0;
-  }
-
-  .directory-toolbar-actions > .primary-button {
-    grid-column: 1 / -1;
   }
 
   .settings-section {
@@ -10861,20 +10455,7 @@ button.setting-card-link {
   color: var(--muted);
 }
 
-.employee-person-cell .employee-mobile-context {
-  display: none;
-}
-
 @media (max-width: 760px) {
-  .employee-person-cell .employee-mobile-context {
-    display: block;
-    margin-top: 4px;
-    color: var(--muted);
-    font-size: var(--text-sm);
-    line-height: 1.45;
-    white-space: normal;
-  }
-
   .main-content .icon-button {
     width: 44px;
     height: 44px;
@@ -11608,17 +11189,6 @@ button.setting-card-link {
   color: var(--muted);
   font-size: var(--text-xs);
   line-height: 1.4;
-}
-
-.employee-invitation-created {
-  display: grid;
-  gap: 12px;
-}
-
-.employee-invitation-created > p {
-  margin: 0;
-  font-size: var(--text-sm);
-  line-height: 1.5;
 }
 
 .profile-actions-menu-danger {

@@ -7,7 +7,7 @@
   padding: 2px;
   border: 1px solid var(--neutral-bg);
   border-radius: var(--radius-md);
-  background: var(--neutral-bg);
+  background: var(--page-bg);
 }
 
 .segmented.segmented-block {
@@ -29,7 +29,7 @@
   background: transparent;
   font: inherit;
   font-size: var(--text-xs);
-  font-weight: 600;
+  font-weight: 500;
   line-height: 1.15;
   white-space: nowrap;
   cursor: pointer;
@@ -45,7 +45,7 @@
 }
 
 .segmented-option.segmented-option-active {
-  background: var(--surface);
+  background: var(--incora-yellow-light);
   box-shadow: var(--segmented-shadow);
 }
 

@@ -19,7 +19,7 @@ export type AvatarStyleProps = {
 /** Rendered size in pixels, for image width/height attributes. Matches Avatar.css. */
 export const AVATAR_PIXELS: Record<AvatarSize, number> = {
   sm: 33,
-  md: 42,
+  md: 40,
   lg: 62,
 };
 

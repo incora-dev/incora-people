@@ -272,20 +272,23 @@ export function getEmployeeProfileRecords(
       endedOn: employeeProfileRecords.endedOn,
       notes: employeeProfileRecords.notes,
       createdAt: employeeProfileRecords.createdAt,
+      // Columns are written out with their table names: in a single-table
+      // select Drizzle drops the prefix, and the bare "id" would then mean
+      // stored_files.id inside the subquery.
       attachmentFileId: sql<string | null>`(
-        SELECT ${storedFiles.id}
-        FROM ${storedFiles}
-        WHERE ${storedFiles.relatedEntityType} = 'employee_profile_record'
-          AND ${storedFiles.relatedEntityId} = CAST(${employeeProfileRecords.id} AS TEXT)
-        ORDER BY ${storedFiles.createdAt} DESC
+        SELECT f.id
+        FROM stored_files f
+        WHERE f.related_entity_type = 'employee_profile_record'
+          AND f.related_entity_id = CAST(employee_profile_records.id AS TEXT)
+        ORDER BY f.created_at DESC
         LIMIT 1
       )`.as("attachment_file_id"),
       attachmentName: sql<string | null>`(
-        SELECT ${storedFiles.originalName}
-        FROM ${storedFiles}
-        WHERE ${storedFiles.relatedEntityType} = 'employee_profile_record'
-          AND ${storedFiles.relatedEntityId} = CAST(${employeeProfileRecords.id} AS TEXT)
-        ORDER BY ${storedFiles.createdAt} DESC
+        SELECT f.original_name
+        FROM stored_files f
+        WHERE f.related_entity_type = 'employee_profile_record'
+          AND f.related_entity_id = CAST(employee_profile_records.id AS TEXT)
+        ORDER BY f.created_at DESC
         LIMIT 1
       )`.as("attachment_name"),
     })

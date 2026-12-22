@@ -374,3 +374,25 @@ test("an HR profile save keeps the details of kept skills and drops unchecked on
     1,
   );
 });
+
+test("a saved attachment is still returned when the profile is read again", async () => {
+  as(employee);
+  const body = new FormData();
+  body.set("kind", "certification");
+  body.set("title", "Reload check");
+  body.set(
+    "file",
+    new File(["%PDF-1.4 synthetic"], "reload.pdf", { type: "application/pdf" }),
+  );
+  const saved = await POST(
+    new Request(url, { method: "POST", body }),
+    params(employee.employeeId),
+  );
+  const { record } = await saved.json();
+  const { getEmployeeProfileRecords } =
+    await import("../modules/people/queries.ts");
+  const rows = await getEmployeeProfileRecords(employee.employeeId, true);
+  const reloaded = rows.find((row) => row.id === record.id);
+  assert.equal(reloaded?.attachmentFileId, record.attachmentFileId);
+  assert.equal(reloaded?.attachmentName, "reload.pdf");
+});

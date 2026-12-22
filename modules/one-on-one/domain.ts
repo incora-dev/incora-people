@@ -33,6 +33,7 @@ export function filterVisibleOneOnOnePlans<TPlan extends OneOnOnePlanScope>(
 }
 
 export type OneOnOneScheduleMode = "planned" | "overdue";
+export type OneOnOneViewMode = OneOnOneScheduleMode | "conducted";
 export type OneOnOneSchedule = {
   id: number;
   active: boolean | number;
@@ -145,6 +146,27 @@ export function countOneOnOnePlansByDay(plans: OneOnOneSchedule[]) {
   const counts = new Map<string, number>();
   for (const plan of plans) {
     counts.set(plan.dueAt, (counts.get(plan.dueAt) ?? 0) + 1);
+  }
+  return counts;
+}
+
+/** Recorded conversations, the latest held first, optionally for one day. */
+export function filterConductedConversations<
+  T extends { id: number; heldAt: string },
+>(items: T[], selectedDay: string | null) {
+  return items
+    .filter((item) => !selectedDay || item.heldAt.slice(0, 10) === selectedDay)
+    .sort(
+      (left, right) =>
+        right.heldAt.localeCompare(left.heldAt) || right.id - left.id,
+    );
+}
+
+export function countConversationsByDay(items: { heldAt: string }[]) {
+  const counts = new Map<string, number>();
+  for (const item of items) {
+    const day = item.heldAt.slice(0, 10);
+    counts.set(day, (counts.get(day) ?? 0) + 1);
   }
   return counts;
 }

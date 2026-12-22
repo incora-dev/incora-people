@@ -4,12 +4,15 @@ import test from "node:test";
 import {
   canReadConversationNote,
   classifyOneOnOnePlan,
+  countConversationsByDay,
+  filterConductedConversations,
   countOneOnOnePlansByDay,
   filterAndSortOneOnOneDirectory,
   filterOneOnOnePlansByDay,
   filterOneOnOnePlansForCalendar,
   sortOneOnOneConversations,
 } from "../modules/one-on-one/domain.ts";
+import { oneOnOneCommandSchema } from "../modules/one-on-one/contracts.ts";
 import { isValidInventoryCountSelection } from "../modules/inventory/domain.ts";
 
 test("one-on-one employee directory filters coverage and sorts dates with missing dates last", () => {
@@ -203,4 +206,35 @@ test("inventory UI has no implicit first item and count APIs persist explicit se
   assert.match(api, /validateCountSelection\(/);
   assert.match(api, /command\.itemIds/);
   assert.match(api, /included\s*=\s*1/);
+});
+
+test("conducted conversations are listed latest first and counted per day", () => {
+  const items = [
+    { id: 1, heldAt: "2026-11-02" },
+    { id: 2, heldAt: "2026-12-10" },
+    { id: 3, heldAt: "2026-12-10" },
+  ];
+  assert.deepEqual(
+    filterConductedConversations(items, null).map((item) => item.id),
+    [3, 2, 1],
+  );
+  assert.deepEqual(
+    filterConductedConversations(items, "2026-11-02").map((item) => item.id),
+    [1],
+  );
+  assert.equal(countConversationsByDay(items).get("2026-12-10"), 2);
+});
+
+test("rescheduling accepts a real time and removing needs a plan", () => {
+  const command = {
+    action: "plan.update",
+    planId: 1,
+    nextDueDate: "2026-12-30",
+    cadenceDays: 30,
+  };
+  const valid = (value) => oneOnOneCommandSchema.safeParse(value).success;
+  assert.equal(valid({ ...command, nextDueTime: "14:30" }), true);
+  assert.equal(valid({ ...command, nextDueTime: "24:00" }), false);
+  assert.equal(valid({ action: "plan.delete", planId: 1 }), true);
+  assert.equal(valid({ action: "plan.delete" }), false);
 });

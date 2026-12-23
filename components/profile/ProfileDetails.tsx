@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Avatar } from "@/components/ui/Avatar";
 import { PersonList, type PersonListItem } from "@/components/ui/PersonList";
 import { Card } from "@/components/ui/Card";
+import { isImportedPlaceholderEmail } from "@/modules/people/imported-email";
 
 /** The manager's avatar and name, linking to their profile. */
 export function ManagerLink({
@@ -56,7 +57,9 @@ export function RelationshipCard({
 
 /** Clickable e-mail, or null so the row shows a dash. */
 export function emailLink(email?: string | null) {
-  return email ? <a href={`mailto:${email}`}>{email}</a> : null;
+  return email && !isImportedPlaceholderEmail(email) ? (
+    <a href={`mailto:${email}`}>{email}</a>
+  ) : null;
 }
 
 /** tel: target: the number without an extension ("ext. 12", "доб. 3"). */

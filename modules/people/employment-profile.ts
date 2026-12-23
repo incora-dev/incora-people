@@ -237,8 +237,14 @@ export function buildEmploymentTimeline<T extends EmploymentSnapshot>(input: {
   probationEnd?: string | null;
   currentState: EmploymentState;
   snapshots: T[];
-  termination?: { lastWorkingDay: string; terminationType: string } | null;
-  terminations?: Array<{ lastWorkingDay: string; terminationType: string }>;
+  termination?: {
+    lastWorkingDay: string;
+    terminationType: string | null;
+  } | null;
+  terminations?: Array<{
+    lastWorkingDay: string;
+    terminationType: string | null;
+  }>;
 }): EmploymentTimelineItem[] {
   const collapsed = collapseEmploymentSnapshots(input.snapshots);
   const hireSnapshots = collapsed.filter(isHireSnapshot);

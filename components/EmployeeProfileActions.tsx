@@ -46,6 +46,7 @@ import {
   type EmployeeDeletionOutcome,
 } from "@/modules/people/deletion-policy";
 import { Tooltip } from "@/components/ui/Tooltip";
+import { isImportedPlaceholderEmail } from "@/modules/people/imported-email";
 
 type EmployeeDeletionPreview = {
   deletable: boolean;
@@ -449,13 +450,15 @@ export function EmployeeProfileActions({
 
   return (
     <div className="profile-actions">
-      <LinkButton
-        native
-        variant="ghost"
-        href={`https://chat.google.com/u/0/#search/${encodeURIComponent(employee.email)}`}
-      >
-        <MessageCircle size={17} /> {t("Write in Google Chat")}
-      </LinkButton>
+      {!isImportedPlaceholderEmail(employee.email) && (
+        <LinkButton
+          native
+          variant="ghost"
+          href={`https://chat.google.com/u/0/#search/${encodeURIComponent(employee.email)}`}
+        >
+          <MessageCircle size={17} /> {t("Write in Google Chat")}
+        </LinkButton>
+      )}
       {(editableEmployee ||
         canTerminate ||
         canExportCsv ||
@@ -1267,6 +1270,8 @@ function EditEmployeeDialog({
     setError("");
     const form = new FormData(event.currentTarget);
     const values = Object.fromEntries(form.entries());
+    // A blank field keeps an imported former employee's hidden placeholder.
+    if (form.has("email") && !values.email) values.email = employee.email;
     const employmentFields = {
       jobTitle: values.jobTitle,
       division: values.division,
@@ -1363,8 +1368,12 @@ function EditEmployeeDialog({
                   <input
                     name="email"
                     type="email"
-                    defaultValue={employee.email}
-                    required
+                    defaultValue={
+                      isImportedPlaceholderEmail(employee.email)
+                        ? ""
+                        : employee.email
+                    }
+                    required={!isImportedPlaceholderEmail(employee.email)}
                   />
                 </Field>
                 {canEditSensitive && (

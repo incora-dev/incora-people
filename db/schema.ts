@@ -1694,7 +1694,7 @@ export const employeeTerminations = sqliteTable(
       .unique()
       .references(() => employees.id),
     lastWorkingDay: text("last_working_day").notNull(),
-    terminationType: text("termination_type").notNull(),
+    terminationType: text("termination_type"),
     reasonCodesJson: text("reason_codes_json").notNull().default("[]"),
     description: text("description").notNull().default(""),
     rehireEligible: integer("rehire_eligible", { mode: "boolean" })

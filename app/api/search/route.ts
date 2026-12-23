@@ -1,4 +1,4 @@
-import { and, like, ne, or } from "drizzle-orm";
+import { and, like, ne, notLike, or } from "drizzle-orm";
 import { getDb } from "@/db";
 import { employees } from "@/db/schema";
 import { getAccessPolicy, getCurrentUser } from "@/lib/auth";
@@ -7,6 +7,7 @@ import {
   canViewNotInvitedEmployees,
 } from "@/modules/people/directory";
 import { employeeInvitedCondition } from "@/modules/people/active";
+import { IMPORTED_EMAIL_DOMAIN } from "@/modules/people/imported-email";
 
 export async function GET(request: Request) {
   const user = await getCurrentUser();
@@ -35,7 +36,10 @@ export async function GET(request: Request) {
         or(
           like(employees.firstName, term),
           like(employees.lastName, term),
-          like(employees.email, term),
+          and(
+            like(employees.email, term),
+            notLike(employees.email, `%${IMPORTED_EMAIL_DOMAIN}`),
+          ),
           like(employees.jobTitle, term),
         ),
       ),

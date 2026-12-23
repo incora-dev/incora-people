@@ -1,3 +1,5 @@
+import { isImportedPlaceholderEmail } from "./imported-email";
+
 type DirectoryEmployee = {
   id: number;
   firstName: string;
@@ -212,7 +214,7 @@ export function filterEmployeeDirectoryItems<T extends DirectoryEmployee>(
     const searchable = [
       employee.firstName,
       employee.lastName,
-      employee.email,
+      isImportedPlaceholderEmail(employee.email) ? "" : employee.email,
       employee.jobTitle,
     ]
       .filter(Boolean)

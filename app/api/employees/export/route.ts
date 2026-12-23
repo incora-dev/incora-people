@@ -1,6 +1,7 @@
 import { getCurrentUser, hasOrganizationScope } from "@/lib/auth";
 import { csvCell } from "@/lib/csv";
 import { getEmployeeDirectory } from "@/modules/people/queries";
+import { isImportedPlaceholderEmail } from "@/modules/people/imported-email";
 
 export async function GET(request: Request) {
   const user = await getCurrentUser();
@@ -29,7 +30,7 @@ export async function GET(request: Request) {
     employee.id,
     employee.firstName,
     employee.lastName,
-    employee.email,
+    isImportedPlaceholderEmail(employee.email) ? "" : employee.email,
     employee.jobTitle,
     employee.level ?? "",
     employee.department,

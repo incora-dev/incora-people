@@ -13,15 +13,6 @@ import { useI18n } from "@/components/LocaleProvider";
 import { Button } from "../Button";
 
 type ScrollLockSnapshot = {
-  scrollY: number;
-  body: {
-    overflow: string;
-    position: string;
-    top: string;
-    right: string;
-    left: string;
-    width: string;
-  };
   htmlOverflow: string;
 };
 
@@ -97,45 +88,56 @@ function lockPageScroll() {
   scrollLockCount += 1;
   if (scrollLockCount > 1) return;
 
-  const body = document.body;
   const html = document.documentElement;
-  scrollLockSnapshot = {
-    scrollY: window.scrollY,
-    body: {
-      overflow: body.style.overflow,
-      position: body.style.position,
-      top: body.style.top,
-      right: body.style.right,
-      left: body.style.left,
-      width: body.style.width,
-    },
-    htmlOverflow: html.style.overflow,
-  };
-
+  scrollLockSnapshot = { htmlOverflow: html.style.overflow };
+  // html only: a fixed body, or overflow on body too, makes body the sticky
+  // sidebar's scroll container and the sidebar jumps.
   html.style.overflow = "hidden";
-  body.style.overflow = "hidden";
-  body.style.position = "fixed";
-  body.style.top = `-${scrollLockSnapshot.scrollY}px`;
-  body.style.right = "0";
-  body.style.left = "0";
-  body.style.width = "100%";
+  // iOS Safari before 16 ignores overflow hidden for touch scrolling.
+  document.addEventListener("touchmove", blockPageTouchScroll, {
+    passive: false,
+  });
+}
+
+type ScrollNode = {
+  parentElement: ScrollNode | null;
+  scrollHeight: number;
+  clientHeight: number;
+};
+
+// shortcut: a scrollable dialog body can still hand the scroll over to the
+// page at its top or bottom edge on old iOS; handle it if anyone reports it.
+export function hasScrollableAncestor<T extends ScrollNode>(
+  node: T | null,
+  overflowY: (node: T) => string,
+) {
+  for (let current = node; current; current = current.parentElement as T) {
+    const overflow = overflowY(current);
+    if (
+      (overflow === "auto" || overflow === "scroll") &&
+      current.scrollHeight > current.clientHeight
+    )
+      return true;
+  }
+  return false;
+}
+
+function blockPageTouchScroll(event: TouchEvent) {
+  const target = event.target instanceof Element ? event.target : null;
+  const scrollable = hasScrollableAncestor(
+    target,
+    (element) => getComputedStyle(element).overflowY,
+  );
+  if (!scrollable) event.preventDefault();
 }
 
 function unlockPageScroll() {
   scrollLockCount = Math.max(0, scrollLockCount - 1);
   if (scrollLockCount > 0 || !scrollLockSnapshot) return;
 
-  const snapshot = scrollLockSnapshot;
+  document.documentElement.style.overflow = scrollLockSnapshot.htmlOverflow;
   scrollLockSnapshot = null;
-  const body = document.body;
-  document.documentElement.style.overflow = snapshot.htmlOverflow;
-  body.style.overflow = snapshot.body.overflow;
-  body.style.position = snapshot.body.position;
-  body.style.top = snapshot.body.top;
-  body.style.right = snapshot.body.right;
-  body.style.left = snapshot.body.left;
-  body.style.width = snapshot.body.width;
-  window.scrollTo(0, snapshot.scrollY);
+  document.removeEventListener("touchmove", blockPageTouchScroll);
 }
 
 export function DialogBackdrop({

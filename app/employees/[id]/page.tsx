@@ -87,6 +87,7 @@ import { EmployeeAssets } from "@/components/assets/EmployeeAssets";
 import { EmployeeCompensation } from "@/components/EmployeeCompensation";
 import { getEmployeeAssets } from "@/modules/assets/queries";
 import { hasCompanyAssetsAccess } from "@/modules/assets/company-assets-access";
+import { canManageInventory } from "@/modules/inventory/domain";
 import {
   getEmployeeDocuments,
   getEmployeeDocumentFolders,
@@ -203,6 +204,9 @@ export default async function EmployeeProfile({
   const canViewLeave =
     tabAccess.leave &&
     (canViewSensitive || (isDirectManager && access.approveLeave));
+  // Matches the /api/inventory guard.
+  const canManageAssets =
+    !colleagueView && canManageInventory(user.role, access.manageInventory);
   const [
     history,
     leave,
@@ -1236,6 +1240,8 @@ export default async function EmployeeProfile({
                   content: (
                     <EmployeeAssets
                       assets={assets}
+                      canManage={canManageAssets}
+                      employeeId={employee.id}
                       // Own profile: the only way to the own-assets page.
                       showManageLink={isSelf || viewerHasCompanyAssets}
                       ownProfile={isSelf}

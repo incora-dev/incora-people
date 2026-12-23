@@ -7,6 +7,8 @@ import {
 import { getOfficeInventory } from "@/modules/inventory/queries";
 import { canManageInventory } from "@/modules/inventory/domain";
 import {
+  assignmentDeleteStatements,
+  assignmentUpdateStatements,
   cancelScheduledAssignmentSql,
   inventoryAssignmentStatements,
   scheduledAssignmentStatement,
@@ -584,6 +586,24 @@ async function executeCommand(command: InventoryCommand, actor: string) {
         .run();
       if (!result.meta.changes)
         throw new Error("The scheduled assignment is missing.");
+      return;
+    }
+    case "item.assignment.update":
+    case "item.assignment.delete": {
+      const statements =
+        command.action === "item.assignment.update"
+          ? assignmentUpdateStatements(command, actor, now)
+          : assignmentDeleteStatements(command, actor, now);
+      const results = await db.batch(
+        statements.map(({ sql, values }) => db.prepare(sql).bind(...values)),
+      );
+      // The update is the first statement, the delete the last.
+      const main =
+        command.action === "item.assignment.update"
+          ? results[0]
+          : results.at(-1);
+      if (!main?.meta.changes)
+        throw new Error("The assignment is missing or the dates are invalid.");
       return;
     }
     case "asset.update":

@@ -1433,7 +1433,8 @@ test("shows assigned assets in employee profiles and tracks office inventory sep
     source("migrations/0068_inventory_management.sql"),
   ]);
   assert.match(profile, /EmployeeAssets/);
-  assert.match(employeeAssets, /Equipment assigned to this employee/);
+  assert.match(employeeAssets, /assetLine\(asset, t\)/);
+  assert.match(employeeAssets, /"In use"[\s\S]*"Returned assets"/);
   assert.match(assetQuery, /getEmployeeAssets/);
   assert.match(inventoryUi, /InventoryWorkspace/);
   assert.match(inventoryPage, /manageInventory/);

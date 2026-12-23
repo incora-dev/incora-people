@@ -3,6 +3,8 @@ import { readFile, readdir } from "node:fs/promises";
 import { DatabaseSync } from "node:sqlite";
 import test from "node:test";
 import {
+  assignmentDeleteStatements,
+  assignmentUpdateStatements,
   cancelScheduledAssignmentSql,
   dueAssignmentStatements,
   inventoryAssignmentStatements,
@@ -217,5 +219,99 @@ test("a scheduled handover can be edited and cancelled, also for a leaver", asyn
   assert.deepEqual(
     history(db).map((row) => row.status),
     ["active", "cancelled", "scheduled"],
+  );
+});
+
+test("handover dates can be corrected, and a handover deleted with its holder", async () => {
+  const db = await database();
+  const demo = employeeId(db, "demo@example.test");
+  const ids = () =>
+    db
+      .prepare("SELECT id FROM inventory_item_assignments ORDER BY id")
+      .all()
+      .map((row) => row.id);
+  const holder = () => ({
+    ...db
+      .prepare(
+        "SELECT assigned_employee_id AS employeeId, assigned_since AS since FROM inventory_items WHERE id = 9001",
+      )
+      .get(),
+  });
+  const update = (assignmentId, startsOn, endsOn, now) =>
+    run(
+      db,
+      assignmentUpdateStatements(
+        { itemId: 9001, assignmentId, startsOn, endsOn },
+        "admin@example.test",
+        now,
+      ),
+    );
+  assign(db, 9001);
+  run(db, [
+    {
+      sql: "UPDATE inventory_items SET assigned_employee_id = NULL, assigned_since = NULL WHERE id = 9001",
+      values: [],
+    },
+  ]);
+  assign(db, 9001);
+  const [past, current] = ids();
+
+  // A past handover needs a return date, not before the issue date.
+  assert.deepEqual(update(past, "2026-10-01", "2026-10-31", "t3"), [1, 0, 1]);
+  assert.deepEqual(update(past, "2026-10-01", "2026-09-30", "t4")[0], 0);
+  assert.deepEqual(update(past, "2026-10-01", undefined, "t5")[0], 0);
+  // The current handover moves the item's date; a return date is refused.
+  assert.deepEqual(update(current, "2026-11-20", undefined, "t1"), [1, 1, 1]);
+  assert.deepEqual(holder(), { employeeId: demo, since: "2026-11-20" });
+  assert.deepEqual(
+    update(current, "2026-11-21", "2026-11-30", "t2"),
+    [0, 0, 0],
+  );
+  assert.deepEqual(
+    history(db).map(({ startsOn, endsOn }) => [startsOn, endsOn]),
+    [
+      ["2026-10-01", "2026-10-31"],
+      ["2026-11-20", null],
+    ],
+  );
+  // Handovers of one item cannot overlap; touching ends can.
+  assert.deepEqual(update(current, "2026-10-15", undefined, "t6")[0], 0);
+  assert.deepEqual(update(past, "2026-10-01", "2026-12-01", "t7")[0], 0);
+  assert.deepEqual(update(past, "2026-10-01", "2026-11-20", "t8")[0], 1);
+  update(past, "2026-10-01", "2026-10-31", "t9");
+
+  // A written-off item keeps its history as it is.
+  db.prepare("UPDATE inventory_items SET group_id = 2 WHERE id = 9001").run();
+  assert.deepEqual(update(past, "2026-10-02", "2026-10-31", "t10")[0], 0);
+  db.prepare("UPDATE inventory_items SET group_id = 1 WHERE id = 9001").run();
+
+  const remove = (assignmentId) =>
+    run(
+      db,
+      assignmentDeleteStatements(
+        { itemId: 9001, assignmentId },
+        "admin@example.test",
+        "t11",
+      ),
+    );
+  // Deleting the current handover frees the item and leaves no history row.
+  assert.deepEqual(remove(current), [1, 1, 1]);
+  assert.deepEqual(holder(), { employeeId: null, since: null });
+  assert.deepEqual(ids(), [past]);
+  assert.deepEqual(remove(past), [1, 0, 1]);
+  assert.deepEqual(remove(past), [0, 0, 0]);
+  assert.deepEqual(ids(), []);
+  assert.deepEqual(
+    db
+      .prepare(
+        "SELECT action FROM inventory_catalog_events WHERE action LIKE 'assignment_%' ORDER BY id",
+      )
+      .all()
+      .map((row) => row.action),
+    [
+      ...Array(4).fill("assignment_updated"),
+      "assignment_deleted",
+      "assignment_deleted",
+    ],
   );
 });

@@ -16,9 +16,12 @@ import {
 } from "@/db/schema";
 import { getDateContext } from "@/modules/shared/date";
 import { employeeInvitedSql } from "@/modules/people/activation";
-import { employeeInvitedCondition } from "@/modules/people/active";
 import { getEmployeeDefaults } from "@/modules/settings/system";
-import { activeEmployeeCondition } from "@/modules/people/active";
+import {
+  activeEmployeeCondition,
+  employeeInvitedCondition,
+} from "@/modules/people/active";
+import { withoutTerminated } from "@/modules/people/org-chart";
 
 export function getEmployeeDirectory(
   options: { includeInactive?: boolean; includeNotInvited?: boolean } = {},
@@ -405,8 +408,14 @@ export async function getEffectiveWorkSchedule(employeeId: number) {
   return { ...defaults, source: "default" as const };
 }
 
-export function getOrgPeople(options: { includeNotInvited?: boolean } = {}) {
-  return getDb()
+/**
+ * People on the org chart. Terminated employees are left out unless
+ * `includeInactive` is set (the v1 API returns them with their status).
+ */
+export async function getOrgPeople(
+  options: { includeNotInvited?: boolean; includeInactive?: boolean } = {},
+) {
+  const rows = await getDb()
     .select({
       id: employees.id,
       firstName: employees.firstName,
@@ -425,13 +434,9 @@ export function getOrgPeople(options: { includeNotInvited?: boolean } = {}) {
       )`.as("photo_file_id"),
     })
     .from(employees)
-    .where(
-      and(
-        ne(employees.status, "inactive"),
-        options.includeNotInvited ? undefined : employeeInvitedCondition(),
-      ),
-    )
+    .where(options.includeNotInvited ? undefined : employeeInvitedCondition())
     .orderBy(employees.firstName);
+  return options.includeInactive ? rows : withoutTerminated(rows);
 }
 
 export function getOrgUnits() {

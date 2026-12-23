@@ -7,6 +7,7 @@ import {
   withStaffingAccess,
 } from "../modules/people/directory.ts";
 import { canViewReimbursements } from "../modules/reimbursements/access.ts";
+import { withoutTerminated } from "../modules/people/org-chart.ts";
 
 const root = new URL("../", import.meta.url);
 const source = (path) => readFile(new URL(path, root), "utf8");
@@ -344,10 +345,32 @@ test("only people administrators upload employee documents", async () => {
   );
 });
 
-test("the org chart leaves out terminated employees", async () => {
-  const queries = await source("modules/people/queries.ts");
-  assert.match(
-    queries,
-    /export function getOrgPeople[\s\S]*?\.where\(\s*and\(\s*ne\(employees\.status, "inactive"\)/,
+test("the org chart leaves out terminated employees and keeps their reports attached", async () => {
+  const person = (id, managerId, status = "active") => ({
+    id,
+    managerId,
+    status,
+  });
+  assert.deepEqual(
+    withoutTerminated([
+      person(1, null),
+      person(2, 1, "inactive"),
+      person(3, 2, "inactive"),
+      person(4, 3),
+      person(5, 2),
+      person(6, 99),
+    ]),
+    [person(1, null), person(4, 1), person(5, 1), person(6, 99)],
   );
+  // A loop of terminated managers ends at the top, not in an endless walk.
+  assert.deepEqual(
+    withoutTerminated([
+      person(1, 2, "inactive"),
+      person(2, 1, "inactive"),
+      person(3, 1),
+    ]),
+    [person(3, null)],
+  );
+  const route = await source("app/api/v1/organization/route.ts");
+  assert.match(route, /includeInactive: true/);
 });

@@ -150,8 +150,8 @@ test("former employees import as inactive, with an empty termination type", asyn
   ]);
 });
 
-test("0089 keeps existing terminations and allows an empty type", async () => {
-  const db = await migrate("0089_optional_termination_type.sql", (db) => {
+test("0090 keeps existing terminations and allows an empty type", async () => {
+  const db = await migrate("0090_optional_termination_type.sql", (db) => {
     for (const { name } of db
       .prepare(
         "SELECT name FROM sqlite_master WHERE type = 'trigger' AND tbl_name = 'employees'",

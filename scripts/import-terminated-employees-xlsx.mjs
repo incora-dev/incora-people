@@ -8,7 +8,7 @@
 //     --persist-to "$PWD/.wrangler/state" --file <output.sql> \
 //     -c dist/server/wrangler.json
 //
-// Needs migration 0089. Rows are added as inactive employees with a
+// Needs migration 0090. Rows are added as inactive employees with a
 // termination record (see scripts/lib/terminated-employee-import-sql.mjs).
 // The export contains real people's data: keep the input and the generated
 // SQL out of the repository and never run them against --remote without

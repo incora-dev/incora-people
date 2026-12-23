@@ -1109,6 +1109,8 @@ const uk = {
   "Equipment assigned to this employee":
     "Обладнання, закріплене за працівником",
   "Manage assets": "Керувати активами",
+  Issued: "Видано",
+  Returned: "Повернено",
   "No equipment is assigned to this employee.":
     "За цим працівником не закріплено обладнання.",
   "Office inventory": "Облік інвентарю",

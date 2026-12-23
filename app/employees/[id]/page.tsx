@@ -86,7 +86,6 @@ import { EmployeeProfileMedia } from "@/components/EmployeeProfileMedia";
 import { EmployeeAssets } from "@/components/assets/EmployeeAssets";
 import { EmployeeCompensation } from "@/components/EmployeeCompensation";
 import { getEmployeeAssets } from "@/modules/assets/queries";
-import { canManageInventory } from "@/modules/inventory/domain";
 import { hasCompanyAssetsAccess } from "@/modules/assets/company-assets-access";
 import {
   getEmployeeDocuments,
@@ -250,15 +249,8 @@ export default async function EmployeeProfile({
         : records,
     ),
     getEmployeeProfileMedia(employee.id),
-    // Serial numbers and notes stay private.
-    colleagueView
-      ? Promise.resolve([])
-      : getEmployeeAssets(
-          employee.id,
-          isSelf || access.managePeople,
-          // Inventory serials follow /assets: inventory managers only.
-          canManageInventory(user.role, access.manageInventory),
-        ),
+    // Held and returned assets, without serial numbers or notes.
+    colleagueView ? Promise.resolve([]) : getEmployeeAssets(employee.id),
     access.managePeople ? getOrgUnits() : Promise.resolve([]),
     access.managePeople
       ? getReferenceValues()

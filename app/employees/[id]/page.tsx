@@ -110,6 +110,7 @@ import {
 } from "@/modules/people/tenure";
 import {
   canViewNotInvitedEmployees,
+  getEmployeeLifecycleStage,
   isColleagueView,
 } from "@/modules/people/directory";
 import { getTerminationReasonCatalog } from "@/modules/people/lifecycle";
@@ -309,6 +310,14 @@ export default async function EmployeeProfile({
   );
   const termination = terminationRows.at(0) ?? null;
   const { today } = getDateContext();
+  const fullStage = getEmployeeLifecycleStage(
+    employee.status,
+    employee.probationEnd,
+    today,
+  );
+  // Colleagues on the Employee role do not see probation, as on People.
+  const lifecycleStage =
+    colleagueView && fullStage === "probation" ? "working" : fullStage;
   const experienceRecords = profileRecords.filter(
     (record) => record.kind === "experience",
   );
@@ -482,12 +491,14 @@ export default async function EmployeeProfile({
         canEdit={access.managePeople || isSelf}
       >
         <div className="profile-title">
-          <Chip status={employee.status}>
-            {employee.status === "inactive"
-              ? t("Inactive")
-              : employee.status === "on_leave"
-                ? t("On leave")
-                : t("Active")}
+          <Chip status={lifecycleStage}>
+            {lifecycleStage === "terminated"
+              ? t("Terminated")
+              : lifecycleStage === "probation"
+                ? t("Probation")
+                : lifecycleStage === "on_leave"
+                  ? t("On leave")
+                  : t("Working")}
           </Chip>
           <h1>
             {employee.firstName} {employee.lastName}

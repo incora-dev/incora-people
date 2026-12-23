@@ -1318,6 +1318,24 @@ const uk = {
   "Conversation calendar mode": "Режим календаря розмов",
   "Planned conversations": "Заплановані розмови",
   "Overdue conversations": "Прострочені розмови",
+  Conducted: "Проведені",
+  "Conducted status": "Проведено",
+  "Conducted conversations": "Проведені розмови",
+  "The calendar shows the days conversations were held.":
+    "Календар показує дні, коли розмови були проведені.",
+  "The date shown is the next required conversation due date; a time appears only after rescheduling.":
+    "Показано дату, до якої потрібно провести наступну розмову. Година з’являється лише після перенесення.",
+  "No conducted conversations yet.": "Проведених розмов ще немає.",
+  Reschedule: "Перенести",
+  "Reschedule conversation": "Перенести розмову",
+  "New date": "Нова дата",
+  "Delete overdue conversation": "Видалити прострочену розмову",
+  "The schedule will be removed and no new reminders will appear. Conversation history is kept.":
+    "Графік буде видалено, нових нагадувань не з’явиться. Історія розмов збережеться.",
+  "Conversation rescheduled.": "Розмову перенесено.",
+  "Overdue conversation deleted.": "Прострочену розмову видалено.",
+  "Could not delete the conversation.": "Не вдалося видалити розмову.",
+  "Choose today or a future date.": "Оберіть сьогоднішню або майбутню дату.",
   "The date shown is the next required conversation due date; it is not a booked appointment time.":
     "Показано дату, до якої потрібно провести наступну розмову, а не підтверджений час зустрічі.",
   "Previous month": "Попередній місяць",

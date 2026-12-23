@@ -1167,6 +1167,7 @@ export const oneOnOnePlans = sqliteTable(
     facilitatorKind: text("facilitator_kind").notNull(),
     cadenceDays: integer("cadence_days").notNull().default(30),
     nextDueDate: text("next_due_date"),
+    nextDueTime: text("next_due_time"),
     active: integer("active", { mode: "boolean" }).notNull().default(true),
     createdAt: text("created_at")
       .notNull()

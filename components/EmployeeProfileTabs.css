@@ -1,0 +1,16 @@
+/* Employee profile tab bar: closes the header card. */
+
+.profile-section-navigation {
+  margin-bottom: 0;
+  padding: 0 20px;
+  border: 1px solid var(--neutral-bg);
+  border-top: 0;
+  border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+  background: var(--surface);
+}
+
+@media (max-width: 760px) {
+  .employee-profile-workspace .profile-section-navigation {
+    padding-inline: 12px;
+  }
+}

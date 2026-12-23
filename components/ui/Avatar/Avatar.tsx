@@ -6,10 +6,10 @@ import type { ComponentProps, ReactNode } from "react";
  * Avatar helpers for elements that cannot be an <Avatar> (the profile photo
  * button).
  */
-export type AvatarSize = "sm" | "md" | "lg";
+export type AvatarSize = "sm" | "md" | "lg" | "xl";
 
 export type AvatarStyleProps = {
-  /** `sm` for lists, menus and tables, `md` for cards, `lg` for the profile header. Defaults to `md`. */
+  /** `sm` for lists, menus and tables, `md` for cards, `lg` for the home greeting, `xl` for the profile header. Defaults to `md`. */
   size?: AvatarSize;
   /** Round instead of the default rounded square. */
   shape?: "circle";
@@ -21,6 +21,7 @@ export const AVATAR_PIXELS: Record<AvatarSize, number> = {
   sm: 33,
   md: 40,
   lg: 62,
+  xl: 148,
 };
 
 /** Class names for the shared avatar styles. */

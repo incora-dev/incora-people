@@ -10,7 +10,7 @@ test("employee hero exposes the accessible actions menu and existing flows", asy
   const [actions, page, css] = await Promise.all([
     source("components/EmployeeProfileActions.tsx"),
     source("app/employees/[id]/page.tsx"),
-    source("app/globals.css"),
+    source("components/EmployeeProfileMedia.css"),
   ]);
   assert.match(actions, /aria-haspopup="menu"/);
   assert.match(actions, /role="menu"/);

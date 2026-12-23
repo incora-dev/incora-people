@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { Camera, ImagePlus, Trash2, UserRound, X } from "lucide-react";
+import { Camera, ImageUp, Trash2, UserRound, X } from "lucide-react";
 import { ChangeEvent, useState } from "react";
 import { useI18n } from "@/components/LocaleProvider";
 import { ProfilePhotoEditor } from "@/components/profile/ProfilePhotoEditor";
@@ -18,6 +18,7 @@ export function EmployeeProfileMedia({
   lastName,
   photo,
   cover,
+  bannerFileId,
   canEdit,
   children,
 }: {
@@ -26,6 +27,8 @@ export function EmployeeProfileMedia({
   lastName: string;
   photo: MediaFile;
   cover: MediaFile;
+  /** Company home banner, shown when the employee has no cover. */
+  bannerFileId: string | null;
   canEdit: boolean;
   children: React.ReactNode;
 }) {
@@ -99,22 +102,24 @@ export function EmployeeProfileMedia({
   return (
     <section className="profile-hero panel">
       <div className="profile-cover">
-        {cover ? (
-          <Image
-            src={`/api/files/${cover.id}`}
-            alt={t("Profile cover")}
-            fill
-            sizes="(max-width: 720px) 100vw, 1200px"
-            priority
-            unoptimized
-          />
-        ) : (
-          <span className="profile-cover-placeholder" aria-hidden="true" />
-        )}
+        <Image
+          src={
+            cover
+              ? `/api/files/${cover.id}`
+              : bannerFileId
+                ? `/api/files/${bannerFileId}?preview=1`
+                : "/home-banner.png"
+          }
+          alt={cover ? t("Profile cover") : ""}
+          fill
+          sizes="(max-width: 720px) 100vw, 1200px"
+          priority
+          unoptimized
+        />
         {canEdit && (
           <div className="profile-cover-actions">
-            <label className={buttonClassName()}>
-              <ImagePlus size={15} />
+            <label className={buttonClassName({ variant: "ghost" })}>
+              <ImageUp size={16} />
               {busy === "profile_cover"
                 ? t("Uploading…")
                 : cover
@@ -135,7 +140,7 @@ export function EmployeeProfileMedia({
                 onClick={() => remove("profile_cover")}
                 aria-label={t("Remove cover")}
               >
-                <Trash2 size={15} />
+                <Trash2 size={16} />
               </Button>
             )}
           </div>
@@ -145,7 +150,7 @@ export function EmployeeProfileMedia({
         <div className="profile-avatar-wrap">
           <button
             className={avatarClassName({
-              size: "lg",
+              size: "xl",
               className: "profile-avatar profile-photo-view-button",
             })}
             type="button"
@@ -158,7 +163,7 @@ export function EmployeeProfileMedia({
                 src={`/api/files/${photo.id}`}
                 alt={`${firstName} ${lastName}`}
                 fill
-                sizes="62px"
+                sizes="148px"
                 priority
                 unoptimized
               />
@@ -183,7 +188,7 @@ export function EmployeeProfileMedia({
             </label>
           )}
         </div>
-        {children}
+        <div className="profile-hero-body">{children}</div>
       </div>
       {error && <FormError className="profile-media-error">{error}</FormError>}
       {photoDraft && (

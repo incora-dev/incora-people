@@ -448,6 +448,15 @@ export function EmployeeProfileActions({
     }
   }
 
+  // The danger group's separator needs an item above it.
+  const hasItemsAboveDanger = Boolean(
+    canViewAsEmployee ||
+    editableEmployee ||
+    canExportCsv ||
+    (canManageAccountAccess && accountAccess) ||
+    (canManageInvitations && invitationSummaryState),
+  );
+
   return (
     <div className="profile-actions">
       {!isImportedPlaceholderEmail(employee.email) && (
@@ -640,36 +649,31 @@ export function EmployeeProfileActions({
                     </button>
                   </Tooltip>
                 )}
-              {canTerminate && editableEmployee && (
-                <div
-                  className="profile-actions-menu-separator"
-                  role="separator"
-                />
-              )}
-              {canDeleteEmployee && (
-                <>
+              {hasItemsAboveDanger &&
+                (canDeleteEmployee || (canTerminate && editableEmployee)) && (
                   <div
                     className="profile-actions-menu-separator"
                     role="separator"
                   />
-                  <button
-                    type="button"
-                    className="profile-actions-menu-item profile-actions-menu-danger"
-                    role="menuitem"
-                    onClick={() => {
-                      setMenuOpen(false);
-                      setDeleteError("");
-                      setDeleteConfirmationName("");
-                      setConfirmsErroneousTestRecord(false);
-                      setDeletionRequestId(crypto.randomUUID());
-                      setDeletingEmployee(true);
-                      void loadDeletionPreview();
-                    }}
-                  >
-                    <Trash2 size={15} aria-hidden="true" />
-                    {t("Delete employee")}
-                  </button>
-                </>
+                )}
+              {canDeleteEmployee && (
+                <button
+                  type="button"
+                  className="profile-actions-menu-item profile-actions-menu-danger"
+                  role="menuitem"
+                  onClick={() => {
+                    setMenuOpen(false);
+                    setDeleteError("");
+                    setDeleteConfirmationName("");
+                    setConfirmsErroneousTestRecord(false);
+                    setDeletionRequestId(crypto.randomUUID());
+                    setDeletingEmployee(true);
+                    void loadDeletionPreview();
+                  }}
+                >
+                  <Trash2 size={15} aria-hidden="true" />
+                  {t("Delete employee")}
+                </button>
               )}
               {canTerminate && editableEmployee && (
                 <button

@@ -37,6 +37,7 @@ export type ProfileRecord = {
   notes: string;
   attachmentFileId?: string | null;
   attachmentName?: string | null;
+  createdByOwner: boolean;
 };
 
 const sections = [
@@ -59,6 +60,7 @@ export function EmployeeProfileRecords({
   employeeId,
   initialRecords,
   canEdit,
+  ownRecordsOnly = false,
   technologyOptions,
   visibleKinds,
   cardTitle,
@@ -69,6 +71,8 @@ export function EmployeeProfileRecords({
   employeeId: number;
   initialRecords: ProfileRecord[];
   canEdit: boolean;
+  /** Edit and delete only on records the employee created themselves. */
+  ownRecordsOnly?: boolean;
   technologyOptions: ReferenceValueDto[];
   visibleKinds?: readonly string[];
   cardTitle?: string;
@@ -173,7 +177,7 @@ export function EmployeeProfileRecords({
                         </a>
                       )}
                     </div>
-                    {canEdit && (
+                    {canEdit && (!ownRecordsOnly || record.createdByOwner) && (
                       <span className="profile-record-actions">
                         <button
                           onClick={() => setEditingRecord(record)}

@@ -19,10 +19,12 @@ import { applicationErrorResponse } from "@/modules/shared/application-error";
 import {
   canChangeProfileRecord,
   canOpenProfileRecords,
+  isOwnProfile,
 } from "@/modules/people/profile-record-access";
 
-// HR manages every record. An employee changes only the self-service kinds
-// (skills, education, certificates) on their own profile.
+// HR manages every record. An employee adds the self-service kinds (skills,
+// education, certificates) to their own profile and changes only the ones
+// they created.
 function forbidden() {
   return Response.json(
     { error: "HR administrator access required." },
@@ -72,7 +74,13 @@ export async function POST(
     if (!parsed.ok) return parsed.response;
     input = parsed.data;
   }
-  if (!canChangeProfileRecord({ ...viewer, kind: input.kind }))
+  if (
+    !canChangeProfileRecord({
+      ...viewer,
+      kind: input.kind,
+      createdByOwner: true,
+    })
+  )
     return forbidden();
   if (input.kind === "compensation") {
     return Response.json(
@@ -135,6 +143,7 @@ export async function POST(
       notes: input.notes,
       amountCents: null,
       currency: null,
+      createdByOwner: isOwnProfile(user.employeeId, employeeId),
     })
     .returning();
   let storedAttachment: Awaited<ReturnType<typeof storePrivateFile>> | null =
@@ -199,6 +208,7 @@ export async function POST(
         endedOn: record.endedOn,
         notes: record.notes,
         createdAt: record.createdAt,
+        createdByOwner: record.createdByOwner,
         attachmentFileId: storedAttachment?.id ?? null,
         attachmentName: storedAttachment?.originalName ?? null,
       },
@@ -232,6 +242,7 @@ export async function DELETE(
     .select({
       kind: employeeProfileRecords.kind,
       title: employeeProfileRecords.title,
+      createdByOwner: employeeProfileRecords.createdByOwner,
     })
     .from(employeeProfileRecords)
     .where(
@@ -243,8 +254,7 @@ export async function DELETE(
     .limit(1);
   if (!record)
     return Response.json({ error: "Record not found." }, { status: 404 });
-  if (!canChangeProfileRecord({ ...viewer, kind: record.kind }))
-    return forbidden();
+  if (!canChangeProfileRecord({ ...viewer, ...record })) return forbidden();
   const [attachment] = await getDb()
     .select({ id: storedFiles.id })
     .from(storedFiles)
@@ -331,8 +341,7 @@ export async function PATCH(
     .limit(1);
   if (!current)
     return Response.json({ error: "Record not found." }, { status: 404 });
-  if (!canChangeProfileRecord({ ...viewer, kind: current.kind }))
-    return forbidden();
+  if (!canChangeProfileRecord({ ...viewer, ...current })) return forbidden();
   if (current.kind !== input.kind)
     return Response.json(
       { error: "The record type cannot be changed." },
@@ -492,6 +501,7 @@ export async function PATCH(
         endedOn: record.endedOn,
         notes: record.notes,
         createdAt: record.createdAt,
+        createdByOwner: record.createdByOwner,
         attachmentFileId: storedAttachment?.id ?? null,
         attachmentName: storedAttachment?.originalName ?? null,
       },

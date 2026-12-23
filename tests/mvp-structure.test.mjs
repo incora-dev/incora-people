@@ -1713,7 +1713,10 @@ test("keeps the reviewed UI surfaces keyboard-safe and responsive", async () => 
       source("components/CalendarWorkspace.tsx"),
       source("components/ExpenseWorkspace.tsx"),
       source("components/EmployeeProfileActions.tsx"),
-      source("app/globals.css"),
+      Promise.all([
+        source("app/globals.css"),
+        source("components/EmployeeProfileMedia.css"),
+      ]).then((files) => files.join("\n")),
     ]);
   assert.match(backdrop, /createPortal/);
   assert.match(backdrop, /aria-modal/);

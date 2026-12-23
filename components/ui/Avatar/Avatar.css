@@ -31,6 +31,13 @@
   font-size: var(--text-xl);
 }
 
+.avatar.avatar-xl {
+  width: 148px;
+  height: 148px;
+  border-radius: var(--radius-xl);
+  font-size: 48px;
+}
+
 .avatar.avatar-circle {
   border-radius: 50%;
 }

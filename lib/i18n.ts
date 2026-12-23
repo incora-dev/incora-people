@@ -796,7 +796,6 @@ const uk = {
     "Натисніть на працівника, щоб відкрити профіль",
   "Operational groups across INCORA.": "Команди та їхній склад.",
   "Not assigned": "Не призначено",
-  "Back to people": "Назад до довідника",
   "Profile sections": "Розділи профілю",
   Personal: "Особисте",
   Work: "Робота",

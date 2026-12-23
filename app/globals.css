@@ -22,6 +22,8 @@
 @import "../components/ui/DataTable/DataTable.css";
 @import "../components/home/AnnouncementPopup.css";
 @import "../components/EmployeeDirectory.css";
+@import "../components/EmployeeProfileMedia.css";
+@import "../components/EmployeeProfileTabs.css";
 
 * {
   box-sizing: border-box;
@@ -3027,14 +3029,6 @@ h2 {
   font-weight: 500;
 }
 
-.profile-hero.panel {
-  display: flex;
-  align-items: center;
-  gap: 22px;
-  padding: 30px;
-  margin-bottom: 22px;
-}
-
 #personal,
 #work,
 #leave,
@@ -3046,131 +3040,7 @@ h2 {
   scroll-margin-top: 76px;
 }
 
-.profile-title {
-  min-width: 0;
-}
-
-.profile-title h1 {
-  margin: 8px 0 4px;
-  font-size: var(--text-page-title);
-}
-
-/* MVP 2 · persistent employee profile media */
-.profile-hero.panel {
-  position: relative;
-  display: block;
-  overflow: hidden;
-  padding: 0;
-}
-
-.profile-cover {
-  position: relative;
-  min-height: 132px;
-  overflow: hidden;
-  background: var(--neutral-bg);
-}
-
-.profile-cover > img {
-  object-fit: cover;
-}
-
-.profile-cover-placeholder {
-  position: absolute;
-  inset: 0;
-  background:
-    radial-gradient(
-      circle at 18% 12%,
-      var(--incora-yellow-focus),
-      transparent 34%
-    ),
-    linear-gradient(118deg, var(--black), var(--black) 66%, var(--incora-yellow-dark));
-}
-
-.profile-cover-actions {
-  position: absolute;
-  right: 14px;
-  bottom: 12px;
-  display: flex;
-  gap: 8px;
-}
-
-.profile-cover-actions input,
-.profile-photo-action input {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  opacity: 0;
-  pointer-events: none;
-}
-
-.profile-hero-main {
-  display: grid;
-  grid-template-columns: auto minmax(180px, 1fr) minmax(320px, auto) auto;
-  align-items: center;
-  gap: 22px;
-  padding: 0 20px 16px;
-}
-
-.profile-hero-main > .profile-actions {
-  justify-content: flex-end;
-  flex-wrap: wrap;
-}
-
-.profile-hero-secondary-actions {
-  display: flex;
-  justify-content: flex-end;
-}
-
-.profile-avatar-wrap {
-  position: relative;
-  z-index: 2;
-  flex: 0 0 auto;
-  margin-top: -38px;
-}
-
-.profile-avatar {
-  position: relative;
-  border: 4px solid #fff;
-  box-shadow: 0 7px 22px rgba(24, 24, 26, 0.14);
-}
-
-.profile-photo-view-button {
-  appearance: none;
-  cursor: zoom-in;
-  padding: 0;
-}
-
-.profile-photo-view-button:not(:disabled):hover img {
-  transform: scale(1.04);
-}
-
-.profile-photo-view-button img {
-  transition: transform 160ms ease;
-}
-
-.profile-photo-action {
-  position: absolute;
-  right: -5px;
-  bottom: -3px;
-  display: grid;
-  place-items: center;
-  width: 28px;
-  height: 28px;
-  border: 2px solid #fff;
-  border-radius: var(--radius-md);
-  color: var(--black);
-  background: var(--incora-yellow);
-  box-shadow: 0 4px 12px rgba(24, 24, 26, 0.18);
-  cursor: pointer;
-}
-
-.profile-media-error {
-  padding: 0 20px 12px;
-}
-
-.profile-photo-editor-backdrop,
-.profile-photo-lightbox-backdrop {
+.profile-photo-editor-backdrop {
   align-items: center;
   background: rgba(8, 8, 9, 0.78);
   display: flex;
@@ -3290,74 +3160,9 @@ h2 {
   grid-template-columns: auto 1fr auto auto;
 }
 
-.profile-photo-lightbox {
-  align-items: center;
-  display: grid;
-  gap: 12px;
-  justify-items: center;
-  max-height: calc(100dvh - 40px);
-  max-width: min(760px, 100%);
-  position: relative;
-  width: min(760px, 100%);
-}
-
-.profile-photo-lightbox img {
-  background: var(--black);
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  border-radius: var(--radius-xl);
-  box-shadow: 0 28px 90px rgba(0, 0, 0, 0.48);
-  display: block;
-  height: auto;
-  max-height: calc(100dvh - 96px);
-  max-width: 100%;
-  object-fit: contain;
-  width: 100%;
-}
-
-.profile-photo-lightbox strong {
-  color: #fff;
-}
-
-.profile-photo-lightbox-close {
-  align-items: center;
-  background: rgba(20, 20, 22, 0.86);
-  border: 1px solid rgba(255, 255, 255, 0.28);
-  border-radius: var(--radius-md);
-  color: #fff;
-  cursor: pointer;
-  display: inline-flex;
-  height: 40px;
-  justify-content: center;
-  position: absolute;
-  right: 10px;
-  top: 10px;
-  width: 40px;
-  z-index: 2;
-}
-
 @media (max-width: 720px) {
-  .profile-cover {
-    min-height: 108px;
-  }
 
-  .profile-hero-main {
-    grid-template-columns: auto minmax(0, 1fr);
-    align-items: flex-start;
-    gap: 12px;
-    padding: 0 12px 16px;
-  }
-
-  .profile-avatar-wrap {
-    margin-top: -31px;
-  }
-
-  .profile-title {
-    min-width: 0;
-    padding-top: 8px;
-  }
-
-  .profile-photo-editor-backdrop,
-  .profile-photo-lightbox-backdrop {
+  .profile-photo-editor-backdrop {
     padding: 8px;
   }
 
@@ -3377,40 +3182,6 @@ h2 {
   .profile-photo-editor > footer .button {
     justify-content: center;
   }
-
-  .profile-actions {
-    grid-column: 1 / -1;
-    width: 100%;
-  }
-
-  .profile-hero-secondary-actions {
-    grid-column: 1 / -1;
-    width: 100%;
-  }
-
-  .profile-hero-secondary-actions .button {
-    width: 100%;
-    justify-content: center;
-  }
-
-  .profile-cover-actions .button {
-    font-size: 0;
-  }
-
-  .profile-cover-actions .button svg {
-    margin: 0;
-  }
-}
-
-.profile-title p {
-  margin: 0;
-  color: var(--muted);
-}
-
-.profile-actions {
-  display: flex;
-  align-items: center;
-  gap: 8px;
 }
 
 .profile-grid {
@@ -4201,32 +3972,6 @@ h2 {
     grid-column: span 1;
   }
 
-  .profile-hero {
-    align-items: flex-start;
-    flex-wrap: wrap;
-    padding: 22px;
-  }
-
-  .profile-title {
-    flex-basis: calc(100% - 100px);
-  }
-
-  .profile-title h1 {
-    font-size: 25px;
-  }
-
-  .profile-hero > .button {
-    width: 100%;
-  }
-
-  .profile-actions {
-    width: 100%;
-  }
-
-  .profile-actions .button {
-    flex: 1;
-  }
-
   .timesheet-row {
     grid-template-columns: 46px 1fr 34px;
   }
@@ -4636,7 +4381,7 @@ h2 {
   color: var(--black);
   background: transparent;
   font-size: var(--text-xs);
-  font-weight: 650;
+  font-weight: 500;
   cursor: pointer;
 }
 
@@ -4887,16 +4632,6 @@ h2 {
   font-size: var(--text-sm);
 }
 
-.profile-hero {
-  padding: 16px 20px;
-}
-
-.profile-title h1 {
-  margin: 4px 0 2px;
-  font-size: 26px;
-  font-weight: 600;
-}
-
 .compact-profile-grid {
   align-items: start;
 }
@@ -4911,15 +4646,6 @@ h2 {
 
 .employee-profile-workspace {
   margin-top: 0;
-}
-
-.profile-section-navigation {
-  margin-bottom: 0;
-  padding: 0 20px;
-  border: 1px solid var(--neutral-bg);
-  border-top: 0;
-  border-radius: 0 0 var(--radius-lg) var(--radius-lg);
-  background: var(--surface);
 }
 
 .employee-profile-tab-content {
@@ -8890,7 +8616,6 @@ button.setting-card-link {
 }
 
 .one-on-one-card,
-.profile-hero.panel,
 .compact-profile-grid > .panel {
   width: 100%;
   max-width: 100%;
@@ -9007,16 +8732,6 @@ button.setting-card-link {
 
   .page-actions .button {
     flex: 1 1 auto;
-    justify-content: center;
-  }
-
-  .profile-actions {
-    align-items: stretch;
-    flex-wrap: wrap;
-  }
-
-  .profile-actions .button {
-    flex: 1 1 132px;
     justify-content: center;
   }
 
@@ -10013,13 +9728,6 @@ button.setting-card-link {
   }
 }
 
-@media (max-width: 430px) {
-  .profile-title {
-    min-width: 0;
-    width: calc(100% - 88px);
-  }
-}
-
 /* Final UI/UX hardening overrides. Keep these rules last so older page-specific
    styles cannot reintroduce horizontal overflow or undersized controls. */
 .eyebrow,
@@ -10243,62 +9951,6 @@ button.setting-card-link {
   }
 }
 
-/* Profile hero layout: keep identity and actions visible at every breakpoint. */
-.profile-hero.panel {
-  overflow: visible;
-}
-
-.profile-hero-main {
-  grid-template-columns: auto minmax(0, 1fr) minmax(220px, 360px);
-  grid-template-areas: "avatar title actions";
-  align-items: start;
-  gap: 16px;
-}
-
-.profile-avatar-wrap {
-  grid-area: avatar;
-}
-
-.profile-hero-main > .profile-title {
-  grid-area: title;
-  width: auto;
-  max-width: 100%;
-}
-
-.profile-hero-actions-column {
-  display: grid;
-  grid-area: actions;
-  gap: 8px;
-  min-width: 0;
-  max-width: 100%;
-  align-self: start;
-}
-
-.profile-hero-actions-column .profile-actions {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 8px;
-  min-width: 0;
-  max-width: 100%;
-}
-
-.profile-hero-secondary-actions {
-  width: 100%;
-}
-
-.profile-hero-main > .profile-hero-actions-column {
-  grid-area: actions;
-  min-width: 0;
-  max-width: 100%;
-  align-self: start;
-}
-
-.profile-title h1,
-.profile-title p {
-  max-width: 100%;
-  overflow-wrap: anywhere;
-}
-
 .settings-toast-error {
   border-color: #efb8b8;
   color: var(--error-text);
@@ -10318,41 +9970,6 @@ button.setting-card-link {
 .access-readonly p {
   color: var(--muted);
   line-height: 1.5;
-}
-
-@media (max-width: 1100px) and (min-width: 721px) {
-  .profile-hero-main {
-    grid-template-columns: auto minmax(0, 1fr) minmax(200px, 300px);
-    gap: 12px;
-  }
-}
-
-@media (max-width: 720px) {
-  .profile-hero-main {
-    grid-template-columns: auto minmax(0, 1fr);
-    grid-template-areas:
-      "avatar title"
-      "actions actions";
-    gap: 12px;
-  }
-
-  .profile-hero-main > .profile-hero-actions-column {
-    width: 100%;
-  }
-
-  .profile-hero-actions-column .profile-actions {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .profile-hero-actions-column .profile-actions .danger-button {
-    grid-column: 1 / -1;
-  }
-}
-
-@media (max-width: 430px) {
-  .profile-hero-main > .profile-title {
-    width: auto;
-  }
 }
 
 /* At compact-sidebar widths the month spreadsheet cannot fit. Keep the
@@ -10456,7 +10073,6 @@ button.setting-card-link {
    or push a detail card outside the workspace. */
 .employee-profile-workspace,
 .employee-profile-workspace > *,
-.profile-hero-main,
 .profile-record-grid,
 .profile-record-card,
 .profile-primary-panel {
@@ -10464,23 +10080,6 @@ button.setting-card-link {
   max-width: 100%;
   min-width: 0;
   box-sizing: border-box;
-}
-
-.profile-hero-main {
-  overflow: visible;
-}
-
-.profile-cover-actions {
-  max-width: calc(100% - 28px);
-  flex-wrap: wrap;
-  justify-content: flex-end;
-}
-
-.profile-hero-actions-column,
-.profile-hero-actions-column .profile-actions,
-.profile-hero-secondary-actions {
-  min-width: 0;
-  max-width: 100%;
 }
 
 .profile-primary-panel,
@@ -10518,75 +10117,14 @@ button.setting-card-link {
   }
 }
 
-@media (max-width: 1100px) and (min-width: 761px) {
-  .profile-hero-main {
-    grid-template-columns: minmax(56px, auto) minmax(0, 1fr) minmax(
-        190px,
-        280px
-      );
-    gap: 12px;
-  }
-}
-
 /* Desktop profile actions use the available horizontal space as a compact
    two-by-two action grid. The export link lives in a sibling wrapper in the
    markup, so make both wrappers participate in the same grid without changing
    the mobile stacking behavior above. */
-@media (min-width: 761px) {
-  .profile-hero-main > .profile-title,
-  .profile-hero-main > .profile-hero-actions-column {
-    align-self: center;
-  }
-
-  .profile-hero-actions-column {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    align-items: stretch;
-    gap: 8px;
-    padding-top: 0;
-    box-sizing: border-box;
-  }
-
-  .profile-hero-actions-column > .profile-actions,
-  .profile-hero-actions-column > .profile-hero-secondary-actions {
-    display: contents;
-  }
-
-  .profile-hero-actions-column > .profile-actions > .button,
-  .profile-hero-actions-column > .profile-hero-secondary-actions > .button {
-    width: 100%;
-    min-width: 0;
-  }
-}
 
 /* On a wide desktop header there is enough room for the four profile actions
    in one compact row. This keeps the identity block balanced while retaining
    the two-column layout at tablet widths and the existing stacked mobile UI. */
-@media (min-width: 1181px) {
-  .profile-hero-main {
-    grid-template-columns: auto minmax(220px, 0.85fr) minmax(440px, 1.15fr);
-  }
-
-  .profile-hero-actions-column {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    padding-top: 0;
-  }
-
-  .profile-hero-actions-column > .profile-actions,
-  .profile-hero-actions-column > .profile-hero-secondary-actions {
-    display: contents;
-  }
-
-  .profile-hero-actions-column > .profile-actions > .button,
-  .profile-hero-actions-column > .profile-hero-secondary-actions > .button {
-    flex: 1 1 0;
-    width: auto;
-    min-width: 0;
-    text-align: center;
-    white-space: normal;
-  }
-}
 
 /* Quarterly reimbursement totals are an optional management view, opened
    from the Reimbursements heading instead of competing with personal rows. */
@@ -10677,21 +10215,6 @@ button.setting-card-link {
   padding: 8px 16px;
 }
 
-@media (min-width: 761px) {
-  .profile-hero-main {
-    align-items: center;
-  }
-
-  .profile-hero-main > .profile-avatar-wrap {
-    align-self: start;
-  }
-
-  .profile-hero-main > .profile-title,
-  .profile-hero-main > .profile-hero-actions-column {
-    align-self: center;
-  }
-}
-
 @media (max-width: 760px) {
   .employee-profile-workspace {
     --profile-card-padding: 20px;
@@ -10700,10 +10223,6 @@ button.setting-card-link {
 
   .employee-profile-workspace .profile-primary-panel {
     padding: var(--profile-card-padding);
-  }
-
-  .employee-profile-workspace .profile-section-navigation {
-    padding-inline: 12px;
   }
 
   .topbar .global-search {
@@ -10754,74 +10273,10 @@ button.setting-card-link {
   font-weight: 700;
 }
 
-.profile-actions-menu {
-  position: relative;
-}
-
-.profile-actions-menu-panel {
-  position: absolute;
-  z-index: 40;
-  top: calc(100% + 8px);
-  right: 0;
-  display: grid;
-  min-width: 260px;
-  max-width: min(340px, calc(100vw - 24px));
-  gap: 4px;
-  padding: 4px;
-  border: 1px solid #e5e7eb;
-  border-radius: var(--radius-lg);
-  background: var(--surface);
-  box-shadow: 0 12px 32px rgb(15 23 42 / 16%);
-}
-
-.profile-actions-menu-item {
-  display: flex;
-  width: 100%;
-  min-height: 38px;
-  align-items: center;
-  gap: 8px;
-  padding: 8px;
-  border: 0;
-  border-radius: var(--radius-md);
-  background: transparent;
-  color: var(--black);
-  font: inherit;
-  font-size: var(--text-sm);
-  line-height: 1.35;
-  text-align: left;
-  text-decoration: none;
-  cursor: pointer;
-}
-
-.profile-actions-menu-item > svg {
-  flex: 0 0 16px;
-}
-
-.profile-actions-menu-item:hover,
-.profile-actions-menu-item:focus-visible {
-  background: var(--neutral-bg);
-  outline: none;
-}
-
-.profile-actions-menu-item-detail {
-  display: grid;
-  min-width: 0;
-  gap: 4px;
-}
-
-.profile-actions-menu-item-detail small {
-  color: var(--muted);
-  font-size: var(--text-xs);
-  font-weight: 400;
-  line-height: 1.35;
-  white-space: normal;
-}
-
 .profile-invitation-summary {
   display: grid;
   gap: 4px;
   padding: 8px;
-  border-bottom: 1px solid #e5e7eb;
   color: var(--black);
 }
 
@@ -10837,26 +10292,6 @@ button.setting-card-link {
   color: var(--muted);
   font-size: var(--text-xs);
   line-height: 1.4;
-}
-
-.profile-actions-menu-danger {
-  color: var(--danger);
-}
-
-.profile-actions-menu-separator {
-  height: 1px;
-  margin: 4px;
-  background: #e5e7eb;
-}
-
-.form-error.profile-actions-menu-error {
-  margin: 4px 8px;
-}
-
-@media (max-width: 600px) {
-  .profile-actions-menu-panel {
-    max-width: calc(100vw - 24px);
-  }
 }
 
 .view-as-banner {

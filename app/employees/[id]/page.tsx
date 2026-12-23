@@ -7,7 +7,6 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import {
   AlignLeft,
-  ArrowLeft,
   Award,
   BriefcaseBusiness,
   CalendarCheck,
@@ -83,6 +82,10 @@ import {
   isDirectManagerOf,
 } from "@/modules/people/profile-tabs";
 import { EmployeeProfileMedia } from "@/components/EmployeeProfileMedia";
+import {
+  getHomeBannerFiles,
+  shownHomeBanner,
+} from "@/modules/dashboard/banner";
 import { EmployeeAssets } from "@/components/assets/EmployeeAssets";
 import { EmployeeCompensation } from "@/components/EmployeeCompensation";
 import { getEmployeeAssets } from "@/modules/assets/queries";
@@ -253,7 +256,14 @@ export default async function EmployeeProfile({
           )
         : records,
     ),
-    getEmployeeProfileMedia(employee.id),
+    Promise.all([
+      getEmployeeProfileMedia(employee.id),
+      // A failed banner query falls back to the default image, not a 500.
+      getHomeBannerFiles().catch(() => []),
+    ]).then(([media, banners]) => ({
+      ...media,
+      banner: shownHomeBanner(banners),
+    })),
     // Held and returned assets, without serial numbers or notes.
     colleagueView ? Promise.resolve([]) : getEmployeeAssets(employee.id),
     access.managePeople ? getOrgUnits() : Promise.resolve([]),
@@ -479,15 +489,13 @@ export default async function EmployeeProfile({
 
   return (
     <>
-      <Link className="back-link" href="/employees">
-        <ArrowLeft size={17} /> {t("Back to people")}
-      </Link>
       <EmployeeProfileMedia
         employeeId={employee.id}
         firstName={employee.firstName}
         lastName={employee.lastName}
         photo={profileMedia.photo}
         cover={profileMedia.cover}
+        bannerFileId={profileMedia.banner?.id ?? null}
         canEdit={access.managePeople || isSelf}
       >
         <div className="profile-title">

@@ -74,74 +74,71 @@ export async function getAssetsWorkspaceData(
   };
 }
 
-export async function getEmployeeAssets(
-  employeeId: number,
-  includePrivateDetails: boolean,
-  includeInventorySerials: boolean,
-) {
-  const db = getDb();
-  const assets = await db
+/**
+ * Assets on the employee's profile: what they hold now, then what they
+ * handed back, newest return first. No serials or notes: the tab shows none.
+ */
+export async function getEmployeeAssets(employeeId: number) {
+  const assets = await getDb()
     .select({
       id: companyAssets.id,
       name: companyAssets.name,
       assetTag: companyAssets.assetTag,
       category: companyAssets.category,
       status: companyAssets.status,
-      serialNumber: companyAssets.serialNumber,
-      note: companyAssets.note,
-      updatedAt: companyAssets.updatedAt,
     })
     .from(companyAssets)
     .where(eq(companyAssets.assignedEmployeeId, employeeId))
     .orderBy(asc(companyAssets.name));
-  const ids = assets.map((asset) => asset.id);
-  const events = ids.length
-    ? await db
-        .select({
-          assetId: assetEvents.assetId,
-          eventType: assetEvents.eventType,
-          createdAt: assetEvents.createdAt,
-        })
-        .from(assetEvents)
-        .where(inArray(assetEvents.assetId, ids))
-        .orderBy(asc(assetEvents.assetId), asc(assetEvents.createdAt))
-    : [];
-  // Office inventory items the employee holds, as listed on /assets.
+  // Office inventory items, as listed on /assets.
   const groups = Object.keys(INVENTORY_ASSET_GROUPS);
+  const groupList = groups.map(() => "?").join(", ");
   const inventory = await getD1()
     .prepare(
-      `SELECT item.id, item.name, item.sku AS assetTag, grp.name AS groupName,
-        item.serial_number AS serialNumber, item.updated_at AS updatedAt
+      // A compound SELECT cannot ORDER BY an expression, hence the wrapper.
+      `SELECT * FROM (
+      SELECT item.id, item.name, item.sku AS assetTag, grp.name AS groupName,
+        COALESCE(NULLIF(item.assigned_since, ''), (
+          SELECT current.starts_on FROM inventory_item_assignments current
+          WHERE current.item_id = item.id AND current.status = 'active'
+        )) AS issuedOn, NULL AS returnedOn, NULL AS assignmentId
       FROM inventory_items item
       JOIN inventory_groups grp ON grp.id = item.group_id
       WHERE item.active = 1 AND item.assigned_employee_id = ?
-        AND grp.name IN (${groups.map(() => "?").join(", ")})
-      ORDER BY item.name`,
+        AND grp.name IN (${groupList})
+      UNION ALL
+      SELECT item.id, item.name, item.sku, grp.name,
+        assignment.starts_on, assignment.ends_on, assignment.id
+      FROM inventory_item_assignments assignment
+      JOIN inventory_items item ON item.id = assignment.item_id
+      JOIN inventory_groups grp ON grp.id = item.group_id
+      WHERE assignment.employee_id = ? AND assignment.status = 'completed'
+        AND grp.name IN (${groupList}))
+      ORDER BY returnedOn IS NOT NULL, returnedOn DESC, name`,
     )
-    .bind(employeeId, ...groups)
+    .bind(employeeId, ...groups, employeeId, ...groups)
     .all<{
       id: number;
       name: string;
       assetTag: string;
       groupName: keyof typeof INVENTORY_ASSET_GROUPS;
-      serialNumber: string;
-      updatedAt: string;
+      issuedOn: string | null;
+      returnedOn: string | null;
+      /** Set on returned rows: one item can come back more than once. */
+      assignmentId: number | null;
     }>();
   return [
+    // Legacy register: no dated handover history.
     ...assets.map((asset) => ({
       ...asset,
-      serialNumber: includePrivateDetails ? asset.serialNumber : "",
-      note: includePrivateDetails ? asset.note : "",
-      latestEvent:
-        events.filter((event) => event.assetId === asset.id).at(-1) ?? null,
+      issuedOn: null,
+      returnedOn: null,
+      assignmentId: null,
     })),
     ...(inventory.results ?? []).map(({ groupName, ...item }) => ({
       ...item,
       category: INVENTORY_ASSET_GROUPS[groupName],
-      status: "assigned",
-      serialNumber: includeInventorySerials ? item.serialNumber : "",
-      note: "",
-      latestEvent: null,
+      status: item.returnedOn ? "returned" : "assigned",
     })),
   ];
 }

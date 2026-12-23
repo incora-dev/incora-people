@@ -47,10 +47,9 @@ test("profile emergency contacts are labeled and localized in Ukrainian", async 
 });
 
 test("profile cards share headings, Personal cards use one column, and Work keeps one timeline", async () => {
-  const [profile, records, heading, css] = await Promise.all([
+  const [profile, records, css] = await Promise.all([
     source("app/employees/[id]/page.tsx"),
     source("components/EmployeeProfileRecords.tsx"),
-    source("components/ProfileCardHeading.tsx"),
     source("app/globals.css"),
   ]);
   assert.match(profile, /EmployeeProfileEditButton/);
@@ -71,7 +70,6 @@ test("profile cards share headings, Personal cards use one column, and Work keep
   assert.doesNotMatch(profile, /relationships\.teammates/);
   assert.doesNotMatch(profile, /profile-team-name/);
   assert.match(records, /profile-record-grid-personal/);
-  assert.match(heading, /aria-hidden="true"/);
   assert.match(
     css,
     /\.profile-record-grid-personal\s*\{[^}]*grid-template-columns:\s*minmax\(0,\s*1fr\)/s,
@@ -1928,7 +1926,7 @@ test("keeps employee profile surfaces on a shared localized UI scale", async () 
   assert.match(documents, /folder\.createdByEmail !== "system@incora\.local"/);
   assert.match(documents, /<CollapsibleSection/);
   assert.match(documents, /<Card\b/);
-  assert.match(assets, /<ProfileCardHeading/);
+  assert.match(assets, /<Card\b/);
   assert.match(profile, /title=\{t\("Timeline"\)\}/);
   assert.match(compensation, /<EmptyState\b/);
   for (const file of [documents, assets, compensation, profile, expenses]) {
@@ -1947,7 +1945,6 @@ test("keeps employee profile surfaces on a shared localized UI scale", async () 
     );
   }
   assert.match(expenses, /className="expense-workspace"/);
-  assert.match(styles, /--profile-card-title-size:\s*18px/);
   assert.match(styles, /\.expense-workspace \.expense-section/);
 });
 

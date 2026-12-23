@@ -6952,26 +6952,6 @@ body {
   grid-template-columns: 42px 1fr;
   gap: 12px;
 }
-.asset-icon {
-  width: 40px;
-  height: 40px;
-  display: grid;
-  place-items: center;
-  border-radius: var(--radius-lg);
-  background: var(--surface-muted);
-  color: var(--black);
-}
-.asset-icon.assigned {
-  background: var(--incora-yellow-light);
-  color: var(--incora-yellow-dark);
-}
-.asset-icon.repair {
-  background: #ffe4e0;
-  color: var(--error-text);
-}
-.asset-icon.retired {
-  opacity: 0.55;
-}
 .asset-card h2 {
   font-size: var(--text-lg);
   margin: 4px 0;
@@ -7007,16 +6987,6 @@ body {
 }
 .asset-controls select:last-child {
   max-width: 150px;
-}
-.employee-assets > header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  margin-bottom: 16px;
-}
-.employee-assets > header h2 {
-  margin: 4px 0 0;
 }
 .asset-page-heading {
   display: flex;
@@ -7478,33 +7448,6 @@ body {
 }
 .asset-name-cell small,
 .asset-assignee small {
-  font-size: var(--text-xs);
-}
-
-.employee-asset-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
-}
-.employee-asset-grid > section {
-  display: grid;
-  grid-template-columns: auto 1fr auto;
-  align-items: center;
-  gap: 12px;
-  padding: 12px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-  background: var(--surface-muted);
-}
-.employee-asset-grid strong,
-.employee-asset-grid span:not(.chip),
-.employee-asset-grid small {
-  display: block;
-}
-.employee-asset-grid span:not(.chip),
-.employee-asset-grid small {
-  margin-top: 4px;
-  color: var(--muted);
   font-size: var(--text-xs);
 }
 .inventory-summary-grid {
@@ -8751,14 +8694,6 @@ button.setting-card-link {
   .asset-grid {
     grid-template-columns: 1fr;
   }
-  .employee-assets > header {
-    align-items: flex-start;
-    flex-direction: column;
-  }
-  .employee-assets > header .button {
-    width: 100%;
-  }
-  .employee-asset-grid,
   .inventory-summary-grid,
   .one-on-one-summary,
   .one-on-one-grid {
@@ -10623,14 +10558,6 @@ button.setting-card-link {
   }
 }
 
-/* Keep every profile tab consistent with the Personal and Work panels. The
-   Documents and Assets views are full-width articles, so without their own
-   inset their headings and controls sit directly against the card border. */
-.employee-profile-workspace .employee-assets {
-  padding: 24px;
-  box-sizing: border-box;
-}
-
 /* On a wide desktop header there is enough room for the four profile actions
    in one compact row. This keeps the identity block balanced while retaining
    the two-column layout at tablet widths and the existing stacked mobile UI. */
@@ -10661,46 +10588,10 @@ button.setting-card-link {
   }
 }
 
-@media (max-width: 700px) {
-  .employee-profile-workspace .employee-assets {
-    padding: 20px;
-  }
-}
-
 /* Quarterly reimbursement totals are an optional management view, opened
    from the Reimbursements heading instead of competing with personal rows. */
 .quarterly-stats-dialog {
   width: min(960px, calc(100vw - 32px));
-}
-
-/* Profile cards use one shared heading rhythm. */
-.profile-card-heading {
-  align-items: center;
-  margin: 0 0 16px;
-}
-
-.profile-card-heading h2 {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-width: 0;
-  margin: 0;
-  font-size: var(--text-xl);
-  font-weight: 700;
-  line-height: 1.25;
-}
-
-.profile-card-heading-emoji {
-  flex: 0 0 auto;
-  font-size: 16px;
-  line-height: 1;
-}
-
-.profile-card-heading-actions {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-width: 0;
 }
 
 .profile-record-grid-personal {
@@ -10725,57 +10616,17 @@ button.setting-card-link {
   border: 0;
 }
 
-@media (max-width: 760px) {
-  .profile-card-heading {
-    align-items: flex-start;
-  }
-
-  .profile-card-heading h2 {
-    font-size: var(--text-lg);
-  }
-
-  .profile-card-heading-actions > .icon-button {
-    flex: 0 0 auto;
-  }
-}
-
 /* Shared, profile-scoped UI scale. Keep the profile and its dialogs coherent
    without changing controls or headings across unrelated application areas. */
 .employee-profile-workspace {
   --profile-card-padding: 24px;
   --profile-section-gap: 16px;
-  --profile-heading-gap: 12px;
-  --profile-card-title-size: 18px;
-  --profile-card-title-line: 1.3;
   --profile-field-label-size: var(--text-sm);
   --profile-field-value-size: var(--text-sm);
 }
 
-.employee-profile-workspace .profile-primary-panel,
-.employee-profile-workspace .employee-assets {
+.employee-profile-workspace .profile-primary-panel {
   padding: var(--profile-card-padding);
-}
-
-.employee-profile-workspace .profile-card-heading {
-  align-items: center;
-  gap: 12px;
-  margin: 0 0 var(--profile-heading-gap);
-}
-
-.employee-profile-workspace .profile-card-heading h2 {
-  align-items: center;
-  font-size: var(--profile-card-title-size);
-  font-weight: 650;
-  line-height: var(--profile-card-title-line);
-}
-
-.employee-profile-workspace .profile-card-heading-emoji {
-  font-size: 16px;
-  line-height: 1;
-}
-
-.employee-profile-workspace .profile-card-heading-actions {
-  flex: 0 0 auto;
 }
 
 .employee-profile-workspace .employee-profile-tab-content {
@@ -10783,19 +10634,6 @@ button.setting-card-link {
 }
 
 .employee-profile-workspace .profile-record-grid {
-  gap: var(--profile-section-gap);
-}
-
-.employee-profile-workspace .employee-assets-description {
-  margin: 0;
-  color: var(--muted);
-  font-size: var(--text-sm);
-  line-height: 1.45;
-}
-
-.employee-profile-workspace .employee-assets {
-  display: grid;
-  align-content: start;
   gap: var(--profile-section-gap);
 }
 
@@ -10858,24 +10696,14 @@ button.setting-card-link {
   .employee-profile-workspace {
     --profile-card-padding: 20px;
     --profile-section-gap: 12px;
-    --profile-heading-gap: 12px;
   }
 
-  .employee-profile-workspace .profile-primary-panel,
-  .employee-profile-workspace .employee-assets {
+  .employee-profile-workspace .profile-primary-panel {
     padding: var(--profile-card-padding);
   }
 
   .employee-profile-workspace .profile-section-navigation {
     padding-inline: 12px;
-  }
-
-  .employee-profile-workspace .profile-card-heading {
-    align-items: center;
-  }
-
-  .employee-profile-workspace .profile-card-heading h2 {
-    font-size: var(--text-lg);
   }
 
   .topbar .global-search {

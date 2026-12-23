@@ -1106,11 +1106,29 @@ const uk = {
     "Доступ можна надати лише чинним працівникам.",
   "HR or super administrator access required.":
     "Потрібен доступ HR або суперадміністратора.",
-  "Equipment assigned to this employee":
-    "Обладнання, закріплене за працівником",
   "Manage assets": "Керувати активами",
   Issued: "Видано",
   Returned: "Повернено",
+  "In use": "У користуванні",
+  "Returned assets": "Повернені",
+  "Edit assignment": "Редагувати призначення",
+  "Assign asset": "Призначити актив",
+  Asset: "Актив",
+  "Choose an asset": "Оберіть актив",
+  "Search by name or code": "Пошук за назвою або кодом",
+  "No free assets.": "Немає вільних активів.",
+  "This asset is scheduled to be handed over on {date}. It can be assigned until then.":
+    "Цей актив заплановано видати {date}. До цієї дати його можна призначити.",
+  "Cancel scheduled assignment": "Скасувати майбутнє призначення",
+  "The issue date must be before the scheduled handover.":
+    "Дата видачі має бути раніше запланованої видачі.",
+  assignment_updated: "призначення змінено",
+  assignment_deleted: "призначення видалено",
+  "Delete assignment": "Видалити призначення",
+  "The handover is removed from the history. The asset itself stays.":
+    "Запис про видачу буде видалено з історії. Сам актив лишиться.",
+  "The assignment is missing or the dates are invalid.":
+    "Призначення не знайдено, або дати некоректні чи перетинаються з іншою видачею.",
   "No equipment is assigned to this employee.":
     "За цим працівником не закріплено обладнання.",
   "Office inventory": "Облік інвентарю",

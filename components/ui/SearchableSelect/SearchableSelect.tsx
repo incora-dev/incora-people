@@ -51,6 +51,8 @@ export type SearchableSelectProps = CommonProps &
         multiOptions?: false;
         defaultValue?: number | string | null;
         required?: boolean;
+        /** Called with the picked option's id. */
+        onValueChange?: (id: number) => void;
       }
     | {
         /** Several values with removable chips, submitted as a JSON id array. */
@@ -175,7 +177,8 @@ export function SearchableSelect(props: SearchableSelectProps) {
   }, [open, filtered.length, selectedIds.length]);
 
   function pick(id: number) {
-    if (!multi) {
+    if (!props.multiOptions) {
+      props.onValueChange?.(id);
       setSelectedIds([id]);
       setOpen(false);
       setQuery("");
@@ -292,9 +295,7 @@ export function SearchableSelect(props: SearchableSelectProps) {
                   role="option"
                   aria-selected={isSelected}
                   key={option.id}
-                  className={
-                    multi && !option.avatarName ? "without-avatar" : undefined
-                  }
+                  className={option.avatarName ? undefined : "without-avatar"}
                   onClick={() => pick(option.id)}
                 >
                   {multi && (

@@ -100,6 +100,22 @@ const cancelAssignment = z.object({
   assignmentId: positiveId,
 });
 
+/** Corrects the dates of a current or past handover. */
+const updateAssignment = z.object({
+  action: z.literal("item.assignment.update"),
+  itemId: positiveId,
+  assignmentId: positiveId,
+  startsOn: isoDate,
+  endsOn: isoDate.optional(),
+});
+
+/** Deletes a current or past handover recorded by mistake. */
+const deleteAssignment = z.object({
+  action: z.literal("item.assignment.delete"),
+  itemId: positiveId,
+  assignmentId: positiveId,
+});
+
 /** Characteristics edited in the asset window. */
 const assetFields = inventoryAssetDetailsSchema
   .omit({ assignedEmployeeId: true, assignedSince: true })
@@ -296,6 +312,8 @@ export const inventoryCommandSchema = z.discriminatedUnion("action", [
   item,
   assign,
   cancelAssignment,
+  updateAssignment,
+  deleteAssignment,
   assetUpdate,
   assetCopy,
   assetReturn,

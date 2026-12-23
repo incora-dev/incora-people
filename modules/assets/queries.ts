@@ -3,6 +3,7 @@ import { getD1, getDb } from "@/db";
 import { assetEvents, companyAssets, employees } from "@/db/schema";
 import type { AccessPolicy, CurrentUser } from "@/lib/auth";
 import { INVENTORY_ASSET_GROUPS } from "@/modules/assets/inventory-assets";
+import { ASSIGNABLE_INVENTORY_GROUPS } from "@/modules/inventory/assignment";
 
 export async function getAssetsWorkspaceData(
   user: CurrentUser,
@@ -101,7 +102,10 @@ export async function getEmployeeAssets(employeeId: number) {
         COALESCE(NULLIF(item.assigned_since, ''), (
           SELECT current.starts_on FROM inventory_item_assignments current
           WHERE current.item_id = item.id AND current.status = 'active'
-        )) AS issuedOn, NULL AS returnedOn, NULL AS assignmentId
+        )) AS issuedOn, NULL AS returnedOn, (
+          SELECT current.id FROM inventory_item_assignments current
+          WHERE current.item_id = item.id AND current.status = 'active'
+        ) AS assignmentId
       FROM inventory_items item
       JOIN inventory_groups grp ON grp.id = item.group_id
       WHERE item.active = 1 AND item.assigned_employee_id = ?
@@ -124,7 +128,7 @@ export async function getEmployeeAssets(employeeId: number) {
       groupName: keyof typeof INVENTORY_ASSET_GROUPS;
       issuedOn: string | null;
       returnedOn: string | null;
-      /** Set on returned rows: one item can come back more than once. */
+      /** The handover the row shows; null for legacy register rows. */
       assignmentId: number | null;
     }>();
   return [
@@ -141,4 +145,32 @@ export async function getEmployeeAssets(employeeId: number) {
       status: item.returnedOn ? "returned" : "assigned",
     })),
   ];
+}
+
+/**
+ * Laptops and monitors nobody holds, for the profile's assign dialog, with
+ * the date and id of a planned handover when there is one.
+ */
+export async function getUnassignedAssets() {
+  const result = await getD1()
+    .prepare(
+      `SELECT item.id, item.name, item.sku AS assetTag,
+        plan.id AS planId, plan.starts_on AS plannedOn
+      FROM inventory_items item
+      JOIN inventory_groups grp ON grp.id = item.group_id
+      LEFT JOIN inventory_item_assignments plan
+        ON plan.item_id = item.id AND plan.status = 'scheduled'
+      WHERE item.active = 1 AND item.assigned_employee_id IS NULL
+        AND grp.name IN (${ASSIGNABLE_INVENTORY_GROUPS.map(() => "?").join(", ")})
+      ORDER BY item.name, item.sku`,
+    )
+    .bind(...ASSIGNABLE_INVENTORY_GROUPS)
+    .all<{
+      id: number;
+      name: string;
+      assetTag: string;
+      planId: number | null;
+      plannedOn: string | null;
+    }>();
+  return result.results ?? [];
 }

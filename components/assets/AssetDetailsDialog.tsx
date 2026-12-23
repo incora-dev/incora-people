@@ -92,7 +92,7 @@ const assignmentStatus: Record<
   cancelled: { label: "Assignment cancelled" },
 };
 
-const categoryIcons: Record<string, LucideIcon> = {
+export const categoryIcons: Record<string, LucideIcon> = {
   laptop: Laptop,
   phone: Smartphone,
   monitor: Monitor,

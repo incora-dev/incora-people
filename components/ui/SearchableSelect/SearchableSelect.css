@@ -159,6 +159,10 @@
   display: block;
 }
 
+.searchable-select-menu [role="option"].without-avatar {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
 .searchable-multi-select .searchable-select-menu [role="option"] {
   grid-template-columns: var(--checkbox-size) 33px minmax(0, 1fr);
 }

@@ -425,7 +425,12 @@ export function getOrgPeople(options: { includeNotInvited?: boolean } = {}) {
       )`.as("photo_file_id"),
     })
     .from(employees)
-    .where(options.includeNotInvited ? undefined : employeeInvitedCondition())
+    .where(
+      and(
+        ne(employees.status, "inactive"),
+        options.includeNotInvited ? undefined : employeeInvitedCondition(),
+      ),
+    )
     .orderBy(employees.firstName);
 }
 

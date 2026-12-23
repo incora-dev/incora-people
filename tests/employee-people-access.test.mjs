@@ -343,3 +343,11 @@ test("only people administrators upload employee documents", async () => {
     /export async function POST[\s\S]*?if \(!access\.managePeople\) \{\s*return Response\.json\(\s*\{ error: "People administration access required\." \}/,
   );
 });
+
+test("the org chart leaves out terminated employees", async () => {
+  const queries = await source("modules/people/queries.ts");
+  assert.match(
+    queries,
+    /export function getOrgPeople[\s\S]*?\.where\(\s*and\(\s*ne\(employees\.status, "inactive"\)/,
+  );
+});

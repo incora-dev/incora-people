@@ -272,6 +272,7 @@ export function getEmployeeProfileRecords(
       endedOn: employeeProfileRecords.endedOn,
       notes: employeeProfileRecords.notes,
       createdAt: employeeProfileRecords.createdAt,
+      createdByOwner: employeeProfileRecords.createdByOwner,
       // Columns are written out with their table names: in a single-table
       // select Drizzle drops the prefix, and the bare "id" would then mean
       // stored_files.id inside the subquery.

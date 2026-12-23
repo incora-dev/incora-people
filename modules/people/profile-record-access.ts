@@ -1,7 +1,8 @@
 // Who may add, edit or delete an employee's profile records.
 // HR administrators manage every kind on every profile. An employee fills
-// in their own skills, education and certificates; every other kind
-// (contacts, dependants, experience, compensation) stays with HR.
+// in their own skills, education and certificates, and changes only the
+// records they created themselves; every other kind (contacts, dependants,
+// experience, compensation) stays with HR.
 export const selfServiceProfileRecordKinds = [
   "skill",
   "education",
@@ -33,15 +34,17 @@ export function canOpenProfileRecords(viewer: {
   );
 }
 
-/** May the viewer change a record of this kind on this profile? */
+/** May the viewer add, edit or delete this record? A new one is their own. */
 export function canChangeProfileRecord(viewer: {
   managePeople: boolean;
   viewerEmployeeId: number | null | undefined;
   employeeId: number;
   kind: string;
+  createdByOwner: boolean;
 }) {
   if (viewer.managePeople) return true;
   return (
+    viewer.createdByOwner &&
     isOwnProfile(viewer.viewerEmployeeId, viewer.employeeId) &&
     isSelfServiceProfileRecordKind(viewer.kind)
   );

@@ -747,6 +747,7 @@ export default async function EmployeeProfile({
                     employeeId={employee.id}
                     initialRecords={clientProfileRecords}
                     canEdit={canEditOwnRecords}
+                    ownRecordsOnly={!canEditEmployee}
                     technologyOptions={referenceValues}
                     personalLayout
                     visibleKinds={["skill"]}
@@ -755,6 +756,7 @@ export default async function EmployeeProfile({
                     employeeId={employee.id}
                     initialRecords={clientProfileRecords}
                     canEdit={canEditOwnRecords}
+                    ownRecordsOnly={!canEditEmployee}
                     technologyOptions={referenceValues}
                     personalLayout
                     visibleKinds={["education"]}
@@ -763,6 +765,7 @@ export default async function EmployeeProfile({
                     employeeId={employee.id}
                     initialRecords={clientProfileRecords}
                     canEdit={canEditOwnRecords}
+                    ownRecordsOnly={!canEditEmployee}
                     technologyOptions={referenceValues}
                     personalLayout
                     visibleKinds={["certification"]}

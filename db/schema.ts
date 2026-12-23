@@ -1736,6 +1736,9 @@ export const employeeProfileRecords = sqliteTable(
     notes: text("notes").notNull().default(""),
     amountCents: integer("amount_cents"),
     currency: text("currency"),
+    createdByOwner: integer("created_by_owner", { mode: "boolean" })
+      .notNull()
+      .default(false),
     createdAt: text("created_at")
       .notNull()
       .default(sql`CURRENT_TIMESTAMP`),

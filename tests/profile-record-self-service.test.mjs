@@ -80,7 +80,12 @@ const lastAudit = (action) =>
     .get(action);
 
 test("the access rule: HR everywhere, the employee only their own three kinds", () => {
-  const own = { managePeople: false, viewerEmployeeId: 7, employeeId: 7 };
+  const own = {
+    managePeople: false,
+    viewerEmployeeId: 7,
+    employeeId: 7,
+    createdByOwner: true,
+  };
   for (const kind of ["skill", "education", "certification"])
     assert.equal(access.canChangeProfileRecord({ ...own, kind }), true, kind);
   for (const kind of [
@@ -92,6 +97,14 @@ test("the access rule: HR everywhere, the employee only their own three kinds", 
     assert.equal(access.canChangeProfileRecord({ ...own, kind }), false, kind);
   assert.equal(
     access.canChangeProfileRecord({ ...own, employeeId: 8, kind: "skill" }),
+    false,
+  );
+  assert.equal(
+    access.canChangeProfileRecord({
+      ...own,
+      kind: "skill",
+      createdByOwner: false,
+    }),
     false,
   );
   // An account without an employee owns no profile.
@@ -109,6 +122,7 @@ test("the access rule: HR everywhere, the employee only their own three kinds", 
       viewerEmployeeId: 1,
       employeeId: 8,
       kind: "emergency_contact",
+      createdByOwner: false,
     }),
     true,
   );
@@ -182,16 +196,83 @@ test("an employee adds a skill from the catalog and a certificate with an attach
   assert.equal(file.related_entity_id, String(record.id));
 });
 
-test("an employee may edit or delete a record HR added in the three sections", async () => {
-  const id = insertRecord(employee.employeeId, "certification", "First aid");
+test("an employee sees but cannot edit or delete a record HR added", async () => {
+  as(admin);
+  const created = await create(employee.employeeId, {
+    kind: "certification",
+    title: "First aid",
+  });
+  assert.equal(created.status, 201, await created.clone().text());
+  const { record } = await created.json();
+  assert.equal(record.createdByOwner, false);
+
   as(employee);
+  const { getEmployeeProfileRecords } =
+    await import("../modules/people/queries.ts");
+  const visible = await getEmployeeProfileRecords(employee.employeeId, true);
+  assert.equal(
+    visible.find((row) => row.id === record.id)?.createdByOwner,
+    false,
+  );
   const updated = await update(employee.employeeId, {
-    recordId: id,
+    recordId: record.id,
     kind: "certification",
     title: "First aid, renewed",
   });
+  assert.equal(updated.status, 403);
+  assert.equal((await remove(employee.employeeId, record.id)).status, 403);
+  assert.equal(recordRow(record.id).title, "First aid");
+
+  as(admin);
+  const byHr = await update(employee.employeeId, {
+    recordId: record.id,
+    kind: "certification",
+    title: "First aid, renewed",
+  });
+  assert.equal(byHr.status, 200, await byHr.clone().text());
+  assert.equal((await remove(employee.employeeId, record.id)).status, 200);
+});
+
+test("HR can change what an employee created, and it stays theirs", async () => {
+  as(employee);
+  const { record } = await (
+    await create(employee.employeeId, { kind: "education", title: "School" })
+  ).json();
+  assert.equal(record.createdByOwner, true);
+  as(admin);
+  const updated = await update(employee.employeeId, {
+    recordId: record.id,
+    kind: "education",
+    title: "School, checked by HR",
+  });
   assert.equal(updated.status, 200, await updated.clone().text());
-  assert.equal((await remove(employee.employeeId, id)).status, 200);
+  as(employee);
+  assert.equal((await remove(employee.employeeId, record.id)).status, 200);
+});
+
+test("the migration marks only records the owner added as their own", async () => {
+  const sql = await readFile(
+    new URL("migrations/0091_profile_record_created_by_owner.sql", root),
+    "utf8",
+  );
+  const backfill = sql.slice(sql.indexOf("UPDATE employee_profile_records"));
+  const audit = (actor, recordKind, title) =>
+    db
+      .prepare(
+        "INSERT INTO audit_events(actor_email,action,entity_type,entity_id,details) VALUES(?,'employee.profile_record_created','employee',?,?)",
+      )
+      .run(actor, String(employee.employeeId), `${recordKind}: ${title}`);
+  db.prepare("DELETE FROM audit_events").run();
+  const own = insertRecord(employee.employeeId, "education", "Own");
+  audit(employee.email, "education", "Own");
+  const byHr = insertRecord(employee.employeeId, "certification", "By HR");
+  audit(admin.email, "certification", "By HR");
+  const unknown = insertRecord(employee.employeeId, "education", "No audit");
+  db.exec(backfill);
+  assert.deepEqual(
+    [own, byHr, unknown].map((id) => recordRow(id).created_by_owner),
+    [1, 0, 0],
+  );
 });
 
 test("an employee cannot change the other record kinds on their own profile", async () => {

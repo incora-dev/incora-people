@@ -54,7 +54,17 @@ export const updateOneOnOnePlanSchema = z.object({
   action: z.literal("plan.update"),
   planId: z.coerce.number().int().positive(),
   nextDueDate: z.string().date(),
+  // Sent only when the conversation is moved to a specific slot.
+  nextDueTime: z
+    .string()
+    .regex(/^([01]\d|2[0-3]):[0-5]\d$/)
+    .optional(),
   cadenceDays: z.coerce.number().int().min(7).max(365),
+});
+
+export const deleteOneOnOnePlanSchema = z.object({
+  action: z.literal("plan.delete"),
+  planId: z.coerce.number().int().positive(),
 });
 
 export const saveOneOnOneNoteSchema = z.object({
@@ -99,6 +109,7 @@ export const oneOnOneCommandSchema = z.discriminatedUnion("action", [
   updateOneOnOneMeetingSchema,
   deleteOneOnOneMeetingSchema,
   updateOneOnOnePlanSchema,
+  deleteOneOnOnePlanSchema,
   saveOneOnOneNoteSchema,
   saveOneOnOneRuleSchema,
   syncOneOnOnePlansSchema,

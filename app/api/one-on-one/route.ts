@@ -71,7 +71,7 @@ export async function POST(request: Request) {
     return Response.json({ rule, generatedPlans });
   }
 
-  if (command.action === "plan.update") {
+  if (command.action === "plan.update" || command.action === "plan.delete") {
     const [plan] = await db
       .select()
       .from(oneOnOnePlans)
@@ -85,22 +85,67 @@ export async function POST(request: Request) {
       !access.managePeople
     )
       return forbidden();
+    // The open reminder task that was created for this plan.
+    const planTask = and(
+      eq(peopleTasks.category, "general"),
+      eq(peopleTasks.createdByEmail, plan.facilitatorEmail),
+      eq(
+        peopleTasks.description,
+        `Автоматично створено з плану one-on-one #${plan.id}.`,
+      ),
+      eq(peopleTasks.status, "todo"),
+    );
+    const now = new Date().toISOString();
+    if (command.action === "plan.delete") {
+      // The plan is deactivated, not erased: its conversations stay in history.
+      await db.batch([
+        db
+          .update(oneOnOnePlans)
+          .set({ active: false, nextDueTime: null, updatedAt: now })
+          .where(eq(oneOnOnePlans.id, plan.id)),
+        db.delete(peopleTasks).where(planTask),
+        db.insert(auditEvents).values({
+          actorEmail: user.email,
+          impersonatorEmail: user.previewActorEmail ?? null,
+          action: "one_on_one.plan_removed",
+          entityType: "one_on_one_plan",
+          entityId: String(plan.id),
+          details: plan.nextDueDate ?? "",
+        }),
+      ]);
+      return Response.json({ ok: true });
+    }
+    if (command.nextDueTime && command.nextDueDate < getDateContext().today)
+      return Response.json(
+        { error: "Choose today or a future date." },
+        { status: 400 },
+      );
     const [updated] = await db
       .update(oneOnOnePlans)
       .set({
         cadenceDays: command.cadenceDays,
         nextDueDate: command.nextDueDate,
-        updatedAt: new Date().toISOString(),
+        // A booked time belongs to its day; a corrected date drops it.
+        nextDueTime:
+          command.nextDueTime ??
+          (command.nextDueDate === plan.nextDueDate ? plan.nextDueTime : null),
+        updatedAt: now,
       })
       .where(eq(oneOnOnePlans.id, plan.id))
       .returning();
+    await db
+      .update(peopleTasks)
+      .set({ dueDate: command.nextDueDate })
+      .where(planTask);
     await db.insert(auditEvents).values({
       actorEmail: user.email,
       impersonatorEmail: user.previewActorEmail ?? null,
       action: "one_on_one.plan_schedule_corrected",
       entityType: "one_on_one_plan",
       entityId: String(plan.id),
-      details: command.nextDueDate,
+      details: [command.nextDueDate, command.nextDueTime]
+        .filter(Boolean)
+        .join(" "),
     });
     return Response.json({ plan: updated });
   }
@@ -221,8 +266,9 @@ export async function POST(request: Request) {
           .set({
             cadenceDays: command.cadenceDays,
             active: command.active,
+            // A removed plan starts over instead of returning overdue.
             nextDueDate:
-              existing.nextDueDate ??
+              (existing.active ? existing.nextDueDate : null) ??
               addCalendarDays(getDateContext().today, command.cadenceDays),
             updatedAt: new Date().toISOString(),
           })
@@ -374,7 +420,7 @@ async function recordConversation(
     ? [
         d1
           .prepare(
-            "UPDATE one_on_one_plans SET cadence_days=?,next_due_date=?,active=1,updated_at=? WHERE id=? AND employee_id=? AND facilitator_email=?",
+            "UPDATE one_on_one_plans SET cadence_days=?,next_due_date=?,next_due_time=NULL,active=1,updated_at=? WHERE id=? AND employee_id=? AND facilitator_email=?",
           )
           .bind(cadenceDays, nextDueDate, now, plan.id, employeeId, user.email),
       ]
@@ -394,7 +440,7 @@ async function recordConversation(
           ),
         d1
           .prepare(
-            "UPDATE one_on_one_plans SET cadence_days=?,next_due_date=?,active=1,updated_at=? WHERE employee_id=? AND facilitator_email=?",
+            "UPDATE one_on_one_plans SET cadence_days=?,next_due_date=?,next_due_time=NULL,active=1,updated_at=? WHERE employee_id=? AND facilitator_email=?",
           )
           .bind(cadenceDays, nextDueDate, now, employeeId, user.email),
       ];
@@ -482,7 +528,7 @@ async function recordConversation(
         eq(peopleTasks.status, "todo"),
       ),
     );
-  if (user.employeeId && plan?.active !== false) {
+  if (user.employeeId) {
     const [person] = await db
       .select({ firstName: employees.firstName, lastName: employees.lastName })
       .from(employees)
@@ -917,6 +963,8 @@ async function syncHrPlans(
         ),
       )
       .limit(1);
+    // Syncing the rules must not bring back a plan someone removed.
+    if (existing && !existing.active) continue;
     let planId: number;
     let dueDate: string;
     if (existing) {

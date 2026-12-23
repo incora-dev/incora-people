@@ -42,14 +42,16 @@ import { formatCount } from "@/lib/i18n";
 import { calendarMonthDays, formatManualDate } from "@/modules/people/dates";
 import { localDateKey } from "@/modules/shared/date";
 import {
+  countConversationsByDay,
   countOneOnOnePlansByDay,
+  filterConductedConversations,
   filterAndSortOneOnOneDirectory,
   filterOneOnOnePlansByDay,
   filterOneOnOnePlansForCalendar,
   sortOneOnOneConversations,
   type OneOnOneDirectoryPlanFilter,
   type OneOnOneDirectorySort,
-  type OneOnOneScheduleMode,
+  type OneOnOneViewMode,
 } from "@/modules/one-on-one/domain";
 import { PageHeader } from "@/components/ui/PageHeader";
 
@@ -102,6 +104,7 @@ type Plan = {
   cadenceDays: number;
   active: boolean | number;
   nextDueDate: string | null;
+  nextDueTime: string | null;
   lastMeetingAt: string | null;
   dueAt: string;
   overdue: boolean;
@@ -174,6 +177,10 @@ function dateLabel(value: string | null | undefined) {
   return formatManualDate(value.slice(0, 10)) || value;
 }
 
+function dueLabel(date: string | null, time?: string | null) {
+  return time && date ? `${dateLabel(date)}, ${time}` : dateLabel(date);
+}
+
 function shiftMonth(monthKey: string, amount: number) {
   const [year, month] = monthKey.split("-").map(Number);
   const value = new Date(Date.UTC(year, month - 1 + amount, 1));
@@ -226,7 +233,7 @@ export function OneOnOneWorkspace({
 }: Props) {
   const { locale, t } = useI18n();
   const router = useRouter();
-  const [view, setView] = useState<OneOnOneScheduleMode>("planned");
+  const [view, setView] = useState<OneOnOneViewMode>("planned");
   const [planOpen, setPlanOpen] = useState(false);
   const [selectedDay, setSelectedDay] = useState<string | null>(null);
   const [monthKey, setMonthKey] = useState(today.slice(0, 7));
@@ -255,6 +262,8 @@ export function OneOnOneWorkspace({
     null,
   );
   const [editingMeeting, setEditingMeeting] = useState<Meeting | null>(null);
+  const [reschedulingPlan, setReschedulingPlan] = useState<Plan | null>(null);
+  const [removingPlan, setRemovingPlan] = useState<Plan | null>(null);
   const [savedMeetingId, setSavedMeetingId] = useState<number | null>(null);
   const [editingPlan, setEditingPlan] = useState<Plan | null>(null);
   const [expandedNote, setExpandedNote] = useState<NoteType | null>(null);
@@ -291,12 +300,22 @@ export function OneOnOneWorkspace({
   }, [canManageHr, plans.length, router, rules, t]);
 
   const scheduledPlans = useMemo(
-    () => filterOneOnOnePlansForCalendar(plans, view, today),
+    () =>
+      view === "conducted"
+        ? []
+        : filterOneOnOnePlansForCalendar(plans, view, today),
     [plans, today, view],
   );
   const dayCounts = useMemo(
-    () => countOneOnOnePlansByDay(scheduledPlans),
-    [scheduledPlans],
+    () =>
+      view === "conducted"
+        ? countConversationsByDay(conversations)
+        : countOneOnOnePlansByDay(scheduledPlans),
+    [conversations, scheduledPlans, view],
+  );
+  const conductedConversations = useMemo(
+    () => filterConductedConversations(conversations, selectedDay),
+    [conversations, selectedDay],
   );
   const visiblePlans = useMemo(
     () => filterOneOnOnePlansByDay(scheduledPlans, selectedDay),
@@ -475,7 +494,12 @@ export function OneOnOneWorkspace({
         cell: (person) =>
           labelled(
             "Next planned date",
-            <strong>{dateLabel(info(person).nextDueDate)}</strong>,
+            <strong>
+              {dueLabel(
+                info(person).nextDueDate,
+                info(person).primaryPlan?.nextDueTime,
+              )}
+            </strong>,
           ),
       },
       {
@@ -906,6 +930,66 @@ export function OneOnOneWorkspace({
     }
   }
 
+  async function submitReschedule(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!reschedulingPlan || busy) return;
+    const form = new FormData(event.currentTarget);
+    await sendPlanCommand(
+      {
+        action: "plan.update",
+        planId: reschedulingPlan.id,
+        nextDueDate: form.get("nextDueDate"),
+        nextDueTime: form.get("nextDueTime"),
+        cadenceDays: reschedulingPlan.cadenceDays,
+      },
+      "Conversation rescheduled.",
+      "Could not update schedule.",
+    );
+  }
+
+  async function removePlan(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!removingPlan || busy) return;
+    await sendPlanCommand(
+      { action: "plan.delete", planId: removingPlan.id },
+      "Overdue conversation deleted.",
+      "Could not delete the conversation.",
+    );
+  }
+
+  async function sendPlanCommand(
+    command: Record<string, unknown>,
+    success: string,
+    failure: string,
+  ) {
+    setBusy(true);
+    setError("");
+    try {
+      const response = await fetch("/api/one-on-one", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify(command),
+      });
+      const result = (await response.json().catch(() => ({}))) as {
+        error?: string;
+      };
+      if (!response.ok) throw new Error(result.error ?? failure);
+      closePlanActionDialogs();
+      setMessage(t(success));
+      router.refresh();
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : failure);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  function closePlanActionDialogs() {
+    setReschedulingPlan(null);
+    setRemovingPlan(null);
+    setError("");
+  }
+
   async function submitRule(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
@@ -1073,17 +1157,30 @@ export function OneOnOneWorkspace({
           >
             {t("Overdue mode")}
           </Button>
+          <Button
+            variant={view === "conducted" ? "primary" : "secondary"}
+            onClick={() => {
+              setView("conducted");
+              setSelectedDay(null);
+            }}
+          >
+            {t("Conducted")}
+          </Button>
         </div>
         <div className="one-on-one-calendar-heading">
           <h2>
             {view === "planned"
               ? t("Planned conversations")
-              : t("Overdue conversations")}
+              : view === "overdue"
+                ? t("Overdue conversations")
+                : t("Conducted conversations")}
           </h2>
           <p>
-            {t(
-              "The date shown is the next required conversation due date; it is not a booked appointment time.",
-            )}
+            {view === "conducted"
+              ? t("The calendar shows the days conversations were held.")
+              : t(
+                  "The date shown is the next required conversation due date; a time appears only after rescheduling.",
+                )}
           </p>
         </div>
         <div
@@ -1142,9 +1239,7 @@ export function OneOnOneWorkspace({
                     ? `${t("Conversations for")} ${dateLabel(selectedDay)}`
                     : t("Overdue conversations")}
                 </h3>
-                <span>
-                  {visiblePlans.length} {t("conversations")}
-                </span>
+                <span>{conversationCount(visiblePlans.length, locale)}</span>
               </div>
               {selectedDay && (
                 <Button variant="ghost" onClick={() => setSelectedDay(null)}>
@@ -1173,7 +1268,7 @@ export function OneOnOneWorkspace({
                   <dl>
                     <div>
                       <dt>{t("Next conversation due by")}</dt>
-                      <dd>{dateLabel(plan.dueAt)}</dd>
+                      <dd>{dueLabel(plan.dueAt, plan.nextDueTime)}</dd>
                     </div>
                     <div>
                       <dt>{t("Responsible manager")}</dt>
@@ -1208,12 +1303,26 @@ export function OneOnOneWorkspace({
                       {t("Open employee history")}
                     </Button>
                     {plan.canEdit && (
-                      <Button
-                        variant="secondary"
-                        onClick={() => setEditingPlan(plan)}
-                      >
-                        {t("Correct schedule")}
-                      </Button>
+                      <>
+                        <Button
+                          variant="secondary"
+                          onClick={() => {
+                            setError("");
+                            setReschedulingPlan(plan);
+                          }}
+                        >
+                          {t("Reschedule")}
+                        </Button>
+                        <Button
+                          variant="danger"
+                          onClick={() => {
+                            setError("");
+                            setRemovingPlan(plan);
+                          }}
+                        >
+                          {t("Delete")}
+                        </Button>
+                      </>
                     )}
                   </div>
                 </article>
@@ -1223,6 +1332,84 @@ export function OneOnOneWorkspace({
                   {selectedDay
                     ? t("No conversations on this day.")
                     : t("No overdue conversations.")}
+                </EmptyState>
+              )}
+            </div>
+          </>
+        )}
+        {view === "conducted" && (
+          <>
+            <div className="one-on-one-calendar-list-heading">
+              <div>
+                <h3>
+                  {selectedDay
+                    ? `${t("Conversations for")} ${dateLabel(selectedDay)}`
+                    : t("Conducted conversations")}
+                </h3>
+                <span>
+                  {conversationCount(conductedConversations.length, locale)}
+                </span>
+              </div>
+              {selectedDay && (
+                <Button variant="ghost" onClick={() => setSelectedDay(null)}>
+                  {t("Clear day filter")}
+                </Button>
+              )}
+            </div>
+            <div className="one-on-one-overdue-grid">
+              {conductedConversations.map((meeting) => {
+                const employee = directory.find(
+                  (person) => person.id === meeting.employeeId,
+                );
+                const author = directory.find(
+                  (person) => person.userId === meeting.creatorUserId,
+                );
+                return (
+                  <article className="panel one-on-one-card" key={meeting.id}>
+                    <header>
+                      <div>
+                        <h3>{personName(employee)}</h3>
+                        <p>
+                          {employee?.jobTitle}
+                          {employee?.team ? ` · ${employee.team}` : ""}
+                        </p>
+                      </div>
+                      <Chip status="finalized">{t("Conducted status")}</Chip>
+                    </header>
+                    <dl>
+                      <div>
+                        <dt>{t("Feedback date")}</dt>
+                        <dd>{dateLabel(meeting.heldAt)}</dd>
+                      </div>
+                      <div>
+                        <dt>{t("Manager")}</dt>
+                        <dd>
+                          {personName(author) || meeting.facilitatorEmail}
+                        </dd>
+                      </div>
+                      {meeting.canReadStructured && (
+                        <div>
+                          <dt>{t("Risk status")}</dt>
+                          <dd>{riskText(meeting.riskStatus, t)}</dd>
+                        </div>
+                      )}
+                    </dl>
+                    <div className="one-on-one-card-actions">
+                      <Button
+                        variant="ghost"
+                        onClick={() => openEmployeeHistory(meeting.employeeId)}
+                      >
+                        {t("Open employee history")}
+                      </Button>
+                    </div>
+                  </article>
+                );
+              })}
+              {!conductedConversations.length && (
+                <EmptyState>
+                  {selectedDay
+                    ? t("No conversations on this day.")
+                    : t("No conducted conversations yet.")}
                 </EmptyState>
               )}
             </div>
@@ -1632,6 +1819,73 @@ export function OneOnOneWorkspace({
         </DialogBackdrop>
       )}
 
+      {reschedulingPlan && (
+        <DialogBackdrop onClose={closePlanActionDialogs}>
+          <form className="dialog compact-dialog" onSubmit={submitReschedule}>
+            <DialogHeader title={t("Reschedule conversation")} />
+            <DialogBody className="form-grid">
+              <p className="span-two">
+                {personName(reschedulingPlan.employee)}
+              </p>
+              <DateField
+                name="nextDueDate"
+                label={t("New date")}
+                min={today}
+                required
+              />
+              <Field label={t("Time")}>
+                <input name="nextDueTime" type="time" required />
+              </Field>
+              {error && <FormError className="span-two">{t(error)}</FormError>}
+            </DialogBody>
+            <DialogActions>
+              <Button
+                type="button"
+                variant="ghost"
+                onClick={closePlanActionDialogs}
+              >
+                {t("Cancel")}
+              </Button>
+              <Button variant="primary" disabled={busy}>
+                {busy ? t("Saving…") : t("Reschedule")}
+              </Button>
+            </DialogActions>
+          </form>
+        </DialogBackdrop>
+      )}
+
+      {removingPlan && (
+        <DialogBackdrop onClose={closePlanActionDialogs}>
+          <form className="dialog compact-dialog" onSubmit={removePlan}>
+            <DialogHeader title={t("Delete overdue conversation")} />
+            <DialogBody className="form-grid">
+              <p className="span-two">
+                {personName(removingPlan.employee)} ·{" "}
+                {dueLabel(removingPlan.dueAt, removingPlan.nextDueTime)}
+              </p>
+              <p className="span-two">
+                {t(
+                  "The schedule will be removed and no new reminders will appear. Conversation history is kept.",
+                )}
+              </p>
+              {error && <FormError className="span-two">{t(error)}</FormError>}
+            </DialogBody>
+            <DialogActions>
+              <Button
+                type="button"
+                variant="ghost"
+                onClick={closePlanActionDialogs}
+              >
+                {t("Cancel")}
+              </Button>
+              <Button variant="danger" disabled={busy}>
+                {t("Delete")}
+              </Button>
+            </DialogActions>
+          </form>
+        </DialogBackdrop>
+      )}
+
       {meetingDialogOpen && activeMeetingEmployee && (
         <DialogBackdrop onClose={resetMeetingDialog}>
           <form
@@ -1951,6 +2205,15 @@ export function OneOnOneWorkspace({
         </DialogBackdrop>
       )}
     </>
+  );
+}
+
+function conversationCount(count: number, locale: "uk" | "en") {
+  return formatCount(
+    locale,
+    count,
+    { one: "розмова", few: "розмови", many: "розмов" },
+    { one: "conversation", many: "conversations" },
   );
 }
 

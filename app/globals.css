@@ -3804,7 +3804,6 @@ h2 {
   align-items: flex-start;
   justify-content: center;
   margin-top: 28px;
-  padding-top: 24px;
 }
 
 .org-reports::before {
@@ -4261,6 +4260,11 @@ h2 {
 
   .org-reports {
     margin-top: 24px;
+  }
+
+  .org-reports::before {
+    top: -24px;
+    height: 24px;
   }
 
   .mobile-nav {

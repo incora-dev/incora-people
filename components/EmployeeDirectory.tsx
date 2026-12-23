@@ -57,6 +57,7 @@ import {
 } from "@/modules/people/directory";
 import type { OrgUnitDto, ReferenceValueDto } from "@/modules/admin/types";
 import { AddEmployeeDialog } from "@/components/AddEmployeeDialog";
+import { isImportedPlaceholderEmail } from "@/modules/people/imported-email";
 
 /** The only columns the Employee role sees; "open" is the row arrow. */
 const employeeRoleColumns = [
@@ -227,9 +228,11 @@ export function EmployeeDirectory({
               <strong className="font-medium">
                 {employee.firstName} {employee.lastName}
               </strong>
-              <small>
-                <Mail size={13} /> {employee.email}
-              </small>
+              {!isImportedPlaceholderEmail(employee.email) && (
+                <small>
+                  <Mail size={13} /> {employee.email}
+                </small>
+              )}
               <small className="employee-mobile-context">
                 {employee.jobTitle} · {employee.department}
                 {employee.team ? ` · ${employee.team}` : ""}

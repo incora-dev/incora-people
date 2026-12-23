@@ -1095,7 +1095,11 @@ export default async function EmployeeProfile({
                         <FieldCell
                           icon={<FileText />}
                           label={t("Termination type")}
-                          value={t(termination.terminationType)}
+                          value={
+                            termination.terminationType
+                              ? t(termination.terminationType)
+                              : ""
+                          }
                         />
                         <FieldCell
                           icon={<MessageSquare />}

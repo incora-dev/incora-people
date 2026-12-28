@@ -204,11 +204,10 @@ test("People page and client API apply the staffing rule", async () => {
     "position",
     "level",
     "department",
-    "technologies",
-    "team",
     "location",
     "manager",
     "hireDate",
+    "dismissalDate",
   ])
     assert.match(
       directory,

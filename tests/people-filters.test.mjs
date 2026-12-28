@@ -29,7 +29,10 @@ test("employees and managers get only position, department and division", () => 
 });
 
 test("HR and Super Admin get every people filter", () => {
-  for (const role of ["hr_admin", "super_admin"]) {
+  for (const [role, extra] of [
+    ["hr_admin", []],
+    ["super_admin", ["dismissalDate"]],
+  ]) {
     assert.deepEqual(
       buildPeopleFilterGroups(role, [person()]).map((group) => group.key),
       [
@@ -42,6 +45,7 @@ test("HR and Super Admin get every people filter", () => {
         "tenure",
         "includeTechnology",
         "excludeTechnology",
+        ...extra,
       ],
     );
   }
@@ -96,5 +100,23 @@ test("values differing only in case are listed once", () => {
   assert.deepEqual(
     groups.find((group) => group.key === "includeTechnology").options,
     ["Go", "React"],
+  );
+});
+
+test("the dismissal period includes both ends and skips people without a date", () => {
+  const today = "2026-12-28";
+  const left = person({ status: "inactive", lastWorkingDay: "2026-03-15" });
+  const matches = (employee, dismissalDate) =>
+    matchesPeopleFilters(employee, { dismissalDate }, today);
+  assert.equal(matches(left, "2026-03-15..2026-03-15"), true);
+  assert.equal(matches(left, "2026-03-01.."), true);
+  assert.equal(matches(left, "..2026-03-31"), true);
+  assert.equal(matches(left, "2026-03-16.."), false);
+  assert.equal(matches(left, "..2026-03-14"), false);
+  assert.equal(matches(person(), "2026-01-01.."), false);
+  // A record left over from before a return does not count.
+  assert.equal(
+    matches(person({ lastWorkingDay: "2026-03-15" }), "2026-01-01.."),
+    false,
   );
 });

@@ -4,10 +4,14 @@ import { useEffect, useId, useRef, useState } from "react";
 import { Check, ChevronRight, Search, X } from "lucide-react";
 import { useI18n } from "@/components/LocaleProvider";
 import { EmptyState } from "@/components/ui/EmptyState";
-import type {
-  PeopleFilterGroup,
-  PeopleFilterKey,
-  PeopleFilters,
+import { Button } from "@/components/ui/Button";
+import { DateField } from "@/components/ui/DateField";
+import { formatManualDate } from "@/modules/people/dates";
+import {
+  parsePeriod,
+  type PeopleFilterGroup,
+  type PeopleFilterKey,
+  type PeopleFilters,
 } from "@/modules/people/filters";
 
 const filterLabels: Record<PeopleFilterKey, string> = {
@@ -20,6 +24,7 @@ const filterLabels: Record<PeopleFilterKey, string> = {
   tenure: "Time at company",
   includeTechnology: "Technologies to include",
   excludeTechnology: "Technologies to exclude",
+  dismissalDate: "Dismissal date",
 };
 const valueLabels: Record<string, string> = {
   office: "In office",
@@ -37,6 +42,14 @@ function valueLabel(
   value: string,
   t: (key: string) => string,
 ) {
+  if (key === "dismissalDate") {
+    const { from, to } = parsePeriod(value);
+    if (from && to)
+      return `${formatManualDate(from)} – ${formatManualDate(to)}`;
+    return from
+      ? `${t("From")} ${formatManualDate(from)}`
+      : `${t("To")} ${formatManualDate(to)}`;
+  }
   return key === "workMode" || key === "tenure" ? t(valueLabels[value]) : value;
 }
 
@@ -128,7 +141,23 @@ export function PeopleFilterMenu({
           </li>
         )}
       </ul>
-      {active && (
+      {active?.key === "dismissalDate" && (
+        <section
+          id={valuesId}
+          ref={valuesRef}
+          className="dropdown-panel people-filter-period"
+          aria-label={t(filterLabels[active.key])}
+        >
+          <PeriodForm
+            value={filters.dismissalDate ?? ""}
+            onApply={(value) => {
+              onChange({ ...filters, dismissalDate: value });
+              onClose();
+            }}
+          />
+        </section>
+      )}
+      {active && active.key !== "dismissalDate" && (
         <section
           id={valuesId}
           ref={valuesRef}
@@ -171,6 +200,49 @@ export function PeopleFilterMenu({
         </section>
       )}
     </div>
+  );
+}
+
+/** "From" and "to" dates of a period; one of them is enough. */
+function PeriodForm({
+  value,
+  onApply,
+}: {
+  value: string;
+  onApply: (value: string) => void;
+}) {
+  const { t } = useI18n();
+  const initial = parsePeriod(value);
+  const [from, setFrom] = useState(initial.from);
+  const [to, setTo] = useState(initial.to);
+  return (
+    <form
+      onSubmit={(event) => {
+        event.preventDefault();
+        // Read the fields: they validate on Enter before state catches up.
+        const data = new FormData(event.currentTarget);
+        const next = `${data.get("periodFrom")}..${data.get("periodTo")}`;
+        if (next !== "..") onApply(next);
+      }}
+    >
+      <DateField
+        name="periodFrom"
+        label={t("From")}
+        value={initial.from}
+        max={to || undefined}
+        onValueChange={setFrom}
+      />
+      <DateField
+        name="periodTo"
+        label={t("To")}
+        value={initial.to}
+        min={from || undefined}
+        onValueChange={setTo}
+      />
+      <Button type="submit" variant="primary" disabled={!from && !to}>
+        {t("Apply")}
+      </Button>
+    </form>
   );
 }
 

@@ -125,6 +125,19 @@ export function EmployeeDirectory({
   function changeFilters(next: PeopleFilters) {
     setFilters(next);
     setPage(1);
+    // A new dismissal period is only visible among terminated people.
+    if (next.dismissalDate && next.dismissalDate !== filters.dismissalDate)
+      changeLifecycle("terminated");
+  }
+  function changeLifecycle(value: EmployeeDirectoryLifecycleFilter) {
+    setLifecycleFilter(value);
+    setPage(1);
+    if (value !== "inactive") setInvitationFilter("all");
+    // Terminated people open with the latest dismissal first.
+    if (value === "terminated")
+      setSort({ key: "dismissalDate", direction: "desc" });
+    else if (sort.key === "dismissalDate")
+      setSort({ key: "person", direction: "asc" });
   }
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [filterMenuKey, setFilterMenuKey] = useState<PeopleFilterKey | null>(
@@ -270,32 +283,36 @@ export function EmployeeDirectory({
         ),
       },
       {
-        key: "technologies",
-        header: "Technologies",
-        minWidth: 110,
+        key: "hireDate",
+        header: "Hire date",
+        minWidth: 100,
         hideBelow: phone,
-        sortValue: (employee) => employee.technologies,
-        cell: (employee) => (
-          <span className="technology-cell">
-            {(employee.technologies ?? "")
-              .split(",")
-              .map((technology) => technology.trim())
-              .filter(Boolean)
-              .slice(0, 3)
-              .map((technology) => (
-                <em key={technology}>{technology}</em>
-              ))}
-            {!employee.technologies && "—"}
-          </span>
-        ),
+        sortValue: (employee) => employee.startDate,
+        cell: (employee) => formatDate(employee.startDate, locale),
       },
       {
-        key: "team",
-        header: "Team",
-        minWidth: 105,
+        key: "dismissalDate",
+        header: "Dismissal date",
+        minWidth: 110,
         hideBelow: phone,
-        sortValue: (employee) => employee.team,
-        cell: (employee) => employee.team || "—",
+        // People without a date sort last in both directions.
+        sortValue: (employee) => dismissalDate(employee),
+        cell: (employee) => {
+          const date = dismissalDate(employee);
+          return date ? formatDate(date, locale) : "—";
+        },
+      },
+      {
+        key: "tenure",
+        header: "Tenure",
+        minWidth: 105,
+        hideBelow: laptop,
+        // Unknown tenure sorts last.
+        sortValue: (employee) => {
+          const years = tenureYears(employee, today);
+          return years >= 0 ? years : null;
+        },
+        cell: (employee) => formatEmployeeTenure(employee, locale, today),
       },
       {
         key: "location",
@@ -312,26 +329,6 @@ export function EmployeeDirectory({
         hideBelow: phone,
         sortValue: (employee) => employee.managerName,
         cell: (employee) => employee.managerName || "—",
-      },
-      {
-        key: "hireDate",
-        header: "Hire date",
-        minWidth: 100,
-        hideBelow: phone,
-        sortValue: (employee) => employee.startDate,
-        cell: (employee) => formatDate(employee.startDate, locale),
-      },
-      {
-        key: "tenure",
-        header: "Time at company",
-        minWidth: 105,
-        hideBelow: laptop,
-        // Unknown tenure sorts last.
-        sortValue: (employee) => {
-          const years = tenureYears(employee, today);
-          return years >= 0 ? years : null;
-        },
-        cell: (employee) => formatEmployeeTenure(employee, locale, today),
       },
       {
         key: "workMode",
@@ -455,11 +452,7 @@ export function EmployeeDirectory({
               className="directory-quick-status"
               ariaLabel={t("Employee status filter")}
               value={lifecycleFilter}
-              onChange={(value) => {
-                setLifecycleFilter(value);
-                setPage(1);
-                if (value !== "inactive") setInvitationFilter("all");
-              }}
+              onChange={changeLifecycle}
               options={(
                 [
                   ["active", "Active employees", statusCounts.active],
@@ -529,7 +522,7 @@ export function EmployeeDirectory({
             <select
               value={sortOrderFor(sort) ?? "column"}
               onChange={(event) =>
-                setSort(sortFor(event.target.value as EmployeeDirectorySort))
+                setSort(sortFor(event.target.value as CompactSort))
               }
               aria-label={t("Sort employees")}
             >
@@ -547,6 +540,16 @@ export function EmployeeDirectory({
               <option value="name-desc">{t("Name: Z–A")}</option>
               <option value="tenure-desc">{t("Longest tenure")}</option>
               <option value="tenure-asc">{t("Shortest tenure")}</option>
+              {lifecycleFilter === "terminated" && (
+                <>
+                  <option value="dismissal-desc">
+                    {t("Latest dismissal")}
+                  </option>
+                  <option value="dismissal-asc">
+                    {t("Earliest dismissal")}
+                  </option>
+                </>
+              )}
             </select>
           </label>
         </div>
@@ -744,18 +747,32 @@ function formatDate(value: string, locale: "uk" | "en") {
   }).format(new Date(`${value}T00:00:00`));
 }
 
+function dismissalDate(employee: EmployeeDirectoryItem) {
+  return employee.lifecycleStatus === "terminated"
+    ? (employee.lastWorkingDay ?? null)
+    : null;
+}
+
+type CompactSort = EmployeeDirectorySort | "dismissal-desc" | "dismissal-asc";
+
 /** The phone sort option for a sort, or null for another column. */
-function sortOrderFor(sort: DataTableSort): EmployeeDirectorySort | null {
+function sortOrderFor(sort: DataTableSort): CompactSort | null {
   if (sort.key === "person")
     return sort.direction === "asc" ? "name-asc" : "name-desc";
   if (sort.key === "tenure")
     return sort.direction === "desc" ? "tenure-desc" : "tenure-asc";
+  if (sort.key === "dismissalDate")
+    return sort.direction === "desc" ? "dismissal-desc" : "dismissal-asc";
   return null;
 }
 
-function sortFor(order: EmployeeDirectorySort): DataTableSort {
+function sortFor(order: CompactSort): DataTableSort {
   if (order === "name-desc") return { key: "person", direction: "desc" };
   if (order === "tenure-desc") return { key: "tenure", direction: "desc" };
   if (order === "tenure-asc") return { key: "tenure", direction: "asc" };
+  if (order === "dismissal-desc")
+    return { key: "dismissalDate", direction: "desc" };
+  if (order === "dismissal-asc")
+    return { key: "dismissalDate", direction: "asc" };
   return { key: "person", direction: "asc" };
 }

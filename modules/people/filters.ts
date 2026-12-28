@@ -10,7 +10,8 @@ export type PeopleFilterKey =
   | "level"
   | "tenure"
   | "includeTechnology"
-  | "excludeTechnology";
+  | "excludeTechnology"
+  | "dismissalDate";
 
 /** One selected value per filter. */
 export type PeopleFilters = Partial<Record<PeopleFilterKey, string>>;
@@ -42,11 +43,17 @@ const extendedFilters: PeopleFilterKey[] = [
 ];
 const tenureRanges = ["under-1", "1-3", "3-5", "5-plus"];
 
+/** A period is stored as "from..to" (ISO dates); either side may be empty. */
+export function parsePeriod(value: string) {
+  const [from = "", to = ""] = value.split("..");
+  return { from, to };
+}
+
 /** Employees and managers filter by position, department and division only. */
 export function peopleFilterKeys(role: string): PeopleFilterKey[] {
-  return role === "super_admin" || role === "hr_admin"
-    ? extendedFilters
-    : basicFilters;
+  // Termination data is loaded for Super Admin only.
+  if (role === "super_admin") return [...extendedFilters, "dismissalDate"];
+  return role === "hr_admin" ? extendedFilters : basicFilters;
 }
 
 /** The filters a role may use, each with the values present in the list. */
@@ -57,11 +64,13 @@ export function buildPeopleFilterGroups(
   return peopleFilterKeys(role).map((key) => ({
     key,
     options:
-      key === "workMode"
-        ? ["office", "remote"]
-        : key === "tenure"
-          ? tenureRanges
-          : distinct(employees.flatMap((employee) => values(employee, key))),
+      key === "dismissalDate"
+        ? []
+        : key === "workMode"
+          ? ["office", "remote"]
+          : key === "tenure"
+            ? tenureRanges
+            : distinct(employees.flatMap((employee) => values(employee, key))),
   }));
 }
 
@@ -73,6 +82,11 @@ export function matchesPeopleFilters(
   return Object.entries(filters).every(([key, value]) => {
     if (key === "tenure")
       return matchesTenureRange(tenureYears(employee, today), value);
+    if (key === "dismissalDate") {
+      const { from, to } = parsePeriod(value);
+      const date = employee.status === "inactive" && employee.lastWorkingDay;
+      return !!date && (!from || date >= from) && (!to || date <= to);
+    }
     const actual = values(employee, key as PeopleFilterKey).map(lower);
     const included = actual.includes(lower(value));
     return key === "excludeTechnology" ? !included : included;
@@ -93,6 +107,7 @@ function values(employee: FilterEmployee, key: PeopleFilterKey): string[] {
     workMode: employee.workMode,
     level: employee.level,
     tenure: null,
+    dismissalDate: null,
   }[key];
   return value ? [value] : [];
 }
